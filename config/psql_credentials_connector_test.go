@@ -48,9 +48,26 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	var patchBody atomic.Value
 	var patches atomic.Int64
 	var updates atomic.Int64
+	var creates atomic.Int64
+	var createPasswordType atomic.Value
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
+		case r.Method == http.MethodPost && r.URL.Path == "/20220915/dbSystems":
+			creates.Add(1)
+			var body struct {
+				Credentials struct {
+					PasswordDetails struct {
+						PasswordType string `json:"passwordType"`
+					} `json:"passwordDetails"`
+				} `json:"credentials"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Errorf("decode create request: %v", err)
+			}
+			createPasswordType.Store(body.Credentials.PasswordDetails.PasswordType)
+			w.WriteHeader(http.StatusBadRequest)
+			fmt.Fprint(w, `{"code":"InvalidParameter","message":"synthetic create rejection"}`)
 		case r.Method == http.MethodGet && r.URL.Path == "/20220915/dbSystems/db":
 			if currentAdmin := currentAdmin.Load().(string); currentAdmin != "" {
 				fmt.Fprintf(w, `{"id":"db","adminUsername":%q,"lifecycleState":"ACTIVE","timeCreated":"2026-12-10T00:00:00Z","systemTags":{}}`, currentAdmin)
@@ -119,6 +136,30 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "credentials", Namespace: "default"}, Data: map[string][]byte{"password": []byte("initial"), "type": []byte("PLAIN_TEXT")}}
 	kube := fake.NewClientBuilder().WithScheme(kubeScheme).WithObjects(secret).Build()
 	cfg := GetProviderForRuntime("psql").Resources["oci_psql_db_system"]
+	t.Run("native create password type", func(t *testing.T) {
+		resource := cfg.TerraformResource
+		for _, tc := range []struct {
+			name, passwordType, wantType string
+			wantCalls                    int64
+		}{
+			{"invalid", "synthetic-sensitive-type", "", 0},
+			{"plain text", "pLaIn_TeXt", "PLAIN_TEXT", 1},
+			{"vault secret", "vAuLt_SeCrEt", "VAULT_SECRET", 2},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				data := schema.TestResourceDataRaw(t, resource.Schema, map[string]interface{}{
+					"credentials": []interface{}{map[string]interface{}{"username": "admin", "password_details": []interface{}{map[string]interface{}{"password_type": tc.passwordType}}}},
+				})
+				diagnostics := resource.CreateContext(ctx, data, clientMeta)
+				if !diagnostics.HasError() || strings.Contains(fmt.Sprint(diagnostics), "synthetic-sensitive-type") || creates.Load() != tc.wantCalls {
+					t.Fatalf("create diagnostics = %v, requests = %d", diagnostics, creates.Load())
+				}
+				if tc.wantType != "" && createPasswordType.Load() != tc.wantType {
+					t.Fatalf("create password type = %v, want %s", createPasswordType.Load(), tc.wantType)
+				}
+			})
+		}
+	})
 	newConnector := func() *ujcontroller.TerraformPluginSDKConnector {
 		return ujcontroller.NewTerraformPluginSDKConnector(kube, func(context.Context, client.Client, xpresource.Managed) (terraform.Setup, error) {
 			return terraform.Setup{Meta: clientMeta}, nil

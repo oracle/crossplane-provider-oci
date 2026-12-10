@@ -18,6 +18,17 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 	if resource == nil {
 		return
 	}
+	create := resource.CreateContext
+	resource.CreateContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
+		if credentials, exists := data.GetOkExists("credentials"); exists && len(credentials.([]interface{})) > 0 {
+			if details, exists := data.GetOkExists("credentials.0.password_details"); exists && len(details.([]interface{})) > 0 {
+				if diagnostics := validatePsqlPasswordType(data); diagnostics.HasError() {
+					return diagnostics
+				}
+			}
+		}
+		return create(ctx, data, meta)
+	}
 	read := resource.ReadContext
 	resource.ReadContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
 		admin, _ := data.Get("admin_username").(string)
@@ -56,11 +67,8 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 				return diag.Errorf("credentials username does not match the observed administrator")
 			}
 			if _, exists := data.GetOkExists("credentials.0.password_details"); exists && data.HasChange("credentials.0.password_details") {
-				passwordType, _ := data.Get("credentials.0.password_details.0.password_type").(string)
-				switch strings.ToLower(passwordType) {
-				case "plain_text", "vault_secret":
-				default:
-					return diag.Errorf("unsupported credentials password type")
+				if diagnostics := validatePsqlPasswordType(data); diagnostics.HasError() {
+					return diagnostics
 				}
 			}
 		}
@@ -76,6 +84,16 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 			}
 		}
 		return update(ctx, data, meta)
+	}
+}
+
+func validatePsqlPasswordType(data *schema.ResourceData) diag.Diagnostics {
+	passwordType, _ := data.Get("credentials.0.password_details.0.password_type").(string)
+	switch strings.ToLower(passwordType) {
+	case "plain_text", "vault_secret":
+		return nil
+	default:
+		return diag.Errorf("unsupported credentials password type")
 	}
 }
 

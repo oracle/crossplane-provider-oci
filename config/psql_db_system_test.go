@@ -16,6 +16,41 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 )
 
+func TestPsqlCredentialsCreatePasswordType(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		credentials []interface{}
+		wantCreate  bool
+	}{
+		{"no credentials", nil, true},
+		{"no password details", []interface{}{map[string]interface{}{}}, true},
+		{"plain text", []interface{}{map[string]interface{}{"password_details": []interface{}{map[string]interface{}{"password_type": "pLaIn_TeXt"}}}}, true},
+		{"vault secret", []interface{}{map[string]interface{}{"password_details": []interface{}{map[string]interface{}{"password_type": "vAuLt_SeCrEt"}}}}, true},
+		{"invalid", []interface{}{map[string]interface{}{"password_details": []interface{}{map[string]interface{}{"password_type": "synthetic-sensitive-type"}}}}, false},
+		{"missing type", []interface{}{map[string]interface{}{"password_details": []interface{}{map[string]interface{}{}}}}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			called := false
+			r := &schema.Resource{Schema: map[string]*schema.Schema{
+				"credentials": {Type: schema.TypeList, Optional: true, Elem: &schema.Resource{Schema: map[string]*schema.Schema{
+					"password_details": {Type: schema.TypeList, Optional: true, Elem: &schema.Resource{Schema: map[string]*schema.Schema{
+						"password_type": {Type: schema.TypeString, Optional: true},
+					}}},
+				}}},
+			}, CreateContext: func(context.Context, *schema.ResourceData, interface{}) diag.Diagnostics {
+				called = true
+				return nil
+			}}
+			configurePsqlDbSystem(r)
+			d := schema.TestResourceDataRaw(t, r.Schema, map[string]interface{}{"credentials": tc.credentials})
+			diagnostics := r.CreateContext(context.Background(), d, nil)
+			if called != tc.wantCreate || diagnostics.HasError() == tc.wantCreate || strings.Contains(fmt.Sprint(diagnostics), "synthetic-sensitive-type") {
+				t.Fatalf("create called = %t, diagnostics = %v", called, diagnostics)
+			}
+		})
+	}
+}
+
 func TestPsqlCredentialsUpdatePasswordType(t *testing.T) {
 	for _, tc := range []struct {
 		name, passwordType, admin string
