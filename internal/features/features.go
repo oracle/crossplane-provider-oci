@@ -4,7 +4,7 @@
 
 package features
 
-import "github.com/crossplane/crossplane-runtime/pkg/feature"
+import "github.com/crossplane/crossplane-runtime/v2/pkg/feature"
 
 // Feature flags.
 const (
@@ -12,6 +12,10 @@ const (
 	// External Secret Stores. See the below design for more details.
 	// https://github.com/crossplane/crossplane/blob/390ddd/design/design-doc-external-secret-stores.md
 	EnableAlphaExternalSecretStores feature.Flag = "EnableAlphaExternalSecretStores"
+
+	// EnableAlphaChangeLogs enables alpha support for capturing change logs
+	// during reconciliation.
+	EnableAlphaChangeLogs feature.Flag = "EnableAlphaChangeLogs"
 
 	// EnableBetaManagementPolicies enables beta support for
 	// Management Policies. See the below design for more details.

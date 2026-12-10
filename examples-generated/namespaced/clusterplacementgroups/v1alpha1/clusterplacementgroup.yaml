@@ -1,0 +1,36 @@
+apiVersion: clusterplacementgroups.oci.m.upbound.io/v1alpha1
+kind: ClusterPlacementGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: clusterplacementgroups/v1alpha1/clusterplacementgroup
+  labels:
+    testing.upbound.io/example-name: test_cluster_placement_group
+  name: test-cluster-placement-group
+  namespace: upbound-system
+spec:
+  forProvider:
+    availabilityDomain: ${var.cluster_placement_group_availability_domain}
+    capabilities:
+    - items:
+      - additionalDetails:
+        - clusterPlacementGroupCount: ${var.cluster_placement_group_capabilities_items_additional_details_cluster_placement_group_count}
+          memoryInGbs: ${var.cluster_placement_group_capabilities_items_additional_details_memory_in_gbs}
+          nvmes: ${var.cluster_placement_group_capabilities_items_additional_details_nvmes}
+          ocpus: ${var.cluster_placement_group_capabilities_items_additional_details_ocpus}
+          serviceType: ${var.cluster_placement_group_capabilities_items_additional_details_service_type}
+        name: ${var.cluster_placement_group_capabilities_items_name}
+        service: ${var.cluster_placement_group_capabilities_items_service}
+    clusterPlacementGroupType: ${var.cluster_placement_group_cluster_placement_group_type}
+    compartmentIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    definedTags:
+      foo-namespace.bar-key: value
+    description: ${var.cluster_placement_group_description}
+    freeformTags:
+      bar-key: value
+    name: ${var.cluster_placement_group_name}
+    opcDryRun: ${var.cluster_placement_group_opc_dry_run}
+    placementInstruction:
+    - type: ${var.cluster_placement_group_placement_instruction_type}
+      value: ${var.cluster_placement_group_placement_instruction_value}

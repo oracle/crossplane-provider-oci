@@ -81,6 +81,80 @@ spec:
                         viewId:
                           description: (Updatable) The OCID of the view.
                           type: string
+                        viewIdRef:
+                          description: Reference to a View in dns to populate viewId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        viewIdSelector:
+                          description: Selector for a View in dns to populate viewId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
                       type: object
                     type: array
                   compartmentId:
@@ -184,9 +258,84 @@ spec:
                   resolverId:
                     description: The OCID of the target resolver.
                     type: string
+                  resolverIdRef:
+                    description: Reference to a Resolver in dns to populate resolverId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  resolverIdSelector:
+                    description: Selector for a Resolver in dns to populate resolverId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
                   rules:
                     description: (Updatable) Rules for the resolver. Rules are evaluated
-                      in order.
+                      in order, and only the first matching rule will have its action
+                      applied.
                     items:
                       properties:
                         action:
@@ -196,9 +345,9 @@ spec:
                             rule, all queries are subject to the specified action.
                           type: string
                         clientAddressConditions:
-                          description: (Updatable) A list of CIDR blocks. The query
-                            must come from a client within one of the blocks in order
-                            for the rule action to apply.
+                          description: (Updatable) A list of CIDR blocks. In order
+                            for the rule action to apply, the query must come from
+                            a client within one of the CIDR blocks.
                           items:
                             type: string
                           type: array
@@ -209,9 +358,9 @@ spec:
                             type: string
                           type: array
                         qnameCoverConditions:
-                          description: (Updatable) A list of domain names. The query
-                            must be covered by one of the domains in order for the
-                            rule action to apply.
+                          description: (Updatable) A list of domain names. In order
+                            for the rule action to apply, the query must either match
+                            or be a subdomain of one of the listed domains.
                           items:
                             type: string
                           type: array
@@ -249,6 +398,80 @@ spec:
                         viewId:
                           description: (Updatable) The OCID of the view.
                           type: string
+                        viewIdRef:
+                          description: Reference to a View in dns to populate viewId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        viewIdSelector:
+                          description: Selector for a View in dns to populate viewId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
                       type: object
                     type: array
                   compartmentId:
@@ -352,9 +575,84 @@ spec:
                   resolverId:
                     description: The OCID of the target resolver.
                     type: string
+                  resolverIdRef:
+                    description: Reference to a Resolver in dns to populate resolverId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  resolverIdSelector:
+                    description: Selector for a Resolver in dns to populate resolverId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
                   rules:
                     description: (Updatable) Rules for the resolver. Rules are evaluated
-                      in order.
+                      in order, and only the first matching rule will have its action
+                      applied.
                     items:
                       properties:
                         action:
@@ -364,9 +662,9 @@ spec:
                             rule, all queries are subject to the specified action.
                           type: string
                         clientAddressConditions:
-                          description: (Updatable) A list of CIDR blocks. The query
-                            must come from a client within one of the blocks in order
-                            for the rule action to apply.
+                          description: (Updatable) A list of CIDR blocks. In order
+                            for the rule action to apply, the query must come from
+                            a client within one of the CIDR blocks.
                           items:
                             type: string
                           type: array
@@ -377,9 +675,9 @@ spec:
                             type: string
                           type: array
                         qnameCoverConditions:
-                          description: (Updatable) A list of domain names. The query
-                            must be covered by one of the domains in order for the
-                            rule action to apply.
+                          description: (Updatable) A list of domain names. In order
+                            for the rule action to apply, the query must either match
+                            or be a subdomain of one of the listed domains.
                           items:
                             type: string
                           type: array
@@ -421,6 +719,8 @@ spec:
                   - Delete
                   - LateInitialize
                   - '*'
+                  - MustCreate
+                  - Orphan
                   type: string
                 type: array
               providerConfigRef:
@@ -462,93 +762,12 @@ spec:
                 required:
                 - name
                 type: object
-              publishConnectionDetailsTo:
-                description: |-
-                  PublishConnectionDetailsTo specifies the connection secret config which
-                  contains a name, metadata and a reference to secret store config to
-                  which any connection details for this managed resource should be written.
-                  Connection details frequently include the endpoint, username,
-                  and password required to connect to the managed resource.
-                properties:
-                  configRef:
-                    default:
-                      name: default
-                    description: |-
-                      SecretStoreConfigRef specifies which secret store config should be used
-                      for this ConnectionSecret.
-                    properties:
-                      name:
-                        description: Name of the referenced object.
-                        type: string
-                      policy:
-                        description: Policies for referencing.
-                        properties:
-                          resolution:
-                            default: Required
-                            description: |-
-                              Resolution specifies whether resolution of this reference is required.
-                              The default is 'Required', which means the reconcile will fail if the
-                              reference cannot be resolved. 'Optional' means this reference will be
-                              a no-op if it cannot be resolved.
-                            enum:
-                            - Required
-                            - Optional
-                            type: string
-                          resolve:
-                            description: |-
-                              Resolve specifies when this reference should be resolved. The default
-                              is 'IfNotPresent', which will attempt to resolve the reference only when
-                              the corresponding field is not present. Use 'Always' to resolve the
-                              reference on every reconcile.
-                            enum:
-                            - Always
-                            - IfNotPresent
-                            type: string
-                        type: object
-                    required:
-                    - name
-                    type: object
-                  metadata:
-                    description: Metadata is the metadata for connection secret.
-                    properties:
-                      annotations:
-                        additionalProperties:
-                          type: string
-                        description: |-
-                          Annotations are the annotations to be added to connection secret.
-                          - For Kubernetes secrets, this will be used as "metadata.annotations".
-                          - It is up to Secret Store implementation for others store types.
-                        type: object
-                      labels:
-                        additionalProperties:
-                          type: string
-                        description: |-
-                          Labels are the labels/tags to be added to connection secret.
-                          - For Kubernetes secrets, this will be used as "metadata.labels".
-                          - It is up to Secret Store implementation for others store types.
-                        type: object
-                      type:
-                        description: |-
-                          Type is the SecretType for the connection secret.
-                          - Only valid for Kubernetes Secret Stores.
-                        type: string
-                    type: object
-                  name:
-                    description: Name is the name of the connection secret.
-                    type: string
-                required:
-                - name
-                type: object
               writeConnectionSecretToRef:
                 description: |-
                   WriteConnectionSecretToReference specifies the namespace and name of a
                   Secret to which any connection details for this managed resource should
                   be written. Connection details frequently include the endpoint, username,
                   and password required to connect to the managed resource.
-                  This field is planned to be replaced in a future release in favor of
-                  PublishConnectionDetailsTo. Currently, both could be set independently
-                  and connection details would be published to both without affecting
-                  each other.
                 properties:
                   name:
                     description: Name of the secret.
@@ -563,11 +782,6 @@ spec:
             required:
             - forProvider
             type: object
-            x-kubernetes-validations:
-            - message: spec.forProvider.resolverId is a required parameter
-              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
-                || ''Update'' in self.managementPolicies) || has(self.forProvider.resolverId)
-                || (has(self.initProvider) && has(self.initProvider.resolverId))'
           status:
             description: ResolverStatus defines the observed state of Resolver.
             properties:
@@ -610,6 +824,14 @@ spec:
                         compartmentId:
                           description: (Updatable) The OCID of the owning compartment.
                           type: string
+                        definedTags:
+                          additionalProperties:
+                            type: string
+                          description: (Updatable) Defined tags for this resource.
+                            Each key is predefined and scoped to a namespace. For
+                            more information, see Resource Tags.
+                          type: object
+                          x-kubernetes-map-type: granular
                         endpointType:
                           description: The type of resolver endpoint. VNIC is currently
                             the only supported type.
@@ -619,6 +841,17 @@ spec:
                             may be sent. For VNIC endpoints, this IP address must
                             be part of the subnet and will be assigned by the system
                             if unspecified when isForwarding is true.
+                          type: string
+                        freeformTags:
+                          additionalProperties:
+                            type: string
+                          description: (Updatable) Free-form tags for this resource.
+                            Each tag is a simple key-value pair with no predefined
+                            name, type, or namespace. For more information, see Resource
+                            Tags.
+                          type: object
+                          x-kubernetes-map-type: granular
+                        id:
                           type: string
                         isForwarding:
                           description: A Boolean flag indicating whether or not the
@@ -638,6 +871,22 @@ spec:
                           description: The name of the resolver endpoint. Must be
                             unique, case-insensitive, within the resolver.
                           type: string
+                        peId:
+                          description: The OCID of the private endpoint resource that
+                            this resolver endpoint corresponds to.
+                          type: string
+                        resolverId:
+                          description: The OCID of the target resolver.
+                          type: string
+                        securityAttributes:
+                          additionalProperties:
+                            type: string
+                          description: 'Security attributes are labels for a resource
+                            that can be referenced in a Zero Trust Packet Routing
+                            (ZPR) policy to control access to ZPR-supported resources.  Example:
+                            {"Oracle-DataSecurity-ZPR": {"MaxEgressCount": {"value":"42","mode":"audit"}}}'
+                          type: object
+                          x-kubernetes-map-type: granular
                         self:
                           description: The canonical absolute URL of the resource.
                           type: string
@@ -658,6 +907,10 @@ spec:
                             in "YYYY-MM-ddThh:mm:ssZ" format with a Z offset, as defined
                             by RFC 3339.
                           type: string
+                        vnicId:
+                          description: The OCID of the VNIC resource that this resolver
+                            endpoint corresponds to.
+                          type: string
                       type: object
                     type: array
                   freeformTags:
@@ -669,7 +922,6 @@ spec:
                     type: object
                     x-kubernetes-map-type: granular
                   id:
-                    description: The OCID of the resolver.
                     type: string
                   isProtected:
                     description: A Boolean flag indicating whether or not parts of
@@ -680,7 +932,8 @@ spec:
                     type: string
                   rules:
                     description: (Updatable) Rules for the resolver. Rules are evaluated
-                      in order.
+                      in order, and only the first matching rule will have its action
+                      applied.
                     items:
                       properties:
                         action:
@@ -690,9 +943,9 @@ spec:
                             rule, all queries are subject to the specified action.
                           type: string
                         clientAddressConditions:
-                          description: (Updatable) A list of CIDR blocks. The query
-                            must come from a client within one of the blocks in order
-                            for the rule action to apply.
+                          description: (Updatable) A list of CIDR blocks. In order
+                            for the rule action to apply, the query must come from
+                            a client within one of the CIDR blocks.
                           items:
                             type: string
                           type: array
@@ -703,9 +956,9 @@ spec:
                             type: string
                           type: array
                         qnameCoverConditions:
-                          description: (Updatable) A list of domain names. The query
-                            must be covered by one of the domains in order for the
-                            rule action to apply.
+                          description: (Updatable) A list of domain names. In order
+                            for the rule action to apply, the query must either match
+                            or be a subdomain of one of the listed domains.
                           items:
                             type: string
                           type: array

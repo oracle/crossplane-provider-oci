@@ -1,0 +1,26 @@
+apiVersion: compute.oci.m.upbound.io/v1alpha1
+kind: ComputeCluster
+metadata:
+  annotations:
+    meta.upbound.io/example-id: compute/v1alpha1/computecluster
+  labels:
+    testing.upbound.io/example-name: test_compute_cluster
+  name: test-compute-cluster
+  namespace: upbound-system
+spec:
+  forProvider:
+    availabilityDomain: ${var.compute_cluster_availability_domain}
+    compartmentIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    definedTags:
+      Operations.CostCenter: "42"
+    displayName: ${var.compute_cluster_display_name}
+    freeformTags:
+      Department: Finance
+    placementConstraintDetails:
+    - hpcIslandId: ${oci_core_hpc_island.test_hpc_island.id}
+      logicalPlacementConstraint: ${var.compute_cluster_placement_constraint_details_logical_placement_constraint}
+      targetMemoryFabricIds: ${var.compute_cluster_placement_constraint_details_target_memory_fabric_ids}
+      targetNetworkBlockIds: ${var.compute_cluster_placement_constraint_details_target_network_block_ids}
+      type: COMPUTE_CLUSTER

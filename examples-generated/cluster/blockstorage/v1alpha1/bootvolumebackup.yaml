@@ -1,0 +1,28 @@
+apiVersion: blockstorage.oci.upbound.io/v1alpha1
+kind: BootVolumeBackup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: blockstorage/v1alpha1/bootvolumebackup
+  labels:
+    testing.upbound.io/example-name: test_boot_volume_backup
+  name: test-boot-volume-backup
+spec:
+  forProvider:
+    bootVolumeIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_boot_volume
+    definedTags:
+      Operations.CostCenter: "42"
+    displayName: ${var.boot_volume_backup_display_name}
+    freeformTags:
+      Department: Finance
+    isIndefiniteRetentionEnabled: ${var.boot_volume_backup_is_indefinite_retention_enabled}
+    isPreventDeletionEnabled: ${var.boot_volume_backup_is_prevent_deletion_enabled}
+    isRetentionLockEnabled: ${var.boot_volume_backup_is_retention_lock_enabled}
+    kmsKeyIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_key
+    retentionPeriod:
+    - retentionTimeAmount: ${var.boot_volume_backup_retention_period_retention_time_amount}
+      retentionTimeUnit: ${var.boot_volume_backup_retention_period_retention_time_unit}
+    type: ${var.boot_volume_backup_type}

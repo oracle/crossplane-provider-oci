@@ -1,0 +1,24 @@
+apiVersion: monitoring.oci.m.upbound.io/v1alpha1
+kind: AlarmSuppression
+metadata:
+  labels:
+    testing.upbound.io/example-name: alarmsuppression_label_1
+  name: alarmsuppression1
+  namespace: ${TARGET_NAMESPACE}
+spec:
+  forProvider:
+    alarmSuppressionTarget:
+      - alarmIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: alarm_label_1
+        targetType: ALARM
+    # Supply current UTC RFC3339 timestamps at execution time.
+    # timeSuppressFrom cannot be older than 5 min from current time.
+    timeSuppressFrom: "${TIME_SUPPRESS_FROM}"
+    timeSuppressUntil: "${TIME_SUPPRESS_UNTIL}"
+    displayName: alarmsuppression1
+    dimensions: {'availabilityDomain': 'phx-ad-1'}
+  # providerConfig defaults to "ClusterProviderConfig"; set providerConfigRef to "ProviderConfig" to use namespaced providerConfig.
+  providerConfigRef:
+    name: default
+    kind: ProviderConfig

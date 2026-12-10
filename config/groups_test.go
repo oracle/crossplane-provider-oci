@@ -17,24 +17,49 @@
 package config
 
 import (
+	"reflect"
 	"testing"
 
-	"github.com/crossplane/upjet/pkg/config"
+	"github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-// TestGroupMapCompleteness verifies that all resources in ExternalNameConfigs
-// have corresponding entries in GroupMap
-func TestGroupMapCompleteness(t *testing.T) {
-	missing := []string{}
-	
-	for resourceName := range ExternalNameConfigs {
-		if _, exists := GroupMap[resourceName]; !exists {
-			missing = append(missing, resourceName)
+func assertValidGroupAndKind(t *testing.T, resourceName, group, kind string) {
+	t.Helper()
+
+	if group == "" {
+		t.Errorf("Resource %s has empty group", resourceName)
+	}
+
+	if kind == "" {
+		t.Errorf("Resource %s has empty kind", resourceName)
+		return
+	}
+
+	for _, char := range group {
+		if char == '_' {
+			t.Errorf("Resource %s has invalid group name %s (contains underscore)", resourceName, group)
 		}
 	}
-	
-	if len(missing) > 0 {
-		t.Errorf("GroupMap is missing entries for %d resources: %v", len(missing), missing)
+
+	if kind[0] < 'A' || kind[0] > 'Z' {
+		t.Errorf("Resource %s has invalid kind name %s (should start with uppercase)", resourceName, kind)
+	}
+}
+
+// TestGroupKindOverridesResolvesExternalNameConfiguredResources verifies that
+// every manually configured resource can still resolve through the actual
+// GroupKindOverrides path, whether it uses GroupMap or ServiceGroupDetector.
+func TestGroupKindOverridesResolvesExternalNameConfiguredResources(t *testing.T) {
+	override := GroupKindOverrides()
+
+	for resourceName := range ExternalNameConfigs {
+		resourceName := resourceName
+		t.Run(resourceName, func(t *testing.T) {
+			resource := &config.Resource{Name: resourceName}
+			override(resource)
+			assertValidGroupAndKind(t, resourceName, resource.ShortGroup, resource.Kind)
+		})
 	}
 }
 
@@ -42,28 +67,98 @@ func TestGroupMapCompleteness(t *testing.T) {
 func TestGroupMapValidity(t *testing.T) {
 	for resourceName, calculator := range GroupMap {
 		group, kind := calculator(resourceName)
-		
-		// Verify group is not empty
-		if group == "" {
-			t.Errorf("Resource %s has empty group", resourceName)
-		}
-		
-		// Verify kind is not empty
-		if kind == "" {
-			t.Errorf("Resource %s has empty kind", resourceName)
-		}
-		
-		// Verify group follows naming convention (lowercase, no underscores)
-		for _, char := range group {
-			if char == '_' {
-				t.Errorf("Resource %s has invalid group name %s (contains underscore)", resourceName, group)
+
+		assertValidGroupAndKind(t, resourceName, group, kind)
+	}
+}
+
+func TestTerraformUpgradeRemediationConfiguration(t *testing.T) {
+	tests := map[string]*config.Provider{
+		"cluster":    GetProvider(),
+		"namespaced": GetProviderNamespaced(),
+	}
+
+	computeOverrides := map[string]string{
+		"PlacementConstraintDetailsInitParameters": "ComputeClusterPlacementConstraintDetailsInitParameters",
+		"PlacementConstraintDetailsObservation":    "ComputeClusterPlacementConstraintDetailsObservation",
+		"PlacementConstraintDetailsParameters":     "ComputeClusterPlacementConstraintDetailsParameters",
+	}
+	mysqlOverrides := map[string]string{
+		"SSLCACertificateInitParameters": "BlueGreenDeploymentSSLCACertificateInitParameters",
+		"SSLCACertificateObservation":    "BlueGreenDeploymentSSLCACertificateObservation",
+		"SSLCACertificateParameters":     "BlueGreenDeploymentSSLCACertificateParameters",
+	}
+	dataSafeEstimateTableSizesOverrides := map[string]string{
+		"TargetCredentialsInitParameters":         "EstimateTableSizesTargetCredentialsInitParameters",
+		"TargetCredentialsObservation":            "EstimateTableSizesTargetCredentialsObservation",
+		"TargetCredentialsParameters":             "EstimateTableSizesTargetCredentialsParameters",
+		"MaskDataTargetCredentialsInitParameters": "TargetCredentialsInitParameters",
+		"MaskDataTargetCredentialsObservation":    "TargetCredentialsObservation",
+		"MaskDataTargetCredentialsParameters":     "TargetCredentialsParameters",
+	}
+	dataSafeRegistrationPolicyOverrides := map[string]string{
+		"ConnectionOptionInitParameters":               "RegistrationPolicyConnectionOptionInitParameters",
+		"ConnectionOptionObservation":                  "RegistrationPolicyConnectionOptionObservation",
+		"ConnectionOptionParameters":                   "RegistrationPolicyConnectionOptionParameters",
+		"TargetDatabaseConnectionOptionInitParameters": "ConnectionOptionInitParameters",
+		"TargetDatabaseConnectionOptionObservation":    "ConnectionOptionObservation",
+		"TargetDatabaseConnectionOptionParameters":     "ConnectionOptionParameters",
+	}
+	dbMulticloudOverrides := map[string]string{
+		"ReplicationMetadataReplicationDetailsInitParameters":                   "OracleDbAwsKeyPoolReplicationMetadataReplicationDetailsInitParameters",
+		"ReplicationMetadataReplicationDetailsObservation":                      "OracleDbAwsKeyPoolReplicationMetadataReplicationDetailsObservation",
+		"ReplicationMetadataReplicationDetailsParameters":                       "OracleDbAwsKeyPoolReplicationMetadataReplicationDetailsParameters",
+		"OracleDbAzureVaultReplicationMetadataReplicationDetailsInitParameters": "ReplicationMetadataReplicationDetailsInitParameters",
+		"OracleDbAzureVaultReplicationMetadataReplicationDetailsObservation":    "ReplicationMetadataReplicationDetailsObservation",
+		"OracleDbAzureVaultReplicationMetadataReplicationDetailsParameters":     "ReplicationMetadataReplicationDetailsParameters",
+	}
+	selfSubscriptionOverrides := map[string]string{
+		"RatesInitParameters":            "DimensionsRatesInitParameters",
+		"RatesObservation":               "DimensionsRatesObservation",
+		"RatesParameters":                "DimensionsRatesParameters",
+		"PricingPlanRatesInitParameters": "RatesInitParameters",
+		"PricingPlanRatesObservation":    "RatesObservation",
+		"PricingPlanRatesParameters":     "RatesParameters",
+	}
+
+	for scope, provider := range tests {
+		t.Run(scope, func(t *testing.T) {
+			if got := provider.Resources["oci_core_compute_cluster"].OverrideFieldNames; !reflect.DeepEqual(got, computeOverrides) {
+				t.Errorf("unexpected Compute Cluster field-name overrides: %#v", got)
 			}
-		}
-		
-		// Verify kind follows naming convention (PascalCase)
-		if len(kind) > 0 && kind[0] < 'A' || kind[0] > 'Z' {
-			t.Errorf("Resource %s has invalid kind name %s (should start with uppercase)", resourceName, kind)
-		}
+			if got := provider.Resources["oci_mysql_blue_green_deployment"].OverrideFieldNames; !reflect.DeepEqual(got, mysqlOverrides) {
+				t.Errorf("unexpected MySQL Blue/Green field-name overrides: %#v", got)
+			}
+			if got := provider.Resources["oci_data_safe_estimate_table_sizes"].OverrideFieldNames; !reflect.DeepEqual(got, dataSafeEstimateTableSizesOverrides) {
+				t.Errorf("unexpected Data Safe Estimate Table Sizes field-name overrides: %#v", got)
+			}
+			if got := provider.Resources["oci_data_safe_registration_policy"].OverrideFieldNames; !reflect.DeepEqual(got, dataSafeRegistrationPolicyOverrides) {
+				t.Errorf("unexpected Data Safe Registration Policy field-name overrides: %#v", got)
+			}
+			if got := provider.Resources["oci_dbmulticloud_oracle_db_aws_key_pool"].OverrideFieldNames; !reflect.DeepEqual(got, dbMulticloudOverrides) {
+				t.Errorf("unexpected DB Multicloud Oracle DB AWS Key Pool field-name overrides: %#v", got)
+			}
+			if got := provider.Resources["oci_self_subscription"].OverrideFieldNames; !reflect.DeepEqual(got, selfSubscriptionOverrides) {
+				t.Errorf("unexpected Self Subscription field-name overrides: %#v", got)
+			}
+
+			secretReference, ok := provider.Resources["oci_bds_bds_instance"].References["secret_id"]
+			if !ok || secretReference.TerraformName != "oci_vault_secret" {
+				t.Errorf("unexpected BDS secret_id reference: %#v", secretReference)
+			}
+
+			if !provider.Resources["oci_ai_data_platform_ai_data_platform"].TerraformResource.Schema["vector_db_admin_cred"].Sensitive {
+				t.Error("AI Data Platform vector_db_admin_cred is not sensitive")
+			}
+
+			authDetails, ok := provider.Resources["oci_golden_gate_connection"].TerraformResource.Schema["auth_details"].Elem.(*schema.Resource)
+			if !ok {
+				t.Fatal("GoldenGate auth_details does not contain a nested resource schema")
+			}
+			if !authDetails.Schema["api_key"].Sensitive {
+				t.Error("GoldenGate auth_details.api_key is not sensitive")
+			}
+		})
 	}
 }
 
@@ -123,6 +218,7 @@ func TestServiceGroupings(t *testing.T) {
 		},
 		"networkconnectivity": {
 			"oci_core_drg",
+			"oci_core_default_drg_route_table",
 			"oci_core_drg_attachment",
 			"oci_core_drg_attachment_management",
 			"oci_core_drg_attachments_list",
@@ -138,7 +234,7 @@ func TestServiceGroupings(t *testing.T) {
 			"oci_core_ipsec_connection_tunnel_management",
 		},
 	}
-	
+
 	for expectedGroup, resources := range expectedGroups {
 		for _, resourceName := range resources {
 			if calculator, exists := GroupMap[resourceName]; exists {
@@ -159,53 +255,93 @@ func TestGroupKindOverrides(t *testing.T) {
 	testResource := &config.Resource{
 		Name: "oci_core_instance",
 	}
-	
+
 	// Apply the GroupKindOverrides function
 	override := GroupKindOverrides()
 	override(testResource)
-	
+
 	// Verify the override was applied
 	if testResource.ShortGroup != "compute" {
 		t.Errorf("Expected ShortGroup to be 'compute', got '%s'", testResource.ShortGroup)
 	}
-	
+
 	if testResource.Kind != "Instance" {
 		t.Errorf("Expected Kind to be 'Instance', got '%s'", testResource.Kind)
 	}
 }
 
-// TestAllResourcesHaveGroupMapping verifies each resource from ExternalNameConfigs
-// has a valid group mapping and no resources are missed
-func TestAllResourcesHaveGroupMapping(t *testing.T) {
-	totalResourcesInExternalName := len(ExternalNameConfigs)
-	totalResourcesInGroupMap := len(GroupMap)
-	
-	if totalResourcesInExternalName != totalResourcesInGroupMap {
-		t.Errorf("Mismatch in resource count. ExternalNameConfigs has %d resources, GroupMap has %d resources", 
-			totalResourcesInExternalName, totalResourcesInGroupMap)
+// TestGroupKindOverridesTruncatesLongAutoDetectedKinds verifies that the
+// auto-detected path keeps generated kinds within the Kubernetes name budget.
+func TestGroupKindOverridesTruncatesLongAutoDetectedKinds(t *testing.T) {
+	testCases := []struct {
+		resourceName string
+		wantGroup    string
+		wantKind     string
+	}{
+		{
+			resourceName: "oci_database_management_autonomous_database_autonomous_database_dbm_features_management",
+			wantGroup:    "database",
+			wantKind:     "ManagementAutonomousDatabaseDbmFeaturesManagement",
+		},
+		{
+			resourceName: "oci_database_management_externalcontainerdatabase_external_container_dbm_features_management",
+			wantGroup:    "database",
+			wantKind:     "ManagementExternalcontainerdatabaseDbmFeaturesManagement",
+		},
+		{
+			resourceName: "oci_database_management_external_my_sql_database_external_mysql_databases_management",
+			wantGroup:    "database",
+			wantKind:     "ManagementExternalMySqlDatabaseExternalMysqlDatabases",
+		},
+		{
+			resourceName: "oci_database_management_externalnoncontainerdatabase_external_non_container_dbm_features_management",
+			wantGroup:    "database",
+			wantKind:     "ManagementExternalnoncontainerdatabaseDbmFeaturesManagement",
+		},
+		{
+			resourceName: "oci_database_management_externalpluggabledatabase_external_pluggable_dbm_features_management",
+			wantGroup:    "database",
+			wantKind:     "ManagementExternalpluggabledatabaseDbmFeaturesManagement",
+		},
+		{
+			resourceName: "oci_database_management_pluggabledatabase_pluggable_database_dbm_features_management",
+			wantGroup:    "database",
+			wantKind:     "ManagementPluggabledatabaseDbmFeaturesManagement",
+		},
 	}
-	
-	// Verify every resource in ExternalNameConfigs is in GroupMap
-	for resourceName := range ExternalNameConfigs {
-		if _, exists := GroupMap[resourceName]; !exists {
-			t.Errorf("Resource %s exists in ExternalNameConfigs but not in GroupMap", resourceName)
-		}
-	}
-	
-	// Verify every resource in GroupMap exists in ExternalNameConfigs
-	for resourceName := range GroupMap {
-		if _, exists := ExternalNameConfigs[resourceName]; !exists {
-			t.Errorf("Resource %s exists in GroupMap but not in ExternalNameConfigs", resourceName)
-		}
+
+	override := GroupKindOverrides()
+	for _, tc := range testCases {
+		tc := tc
+		t.Run(tc.resourceName, func(t *testing.T) {
+			resource := &config.Resource{Name: tc.resourceName}
+			override(resource)
+
+			if resource.ShortGroup != tc.wantGroup {
+				t.Fatalf("GroupKindOverrides(%q) group = %q, want %q", tc.resourceName, resource.ShortGroup, tc.wantGroup)
+			}
+
+			if resource.Kind != tc.wantKind {
+				t.Fatalf("GroupKindOverrides(%q) kind = %q, want %q", tc.resourceName, resource.Kind, tc.wantKind)
+			}
+
+			if len(resource.Kind) > maxGeneratedKindNameLength {
+				t.Fatalf("GroupKindOverrides(%q) kind length = %d, want <= %d", tc.resourceName, len(resource.Kind), maxGeneratedKindNameLength)
+			}
+
+			if len(resource.Kind+"List") > maxKubernetesNameLength {
+				t.Fatalf("GroupKindOverrides(%q) list kind length = %d, want <= %d", tc.resourceName, len(resource.Kind+"List"), maxKubernetesNameLength)
+			}
+		})
 	}
 }
 
 // TestSpecificServiceMappings tests specific service mappings to ensure correctness
 func TestSpecificServiceMappings(t *testing.T) {
 	testCases := []struct {
-		resourceName    string
-		expectedGroup   string
-		expectedKind    string
+		resourceName  string
+		expectedGroup string
+		expectedKind  string
 	}{
 		{"oci_core_instance", "compute", "Instance"},
 		{"oci_core_vcn", "networking", "Vcn"},
@@ -218,8 +354,10 @@ func TestSpecificServiceMappings(t *testing.T) {
 		{"oci_dns_zone", "dns", "Zone"},
 		{"oci_load_balancer_load_balancer", "loadbalancer", "LoadBalancer"},
 		{"oci_network_load_balancer_network_load_balancer", "networkloadbalancer", "NetworkLoadBalancer"},
+		{"oci_oci_product_catalog_internal_admin_product", "ociproductcatalog", "InternalAdminProduct"},
+		{"oci_oci_product_catalog_internal_product", "ociproductcatalog", "InternalProduct"},
 	}
-	
+
 	for _, tc := range testCases {
 		if calculator, exists := GroupMap[tc.resourceName]; exists {
 			group, kind := calculator(tc.resourceName)

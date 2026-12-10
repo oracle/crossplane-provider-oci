@@ -1,0 +1,30 @@
+apiVersion: networking.oci.m.upbound.io/v1alpha1
+kind: Ipv6
+metadata:
+  annotations:
+    meta.upbound.io/example-id: networking/v1alpha1/ipv6
+  labels:
+    testing.upbound.io/example-name: test_ipv6
+  name: test-ipv6
+  namespace: upbound-system
+spec:
+  forProvider:
+    cidrPrefixLength: ${var.ipv6_cidr_prefix_length}
+    definedTags:
+      Operations.CostCenter: "42"
+    displayName: ${var.ipv6_display_name}
+    freeformTags:
+      Department: Finance
+    hostname: ${var.ipv6_hostname}
+    ipAddress: ${var.ipv6_ip_address}
+    ipv6subnetCidr: ${var.ipv6_ipv6subnet_cidr}
+    lifetime: ${var.ipv6_lifetime}
+    routeTableIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_route_table
+    subnetIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_subnet
+    vnicIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_vnic_attachment

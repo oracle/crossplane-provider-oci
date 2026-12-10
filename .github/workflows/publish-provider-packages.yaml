@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       subpackages:
-        description: 'Subpackages to be built individually (e.g. config containerengine)'
-        default: 'config,objectstorage,identity,networkloadbalancer,loadbalancer,containerengine,networking,certificatesmanagement,kms'
+        description: 'Subpackages to be built individually (e.g. config,containerengine or "all" for all services)'
+        default: 'all'
         required: true
 
       version:
@@ -15,19 +15,33 @@ on:
       platform:
         type: choice
         description: "Platform string to use while building and publishing the packages (e.g. linux_amd64 linux_arm64)"
-        default: 'linux_amd64'
-        options: 
+        default: linux_amd64 linux_arm64
+        options:
+        - linux_amd64 linux_arm64
         - linux_amd64
         - linux_arm64
         required: true
       go-version:
         description: 'Go version to use if building needs to be done'
-        default: '1.24'
+        default: '1.26.10'
         required: false
       size:
         description: "Number of smaller provider packages to build and push with each build job"
-        default: '30'
+        default: '10'
         required: true
+      concurrency:
+        description: "Number of provider packages to process concurrently within each build job"
+        default: '2'
+        required: true
+      cleanup-disk:
+        type: boolean
+        description: "Whether to clean runner disk space before publishing"
+        default: true
+        required: false
+
+permissions:
+  contents: read
+
 env:
   # Common versions
   DOCKER_BUILDX_VERSION: 'v0.20.1'
@@ -35,24 +49,208 @@ env:
 
   # Registry/Org names
   CROSSPLANE_REGORG: 'ghcr.io/${{ github.repository_owner }}' # xpkg.crossplane.io/crossplane-contrib
+  NOFORK_GOCACHE_PATH: .cache/nofork-go-build
 jobs:
   index:
     runs-on: ubuntu-latest
     outputs:
       indices: ${{ steps.calc.outputs.indices }}
+      subpackages: ${{ steps.calc.outputs.subpackages }}
+      has_services: ${{ steps.calc.outputs.has_services }}
     steps:
-      - id: calc
+      - name: Validate workflow inputs
+        env:
+          INPUT_SUBPACKAGES: ${{ inputs.subpackages }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PLATFORM: ${{ inputs.platform }}
+          INPUT_SIZE: ${{ inputs.size }}
+          INPUT_CONCURRENCY: ${{ inputs.concurrency }}
         run: |
-          python3 -c "import math; print(f'indices={list(range(0, math.ceil(len(\"${{ inputs.subpackages }}\".split(',')) / int(\"${{ inputs.size }}\"))))}')" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
 
-  publish-artifacts:
-    strategy:
-      matrix:
-        index: ${{ fromJSON(needs.index.outputs.indices) }}
+          if [[ ! "$INPUT_SUBPACKAGES" =~ ^(all|[a-z0-9]+([,-][a-z0-9]+)*)$ ]]; then
+            echo "Invalid subpackages input: $INPUT_SUBPACKAGES" >&2
+            exit 1
+          fi
 
+          if [[ -n "$INPUT_VERSION" && ! "$INPUT_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid version input: $INPUT_VERSION" >&2
+            exit 1
+          fi
+
+          if [[ ! "$INPUT_SIZE" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Invalid size input: $INPUT_SIZE" >&2
+            exit 1
+          fi
+
+          if [[ ! "$INPUT_CONCURRENCY" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Invalid concurrency input: $INPUT_CONCURRENCY" >&2
+            exit 1
+          fi
+
+          case "$INPUT_PLATFORM" in
+            "linux_amd64 linux_arm64"|"linux_amd64"|"linux_arm64")
+              ;;
+            *)
+              echo "Invalid platform input: $INPUT_PLATFORM" >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Checkout
+        uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608 # v4
+
+      - id: calc
+        env:
+          INPUT_SUBPACKAGES: ${{ inputs.subpackages }}
+          INPUT_SIZE: ${{ inputs.size }}
+        run: |
+          set -euo pipefail
+
+          if [ "$INPUT_SUBPACKAGES" = "all" ]; then
+            SERVICES_LIST=$(find examples-generated/cluster -mindepth 1 -maxdepth 1 -type d -exec basename {} \; 2>/dev/null | LC_ALL=C sort | paste -sd, -)
+            export SERVICES_LIST
+            SUBPACKAGES=$(python3 - <<'PY'
+          import math
+          import os
+
+          services = [pkg for pkg in os.environ["SERVICES_LIST"].split(",") if pkg]
+          size = int(os.environ["INPUT_SIZE"])
+          batch_count = math.ceil(len(services) / size)
+          batches = [[] for _ in range(batch_count)]
+          capacities = [size] * batch_count
+          if batches:
+              capacities[-1] = len(services) - size * (batch_count - 1)
+
+          batch_index = 0
+          for service in services:
+              while len(batches[batch_index]) >= capacities[batch_index]:
+                  batch_index = (batch_index + 1) % batch_count
+              batches[batch_index].append(service)
+              batch_index = (batch_index + 1) % batch_count
+
+          print(",".join(pkg for batch in batches for pkg in batch))
+          PY
+          )
+          else
+            SUBPACKAGES=$(python3 - <<'PY'
+          import os
+
+          subpackages = [
+              pkg
+              for pkg in os.environ["INPUT_SUBPACKAGES"].split(",")
+              if pkg and pkg != "config"
+          ]
+          print(",".join(subpackages))
+          PY
+          )
+          fi
+          export SUBPACKAGES
+          INDICES=$(python3 - <<'PY'
+          import math
+          import os
+
+          subpackages = [pkg for pkg in os.environ["SUBPACKAGES"].split(",") if pkg]
+          size = int(os.environ["INPUT_SIZE"])
+          print(list(range(0, math.ceil(len(subpackages) / size))))
+          PY
+          )
+          echo "indices=$INDICES" >> "$GITHUB_OUTPUT"
+          echo "subpackages=$SUBPACKAGES" >> "$GITHUB_OUTPUT"
+          if [ -n "$SUBPACKAGES" ]; then
+            echo "has_services=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_services=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  warm-nofork-cache:
+    if: ${{ needs.index.outputs.has_services == 'true' }}
     needs: index
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
+      - name: Cleanup Disk
+        if: ${{ inputs.cleanup-disk }}
+        run: |
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache
+          docker image prune --all --force
+          df -h
+
+      - name: Checkout
+        uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608 # v4
+        with:
+          submodules: true
+
+      - name: Setup Go
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: ${{ inputs.go-version }}
+          cache: true
+          cache-dependency-path: go.sum
+
+      - name: Restore Complete No-Fork Go Build Cache
+        id: nofork-service-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ env.NOFORK_GOCACHE_PATH }}
+          key: nofork-service-go-build-${{ runner.os }}-go-${{ inputs.go-version }}-${{ hashFiles('go.mod', 'go.sum', 'Makefile', 'config/terraform_provider.go', 'internal/clients/oci_provider.go') }}-${{ github.sha }}
+          restore-keys: |
+            nofork-service-go-build-${{ runner.os }}-go-${{ inputs.go-version }}-${{ hashFiles('go.mod', 'go.sum', 'Makefile', 'config/terraform_provider.go', 'internal/clients/oci_provider.go') }}-
+            nofork-service-go-build-${{ runner.os }}-go-${{ inputs.go-version }}-
+
+      - name: Vendor Dependencies
+        if: ${{ steps.nofork-service-cache.outputs.cache-hit != 'true' }}
+        run: make vendor vendor.check
+
+      - name: Warm Complete No-Fork Go Build Cache
+        if: ${{ steps.nofork-service-cache.outputs.cache-hit != 'true' }}
+        env:
+          INPUT_PLATFORM: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+
+          started=$(date +%s)
+          gomodcache=$(go env GOMODCACHE)
+          echo "Runner CPUs: $(nproc)"
+          df -h
+          make \
+            NOFORK_GOMODCACHE="$gomodcache" \
+            NOFORK_WARM_PLATFORMS="$INPUT_PLATFORM" \
+            warm-nofork-cache
+          du -sh "${{ env.NOFORK_GOCACHE_PATH }}"
+          df -h
+          echo "No-fork cache warming completed in $(( $(date +%s) - started ))s"
+
+      - name: Save Complete No-Fork Go Build Cache
+        if: ${{ steps.nofork-service-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ env.NOFORK_GOCACHE_PATH }}
+          key: ${{ steps.nofork-service-cache.outputs.cache-primary-key }}
+
+  publish-family:
+    needs: index
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Cleanup Disk
+        if: ${{ inputs.cleanup-disk }}
+        run: |
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache
+          docker image prune --all --force
+          df -h
+
       - name: Setup QEMU
         uses: docker/setup-qemu-action@2b82ce82d56a2a04d2637cd93a637ae1b359c0a7 # v2
         with:
@@ -65,7 +263,7 @@ jobs:
           install: true
 
       - name: Login to GHCR using PAT
-        uses: docker/login-action@v3.3.0
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
@@ -80,49 +278,224 @@ jobs:
         run: git fetch --prune --unshallow
 
       - name: Setup Go
-        uses: actions/setup-go@6edd4406fa81c3da01a34fa6f6343087c207a568 # v3
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version: ${{ inputs.go-version }}
+          cache: true
+          cache-dependency-path: go.sum
 
-      - name: Find the Go Build Cache
-        id: go_cache
+      - name: Restore Complete No-Fork Go Build Cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ env.NOFORK_GOCACHE_PATH }}
+          key: nofork-service-go-build-${{ runner.os }}-go-${{ inputs.go-version }}-${{ hashFiles('go.mod', 'go.sum', 'Makefile', 'config/terraform_provider.go', 'internal/clients/oci_provider.go') }}-${{ github.sha }}
+          restore-keys: |
+            nofork-service-go-build-${{ runner.os }}-go-${{ inputs.go-version }}-${{ hashFiles('go.mod', 'go.sum', 'Makefile', 'config/terraform_provider.go', 'internal/clients/oci_provider.go') }}-
+            nofork-service-go-build-${{ runner.os }}-go-${{ inputs.go-version }}-
+
+      - name: Vendor Dependencies
+        run: make vendor vendor.check
+
+      - name: Determine Version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          echo "cache=$(make go.cachedir)" >> $GITHUB_OUTPUT && \
-          echo "mod_cache=$(make go.mod.cachedir)" >> $GITHUB_OUTPUT
+          set -euo pipefail
 
-      - name: Cache the Go Build Cache
-        uses: actions/cache@d4323d4df104b026a6aa633fdb11d772146be0bf # v4
-        with:
-          path: ${{ steps.go_cache.outputs.cache }}
-          key: ${{ runner.os }}-build-publish-artifacts-${{ hashFiles('**/go.sum') }}
-          restore-keys: ${{ runner.os }}-build-publish-artifacts-
+          if [ -n "$INPUT_VERSION" ]; then
+            version="$INPUT_VERSION"
+          else
+            version=$(make -s build.vars | sed -n 's/^VERSION=//p')
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Go Dependencies
-        uses: actions/cache@d4323d4df104b026a6aa633fdb11d772146be0bf # v4
+      - name: Install goimports
+        run: go install golang.org/x/tools/cmd/goimports@v0.48.0
+
+      - name: Check Generated Diff
+        run: make check-diff
+
+      - name: Publish Family Provider
+        env:
+          INPUT_VERSION: ${{ steps.version.outputs.version }}
+          INPUT_PLATFORM: ${{ inputs.platform }}
+          INPUT_CONCURRENCY: ${{ inputs.concurrency }}
+          REGISTRY_ORG: ${{ env.CROSSPLANE_REGORG }}
+          GOTMPDIR: ${{ runner.temp }}/go-build
+          # We're using docker buildx, which doesn't actually load the images it
+          # builds by default. Specifying --load does so.
+          BUILD_ARGS: "--load"
+        run: |
+          set -euo pipefail
+
+          started=$(date +%s)
+          batch_platforms=$(tr ' ' ',' <<<"$INPUT_PLATFORM")
+          gomodcache=$(go env GOMODCACHE)
+          rm -rf "$GOTMPDIR" /tmp/go-build*
+          mkdir -p "$GOTMPDIR"
+          go clean -cache -testcache || true
+          docker buildx prune -af || true
+          docker image prune -af || true
+          echo "Runner CPUs: $(nproc)"
+          df -h
+          make \
+            CONCURRENCY="$INPUT_CONCURRENCY" \
+            NOFORK_GOMODCACHE="$gomodcache" \
+            SUBPACKAGES_FOR_BATCH="config" \
+            XPKG_REG_ORGS="$REGISTRY_ORG" \
+            VERSION="$INPUT_VERSION" \
+            BATCH_PLATFORMS="$batch_platforms" \
+            publish-subpackages
+          df -h
+          echo "Family publish completed in $(( $(date +%s) - started ))s"
+
+  publish-services:
+    if: ${{ needs.index.outputs.has_services == 'true' }}
+    strategy:
+      matrix:
+        index: ${{ fromJSON(needs.index.outputs.indices) }}
+
+    needs:
+      - index
+      - publish-family
+      - warm-nofork-cache
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Cleanup Disk
+        if: ${{ inputs.cleanup-disk }}
+        run: |
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache
+          docker image prune --all --force
+          df -h
+
+      - name: Setup QEMU
+        uses: docker/setup-qemu-action@2b82ce82d56a2a04d2637cd93a637ae1b359c0a7 # v2
         with:
-          path: ${{ steps.go_cache.outputs.mod_cache }}
-          key: ${{ runner.os }}-pkg-${{ hashFiles('**/go.sum') }}
-          restore-keys: ${{ runner.os }}-pkg-
+          platforms: all
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@885d1462b80bc1c1c7f0b00334ad271f09369c55 # v2
+        with:
+          version: ${{ env.DOCKER_BUILDX_VERSION }}
+          install: true
+
+      - name: Login to GHCR using PAT
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout
+        uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608 # v4
+        with:
+          submodules: true
+
+      - name: Fetch History
+        run: git fetch --prune --unshallow
+
+      - name: Setup Go
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: ${{ inputs.go-version }}
+          cache: true
+          cache-dependency-path: go.sum
+
+      - name: Restore Complete No-Fork Go Build Cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ env.NOFORK_GOCACHE_PATH }}
+          key: nofork-service-go-build-${{ runner.os }}-go-${{ inputs.go-version }}-${{ hashFiles('go.mod', 'go.sum', 'Makefile', 'config/terraform_provider.go', 'internal/clients/oci_provider.go') }}-${{ github.sha }}
+          restore-keys: |
+            nofork-service-go-build-${{ runner.os }}-go-${{ inputs.go-version }}-${{ hashFiles('go.mod', 'go.sum', 'Makefile', 'config/terraform_provider.go', 'internal/clients/oci_provider.go') }}-
+            nofork-service-go-build-${{ runner.os }}-go-${{ inputs.go-version }}-
 
       - name: Vendor Dependencies
         run: make vendor vendor.check
 
       - name: Calculate packages to build & push
         id: packages
-        run: |
-          echo target=$(python3 -c "print(' '.join(\"${{ inputs.subpackages }}\".split(',')[int(\"${{ matrix.index }}\") * int(\"${{ inputs.size }}\"): (int(\"${{ matrix.index }}\")+1) * int(\"${{ inputs.size }}\")]))") >> "$GITHUB_OUTPUT"
-
-      - name: Build Artifacts
-        id: build_artifacts
-        run: |
-          go install golang.org/x/tools/cmd/goimports@latest
-          make generate
-          make SUBPACKAGES="${{ inputs.subpackages }}" PLATFORMS=${{ inputs.platform }} build
         env:
+          ALL_PACKAGES: ${{ needs.index.outputs.subpackages }}
+          MATRIX_INDEX: ${{ matrix.index }}
+          INPUT_SIZE: ${{ inputs.size }}
+        run: |
+          set -euo pipefail
+
+          PACKAGES_BATCH=$(python3 - <<'PY'
+          import os
+
+          all_packages = [pkg for pkg in os.environ["ALL_PACKAGES"].split(",") if pkg]
+          size = int(os.environ["INPUT_SIZE"])
+          start_idx = int(os.environ["MATRIX_INDEX"]) * size
+          batch = all_packages[start_idx:start_idx + size]
+          if "config" in batch:
+              raise SystemExit("service batch must not include config")
+          print(",".join(batch))
+          PY
+          )
+          echo "packages_batch=$PACKAGES_BATCH" >> "$GITHUB_OUTPUT"
+
+      - name: Pull Family Provider
+        id: family
+        env:
+          INPUT_PLATFORM: ${{ inputs.platform }}
+          REGISTRY_ORG: ${{ env.CROSSPLANE_REGORG }}
+          VERSION: ${{ needs.publish-family.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          family_base_image="$REGISTRY_ORG/provider-family-oci:$VERSION"
+          family_manifest=$(docker buildx imagetools inspect "$family_base_image")
+          printf '%s\n' "$family_manifest"
+          for platform in $INPUT_PLATFORM; do
+            os="${platform%%_*}"
+            arch="${platform##*_}"
+            family_arch_image="$family_base_image-$arch"
+            docker pull --platform "$os/$arch" "$family_base_image"
+            docker tag "$family_base_image" "$family_arch_image"
+            docker image inspect "$family_arch_image"
+          done
+          echo "family_base_image=$family_base_image" >> "$GITHUB_OUTPUT"
+
+      - name: Publish Service Artifacts
+        env:
+          PACKAGES_BATCH: ${{ steps.packages.outputs.packages_batch }}
+          INPUT_VERSION: ${{ needs.publish-family.outputs.version }}
+          INPUT_PLATFORM: ${{ inputs.platform }}
+          INPUT_CONCURRENCY: ${{ inputs.concurrency }}
+          REGISTRY_ORG: ${{ env.CROSSPLANE_REGORG }}
+          FAMILY_BASE_IMAGE: ${{ steps.family.outputs.family_base_image }}
+          GOTMPDIR: ${{ runner.temp }}/go-build
           # We're using docker buildx, which doesn't actually load the images it
           # builds by default. Specifying --load does so.
           BUILD_ARGS: "--load"
-
-      - name: Publish Artifacts
         run: |
-          make SUBPACKAGES_FOR_BATCH="${{ inputs.subpackages }}" XPKG_REG_ORGS="${{ env.CROSSPLANE_REGORG }}" VERSION=${{ inputs.version }} BATCH_PLATFORMS=${{ inputs.platform }} publish-subpackages
+          set -euo pipefail
+
+          started=$(date +%s)
+          batch_platforms=$(tr ' ' ',' <<<"$INPUT_PLATFORM")
+          gomodcache=$(go env GOMODCACHE)
+          rm -rf "$GOTMPDIR" /tmp/go-build*
+          mkdir -p "$GOTMPDIR"
+          go clean -cache -testcache || true
+          echo "Runner CPUs: $(nproc)"
+          df -h
+          make \
+            CONCURRENCY="$INPUT_CONCURRENCY" \
+            NOFORK_GOMODCACHE="$gomodcache" \
+            SUBPACKAGES_FOR_BATCH="$PACKAGES_BATCH" \
+            FAMILY_BASE_IMAGE="$FAMILY_BASE_IMAGE" \
+            XPKG_REG_ORGS="$REGISTRY_ORG" \
+            VERSION="$INPUT_VERSION" \
+            BATCH_PLATFORMS="$batch_platforms" \
+            publish-service-subpackages
+          df -h
+          echo "Service publish completed in $(( $(date +%s) - started ))s"

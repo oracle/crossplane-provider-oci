@@ -8,57 +8,66 @@ import (
 	"path/filepath"
 	"time"
 
-	"gopkg.in/alecthomas/kingpin.v2"
+	"github.com/alecthomas/kingpin/v2"
 	"k8s.io/client-go/tools/leaderelection/resourcelock"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/cache"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
+	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 
-	xpcontroller "github.com/crossplane/crossplane-runtime/pkg/controller"
-	"github.com/crossplane/crossplane-runtime/pkg/logging"
-	"github.com/crossplane/crossplane-runtime/pkg/ratelimiter"
-	tjcontroller "github.com/crossplane/upjet/pkg/controller"
-	"github.com/crossplane/upjet/pkg/terraform"
+	xpcontroller "github.com/crossplane/crossplane-runtime/v2/pkg/controller"
+	"github.com/crossplane/crossplane-runtime/v2/pkg/feature"
+	"github.com/crossplane/crossplane-runtime/v2/pkg/logging"
+	"github.com/crossplane/crossplane-runtime/v2/pkg/ratelimiter"
+	tjcontroller "github.com/crossplane/upjet/v2/pkg/controller"
 
-	"github.com/oracle/provider-oci/apis"
-	"github.com/oracle/provider-oci/config"
-	resolverapis "github.com/oracle/provider-oci/internal/apis"
-	"github.com/oracle/provider-oci/internal/clients"
-	"github.com/oracle/provider-oci/internal/controller"
+	clusterv1beta1 "github.com/oracle/provider-oci/apis/cluster/v1beta1"
+	namespacedv1beta1 "github.com/oracle/provider-oci/apis/namespaced/v1beta1"
+	clusterproviderconfig "github.com/oracle/provider-oci/internal/controller/cluster/providerconfig"
+	namespacedproviderconfig "github.com/oracle/provider-oci/internal/controller/namespaced/providerconfig"
+	"github.com/oracle/provider-oci/internal/features"
 )
 
 func main() {
 	var (
-		app              = kingpin.New(filepath.Base(os.Args[0]), "OCI support for Crossplane - config Service.").DefaultEnvars()
-		debug            = app.Flag("debug", "Run with debug logging.").Short('d').Bool()
-		syncPeriod       = app.Flag("sync", "Controller manager sync period such as 300ms, 1.5h, or 2h45m").Short('s').Default("1h").Duration()
-		leaderElection   = app.Flag("leader-election", "Use leader election for the controller manager.").Short('l').Default("false").OverrideDefaultFromEnvar("LEADER_ELECTION").Bool()
-		terraformVersion = app.Flag("terraform-version", "Terraform version.").Required().Envar("TERRAFORM_VERSION").String()
-		providerSource   = app.Flag("terraform-provider-source", "Terraform provider source.").Required().Envar("TERRAFORM_PROVIDER_SOURCE").String()
-		providerVersion  = app.Flag("terraform-provider-version", "Terraform provider version.").Required().Envar("TERRAFORM_PROVIDER_VERSION").String()
-		maxReconcileRate = app.Flag("max-reconcile-rate", "The global maximum rate per second at which resources may checked for drift from the desired state.").Default("10").Int()
+		app                      = kingpin.New(filepath.Base(os.Args[0]), "OCI ProviderConfig support for Crossplane.").DefaultEnvars()
+		debug                    = app.Flag("debug", "Run with debug logging.").Short('d').Bool()
+		syncPeriod               = app.Flag("sync", "Controller manager sync period such as 300ms, 1.5h, or 2h45m").Short('s').Default("1h").Duration()
+		metricsBindAddress       = app.Flag("metrics-bind-address", "Address the controller manager metrics endpoint binds to. Use 0 to disable metrics.").Default(":8080").Envar("METRICS_BIND_ADDRESS").String()
+		leaderElection           = app.Flag("leader-election", "Run with leader election.").Short('l').Default("false").Envar("LEADER_ELECTION").Bool()
+		maxReconcileRate         = app.Flag("max-reconcile-rate", "The global maximum reconciliation rate per second.").Default("10").Int()
+		enableManagementPolicies = app.Flag("enable-management-policies", "Enable support for ManagementPolicies.").Default("true").Envar("ENABLE_MANAGEMENT_POLICIES").Bool()
 	)
+
+	// Retain managed-provider flags as accepted no-ops so an existing common
+	// DeploymentRuntimeConfig remains compatible with the lightweight family.
+	app.Flag("poll", "Unused by the ProviderConfig-only family runtime.").Default("10m").Duration()
+	app.Flag("metrics-state-poll", "Unused by the ProviderConfig-only family runtime.").Default("30s").Envar("METRICS_STATE_POLL").Duration()
+	app.Flag("provider-meta-cache-size", "Unused by the ProviderConfig-only family runtime.").Default("32").Envar("PROVIDER_META_CACHE_SIZE").Int()
+	app.Flag("provider-version", "Unused by the ProviderConfig-only family runtime.").Default("provider-oci").Envar("PROVIDER_VERSION").String()
+	app.Flag("changelogs-socket-path", "Unused by the ProviderConfig-only family runtime.").Default("/var/run/changelogs/changelogs.sock").Envar("CHANGELOGS_SOCKET_PATH").String()
+	app.Flag("enable-changelogs", "Unused by the ProviderConfig-only family runtime.").Default("false").Envar("ENABLE_CHANGE_LOGS").Bool()
+	app.Flag("terraform-version", "Deprecated no-op. Terraform CLI is not used by the no-fork runtime.").Hidden().String()
+	app.Flag("terraform-provider-source", "Deprecated no-op. Terraform CLI is not used by the no-fork runtime.").Hidden().String()
+	app.Flag("terraform-provider-version", "Deprecated no-op. Terraform CLI is not used by the no-fork runtime.").Hidden().String()
 
 	kingpin.MustParse(app.Parse(os.Args[1:]))
 
 	debugValue := *debug
 	zl := zap.New(zap.UseDevMode(debugValue))
-	log := logging.NewLogrLogger(zl.WithName("provider-oci-config"))
+	log := logging.NewLogrLogger(zl.WithName("provider-family-oci"))
 	if debugValue {
-		// The controller-runtime runs with a no-op logger by default. It is
-		// *very* verbose even at info level, so we only provide it a real
-		// logger when we're running in debug mode.
 		ctrl.SetLogger(zl)
 	} else {
-		// explicitly provide a no-op logger by default, otherwise controller-runtime gives a warning
 		ctrl.SetLogger(zap.New(zap.WriteTo(io.Discard)))
 	}
-
-	log.Debug("Starting", "sync-period", syncPeriod.String())
 
 	cfg, err := ctrl.GetConfig()
 	kingpin.FatalIfError(err, "Cannot get API server rest config")
 
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
+		Cache:                      cache.Options{SyncPeriod: syncPeriod},
+		Metrics:                    metricsserver.Options{BindAddress: *metricsBindAddress},
 		LeaderElection:             *leaderElection,
 		LeaderElectionID:           "crossplane-leader-election-provider-oci-config",
 		LeaderElectionResourceLock: resourcelock.LeasesResourceLock,
@@ -66,22 +75,20 @@ func main() {
 		RenewDeadline:              func() *time.Duration { d := 50 * time.Second; return &d }(),
 	})
 	kingpin.FatalIfError(err, "Cannot create controller manager")
-	kingpin.FatalIfError(apis.AddToScheme(mgr.GetScheme()), "Cannot add Oci APIs to scheme")
-	kingpin.FatalIfError(resolverapis.BuildScheme(apis.AddToSchemes), "Cannot register the OCI APIs with the API resolver's runtime scheme")
-	o := tjcontroller.Options{
-		Options: xpcontroller.Options{
-			Logger:                  log,
-			GlobalRateLimiter:       ratelimiter.NewGlobal(*maxReconcileRate),
-			PollInterval:            1 * time.Minute,
-			MaxConcurrentReconciles: 1,
-		},
-		Provider: config.GetProvider(),
-		// use the following WorkspaceStoreOption to enable the shared gRPC mode
-		// terraform.WithProviderRunner(terraform.NewSharedProvider(log, os.Getenv("TERRAFORM_NATIVE_PROVIDER_PATH"), terraform.WithNativeProviderArgs("-debuggable")))
-		WorkspaceStore: terraform.NewWorkspaceStore(log),
-		SetupFn:        clients.TerraformSetupBuilder(*terraformVersion, *providerSource, *providerVersion),
+	kingpin.FatalIfError(clusterv1beta1.SchemeBuilder.AddToScheme(mgr.GetScheme()), "Cannot add cluster ProviderConfig APIs to scheme")
+	kingpin.FatalIfError(namespacedv1beta1.SchemeBuilder.AddToScheme(mgr.GetScheme()), "Cannot add namespaced ProviderConfig APIs to scheme")
+
+	o := tjcontroller.Options{Options: xpcontroller.Options{
+		Logger:                  log,
+		GlobalRateLimiter:       ratelimiter.NewGlobal(*maxReconcileRate),
+		MaxConcurrentReconciles: *maxReconcileRate,
+		Features:                &feature.Flags{},
+	}}
+	if *enableManagementPolicies {
+		o.Features.Enable(features.EnableBetaManagementPolicies)
 	}
 
-	kingpin.FatalIfError(controller.Setup_config(mgr, o), "Cannot setup config controllers")
+	kingpin.FatalIfError(clusterproviderconfig.Setup(mgr, o), "Cannot setup cluster ProviderConfig controller")
+	kingpin.FatalIfError(namespacedproviderconfig.Setup(mgr, o), "Cannot setup namespaced ProviderConfig controllers")
 	kingpin.FatalIfError(mgr.Start(ctrl.SetupSignalHandler()), "Cannot start controller manager")
 }

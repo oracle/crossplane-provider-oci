@@ -1,0 +1,15 @@
+apiVersion: artifacts.oci.m.upbound.io/v1alpha1
+kind: ContainerConfiguration
+metadata:
+  annotations:
+    meta.upbound.io/example-id: artifacts/v1alpha1/containerconfiguration
+  labels:
+    testing.upbound.io/example-name: test_container_configuration
+  name: test-container-configuration
+  namespace: upbound-system
+spec:
+  forProvider:
+    compartmentIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    isRepositoryCreatedOnFirstPush: ${var.container_configuration_is_repository_created_on_first_push}

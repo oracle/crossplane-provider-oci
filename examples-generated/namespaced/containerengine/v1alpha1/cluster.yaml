@@ -1,0 +1,84 @@
+apiVersion: containerengine.oci.m.upbound.io/v1alpha1
+kind: Cluster
+metadata:
+  annotations:
+    meta.upbound.io/example-id: containerengine/v1alpha1/cluster
+  labels:
+    testing.upbound.io/example-name: test_cluster
+  name: test-cluster
+  namespace: upbound-system
+spec:
+  forProvider:
+    clusterPodNetworkOptions:
+    - cniType: ${var.cluster_cluster_pod_network_options_cni_type}
+    compartmentIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    definedTags:
+      Operations.CostCenter: "42"
+    endpointConfig:
+    - isPublicIpEnabled: ${var.cluster_endpoint_config_is_public_ip_enabled}
+      nsgIdsSelector:
+        matchLabels:
+          testing.upbound.io/example-name: example
+      securityAttributes: ${var.cluster_endpoint_config_security_attributes}
+      subnetIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_subnet
+    freeformTags:
+      Department: Finance
+    imagePolicyConfig:
+    - isPolicyEnabled: ${var.cluster_image_policy_config_is_policy_enabled}
+      keyDetails:
+      - kmsKeyIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_key
+    kmsKeyIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_key
+    kubernetesVersion: ${var.cluster_kubernetes_version}
+    name: ${var.cluster_name}
+    options:
+    - addOns:
+      - isKubernetesDashboardEnabled: ${var.cluster_options_add_ons_is_kubernetes_dashboard_enabled}
+        isTillerEnabled: ${var.cluster_options_add_ons_is_tiller_enabled}
+      admissionControllerOptions:
+      - isPodSecurityPolicyEnabled: ${var.cluster_options_admission_controller_options_is_pod_security_policy_enabled}
+      ipFamilies: ${var.cluster_options_ip_families}
+      kubernetesNetworkConfig:
+      - podsCidr: ${var.cluster_options_kubernetes_network_config_pods_cidr}
+        servicesCidr: ${var.cluster_options_kubernetes_network_config_services_cidr}
+      openIdConnectDiscovery:
+      - isOpenIdConnectDiscoveryEnabled: ${var.cluster_options_open_id_connect_discovery_is_open_id_connect_discovery_enabled}
+      openIdConnectTokenAuthenticationConfig:
+      - caCertificate: ${var.cluster_options_open_id_connect_token_authentication_config_ca_certificate}
+        clientId: ${oci_containerengine_client.test_client.id}
+        configurationFile: ${var.cluster_options_open_id_connect_token_authentication_config_configuration_file}
+        groupsClaim: ${var.cluster_options_open_id_connect_token_authentication_config_groups_claim}
+        groupsPrefix: ${var.cluster_options_open_id_connect_token_authentication_config_groups_prefix}
+        isOpenIdConnectAuthEnabled: ${var.cluster_options_open_id_connect_token_authentication_config_is_open_id_connect_auth_enabled}
+        issuerUrl: ${var.cluster_options_open_id_connect_token_authentication_config_issuer_url}
+        requiredClaims:
+        - key: ${var.cluster_options_open_id_connect_token_authentication_config_required_claims_key}
+          value: ${var.cluster_options_open_id_connect_token_authentication_config_required_claims_value}
+        signingAlgorithms: ${var.cluster_options_open_id_connect_token_authentication_config_signing_algorithms}
+        usernameClaim: ${var.cluster_options_open_id_connect_token_authentication_config_username_claim}
+        usernamePrefix: ${var.cluster_options_open_id_connect_token_authentication_config_username_prefix}
+      persistentVolumeConfig:
+      - definedTags:
+          Operations.CostCenter: "42"
+        freeformTags:
+          Department: Finance
+      serviceLbConfig:
+      - backendNsgIds: ${var.cluster_options_service_lb_config_backend_nsg_ids}
+        definedTags:
+          Operations.CostCenter: "42"
+        freeformTags:
+          Department: Finance
+      serviceLbSubnetIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: example
+    type: ${var.cluster_type}
+    vcnIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_vcn

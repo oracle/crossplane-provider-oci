@@ -1,0 +1,29 @@
+apiVersion: cloudmigrations.oci.m.upbound.io/v1alpha1
+kind: Migration
+metadata:
+  annotations:
+    meta.upbound.io/example-id: cloudmigrations/v1alpha1/migration
+  labels:
+    testing.upbound.io/example-name: test_migration
+  name: test-migration
+  namespace: upbound-system
+spec:
+  forProvider:
+    compartmentIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    definedTags:
+      foo-namespace.bar-key: value
+    displayName: ${var.migration_display_name}
+    freeformTags:
+      bar-key: value
+    isCompleted: ${var.migration_is_completed}
+    migrationConfig:
+    - subnetIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_subnet
+    migrationType: ${var.migration_migration_type}
+    replicationScheduleIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_replication_schedule
+    securityAttributes: ${var.migration_security_attributes}

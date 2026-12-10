@@ -8,13 +8,13 @@ export TERRAFORM_VERSION := 1.4.6
 
 export TERRAFORM_PROVIDER_SOURCE := oracle/oci
 export TERRAFORM_PROVIDER_REPO := https://github.com/oracle/terraform-provider-oci
-export TERRAFORM_PROVIDER_VERSION := 7.12.0
+export TERRAFORM_PROVIDER_VERSION := 9.10.0
 export TERRAFORM_PROVIDER_DOWNLOAD_NAME := terraform-provider-oci
 export TERRAFORM_NATIVE_PROVIDER_BINARY := terraform-provider-oci_v$(TERRAFORM_PROVIDER_VERSION)
-export TERRAFORM_PROVIDER_DOWNLOAD_URL_PREFIX := https://releases.hashicorp.com/terraform-provider-oci/$(TERRAFORM_PROVIDER_VERSION)
+export TERRAFORM_PROVIDER_DOWNLOAD_URL_PREFIX := $(TERRAFORM_PROVIDER_REPO)/releases/download/v$(TERRAFORM_PROVIDER_VERSION)
 export TERRAFORM_DOCS_PATH := website/docs/r
 
-export CROSSPLANE_PROVIDER_VERSION := 1.0
+export CROSSPLANE_PROVIDER_VERSION := 1.0.1
 # Insert Oracle-CrossplaneProvider/<version> to terraform oci User-Agent using
 # USER_AGENT_PROVIDER_NAME (default=Oracle-TerraformProvider).
 # The value will be inserted as <USER_AGENT_PROVIDER_NAME>/<terraform oci version>
@@ -47,10 +47,10 @@ NPROCS ?= 1
 # to half the number of CPU cores.
 GO_TEST_PARALLEL := $(shell echo $$(( $(NPROCS) / 2 )))
 
-GO_REQUIRED_VERSION ?= 1.24
+GO_REQUIRED_VERSION ?= 1.26
 GOLANGCILINT_VERSION ?= 1.50.0
-GO_STATIC_PACKAGES = $(GO_PROJECT)/cmd/provider $(GO_PROJECT)/cmd/generator
-GO_LDFLAGS += -X $(GO_PROJECT)/internal/version.Version=$(VERSION)
+GO_STATIC_PACKAGES = $(GO_PROJECT)/cmd/provider/monolith $(GO_PROJECT)/cmd/generator
+GO_LDFLAGS += -X main.terraformProviderVersion=$(TERRAFORM_PROVIDER_VERSION)
 GO_SUBDIRS += cmd internal apis
 -include build/makelib/golang.mk
 
@@ -68,28 +68,24 @@ comma := ,
 # Configure GO_STATIC_PACKAGES based on SUBPACKAGES value
 ifeq ($(SUBPACKAGES),monolith)
 # Monolith build - traditional behavior
-GO_STATIC_PACKAGES = $(GO_PROJECT)/cmd/provider $(GO_PROJECT)/cmd/generator
+GO_STATIC_PACKAGES = $(GO_PROJECT)/cmd/provider/monolith $(GO_PROJECT)/cmd/generator
 else
 # Sub-package build - parse comma-separated list and build service-specific binaries
 SUBPACKAGE_LIST := $(subst $(comma), ,$(SUBPACKAGES))
 GO_STATIC_PACKAGES = $(GO_PROJECT)/cmd/generator $(foreach pkg,$(SUBPACKAGE_LIST),$(GO_PROJECT)/cmd/provider/$(pkg))
 endif
 
-# ====================================================================================
-# Override build target for sub-packages
-# This overrides the default build target from golang.mk when SUBPACKAGES is set
+# Keep monolith output compatible with existing image/runtime wiring that expects
+# $(GO_OUT_DIR)/provider.
+ifeq ($(SUBPACKAGES),monolith)
+build.code.platform: monolith.binary.alias
 
-ifneq ($(SUBPACKAGES),monolith)
-# Override the build target for sub-package builds
-build: $(UP)
-	@$(INFO) Building sub-packages: $(SUBPACKAGES)
-	@for pkg in $(SUBPACKAGE_LIST); do \
-		$(MAKE) build.subpackage.$$pkg PLATFORMS="$(PLATFORMS)" || exit 1; \
-	done
-	@$(OK) Built sub-packages: $(SUBPACKAGES)
+monolith.binary.alias: go.build
+	@if [ -f "$(GO_OUT_DIR)/monolith$(GO_OUT_EXT)" ]; then \
+		cp "$(GO_OUT_DIR)/monolith$(GO_OUT_EXT)" "$(GO_OUT_DIR)/provider$(GO_OUT_EXT)"; \
+	fi
 
-# Also override go.build for consistency
-go.build: build
+.PHONY: monolith.binary.alias
 endif
 
 # ====================================================================================
@@ -202,12 +198,29 @@ pull-docs:
 	fi
 	@git -C "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" sparse-checkout set "$(TERRAFORM_DOCS_PATH)"
 
-generate.init: $(TERRAFORM_PROVIDER_SCHEMA) pull-docs
+# Go resolves every package and snapshots its source file list before executing
+# any go:generate directive. Clean generated files in a separate make process so
+# resource moves do not leave go generate trying to read a deleted source path.
+generate.clean:
+	@$(INFO) cleaning generated files
+	@rm -rf package/crds
+	@find apis -iname 'zz_*' -delete
+	@find apis -type d -empty -delete
+	@find internal/controller -iname 'zz_*' -delete
+	@find internal/controller -type d -empty -delete
+	@rm -rf internal/apis/runtime
+	@find cmd/provider -name 'zz_*' -type f -delete
+	@find cmd/provider -type d -maxdepth 1 -mindepth 1 -empty -delete
+	@rm -rf examples-generated
+	@$(OK) cleaning generated files
+
+generate.init: $(TERRAFORM_PROVIDER_SCHEMA) pull-docs generate.clean
 
 # Transform resolver references to use scheme-based resolution for sub-package architecture
 generate.resolve: generate
 	@$(INFO) transforming resolver references for sub-package architecture
-	@go run github.com/crossplane/upjet/cmd/resolver -g oci.upbound.io -a github.com/oracle/provider-oci/internal/apis -s
+	@go run github.com/crossplane/upjet/v2/cmd/resolver -g oci.upbound.io -a github.com/oracle/provider-oci/internal/apis -s -p ./apis/cluster/...
+	@go run github.com/crossplane/upjet/v2/cmd/resolver -g oci.m.upbound.io -a github.com/oracle/provider-oci/internal/apis -s -p ./apis/namespaced/...
 	@$(OK) transforming resolver references for sub-package architecture
 
 # Complete build workflow: generate → resolve → build
@@ -215,7 +228,52 @@ build.complete: generate.resolve build
 	@$(INFO) complete build workflow finished
 	@$(OK) complete build workflow finished
 
-.PHONY: $(TERRAFORM_PROVIDER_SCHEMA) pull-docs generate.resolve build.complete
+.PHONY: $(TERRAFORM_PROVIDER_SCHEMA) pull-docs generate.clean generate.resolve build.complete
+
+NOFORK_GOCACHE ?= $(CURDIR)/.cache/nofork-go-build
+NOFORK_GOMODCACHE ?= $(CURDIR)/.cache/nofork-go-mod
+NOFORK_GOPATH ?= $(CURDIR)/.work/nofork-gopath
+NOFORK_WARM_PACKAGES ?= ./cmd/provider/...
+NOFORK_WARM_PLATFORMS ?= linux_amd64 linux_arm64
+
+build:
+ifneq ($(SUBPACKAGES),monolith)
+	@set -e; \
+	$(INFO) Building sub-packages: $(SUBPACKAGES); \
+	for pkg in $(SUBPACKAGE_LIST); do \
+		$(MAKE) build.subpackage.$$pkg PLATFORMS="$(PLATFORMS)" GOCACHE="$(NOFORK_GOCACHE)" GOMODCACHE="$(NOFORK_GOMODCACHE)" GOPATH="$(NOFORK_GOPATH)" || exit 1; \
+	done; \
+	$(OK) Built sub-packages: $(SUBPACKAGES)
+else
+ifneq ($(BUILD_PLATFORMS),)
+	@$(MAKE) build.all PLATFORMS="$(BUILD_PLATFORMS)" GOCACHE="$(NOFORK_GOCACHE)" GOMODCACHE="$(NOFORK_GOMODCACHE)" GOPATH="$(NOFORK_GOPATH)"
+else
+	@:
+endif
+endif
+
+ifneq ($(SUBPACKAGES),monolith)
+go.build: build
+endif
+
+warm-nofork-cache:
+	@set -e; \
+	$(INFO) Warming no-fork build cache for platforms: $(NOFORK_WARM_PLATFORMS); \
+	for platform in $(NOFORK_WARM_PLATFORMS); do \
+		GOOS=$$(echo $$platform | cut -d_ -f1); \
+		GOARCH=$$(echo $$platform | cut -d_ -f2); \
+		started=$$(date +%s); \
+		echo "  Warming for $$GOOS/$$GOARCH..."; \
+		CGO_ENABLED=0 GOOS=$$GOOS GOARCH=$$GOARCH \
+			GOCACHE="$(NOFORK_GOCACHE)" \
+			GOMODCACHE="$(NOFORK_GOMODCACHE)" \
+			GOPATH="$(NOFORK_GOPATH)" \
+			$(GO) list -deps -export $(NOFORK_WARM_PACKAGES) >/dev/null; \
+		echo "  Warmed $$GOOS/$$GOARCH in $$(( $$(date +%s) - $$started ))s"; \
+	done; \
+	$(OK) Warmed no-fork build cache
+
+.PHONY: warm-nofork-cache
 # ====================================================================================
 # Targets
 
@@ -304,7 +362,7 @@ build.subpackage.%:
 		echo "  Building for $$GOOS/$$GOARCH..."; \
 		output_name="$*"; \
 		mkdir -p $(OUTPUT_DIR)/bin/$${GOOS}_$${GOARCH}; \
-		CGO_ENABLED=0 GOOS=$$GOOS GOARCH=$$GOARCH $(GO) build -ldflags '$(GO_LDFLAGS)' \
+		CGO_ENABLED=0 GOOS=$$GOOS GOARCH=$$GOARCH $(GO) build $(GO_BUILDFLAGS) -ldflags '$(GO_LDFLAGS)' \
 			-o $(OUTPUT_DIR)/bin/$${GOOS}_$${GOARCH}/$$output_name$(BINARY_EXT) \
 			$(GO_PROJECT)/cmd/provider/$*/ || exit 1; \
 	done
@@ -393,6 +451,9 @@ Batch Processing:
                           Example: make build-subpackages SUBPACKAGES_FOR_BATCH="config,networking" BATCH_PLATFORMS=linux_amd64
     publish-subpackages   Build and push sub-packages to registry
                           Example: make publish-subpackages SUBPACKAGES_FOR_BATCH="config,networking" BATCH_PLATFORMS=linux_amd64
+    publish-service-subpackages
+                          Build and push service sub-packages using an already published family provider image
+                          Example: make publish-service-subpackages SUBPACKAGES_FOR_BATCH="networking" FAMILY_BASE_IMAGE=ghcr.io/org/provider-family-oci:v1.0.0 BATCH_PLATFORMS=linux_amd64
 
 endef
 # The reason CROSSPLANE_MAKE_HELP is used instead of CROSSPLANE_HELP is because the crossplane

@@ -1,0 +1,2435 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  name: clusters.containerengine.oci.m.upbound.io
+spec:
+  group: containerengine.oci.m.upbound.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - oci
+    kind: Cluster
+    listKind: ClusterList
+    plural: clusters
+    singular: cluster
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: Cluster is the Schema for the Clusters API. Provides the Cluster
+          resource in Oracle Cloud Infrastructure Container Engine service
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ClusterSpec defines the desired state of Cluster
+            properties:
+              forProvider:
+                properties:
+                  clusterPodNetworkOptions:
+                    description: Available CNIs and network options for existing and
+                      new node pools of the cluster
+                    items:
+                      properties:
+                        cniType:
+                          description: The CNI used by the node pools of this cluster
+                          type: string
+                      type: object
+                    type: array
+                  compartmentId:
+                    description: The OCID of the compartment in which to create the
+                      cluster.
+                    type: string
+                  compartmentIdRef:
+                    description: Reference to a Compartment in identity to populate
+                      compartmentId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  compartmentIdSelector:
+                    description: Selector for a Compartment in identity to populate
+                      compartmentId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  definedTags:
+                    additionalProperties:
+                      type: string
+                    description: '(Updatable) Defined tags for this resource. Each
+                      key is predefined and scoped to a namespace. For more information,
+                      see Resource Tags. Example: {"Operations.CostCenter": "42"}'
+                    type: object
+                    x-kubernetes-map-type: granular
+                  endpointConfig:
+                    description: The network configuration for access to the Cluster
+                      control plane.
+                    items:
+                      properties:
+                        isPublicIpEnabled:
+                          description: Whether the cluster should be assigned a public
+                            IP address. Defaults to false. If set to true on a private
+                            subnet, the cluster provisioning will fail.
+                          type: boolean
+                        nsgIds:
+                          description: A list of the OCIDs of the network security
+                            groups (NSGs) to apply to the cluster endpoint. For more
+                            information about NSGs, see NetworkSecurityGroup.
+                          items:
+                            type: string
+                          type: array
+                          x-kubernetes-list-type: set
+                        nsgIdsRefs:
+                          description: References to NetworkSecurityGroup in networking
+                            to populate nsgIds.
+                          items:
+                            description: A NamespacedReference to a named object.
+                            properties:
+                              name:
+                                description: Name of the referenced object.
+                                type: string
+                              namespace:
+                                description: Namespace of the referenced object
+                                type: string
+                              policy:
+                                description: Policies for referencing.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          type: array
+                        nsgIdsSelector:
+                          description: Selector for a list of NetworkSecurityGroup
+                            in networking to populate nsgIds.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            namespace:
+                              description: Namespace for the selector
+                              type: string
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                        securityAttributes:
+                          additionalProperties:
+                            type: string
+                          description: Security attributes are labels for a resource
+                            that can be referenced in a Zero Trust Packet Routing
+                            (ZPR) policy to control access to ZPR-supported resources.
+                          type: object
+                          x-kubernetes-map-type: granular
+                        subnetId:
+                          description: The OCID of the regional subnet in which to
+                            place the Cluster endpoint.
+                          type: string
+                        subnetIdRef:
+                          description: Reference to a Subnet in networking to populate
+                            subnetId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            namespace:
+                              description: Namespace of the referenced object
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        subnetIdSelector:
+                          description: Selector for a Subnet in networking to populate
+                            subnetId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            namespace:
+                              description: Namespace for the selector
+                              type: string
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                      type: object
+                    type: array
+                  freeformTags:
+                    additionalProperties:
+                      type: string
+                    description: '(Updatable) Free-form tags for this resource. Each
+                      tag is a simple key-value pair with no predefined name, type,
+                      or namespace. For more information, see Resource Tags. Example:
+                      {"Department": "Finance"}'
+                    type: object
+                    x-kubernetes-map-type: granular
+                  imagePolicyConfig:
+                    description: (Updatable) The image verification policy for signature
+                      validation. Once a policy is created and enabled with one or
+                      more kms keys, the policy will ensure all images deployed has
+                      been signed with the key(s) attached to the policy.
+                    items:
+                      properties:
+                        isPolicyEnabled:
+                          description: (Updatable) Whether the image verification
+                            policy is enabled. Defaults to false. If set to true,
+                            the images will be verified against the policy at runtime.
+                          type: boolean
+                        keyDetails:
+                          description: (Updatable) A list of KMS key details.
+                          items:
+                            properties:
+                              kmsKeyId:
+                                description: (Updatable) The OCIDs of the KMS key
+                                  that will be used to verify whether the images are
+                                  signed by an approved source.
+                                type: string
+                              kmsKeyIdRef:
+                                description: Reference to a Key in kms to populate
+                                  kmsKeyId.
+                                properties:
+                                  name:
+                                    description: Name of the referenced object.
+                                    type: string
+                                  namespace:
+                                    description: Namespace of the referenced object
+                                    type: string
+                                  policy:
+                                    description: Policies for referencing.
+                                    properties:
+                                      resolution:
+                                        default: Required
+                                        description: |-
+                                          Resolution specifies whether resolution of this reference is required.
+                                          The default is 'Required', which means the reconcile will fail if the
+                                          reference cannot be resolved. 'Optional' means this reference will be
+                                          a no-op if it cannot be resolved.
+                                        enum:
+                                        - Required
+                                        - Optional
+                                        type: string
+                                      resolve:
+                                        description: |-
+                                          Resolve specifies when this reference should be resolved. The default
+                                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                                          the corresponding field is not present. Use 'Always' to resolve the
+                                          reference on every reconcile.
+                                        enum:
+                                        - Always
+                                        - IfNotPresent
+                                        type: string
+                                    type: object
+                                required:
+                                - name
+                                type: object
+                              kmsKeyIdSelector:
+                                description: Selector for a Key in kms to populate
+                                  kmsKeyId.
+                                properties:
+                                  matchControllerRef:
+                                    description: |-
+                                      MatchControllerRef ensures an object with the same controller reference
+                                      as the selecting object is selected.
+                                    type: boolean
+                                  matchLabels:
+                                    additionalProperties:
+                                      type: string
+                                    description: MatchLabels ensures an object with
+                                      matching labels is selected.
+                                    type: object
+                                  namespace:
+                                    description: Namespace for the selector
+                                    type: string
+                                  policy:
+                                    description: Policies for selection.
+                                    properties:
+                                      resolution:
+                                        default: Required
+                                        description: |-
+                                          Resolution specifies whether resolution of this reference is required.
+                                          The default is 'Required', which means the reconcile will fail if the
+                                          reference cannot be resolved. 'Optional' means this reference will be
+                                          a no-op if it cannot be resolved.
+                                        enum:
+                                        - Required
+                                        - Optional
+                                        type: string
+                                      resolve:
+                                        description: |-
+                                          Resolve specifies when this reference should be resolved. The default
+                                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                                          the corresponding field is not present. Use 'Always' to resolve the
+                                          reference on every reconcile.
+                                        enum:
+                                        - Always
+                                        - IfNotPresent
+                                        type: string
+                                    type: object
+                                type: object
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  kmsKeyId:
+                    description: (Updatable) The OCIDs of the KMS key that will be
+                      used to verify whether the images are signed by an approved
+                      source.
+                    type: string
+                  kmsKeyIdRef:
+                    description: Reference to a Key in kms to populate kmsKeyId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  kmsKeyIdSelector:
+                    description: Selector for a Key in kms to populate kmsKeyId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  kubernetesVersion:
+                    description: (Updatable) The version of Kubernetes to install
+                      into the cluster masters.
+                    type: string
+                  name:
+                    description: (Updatable) The name of the cluster. Avoid entering
+                      confidential information.
+                    type: string
+                  options:
+                    description: (Updatable) Optional attributes for the cluster.
+                    items:
+                      properties:
+                        addOns:
+                          description: Configurable cluster add-ons
+                          items:
+                            properties:
+                              isKubernetesDashboardEnabled:
+                                description: Whether or not to enable the Kubernetes
+                                  Dashboard add-on.
+                                type: boolean
+                              isTillerEnabled:
+                                description: Whether or not to enable the Tiller add-on.
+                                type: boolean
+                            type: object
+                          type: array
+                        admissionControllerOptions:
+                          description: (Updatable) Configurable cluster admission
+                            controllers
+                          items:
+                            properties:
+                              isPodSecurityPolicyEnabled:
+                                description: (Updatable) Whether or not to enable
+                                  the Pod Security Policy admission controller.
+                                type: boolean
+                            type: object
+                          type: array
+                        ipFamilies:
+                          description: IP family to use for single stack or define
+                            the order of IP families for dual-stack. Available values
+                            are [] (defaults to IPv4), [IPv4] (IPv4), [IPv4, IPv6]
+                            (IPv4 preferred dual stack).
+                          items:
+                            type: string
+                          type: array
+                        kubernetesNetworkConfig:
+                          description: Network configuration for Kubernetes.
+                          items:
+                            properties:
+                              podsCidr:
+                                description: The CIDR block for Kubernetes pods. Optional.
+                                  For ipv4, defaults to 10.244.0.0/16. For ipv6, defaults
+                                  to fd00:eeee:eeee:0000::/96.
+                                type: string
+                              servicesCidr:
+                                description: The CIDR block for Kubernetes services.
+                                  Optional. For ipv4, defaults to 10.96.0.0/16. For
+                                  ipv6, defaults to fd00:eeee:eeee:0001::/108.
+                                type: string
+                            type: object
+                          type: array
+                        openIdConnectDiscovery:
+                          description: (Updatable) The property that define the status
+                            of the OIDC Discovery feature for a cluster.
+                          items:
+                            properties:
+                              isOpenIdConnectDiscoveryEnabled:
+                                description: (Updatable) Whether the cluster has OIDC
+                                  Discovery enabled. Defaults to false. If set to
+                                  true, the cluster will be assigned a public OIDC
+                                  Discovery endpoint.
+                                type: boolean
+                            type: object
+                          type: array
+                        openIdConnectTokenAuthenticationConfig:
+                          description: (Updatable) The properties that configure OIDC
+                            token authentication in kube-apiserver. For more information,
+                            see Configuring the API Server.
+                          items:
+                            properties:
+                              caCertificate:
+                                description: (Updatable) A Base64 encoded public RSA
+                                  or ECDSA certificates used to signed your identity
+                                  provider's web certificate.
+                                type: string
+                              clientId:
+                                description: (Updatable) A client id that all tokens
+                                  must be issued for.
+                                type: string
+                              configurationFile:
+                                description: (Updatable) A Base64 encoded string of
+                                  a Kubernetes OIDC Auth Config file. More info here
+                                type: string
+                              groupsClaim:
+                                description: (Updatable) JWT claim to use as the user's
+                                  group. If the claim is present it must be an array
+                                  of strings.
+                                type: string
+                              groupsPrefix:
+                                description: (Updatable) Prefix prepended to group
+                                  claims to prevent clashes with existing names (such
+                                  as system:groups).
+                                type: string
+                              isOpenIdConnectAuthEnabled:
+                                description: (Updatable) Whether the cluster has OIDC
+                                  Auth Config enabled. Defaults to false.
+                                type: boolean
+                              issuerUrl:
+                                description: (Updatable) URL of the provider that
+                                  allows the API server to discover public signing
+                                  keys.  Only URLs that use the https:// scheme are
+                                  accepted. This is typically the provider's discovery
+                                  URL,  changed to have an empty path.
+                                type: string
+                              requiredClaims:
+                                description: (Updatable) A key=value pair that describes
+                                  a required claim in the ID Token. If set, the claim
+                                  is verified to be present  in the ID Token with
+                                  a matching value. Repeat this flag to specify multiple
+                                  claims.
+                                items:
+                                  properties:
+                                    key:
+                                      description: (Updatable) The key of the pair.
+                                      type: string
+                                    value:
+                                      description: (Updatable) The value of the pair.
+                                      type: string
+                                  type: object
+                                type: array
+                              signingAlgorithms:
+                                description: (Updatable) The signing algorithms accepted.
+                                  Default is ["RS256"].
+                                items:
+                                  type: string
+                                type: array
+                              usernameClaim:
+                                description: (Updatable) JWT claim to use as the user
+                                  name. By default sub, which is expected to be a
+                                  unique identifier of the end  user. Admins can choose
+                                  other claims, such as email or name, depending on
+                                  their provider. However, claims  other than email
+                                  will be prefixed with the issuer URL to prevent
+                                  naming clashes with other plugins.
+                                type: string
+                              usernamePrefix:
+                                description: '(Updatable) Prefix prepended to username
+                                  claims to prevent clashes with existing names (such
+                                  as system:users).  For example, the value oidc:
+                                  will create usernames like oidc:jane.doe. If this
+                                  flag isn''t provided and  --oidc-username-claim
+                                  is a value other than email the prefix defaults
+                                  to ( Issuer URL )# where  ( Issuer URL ) is the
+                                  value of --oidc-issuer-url. The value - can be used
+                                  to disable all prefixing.'
+                                type: string
+                            type: object
+                          type: array
+                        persistentVolumeConfig:
+                          description: (Updatable) Configuration to be applied to
+                            block volumes created by Kubernetes Persistent Volume
+                            Claims (PVC)
+                          items:
+                            properties:
+                              definedTags:
+                                additionalProperties:
+                                  type: string
+                                description: '(Updatable) Defined tags for this resource.
+                                  Each key is predefined and scoped to a namespace.
+                                  For more information, see Resource Tags. Example:
+                                  {"Operations.CostCenter": "42"}'
+                                type: object
+                                x-kubernetes-map-type: granular
+                              freeformTags:
+                                additionalProperties:
+                                  type: string
+                                description: '(Updatable) Free-form tags for this
+                                  resource. Each tag is a simple key-value pair with
+                                  no predefined name, type, or namespace. For more
+                                  information, see Resource Tags. Example: {"Department":
+                                  "Finance"}'
+                                type: object
+                                x-kubernetes-map-type: granular
+                            type: object
+                          type: array
+                        serviceLbConfig:
+                          description: (Updatable) Configuration to be applied to
+                            load balancers created by Kubernetes services
+                          items:
+                            properties:
+                              backendNsgIds:
+                                description: (Updatable) A list of the OCIDs of the
+                                  network security groups (NSGs) associated to backends
+                                  to LBs (pods/nodes/virtual pods, etc.). Rules necessary
+                                  for LB to backend communication would be added when
+                                  rule management mode is set to NSG via annotations.
+                                  see NetworkSecurityGroup.
+                                items:
+                                  type: string
+                                type: array
+                              definedTags:
+                                additionalProperties:
+                                  type: string
+                                description: '(Updatable) Defined tags for this resource.
+                                  Each key is predefined and scoped to a namespace.
+                                  For more information, see Resource Tags. Example:
+                                  {"Operations.CostCenter": "42"}'
+                                type: object
+                                x-kubernetes-map-type: granular
+                              freeformTags:
+                                additionalProperties:
+                                  type: string
+                                description: '(Updatable) Free-form tags for this
+                                  resource. Each tag is a simple key-value pair with
+                                  no predefined name, type, or namespace. For more
+                                  information, see Resource Tags. Example: {"Department":
+                                  "Finance"}'
+                                type: object
+                                x-kubernetes-map-type: granular
+                            type: object
+                          type: array
+                        serviceLbSubnetIdSelector:
+                          description: Selector for a list of Subnet in networking
+                            to populate serviceLbSubnetIds.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            namespace:
+                              description: Namespace for the selector
+                              type: string
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                        serviceLbSubnetIds:
+                          description: The OCIDs of the subnets used for Kubernetes
+                            services load balancers.
+                          items:
+                            type: string
+                          type: array
+                        serviceLbSubnetIdsRef:
+                          description: References to Subnet in networking to populate
+                            serviceLbSubnetIds.
+                          items:
+                            description: A NamespacedReference to a named object.
+                            properties:
+                              name:
+                                description: Name of the referenced object.
+                                type: string
+                              namespace:
+                                description: Namespace of the referenced object
+                                type: string
+                              policy:
+                                description: Policies for referencing.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  type:
+                    description: (Updatable) Type of cluster
+                    type: string
+                  vcnId:
+                    description: The OCID of the virtual cloud network (VCN) in which
+                      to create the cluster.
+                    type: string
+                  vcnIdRef:
+                    description: Reference to a Vcn in networking to populate vcnId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  vcnIdSelector:
+                    description: Selector for a Vcn in networking to populate vcnId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  clusterPodNetworkOptions:
+                    description: Available CNIs and network options for existing and
+                      new node pools of the cluster
+                    items:
+                      properties:
+                        cniType:
+                          description: The CNI used by the node pools of this cluster
+                          type: string
+                      type: object
+                    type: array
+                  compartmentId:
+                    description: The OCID of the compartment in which to create the
+                      cluster.
+                    type: string
+                  compartmentIdRef:
+                    description: Reference to a Compartment in identity to populate
+                      compartmentId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  compartmentIdSelector:
+                    description: Selector for a Compartment in identity to populate
+                      compartmentId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  definedTags:
+                    additionalProperties:
+                      type: string
+                    description: '(Updatable) Defined tags for this resource. Each
+                      key is predefined and scoped to a namespace. For more information,
+                      see Resource Tags. Example: {"Operations.CostCenter": "42"}'
+                    type: object
+                    x-kubernetes-map-type: granular
+                  endpointConfig:
+                    description: The network configuration for access to the Cluster
+                      control plane.
+                    items:
+                      properties:
+                        isPublicIpEnabled:
+                          description: Whether the cluster should be assigned a public
+                            IP address. Defaults to false. If set to true on a private
+                            subnet, the cluster provisioning will fail.
+                          type: boolean
+                        nsgIds:
+                          description: A list of the OCIDs of the network security
+                            groups (NSGs) to apply to the cluster endpoint. For more
+                            information about NSGs, see NetworkSecurityGroup.
+                          items:
+                            type: string
+                          type: array
+                          x-kubernetes-list-type: set
+                        nsgIdsRefs:
+                          description: References to NetworkSecurityGroup in networking
+                            to populate nsgIds.
+                          items:
+                            description: A NamespacedReference to a named object.
+                            properties:
+                              name:
+                                description: Name of the referenced object.
+                                type: string
+                              namespace:
+                                description: Namespace of the referenced object
+                                type: string
+                              policy:
+                                description: Policies for referencing.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          type: array
+                        nsgIdsSelector:
+                          description: Selector for a list of NetworkSecurityGroup
+                            in networking to populate nsgIds.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            namespace:
+                              description: Namespace for the selector
+                              type: string
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                        securityAttributes:
+                          additionalProperties:
+                            type: string
+                          description: Security attributes are labels for a resource
+                            that can be referenced in a Zero Trust Packet Routing
+                            (ZPR) policy to control access to ZPR-supported resources.
+                          type: object
+                          x-kubernetes-map-type: granular
+                        subnetId:
+                          description: The OCID of the regional subnet in which to
+                            place the Cluster endpoint.
+                          type: string
+                        subnetIdRef:
+                          description: Reference to a Subnet in networking to populate
+                            subnetId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            namespace:
+                              description: Namespace of the referenced object
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        subnetIdSelector:
+                          description: Selector for a Subnet in networking to populate
+                            subnetId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            namespace:
+                              description: Namespace for the selector
+                              type: string
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                      type: object
+                    type: array
+                  freeformTags:
+                    additionalProperties:
+                      type: string
+                    description: '(Updatable) Free-form tags for this resource. Each
+                      tag is a simple key-value pair with no predefined name, type,
+                      or namespace. For more information, see Resource Tags. Example:
+                      {"Department": "Finance"}'
+                    type: object
+                    x-kubernetes-map-type: granular
+                  imagePolicyConfig:
+                    description: (Updatable) The image verification policy for signature
+                      validation. Once a policy is created and enabled with one or
+                      more kms keys, the policy will ensure all images deployed has
+                      been signed with the key(s) attached to the policy.
+                    items:
+                      properties:
+                        isPolicyEnabled:
+                          description: (Updatable) Whether the image verification
+                            policy is enabled. Defaults to false. If set to true,
+                            the images will be verified against the policy at runtime.
+                          type: boolean
+                        keyDetails:
+                          description: (Updatable) A list of KMS key details.
+                          items:
+                            properties:
+                              kmsKeyId:
+                                description: (Updatable) The OCIDs of the KMS key
+                                  that will be used to verify whether the images are
+                                  signed by an approved source.
+                                type: string
+                              kmsKeyIdRef:
+                                description: Reference to a Key in kms to populate
+                                  kmsKeyId.
+                                properties:
+                                  name:
+                                    description: Name of the referenced object.
+                                    type: string
+                                  namespace:
+                                    description: Namespace of the referenced object
+                                    type: string
+                                  policy:
+                                    description: Policies for referencing.
+                                    properties:
+                                      resolution:
+                                        default: Required
+                                        description: |-
+                                          Resolution specifies whether resolution of this reference is required.
+                                          The default is 'Required', which means the reconcile will fail if the
+                                          reference cannot be resolved. 'Optional' means this reference will be
+                                          a no-op if it cannot be resolved.
+                                        enum:
+                                        - Required
+                                        - Optional
+                                        type: string
+                                      resolve:
+                                        description: |-
+                                          Resolve specifies when this reference should be resolved. The default
+                                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                                          the corresponding field is not present. Use 'Always' to resolve the
+                                          reference on every reconcile.
+                                        enum:
+                                        - Always
+                                        - IfNotPresent
+                                        type: string
+                                    type: object
+                                required:
+                                - name
+                                type: object
+                              kmsKeyIdSelector:
+                                description: Selector for a Key in kms to populate
+                                  kmsKeyId.
+                                properties:
+                                  matchControllerRef:
+                                    description: |-
+                                      MatchControllerRef ensures an object with the same controller reference
+                                      as the selecting object is selected.
+                                    type: boolean
+                                  matchLabels:
+                                    additionalProperties:
+                                      type: string
+                                    description: MatchLabels ensures an object with
+                                      matching labels is selected.
+                                    type: object
+                                  namespace:
+                                    description: Namespace for the selector
+                                    type: string
+                                  policy:
+                                    description: Policies for selection.
+                                    properties:
+                                      resolution:
+                                        default: Required
+                                        description: |-
+                                          Resolution specifies whether resolution of this reference is required.
+                                          The default is 'Required', which means the reconcile will fail if the
+                                          reference cannot be resolved. 'Optional' means this reference will be
+                                          a no-op if it cannot be resolved.
+                                        enum:
+                                        - Required
+                                        - Optional
+                                        type: string
+                                      resolve:
+                                        description: |-
+                                          Resolve specifies when this reference should be resolved. The default
+                                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                                          the corresponding field is not present. Use 'Always' to resolve the
+                                          reference on every reconcile.
+                                        enum:
+                                        - Always
+                                        - IfNotPresent
+                                        type: string
+                                    type: object
+                                type: object
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  kmsKeyId:
+                    description: (Updatable) The OCIDs of the KMS key that will be
+                      used to verify whether the images are signed by an approved
+                      source.
+                    type: string
+                  kmsKeyIdRef:
+                    description: Reference to a Key in kms to populate kmsKeyId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  kmsKeyIdSelector:
+                    description: Selector for a Key in kms to populate kmsKeyId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  kubernetesVersion:
+                    description: (Updatable) The version of Kubernetes to install
+                      into the cluster masters.
+                    type: string
+                  name:
+                    description: (Updatable) The name of the cluster. Avoid entering
+                      confidential information.
+                    type: string
+                  options:
+                    description: (Updatable) Optional attributes for the cluster.
+                    items:
+                      properties:
+                        addOns:
+                          description: Configurable cluster add-ons
+                          items:
+                            properties:
+                              isKubernetesDashboardEnabled:
+                                description: Whether or not to enable the Kubernetes
+                                  Dashboard add-on.
+                                type: boolean
+                              isTillerEnabled:
+                                description: Whether or not to enable the Tiller add-on.
+                                type: boolean
+                            type: object
+                          type: array
+                        admissionControllerOptions:
+                          description: (Updatable) Configurable cluster admission
+                            controllers
+                          items:
+                            properties:
+                              isPodSecurityPolicyEnabled:
+                                description: (Updatable) Whether or not to enable
+                                  the Pod Security Policy admission controller.
+                                type: boolean
+                            type: object
+                          type: array
+                        ipFamilies:
+                          description: IP family to use for single stack or define
+                            the order of IP families for dual-stack. Available values
+                            are [] (defaults to IPv4), [IPv4] (IPv4), [IPv4, IPv6]
+                            (IPv4 preferred dual stack).
+                          items:
+                            type: string
+                          type: array
+                        kubernetesNetworkConfig:
+                          description: Network configuration for Kubernetes.
+                          items:
+                            properties:
+                              podsCidr:
+                                description: The CIDR block for Kubernetes pods. Optional.
+                                  For ipv4, defaults to 10.244.0.0/16. For ipv6, defaults
+                                  to fd00:eeee:eeee:0000::/96.
+                                type: string
+                              servicesCidr:
+                                description: The CIDR block for Kubernetes services.
+                                  Optional. For ipv4, defaults to 10.96.0.0/16. For
+                                  ipv6, defaults to fd00:eeee:eeee:0001::/108.
+                                type: string
+                            type: object
+                          type: array
+                        openIdConnectDiscovery:
+                          description: (Updatable) The property that define the status
+                            of the OIDC Discovery feature for a cluster.
+                          items:
+                            properties:
+                              isOpenIdConnectDiscoveryEnabled:
+                                description: (Updatable) Whether the cluster has OIDC
+                                  Discovery enabled. Defaults to false. If set to
+                                  true, the cluster will be assigned a public OIDC
+                                  Discovery endpoint.
+                                type: boolean
+                            type: object
+                          type: array
+                        openIdConnectTokenAuthenticationConfig:
+                          description: (Updatable) The properties that configure OIDC
+                            token authentication in kube-apiserver. For more information,
+                            see Configuring the API Server.
+                          items:
+                            properties:
+                              caCertificate:
+                                description: (Updatable) A Base64 encoded public RSA
+                                  or ECDSA certificates used to signed your identity
+                                  provider's web certificate.
+                                type: string
+                              clientId:
+                                description: (Updatable) A client id that all tokens
+                                  must be issued for.
+                                type: string
+                              configurationFile:
+                                description: (Updatable) A Base64 encoded string of
+                                  a Kubernetes OIDC Auth Config file. More info here
+                                type: string
+                              groupsClaim:
+                                description: (Updatable) JWT claim to use as the user's
+                                  group. If the claim is present it must be an array
+                                  of strings.
+                                type: string
+                              groupsPrefix:
+                                description: (Updatable) Prefix prepended to group
+                                  claims to prevent clashes with existing names (such
+                                  as system:groups).
+                                type: string
+                              isOpenIdConnectAuthEnabled:
+                                description: (Updatable) Whether the cluster has OIDC
+                                  Auth Config enabled. Defaults to false.
+                                type: boolean
+                              issuerUrl:
+                                description: (Updatable) URL of the provider that
+                                  allows the API server to discover public signing
+                                  keys.  Only URLs that use the https:// scheme are
+                                  accepted. This is typically the provider's discovery
+                                  URL,  changed to have an empty path.
+                                type: string
+                              requiredClaims:
+                                description: (Updatable) A key=value pair that describes
+                                  a required claim in the ID Token. If set, the claim
+                                  is verified to be present  in the ID Token with
+                                  a matching value. Repeat this flag to specify multiple
+                                  claims.
+                                items:
+                                  properties:
+                                    key:
+                                      description: (Updatable) The key of the pair.
+                                      type: string
+                                    value:
+                                      description: (Updatable) The value of the pair.
+                                      type: string
+                                  type: object
+                                type: array
+                              signingAlgorithms:
+                                description: (Updatable) The signing algorithms accepted.
+                                  Default is ["RS256"].
+                                items:
+                                  type: string
+                                type: array
+                              usernameClaim:
+                                description: (Updatable) JWT claim to use as the user
+                                  name. By default sub, which is expected to be a
+                                  unique identifier of the end  user. Admins can choose
+                                  other claims, such as email or name, depending on
+                                  their provider. However, claims  other than email
+                                  will be prefixed with the issuer URL to prevent
+                                  naming clashes with other plugins.
+                                type: string
+                              usernamePrefix:
+                                description: '(Updatable) Prefix prepended to username
+                                  claims to prevent clashes with existing names (such
+                                  as system:users).  For example, the value oidc:
+                                  will create usernames like oidc:jane.doe. If this
+                                  flag isn''t provided and  --oidc-username-claim
+                                  is a value other than email the prefix defaults
+                                  to ( Issuer URL )# where  ( Issuer URL ) is the
+                                  value of --oidc-issuer-url. The value - can be used
+                                  to disable all prefixing.'
+                                type: string
+                            type: object
+                          type: array
+                        persistentVolumeConfig:
+                          description: (Updatable) Configuration to be applied to
+                            block volumes created by Kubernetes Persistent Volume
+                            Claims (PVC)
+                          items:
+                            properties:
+                              definedTags:
+                                additionalProperties:
+                                  type: string
+                                description: '(Updatable) Defined tags for this resource.
+                                  Each key is predefined and scoped to a namespace.
+                                  For more information, see Resource Tags. Example:
+                                  {"Operations.CostCenter": "42"}'
+                                type: object
+                                x-kubernetes-map-type: granular
+                              freeformTags:
+                                additionalProperties:
+                                  type: string
+                                description: '(Updatable) Free-form tags for this
+                                  resource. Each tag is a simple key-value pair with
+                                  no predefined name, type, or namespace. For more
+                                  information, see Resource Tags. Example: {"Department":
+                                  "Finance"}'
+                                type: object
+                                x-kubernetes-map-type: granular
+                            type: object
+                          type: array
+                        serviceLbConfig:
+                          description: (Updatable) Configuration to be applied to
+                            load balancers created by Kubernetes services
+                          items:
+                            properties:
+                              backendNsgIds:
+                                description: (Updatable) A list of the OCIDs of the
+                                  network security groups (NSGs) associated to backends
+                                  to LBs (pods/nodes/virtual pods, etc.). Rules necessary
+                                  for LB to backend communication would be added when
+                                  rule management mode is set to NSG via annotations.
+                                  see NetworkSecurityGroup.
+                                items:
+                                  type: string
+                                type: array
+                              definedTags:
+                                additionalProperties:
+                                  type: string
+                                description: '(Updatable) Defined tags for this resource.
+                                  Each key is predefined and scoped to a namespace.
+                                  For more information, see Resource Tags. Example:
+                                  {"Operations.CostCenter": "42"}'
+                                type: object
+                                x-kubernetes-map-type: granular
+                              freeformTags:
+                                additionalProperties:
+                                  type: string
+                                description: '(Updatable) Free-form tags for this
+                                  resource. Each tag is a simple key-value pair with
+                                  no predefined name, type, or namespace. For more
+                                  information, see Resource Tags. Example: {"Department":
+                                  "Finance"}'
+                                type: object
+                                x-kubernetes-map-type: granular
+                            type: object
+                          type: array
+                        serviceLbSubnetIdSelector:
+                          description: Selector for a list of Subnet in networking
+                            to populate serviceLbSubnetIds.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            namespace:
+                              description: Namespace for the selector
+                              type: string
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                        serviceLbSubnetIds:
+                          description: The OCIDs of the subnets used for Kubernetes
+                            services load balancers.
+                          items:
+                            type: string
+                          type: array
+                        serviceLbSubnetIdsRef:
+                          description: References to Subnet in networking to populate
+                            serviceLbSubnetIds.
+                          items:
+                            description: A NamespacedReference to a named object.
+                            properties:
+                              name:
+                                description: Name of the referenced object.
+                                type: string
+                              namespace:
+                                description: Namespace of the referenced object
+                                type: string
+                              policy:
+                                description: Policies for referencing.
+                                properties:
+                                  resolution:
+                                    default: Required
+                                    description: |-
+                                      Resolution specifies whether resolution of this reference is required.
+                                      The default is 'Required', which means the reconcile will fail if the
+                                      reference cannot be resolved. 'Optional' means this reference will be
+                                      a no-op if it cannot be resolved.
+                                    enum:
+                                    - Required
+                                    - Optional
+                                    type: string
+                                  resolve:
+                                    description: |-
+                                      Resolve specifies when this reference should be resolved. The default
+                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                      the corresponding field is not present. Use 'Always' to resolve the
+                                      reference on every reconcile.
+                                    enum:
+                                    - Always
+                                    - IfNotPresent
+                                    type: string
+                                type: object
+                            required:
+                            - name
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  type:
+                    description: (Updatable) Type of cluster
+                    type: string
+                  vcnId:
+                    description: The OCID of the virtual cloud network (VCN) in which
+                      to create the cluster.
+                    type: string
+                  vcnIdRef:
+                    description: Reference to a Vcn in networking to populate vcnId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  vcnIdSelector:
+                    description: Selector for a Vcn in networking to populate vcnId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  - MustCreate
+                  - Orphan
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  kind: ClusterProviderConfig
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  kind:
+                    description: Kind of the referenced object.
+                    type: string
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.kubernetesVersion is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.kubernetesVersion)
+                || (has(self.initProvider) && has(self.initProvider.kubernetesVersion))'
+            - message: spec.forProvider.name is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.name)
+                || (has(self.initProvider) && has(self.initProvider.name))'
+          status:
+            description: ClusterStatus defines the observed state of Cluster.
+            properties:
+              atProvider:
+                properties:
+                  availableKubernetesUpgrades:
+                    description: Available Kubernetes versions to which the clusters
+                      masters may be upgraded.
+                    items:
+                      type: string
+                    type: array
+                  clusterPodNetworkOptions:
+                    description: Available CNIs and network options for existing and
+                      new node pools of the cluster
+                    items:
+                      properties:
+                        cniType:
+                          description: The CNI used by the node pools of this cluster
+                          type: string
+                      type: object
+                    type: array
+                  compartmentId:
+                    description: The OCID of the compartment in which to create the
+                      cluster.
+                    type: string
+                  definedTags:
+                    additionalProperties:
+                      type: string
+                    description: '(Updatable) Defined tags for this resource. Each
+                      key is predefined and scoped to a namespace. For more information,
+                      see Resource Tags. Example: {"Operations.CostCenter": "42"}'
+                    type: object
+                    x-kubernetes-map-type: granular
+                  endpointConfig:
+                    description: The network configuration for access to the Cluster
+                      control plane.
+                    items:
+                      properties:
+                        isPublicIpEnabled:
+                          description: Whether the cluster should be assigned a public
+                            IP address. Defaults to false. If set to true on a private
+                            subnet, the cluster provisioning will fail.
+                          type: boolean
+                        nsgIds:
+                          description: A list of the OCIDs of the network security
+                            groups (NSGs) to apply to the cluster endpoint. For more
+                            information about NSGs, see NetworkSecurityGroup.
+                          items:
+                            type: string
+                          type: array
+                          x-kubernetes-list-type: set
+                        securityAttributes:
+                          additionalProperties:
+                            type: string
+                          description: Security attributes are labels for a resource
+                            that can be referenced in a Zero Trust Packet Routing
+                            (ZPR) policy to control access to ZPR-supported resources.
+                          type: object
+                          x-kubernetes-map-type: granular
+                        subnetId:
+                          description: The OCID of the regional subnet in which to
+                            place the Cluster endpoint.
+                          type: string
+                      type: object
+                    type: array
+                  endpoints:
+                    description: Endpoints served up by the cluster masters.
+                    items:
+                      properties:
+                        ipv6endpoint:
+                          description: The IPv6 networking Kubernetes API server endpoint.
+                          type: string
+                        kubernetes:
+                          description: The non-native networking Kubernetes API server
+                            endpoint.
+                          type: string
+                        privateEndpoint:
+                          description: The private native networking Kubernetes API
+                            server endpoint.
+                          type: string
+                        publicEndpoint:
+                          description: The public native networking Kubernetes API
+                            server endpoint, if one was requested.
+                          type: string
+                        vcnHostnameEndpoint:
+                          description: 'The FQDN assigned to the Kubernetes API private
+                            endpoint. Example: ''https://yourVcnHostnameEndpoint'''
+                          type: string
+                      type: object
+                    type: array
+                  freeformTags:
+                    additionalProperties:
+                      type: string
+                    description: '(Updatable) Free-form tags for this resource. Each
+                      tag is a simple key-value pair with no predefined name, type,
+                      or namespace. For more information, see Resource Tags. Example:
+                      {"Department": "Finance"}'
+                    type: object
+                    x-kubernetes-map-type: granular
+                  id:
+                    description: The OCID of the cluster.
+                    type: string
+                  imagePolicyConfig:
+                    description: (Updatable) The image verification policy for signature
+                      validation. Once a policy is created and enabled with one or
+                      more kms keys, the policy will ensure all images deployed has
+                      been signed with the key(s) attached to the policy.
+                    items:
+                      properties:
+                        isPolicyEnabled:
+                          description: (Updatable) Whether the image verification
+                            policy is enabled. Defaults to false. If set to true,
+                            the images will be verified against the policy at runtime.
+                          type: boolean
+                        keyDetails:
+                          description: (Updatable) A list of KMS key details.
+                          items:
+                            properties:
+                              kmsKeyId:
+                                description: (Updatable) The OCIDs of the KMS key
+                                  that will be used to verify whether the images are
+                                  signed by an approved source.
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  kmsKeyId:
+                    description: (Updatable) The OCIDs of the KMS key that will be
+                      used to verify whether the images are signed by an approved
+                      source.
+                    type: string
+                  kubernetesVersion:
+                    description: (Updatable) The version of Kubernetes to install
+                      into the cluster masters.
+                    type: string
+                  lifecycleDetails:
+                    description: Details about the state of the cluster masters.
+                    type: string
+                  metadata:
+                    description: Metadata about the cluster.
+                    items:
+                      properties:
+                        createdByUserId:
+                          description: The user who created the cluster.
+                          type: string
+                        createdByWorkRequestId:
+                          description: The OCID of the work request which created
+                            the cluster.
+                          type: string
+                        deletedByUserId:
+                          description: The user who deleted the cluster.
+                          type: string
+                        deletedByWorkRequestId:
+                          description: The OCID of the work request which deleted
+                            the cluster.
+                          type: string
+                        timeCreated:
+                          description: The time the cluster was created.
+                          type: string
+                        timeCredentialExpiration:
+                          description: The time until which the cluster credential
+                            is valid.
+                          type: string
+                        timeDeleted:
+                          description: The time the cluster was deleted.
+                          type: string
+                        timeUpdated:
+                          description: The time the cluster was updated.
+                          type: string
+                        updatedByUserId:
+                          description: The user who updated the cluster.
+                          type: string
+                        updatedByWorkRequestId:
+                          description: The OCID of the work request which updated
+                            the cluster.
+                          type: string
+                      type: object
+                    type: array
+                  name:
+                    description: (Updatable) The name of the cluster. Avoid entering
+                      confidential information.
+                    type: string
+                  openIdConnectDiscoveryEndpoint:
+                    description: The cluster-specific OpenID Connect Discovery endpoint
+                    type: string
+                  openIdConnectDiscoveryKey:
+                    description: The cluster-specific OpenID Connect Discovery Key
+                      to derive the DiscoveryEndpoint
+                    type: string
+                  options:
+                    description: (Updatable) Optional attributes for the cluster.
+                    items:
+                      properties:
+                        addOns:
+                          description: Configurable cluster add-ons
+                          items:
+                            properties:
+                              isKubernetesDashboardEnabled:
+                                description: Whether or not to enable the Kubernetes
+                                  Dashboard add-on.
+                                type: boolean
+                              isTillerEnabled:
+                                description: Whether or not to enable the Tiller add-on.
+                                type: boolean
+                            type: object
+                          type: array
+                        admissionControllerOptions:
+                          description: (Updatable) Configurable cluster admission
+                            controllers
+                          items:
+                            properties:
+                              isPodSecurityPolicyEnabled:
+                                description: (Updatable) Whether or not to enable
+                                  the Pod Security Policy admission controller.
+                                type: boolean
+                            type: object
+                          type: array
+                        ipFamilies:
+                          description: IP family to use for single stack or define
+                            the order of IP families for dual-stack. Available values
+                            are [] (defaults to IPv4), [IPv4] (IPv4), [IPv4, IPv6]
+                            (IPv4 preferred dual stack).
+                          items:
+                            type: string
+                          type: array
+                        kubernetesNetworkConfig:
+                          description: Network configuration for Kubernetes.
+                          items:
+                            properties:
+                              podsCidr:
+                                description: The CIDR block for Kubernetes pods. Optional.
+                                  For ipv4, defaults to 10.244.0.0/16. For ipv6, defaults
+                                  to fd00:eeee:eeee:0000::/96.
+                                type: string
+                              servicesCidr:
+                                description: The CIDR block for Kubernetes services.
+                                  Optional. For ipv4, defaults to 10.96.0.0/16. For
+                                  ipv6, defaults to fd00:eeee:eeee:0001::/108.
+                                type: string
+                            type: object
+                          type: array
+                        openIdConnectDiscovery:
+                          description: (Updatable) The property that define the status
+                            of the OIDC Discovery feature for a cluster.
+                          items:
+                            properties:
+                              isOpenIdConnectDiscoveryEnabled:
+                                description: (Updatable) Whether the cluster has OIDC
+                                  Discovery enabled. Defaults to false. If set to
+                                  true, the cluster will be assigned a public OIDC
+                                  Discovery endpoint.
+                                type: boolean
+                            type: object
+                          type: array
+                        openIdConnectTokenAuthenticationConfig:
+                          description: (Updatable) The properties that configure OIDC
+                            token authentication in kube-apiserver. For more information,
+                            see Configuring the API Server.
+                          items:
+                            properties:
+                              caCertificate:
+                                description: (Updatable) A Base64 encoded public RSA
+                                  or ECDSA certificates used to signed your identity
+                                  provider's web certificate.
+                                type: string
+                              clientId:
+                                description: (Updatable) A client id that all tokens
+                                  must be issued for.
+                                type: string
+                              configurationFile:
+                                description: (Updatable) A Base64 encoded string of
+                                  a Kubernetes OIDC Auth Config file. More info here
+                                type: string
+                              groupsClaim:
+                                description: (Updatable) JWT claim to use as the user's
+                                  group. If the claim is present it must be an array
+                                  of strings.
+                                type: string
+                              groupsPrefix:
+                                description: (Updatable) Prefix prepended to group
+                                  claims to prevent clashes with existing names (such
+                                  as system:groups).
+                                type: string
+                              isOpenIdConnectAuthEnabled:
+                                description: (Updatable) Whether the cluster has OIDC
+                                  Auth Config enabled. Defaults to false.
+                                type: boolean
+                              issuerUrl:
+                                description: (Updatable) URL of the provider that
+                                  allows the API server to discover public signing
+                                  keys.  Only URLs that use the https:// scheme are
+                                  accepted. This is typically the provider's discovery
+                                  URL,  changed to have an empty path.
+                                type: string
+                              requiredClaims:
+                                description: (Updatable) A key=value pair that describes
+                                  a required claim in the ID Token. If set, the claim
+                                  is verified to be present  in the ID Token with
+                                  a matching value. Repeat this flag to specify multiple
+                                  claims.
+                                items:
+                                  properties:
+                                    key:
+                                      description: (Updatable) The key of the pair.
+                                      type: string
+                                    value:
+                                      description: (Updatable) The value of the pair.
+                                      type: string
+                                  type: object
+                                type: array
+                              signingAlgorithms:
+                                description: (Updatable) The signing algorithms accepted.
+                                  Default is ["RS256"].
+                                items:
+                                  type: string
+                                type: array
+                              usernameClaim:
+                                description: (Updatable) JWT claim to use as the user
+                                  name. By default sub, which is expected to be a
+                                  unique identifier of the end  user. Admins can choose
+                                  other claims, such as email or name, depending on
+                                  their provider. However, claims  other than email
+                                  will be prefixed with the issuer URL to prevent
+                                  naming clashes with other plugins.
+                                type: string
+                              usernamePrefix:
+                                description: '(Updatable) Prefix prepended to username
+                                  claims to prevent clashes with existing names (such
+                                  as system:users).  For example, the value oidc:
+                                  will create usernames like oidc:jane.doe. If this
+                                  flag isn''t provided and  --oidc-username-claim
+                                  is a value other than email the prefix defaults
+                                  to ( Issuer URL )# where  ( Issuer URL ) is the
+                                  value of --oidc-issuer-url. The value - can be used
+                                  to disable all prefixing.'
+                                type: string
+                            type: object
+                          type: array
+                        persistentVolumeConfig:
+                          description: (Updatable) Configuration to be applied to
+                            block volumes created by Kubernetes Persistent Volume
+                            Claims (PVC)
+                          items:
+                            properties:
+                              definedTags:
+                                additionalProperties:
+                                  type: string
+                                description: '(Updatable) Defined tags for this resource.
+                                  Each key is predefined and scoped to a namespace.
+                                  For more information, see Resource Tags. Example:
+                                  {"Operations.CostCenter": "42"}'
+                                type: object
+                                x-kubernetes-map-type: granular
+                              freeformTags:
+                                additionalProperties:
+                                  type: string
+                                description: '(Updatable) Free-form tags for this
+                                  resource. Each tag is a simple key-value pair with
+                                  no predefined name, type, or namespace. For more
+                                  information, see Resource Tags. Example: {"Department":
+                                  "Finance"}'
+                                type: object
+                                x-kubernetes-map-type: granular
+                            type: object
+                          type: array
+                        serviceLbConfig:
+                          description: (Updatable) Configuration to be applied to
+                            load balancers created by Kubernetes services
+                          items:
+                            properties:
+                              backendNsgIds:
+                                description: (Updatable) A list of the OCIDs of the
+                                  network security groups (NSGs) associated to backends
+                                  to LBs (pods/nodes/virtual pods, etc.). Rules necessary
+                                  for LB to backend communication would be added when
+                                  rule management mode is set to NSG via annotations.
+                                  see NetworkSecurityGroup.
+                                items:
+                                  type: string
+                                type: array
+                              definedTags:
+                                additionalProperties:
+                                  type: string
+                                description: '(Updatable) Defined tags for this resource.
+                                  Each key is predefined and scoped to a namespace.
+                                  For more information, see Resource Tags. Example:
+                                  {"Operations.CostCenter": "42"}'
+                                type: object
+                                x-kubernetes-map-type: granular
+                              freeformTags:
+                                additionalProperties:
+                                  type: string
+                                description: '(Updatable) Free-form tags for this
+                                  resource. Each tag is a simple key-value pair with
+                                  no predefined name, type, or namespace. For more
+                                  information, see Resource Tags. Example: {"Department":
+                                  "Finance"}'
+                                type: object
+                                x-kubernetes-map-type: granular
+                            type: object
+                          type: array
+                        serviceLbSubnetIds:
+                          description: The OCIDs of the subnets used for Kubernetes
+                            services load balancers.
+                          items:
+                            type: string
+                          type: array
+                      type: object
+                    type: array
+                  state:
+                    description: The state of the cluster masters.
+                    type: string
+                  type:
+                    description: (Updatable) Type of cluster
+                    type: string
+                  vcnId:
+                    description: The OCID of the virtual cloud network (VCN) in which
+                      to create the cluster.
+                    type: string
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

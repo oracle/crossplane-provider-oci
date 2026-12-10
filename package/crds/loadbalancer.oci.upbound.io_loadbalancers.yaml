@@ -181,7 +181,7 @@ spec:
                       Cloud. Whether the load balancer has an IPv4 or IPv6 IP address.
                     type: string
                   ipv6subnetCidr:
-                    description: Applies to IPV6 LB creation only.
+                    description: (Updatable) Applies to IPV6 LB creation only.
                     type: string
                   isDeleteProtectionEnabled:
                     description: (Updatable) Whether or not the load balancer has
@@ -210,15 +210,15 @@ spec:
                       from the load balancer.
                     type: string
                   reservedIps:
-                    description: An array of reserved Ips. Pre-created public IP that
-                      will be used as the IP of this load balancer. This reserved
-                      IP will not be deleted when load balancer is deleted. This ip
-                      should not be already mapped to any other resource.
+                    description: (Updatable) An array of reserved Ips. Pre-created
+                      public IP that will be used as the IP of this load balancer.
+                      This reserved IP will not be deleted when load balancer is deleted.
+                      This ip should not be already mapped to any other resource.
                     items:
                       properties:
                         id:
-                          description: Ocid of the Reserved IP/Public Ip created with
-                            VCN.
+                          description: (Updatable) Ocid of the Reserved IP/Public
+                            Ip created with VCN.
                           type: string
                       type: object
                     type: array
@@ -468,7 +468,7 @@ spec:
                       Cloud. Whether the load balancer has an IPv4 or IPv6 IP address.
                     type: string
                   ipv6subnetCidr:
-                    description: Applies to IPV6 LB creation only.
+                    description: (Updatable) Applies to IPV6 LB creation only.
                     type: string
                   isDeleteProtectionEnabled:
                     description: (Updatable) Whether or not the load balancer has
@@ -497,15 +497,15 @@ spec:
                       from the load balancer.
                     type: string
                   reservedIps:
-                    description: An array of reserved Ips. Pre-created public IP that
-                      will be used as the IP of this load balancer. This reserved
-                      IP will not be deleted when load balancer is deleted. This ip
-                      should not be already mapped to any other resource.
+                    description: (Updatable) An array of reserved Ips. Pre-created
+                      public IP that will be used as the IP of this load balancer.
+                      This reserved IP will not be deleted when load balancer is deleted.
+                      This ip should not be already mapped to any other resource.
                     items:
                       properties:
                         id:
-                          description: Ocid of the Reserved IP/Public Ip created with
-                            VCN.
+                          description: (Updatable) Ocid of the Reserved IP/Public
+                            Ip created with VCN.
                           type: string
                       type: object
                     type: array
@@ -660,6 +660,8 @@ spec:
                   - Delete
                   - LateInitialize
                   - '*'
+                  - MustCreate
+                  - Orphan
                   type: string
                 type: array
               providerConfigRef:
@@ -701,93 +703,12 @@ spec:
                 required:
                 - name
                 type: object
-              publishConnectionDetailsTo:
-                description: |-
-                  PublishConnectionDetailsTo specifies the connection secret config which
-                  contains a name, metadata and a reference to secret store config to
-                  which any connection details for this managed resource should be written.
-                  Connection details frequently include the endpoint, username,
-                  and password required to connect to the managed resource.
-                properties:
-                  configRef:
-                    default:
-                      name: default
-                    description: |-
-                      SecretStoreConfigRef specifies which secret store config should be used
-                      for this ConnectionSecret.
-                    properties:
-                      name:
-                        description: Name of the referenced object.
-                        type: string
-                      policy:
-                        description: Policies for referencing.
-                        properties:
-                          resolution:
-                            default: Required
-                            description: |-
-                              Resolution specifies whether resolution of this reference is required.
-                              The default is 'Required', which means the reconcile will fail if the
-                              reference cannot be resolved. 'Optional' means this reference will be
-                              a no-op if it cannot be resolved.
-                            enum:
-                            - Required
-                            - Optional
-                            type: string
-                          resolve:
-                            description: |-
-                              Resolve specifies when this reference should be resolved. The default
-                              is 'IfNotPresent', which will attempt to resolve the reference only when
-                              the corresponding field is not present. Use 'Always' to resolve the
-                              reference on every reconcile.
-                            enum:
-                            - Always
-                            - IfNotPresent
-                            type: string
-                        type: object
-                    required:
-                    - name
-                    type: object
-                  metadata:
-                    description: Metadata is the metadata for connection secret.
-                    properties:
-                      annotations:
-                        additionalProperties:
-                          type: string
-                        description: |-
-                          Annotations are the annotations to be added to connection secret.
-                          - For Kubernetes secrets, this will be used as "metadata.annotations".
-                          - It is up to Secret Store implementation for others store types.
-                        type: object
-                      labels:
-                        additionalProperties:
-                          type: string
-                        description: |-
-                          Labels are the labels/tags to be added to connection secret.
-                          - For Kubernetes secrets, this will be used as "metadata.labels".
-                          - It is up to Secret Store implementation for others store types.
-                        type: object
-                      type:
-                        description: |-
-                          Type is the SecretType for the connection secret.
-                          - Only valid for Kubernetes Secret Stores.
-                        type: string
-                    type: object
-                  name:
-                    description: Name is the name of the connection secret.
-                    type: string
-                required:
-                - name
-                type: object
               writeConnectionSecretToRef:
                 description: |-
                   WriteConnectionSecretToReference specifies the namespace and name of a
                   Secret to which any connection details for this managed resource should
                   be written. Connection details frequently include the endpoint, username,
                   and password required to connect to the managed resource.
-                  This field is planned to be replaced in a future release in favor of
-                  PublishConnectionDetailsTo. Currently, both could be set independently
-                  and connection details would be published to both without affecting
-                  each other.
                 properties:
                   name:
                     description: Name of the secret.
@@ -843,7 +764,8 @@ spec:
                     type: object
                     x-kubernetes-map-type: granular
                   id:
-                    description: Ocid of the Reserved IP/Public Ip created with VCN.
+                    description: (Updatable) Ocid of the Reserved IP/Public Ip created
+                      with VCN.
                     type: string
                   ipAddressDetails:
                     description: An array of IP addresses.
@@ -859,8 +781,8 @@ spec:
                           items:
                             properties:
                               id:
-                                description: Ocid of the Reserved IP/Public Ip created
-                                  with VCN.
+                                description: (Updatable) Ocid of the Reserved IP/Public
+                                  Ip created with VCN.
                                 type: string
                             type: object
                           type: array
@@ -877,7 +799,7 @@ spec:
                       Cloud. Whether the load balancer has an IPv4 or IPv6 IP address.
                     type: string
                   ipv6subnetCidr:
-                    description: Applies to IPV6 LB creation only.
+                    description: (Updatable) Applies to IPV6 LB creation only.
                     type: string
                   isDeleteProtectionEnabled:
                     description: (Updatable) Whether or not the load balancer has
@@ -906,15 +828,15 @@ spec:
                       from the load balancer.
                     type: string
                   reservedIps:
-                    description: An array of reserved Ips. Pre-created public IP that
-                      will be used as the IP of this load balancer. This reserved
-                      IP will not be deleted when load balancer is deleted. This ip
-                      should not be already mapped to any other resource.
+                    description: (Updatable) An array of reserved Ips. Pre-created
+                      public IP that will be used as the IP of this load balancer.
+                      This reserved IP will not be deleted when load balancer is deleted.
+                      This ip should not be already mapped to any other resource.
                     items:
                       properties:
                         id:
-                          description: Ocid of the Reserved IP/Public Ip created with
-                            VCN.
+                          description: (Updatable) Ocid of the Reserved IP/Public
+                            Ip created with VCN.
                           type: string
                       type: object
                     type: array
