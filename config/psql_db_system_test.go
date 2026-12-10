@@ -253,3 +253,49 @@ func TestPsqlPrimaryLookupIsolation(t *testing.T) {
 		t.Errorf("native calls = %d, breaker counts = %+v", nativeCalls, counts)
 	}
 }
+
+func TestPsqlPrimaryLookupParentCancellation(t *testing.T) {
+	reached := make(chan struct{})
+	client := &psql.PostgresqlClient{BaseClient: common.DefaultBaseClientWithSigner(psqlTestSigner{})}
+	client.Host = "https://example.com"
+	client.HTTPClient = psqlTestDispatcher(func(r *http.Request) (*http.Response, error) {
+		close(reached)
+		<-r.Context().Done()
+		return nil, r.Context().Err()
+	})
+	nativeCalls := 0
+	resource := &schema.Resource{Schema: map[string]*schema.Schema{}, ReadContext: func(context.Context, *schema.ResourceData, interface{}) diag.Diagnostics {
+		nativeCalls++
+		return nil
+	}}
+	configurePsqlDbSystem(resource)
+	state := &terraform.InstanceState{ID: "db-system", Attributes: map[string]string{"id": "db-system", "primary_db_instance_id": "old"}}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	type result struct {
+		state       *terraform.InstanceState
+		diagnostics diag.Diagnostics
+	}
+	done := make(chan result, 1)
+	go func() {
+		state, diagnostics := resource.RefreshWithoutUpgrade(ctx, state, psqlTestClients{client})
+		done <- result{state, diagnostics}
+	}()
+	select {
+	case <-reached:
+	case <-time.After(5 * time.Second):
+		t.Fatal("lookup did not reach dispatcher")
+	}
+	cancel()
+	select {
+	case got := <-done:
+		if got.diagnostics.HasError() || got.state == nil || nativeCalls != 1 {
+			t.Fatalf("refresh: state=%v diagnostics=%v native calls=%d", got.state, got.diagnostics, nativeCalls)
+		}
+		if got.state.Attributes["primary_db_instance_id"] != "" {
+			t.Errorf("stale primary retained: %#v", got.state.Attributes)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("lookup did not stop after parent cancellation")
+	}
+}

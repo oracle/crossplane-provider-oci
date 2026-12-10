@@ -7,6 +7,7 @@ package config
 
 import (
 	"context"
+	"net/http"
 	"time"
 
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
@@ -47,10 +48,19 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 		lookupCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 		defer cancel()
 		id := data.Id()
-		noRetry := common.NoRetryPolicy()
-		response, err := lookupClient.GetPrimaryDbInstance(lookupCtx, psql.GetPrimaryDbInstanceRequest{
-			DbSystemId: &id, RequestMetadata: common.RequestMetadata{RetryPolicy: &noRetry},
-		})
+		request := psql.GetPrimaryDbInstanceRequest{DbSystemId: &id}
+		httpRequest, err := request.HTTPRequest(http.MethodGet, "/dbSystems/{dbSystemId}/primaryDbInstance", nil, nil)
+		if err != nil {
+			return diagnostics
+		}
+		// The SDK retry wrapper races when cancellation overlaps request completion.
+		httpResponse, err := lookupClient.CallWithServiceAndOperationName(lookupCtx, &httpRequest, "postgresql", "GetPrimaryDbInstance")
+		defer common.CloseBodyIfValid(httpResponse)
+		if err != nil {
+			return diagnostics
+		}
+		response := psql.GetPrimaryDbInstanceResponse{RawResponse: httpResponse}
+		err = common.UnmarshalResponse(httpResponse, &response)
 		if err != nil || response.DbInstanceId == nil || *response.DbInstanceId == "" {
 			return diagnostics
 		}
