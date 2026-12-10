@@ -132,6 +132,30 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	kind := xpv1.LocalSecretKeySelector{LocalSecretReference: ref, Key: "type"}
 	username := "admin"
 	obj.Spec.ForProvider.Credentials = []api.CredentialsParameters{{Username: &username, PasswordDetails: []api.PasswordDetailsParameters{{PasswordSecretRef: &password, PasswordTypeSecretRef: kind}}}}
+	t.Run("invalid secret password type", func(t *testing.T) {
+		secret.Data["type"] = []byte("synthetic-sensitive-type")
+		if err := kube.Update(ctx, secret); err != nil {
+			t.Fatal(err)
+		}
+		item := obj.DeepCopy()
+		item.UID = types.UID("invalid-type")
+		e, err := newConnector().Connect(ctx, item)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := e.Observe(ctx, item); err != nil {
+			t.Fatal(err)
+		}
+		before := updates.Load() + patches.Load() + resets.Load()
+		_, err = e.Update(ctx, item)
+		if err == nil || !strings.Contains(err.Error(), "unsupported credentials password type") || strings.Contains(err.Error(), "synthetic-sensitive-type") || updates.Load()+patches.Load()+resets.Load() != before {
+			t.Fatal("invalid password type was not rejected safely")
+		}
+		secret.Data["type"] = []byte("PLAIN_TEXT")
+		if err := kube.Update(ctx, secret); err != nil {
+			t.Fatal(err)
+		}
+	})
 	external, err := connector.Connect(ctx, obj)
 	if err != nil {
 		t.Fatal(err)

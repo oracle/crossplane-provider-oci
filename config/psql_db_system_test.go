@@ -7,12 +7,56 @@ package config
 
 import (
 	"context"
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 )
+
+func TestPsqlCredentialsUpdatePasswordType(t *testing.T) {
+	for _, tc := range []struct {
+		name, passwordType, admin string
+		wantUpdate                bool
+	}{
+		{"plain text", "pLaIn_TeXt", "admin", true},
+		{"vault secret", "vAuLt_SeCrEt", "admin", true},
+		{"invalid", "synthetic-sensitive-type", "admin", false},
+		{"wrong administrator", "PLAIN_TEXT", "other", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			called := false
+			r := &schema.Resource{Schema: map[string]*schema.Schema{
+				"admin_username": {Type: schema.TypeString, Optional: true},
+				"credentials": {Type: schema.TypeList, Optional: true, Elem: &schema.Resource{Schema: map[string]*schema.Schema{
+					"username": {Type: schema.TypeString, Optional: true},
+					"password_details": {Type: schema.TypeList, Optional: true, Elem: &schema.Resource{Schema: map[string]*schema.Schema{
+						"password_type": {Type: schema.TypeString, Optional: true},
+					}}},
+				}}},
+				"patch_operations": {Type: schema.TypeList, Optional: true, Elem: &schema.Schema{Type: schema.TypeString}},
+				"instance_count":   {Type: schema.TypeInt, Optional: true},
+			}, UpdateContext: func(context.Context, *schema.ResourceData, interface{}) diag.Diagnostics {
+				called = true
+				return nil
+			}}
+			configurePsqlDbSystem(r)
+			d := schema.TestResourceDataRaw(t, r.Schema, map[string]interface{}{
+				"admin_username": tc.admin,
+				"credentials":    []interface{}{map[string]interface{}{"username": "admin", "password_details": []interface{}{map[string]interface{}{"password_type": tc.passwordType}}}},
+			})
+			diagnostics := r.UpdateContext(context.Background(), d, nil)
+			if called != tc.wantUpdate || diagnostics.HasError() == tc.wantUpdate {
+				t.Fatalf("update called = %t, diagnostics = %v", called, diagnostics)
+			}
+			if !tc.wantUpdate && strings.Contains(fmt.Sprint(diagnostics), tc.passwordType) {
+				t.Fatal("diagnostic exposed the password type")
+			}
+		})
+	}
+}
 
 func TestPsqlCredentialsDiff(t *testing.T) {
 	for _, tc := range []struct {

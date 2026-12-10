@@ -79,6 +79,7 @@ func main() {
 	debugValue := *debug
 	zl := zap.New(zap.UseDevMode(debugValue))
 	log := logging.NewLogrLogger(zl.WithName("provider-oci-psql"))
+	log = clients.RedactTerraformDiff(log)
 	if debugValue {
 		// The controller-runtime runs with a no-op logger by default. It is
 		// *very* verbose even at info level, so we only provide it a real

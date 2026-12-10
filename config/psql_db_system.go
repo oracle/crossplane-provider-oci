@@ -7,6 +7,7 @@ package config
 
 import (
 	"context"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -53,6 +54,14 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 			username, _ := data.Get("credentials.0.username").(string)
 			if admin == "" || username != admin {
 				return diag.Errorf("credentials username does not match the observed administrator")
+			}
+			if _, exists := data.GetOkExists("credentials.0.password_details"); exists && data.HasChange("credentials.0.password_details") {
+				passwordType, _ := data.Get("credentials.0.password_details.0.password_type").(string)
+				switch strings.ToLower(passwordType) {
+				case "plain_text", "vault_secret":
+				default:
+					return diag.Errorf("unsupported credentials password type")
+				}
 			}
 		}
 		operations, exists := data.GetOkExists("patch_operations")
