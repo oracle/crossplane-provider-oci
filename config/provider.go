@@ -104,6 +104,7 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 
 	pc.AddResourceConfigurator("oci_psql_db_system", func(r *ujconfig.Resource) {
 		r.TerraformConversions = append(r.TerraformConversions, psqlPrimaryIDConversion{})
+		r.TerraformCustomDiff = psqlDbSystemDiff
 		if r.MetaResource != nil {
 			if r.MetaResource.ArgumentDocs == nil {
 				r.MetaResource.ArgumentDocs = map[string]string{}
