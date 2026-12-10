@@ -7,6 +7,7 @@ package config
 
 import (
 	"context"
+	"time"
 
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -33,12 +34,21 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 			return append(diagnostics, diag.FromErr(err)...)
 		}
 		clients, ok := meta.(interface{ PostgresqlClient() *psql.PostgresqlClient })
-		if !ok || clients.PostgresqlClient() == nil {
+		if !ok {
 			return diagnostics
 		}
+		client := clients.PostgresqlClient()
+		if client == nil {
+			return diagnostics
+		}
+		// An optional lookup must not affect native reads through the shared breaker.
+		lookupClient := *client
+		lookupClient.Configuration.CircuitBreaker = nil
+		lookupCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		defer cancel()
 		id := data.Id()
 		noRetry := common.NoRetryPolicy()
-		response, err := clients.PostgresqlClient().GetPrimaryDbInstance(ctx, psql.GetPrimaryDbInstanceRequest{
+		response, err := lookupClient.GetPrimaryDbInstance(lookupCtx, psql.GetPrimaryDbInstanceRequest{
 			DbSystemId: &id, RequestMetadata: common.RequestMetadata{RetryPolicy: &noRetry},
 		})
 		if err != nil || response.DbInstanceId == nil || *response.DbInstanceId == "" {

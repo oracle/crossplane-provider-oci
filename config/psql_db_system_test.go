@@ -9,11 +9,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -28,6 +30,10 @@ import (
 type psqlTestSigner struct{}
 
 func (psqlTestSigner) Sign(*http.Request) error { return nil }
+
+type psqlTestDispatcher func(*http.Request) (*http.Response, error)
+
+func (f psqlTestDispatcher) Do(r *http.Request) (*http.Response, error) { return f(r) }
 
 type psqlTestClients struct{ client *psql.PostgresqlClient }
 
@@ -181,5 +187,69 @@ func TestPsqlPrimaryConversionMissingState(t *testing.T) {
 		if _, ok := got["primary_db_instance_id"]; ok {
 			t.Errorf("old status retained: %#v", got)
 		}
+	}
+}
+
+func TestPsqlPrimaryLookupIsolation(t *testing.T) {
+	breaker := common.NewCircuitBreaker(common.DefaultCircuitBreakerSetting())
+	client := &psql.PostgresqlClient{BaseClient: common.DefaultBaseClientWithSigner(psqlTestSigner{})}
+	client.Host = "https://example.com"
+	client.Configuration.CircuitBreaker = breaker
+	type contextKey struct{}
+	var deadline time.Time
+	var parentDeadline time.Time
+	var lookupCalls, nativeCalls int
+	client.HTTPClient = psqlTestDispatcher(func(r *http.Request) (*http.Response, error) {
+		status, body := http.StatusOK, `{}`
+		if strings.HasSuffix(r.URL.Path, "/primaryDbInstance") {
+			lookupCalls++
+			var ok bool
+			deadline, ok = r.Context().Deadline()
+			if !ok || r.Context().Value(contextKey{}) != "parent" {
+				t.Error("lookup request lost deadline or parent context")
+			}
+			if !parentDeadline.IsZero() && !deadline.Equal(parentDeadline) {
+				t.Errorf("lookup deadline = %v, want parent deadline %v", deadline, parentDeadline)
+			}
+			status, body = http.StatusInternalServerError, `{"code":"InternalError","message":"unavailable"}`
+		} else {
+			nativeCalls++
+		}
+		return &http.Response{StatusCode: status, Header: http.Header{"Content-Type": []string{"application/json"}}, Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
+	})
+	resource := &schema.Resource{Schema: map[string]*schema.Schema{}, ReadContext: func(context.Context, *schema.ResourceData, interface{}) diag.Diagnostics { return nil }}
+	configurePsqlDbSystem(resource)
+	state := &terraform.InstanceState{ID: "db-system", Attributes: map[string]string{"id": "db-system"}}
+	ctx := context.WithValue(context.Background(), contextKey{}, "parent")
+	before := time.Now()
+	for i := 0; i < 10; i++ {
+		var diagnostics diag.Diagnostics
+		state, diagnostics = resource.RefreshWithoutUpgrade(ctx, state, psqlTestClients{client})
+		if diagnostics.HasError() || state == nil {
+			t.Fatalf("refresh: state=%v diagnostics=%v", state, diagnostics)
+		}
+	}
+	after := time.Now()
+	if deadline.Before(before.Add(5*time.Second)) || deadline.After(after.Add(5*time.Second)) {
+		t.Errorf("lookup deadline %v outside the five-second bound", deadline)
+	}
+	parentDeadline = time.Now().Add(4 * time.Second)
+	parent, cancel := context.WithDeadline(ctx, parentDeadline)
+	defer cancel()
+	if _, diagnostics := resource.RefreshWithoutUpgrade(parent, state, psqlTestClients{client}); diagnostics.HasError() {
+		t.Fatalf("refresh with parent deadline: %v", diagnostics)
+	}
+	if lookupCalls != 11 {
+		t.Errorf("lookup calls = %d, want 11", lookupCalls)
+	}
+	if counts := breaker.Cb.Counts(); counts.Requests != 0 || counts.TotalFailures != 0 {
+		t.Errorf("optional requests changed shared breaker counts: %+v", counts)
+	}
+	id := "db-system"
+	if _, err := client.GetDbSystem(context.Background(), psql.GetDbSystemRequest{DbSystemId: &id}); err != nil {
+		t.Fatalf("native read: %v", err)
+	}
+	if counts := breaker.Cb.Counts(); nativeCalls != 1 || counts.Requests != 1 || counts.TotalSuccesses != 1 {
+		t.Errorf("native calls = %d, breaker counts = %+v", nativeCalls, counts)
 	}
 }
