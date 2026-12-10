@@ -1,0 +1,62 @@
+/*
+ * Copyright (c) 2026 Oracle and/or its affiliates
+ * Licensed under the Apache License, Version 2.0.
+ */
+
+package config
+
+import (
+	"context"
+
+	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/oracle/oci-go-sdk/v65/common"
+	"github.com/oracle/oci-go-sdk/v65/psql"
+)
+
+func configurePsqlDbSystem(resource *schema.Resource) {
+	if resource == nil {
+		return
+	}
+	resource.Schema["primary_db_instance_id"] = &schema.Schema{
+		Type: schema.TypeString, Computed: true,
+		Description: "The ID of the primary database instance.",
+	}
+	read := resource.ReadContext
+	resource.ReadContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
+		diagnostics := read(ctx, data, meta)
+		if diagnostics.HasError() || data.Id() == "" {
+			return diagnostics
+		}
+		if err := data.Set("primary_db_instance_id", ""); err != nil {
+			return append(diagnostics, diag.FromErr(err)...)
+		}
+		clients, ok := meta.(interface{ PostgresqlClient() *psql.PostgresqlClient })
+		if !ok || clients.PostgresqlClient() == nil {
+			return diagnostics
+		}
+		id := data.Id()
+		noRetry := common.NoRetryPolicy()
+		response, err := clients.PostgresqlClient().GetPrimaryDbInstance(ctx, psql.GetPrimaryDbInstanceRequest{
+			DbSystemId: &id, RequestMetadata: common.RequestMetadata{RetryPolicy: &noRetry},
+		})
+		if err != nil || response.DbInstanceId == nil || *response.DbInstanceId == "" {
+			return diagnostics
+		}
+		if err := data.Set("primary_db_instance_id", *response.DbInstanceId); err != nil {
+			return append(diagnostics, diag.FromErr(err)...)
+		}
+		return diagnostics
+	}
+}
+
+type psqlPrimaryIDConversion struct{}
+
+func (psqlPrimaryIDConversion) Convert(params map[string]any, _ *ujconfig.Resource, mode ujconfig.Mode) (map[string]any, error) {
+	if mode == ujconfig.FromTerraform && (params["primary_db_instance_id"] == "" || params["primary_db_instance_id"] == nil) {
+		// An explicit null clears the previous observation when the lookup has no ID.
+		params["primary_db_instance_id"] = nil
+	}
+	return params, nil
+}

@@ -3410,6 +3410,11 @@ func (in *PsqlDbSystemObservation) DeepCopyInto(out *PsqlDbSystemObservation) {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
+	if in.PrimaryDBInstanceID != nil {
+		in, out := &in.PrimaryDBInstanceID, &out.PrimaryDBInstanceID
+		*out = new(string)
+		**out = **in
+	}
 	if in.ReplicationConfig != nil {
 		in, out := &in.ReplicationConfig, &out.ReplicationConfig
 		*out = make([]ReplicationConfigObservation, len(*in))

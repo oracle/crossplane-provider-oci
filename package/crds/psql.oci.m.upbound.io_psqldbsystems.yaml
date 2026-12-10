@@ -2769,6 +2769,9 @@ spec:
                           x-kubernetes-map-type: granular
                       type: object
                     type: array
+                  primaryDbInstanceId:
+                    description: The ID of the primary database instance.
+                    type: string
                   replicationConfig:
                     description: (Updatable) Details of the replication configuration
                       that is applicable when database system gets the  PRIMARY_DB_SYSTEM
