@@ -71,6 +71,8 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 	sdkProvider := terraformSDKProvider(sdkResourceNames)
 	if useTerraformJSONGenerationSchema {
 		applyTerraformJSONGenerationSchemas(sdkProvider, []byte(providerSchema))
+	} else {
+		configurePsqlDbSystem(sdkProvider.ResourcesMap["oci_psql_db_system"])
 	}
 
 	sdkIncludeList := terraformPluginSDKIncludeList()
@@ -100,6 +102,12 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 		ujconfig.WithFeaturesPackage("internal/features"),
 		ujconfig.WithMainTemplate(hack.MainTemplate),
 	)
+
+	if !useTerraformJSONGenerationSchema {
+		pc.AddResourceConfigurator("oci_psql_db_system", func(r *ujconfig.Resource) {
+			r.TerraformCustomDiff = psqlCredentialsDiff
+		})
+	}
 
 	register(pc)
 	configureSDKv2ScalarMapServerSideApplyMergeStrategies(pc)

@@ -1,0 +1,465 @@
+package config
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/x509"
+	"encoding/json"
+	"encoding/pem"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync/atomic"
+	"testing"
+
+	xpv1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
+	"github.com/crossplane/crossplane-runtime/v2/pkg/logging"
+	"github.com/crossplane/crossplane-runtime/v2/pkg/meta"
+	xpresource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
+	ujcontroller "github.com/crossplane/upjet/v2/pkg/controller"
+	"github.com/crossplane/upjet/v2/pkg/terraform"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	tf "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
+	"github.com/oracle/oci-go-sdk/v65/common"
+	"github.com/oracle/oci-go-sdk/v65/psql"
+	api "github.com/oracle/provider-oci/apis/namespaced/psql/v1alpha1"
+	corev1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/types"
+	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+)
+
+type psqlTestSigner struct{}
+
+func (psqlTestSigner) Sign(*http.Request) error { return nil }
+
+func TestPsqlCredentialsConnector(t *testing.T) {
+	ctx := context.Background()
+	var resets atomic.Int64
+	var failReset atomic.Bool
+	var currentAdmin atomic.Value
+	currentAdmin.Store("admin")
+	var expectedPassword atomic.Value
+	expectedPassword.Store("initial")
+	var patchBody atomic.Value
+	var patches atomic.Int64
+	var updates atomic.Int64
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/20220915/dbSystems/db":
+			if currentAdmin := currentAdmin.Load().(string); currentAdmin != "" {
+				fmt.Fprintf(w, `{"id":"db","adminUsername":%q,"lifecycleState":"ACTIVE","timeCreated":"2026-12-10T00:00:00Z","systemTags":{}}`, currentAdmin)
+			} else {
+				fmt.Fprint(w, `{"id":"db","lifecycleState":"ACTIVE","timeCreated":"2026-12-10T00:00:00Z","systemTags":{}}`)
+			}
+		case r.Method == http.MethodPut && r.URL.Path == "/20220915/dbSystems/db":
+			updates.Add(1)
+			w.Header().Set("opc-work-request-id", "work")
+			fmt.Fprint(w, `{}`)
+		case r.Method == http.MethodGet && r.URL.Path == "/20220915/workRequests/work":
+			fmt.Fprint(w, `{"status":"SUCCEEDED","timeFinished":"2026-12-10T00:00:00Z","resources":[{"entityType":"dbsystem","identifier":"db"}]}`)
+		case r.Method == http.MethodPatch && r.URL.Path == "/20220915/dbSystems/db":
+			patches.Add(1)
+			var body map[string]interface{}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Errorf("decode patch request: %v", err)
+			}
+			patchBody.Store(body)
+			w.Header().Set("opc-work-request-id", "work")
+			fmt.Fprint(w, `{}`)
+		case r.Method == http.MethodPost && r.URL.Path == "/20220915/dbSystems/db/actions/resetMasterUserPassword":
+			var body struct {
+				PasswordDetails struct {
+					Password     string `json:"password"`
+					PasswordType string `json:"passwordType"`
+				} `json:"passwordDetails"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.PasswordDetails.Password != expectedPassword.Load().(string) || body.PasswordDetails.PasswordType != "PLAIN_TEXT" {
+				t.Error("reset request did not contain the referenced password and type")
+			}
+			resets.Add(1)
+			if failReset.Load() {
+				w.WriteHeader(http.StatusBadRequest)
+				fmt.Fprint(w, `{"code":"InvalidParameter","message":"reset failed"}`)
+				return
+			}
+			fmt.Fprint(w, `{}`)
+		default:
+			t.Errorf("unexpected OCI request: %s %s", r.Method, r.URL.Path)
+			http.Error(w, "unexpected request", http.StatusBadRequest)
+		}
+	}))
+	defer server.Close()
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(key)})
+	provider := terraformSDKProvider([]string{"oci_psql_db_system"})
+	providerData := schema.TestResourceDataRaw(t, provider.Schema, map[string]interface{}{
+		"auth": "ApiKey", "region": "us-ashburn-1", "tenancy_ocid": "tenancy", "user_ocid": "user", "fingerprint": "fingerprint", "private_key": string(keyPEM),
+	})
+	clientMeta, err := provider.ConfigureFunc(providerData)
+	if err != nil {
+		t.Fatal(err)
+	}
+	oci := clientMeta.(interface{ PostgresqlClient() *psql.PostgresqlClient }).PostgresqlClient()
+	oci.Host, oci.HTTPClient, oci.Signer = server.URL, server.Client(), psqlTestSigner{}
+	noRetry := common.NoRetryPolicy()
+	oci.Configuration.RetryPolicy = &noRetry
+	kubeScheme := runtime.NewScheme()
+	if err := corev1.AddToScheme(kubeScheme); err != nil {
+		t.Fatal(err)
+	}
+	secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "credentials", Namespace: "default"}, Data: map[string][]byte{"password": []byte("initial"), "type": []byte("PLAIN_TEXT")}}
+	kube := fake.NewClientBuilder().WithScheme(kubeScheme).WithObjects(secret).Build()
+	cfg := GetProviderForRuntime("psql").Resources["oci_psql_db_system"]
+	newConnector := func() *ujcontroller.TerraformPluginSDKConnector {
+		return ujcontroller.NewTerraformPluginSDKConnector(kube, func(context.Context, client.Client, xpresource.Managed) (terraform.Setup, error) {
+			return terraform.Setup{Meta: clientMeta}, nil
+		}, cfg, ujcontroller.NewOperationStore(logging.NewNopLogger()), ujcontroller.WithTerraformPluginSDKLogger(logging.NewNopLogger()), ujcontroller.WithTerraformPluginSDKManagementPolicies(true))
+	}
+	connector := newConnector()
+	obj := &api.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Name: "db", Namespace: "default", UID: types.UID("db")}}
+	meta.SetExternalName(obj, "db")
+	ref := xpv1.LocalSecretReference{Name: "credentials"}
+	password := xpv1.LocalSecretKeySelector{LocalSecretReference: ref, Key: "password"}
+	kind := xpv1.LocalSecretKeySelector{LocalSecretReference: ref, Key: "type"}
+	username := "admin"
+	obj.Spec.ForProvider.Credentials = []api.CredentialsParameters{{Username: &username, PasswordDetails: []api.PasswordDetailsParameters{{PasswordSecretRef: &password, PasswordTypeSecretRef: kind}}}}
+	external, err := connector.Connect(ctx, obj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	observation, err := external.Observe(ctx, obj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !observation.ResourceExists || observation.ResourceUpToDate {
+		t.Fatalf("unexpected initial observation: %+v", observation)
+	}
+	if _, err := external.Update(ctx, obj); err != nil {
+		t.Fatal(err)
+	}
+	if resets.Load() != 1 {
+		t.Fatalf("got %d password resets, want 1", resets.Load())
+	}
+	external, err = connector.Connect(ctx, obj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	observation, err = external.Observe(ctx, obj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !observation.ResourceUpToDate || resets.Load() != 1 {
+		t.Fatalf("no-op observation = %+v, resets = %d", observation, resets.Load())
+	}
+	if err := kube.Get(ctx, client.ObjectKeyFromObject(secret), secret); err != nil {
+		t.Fatal(err)
+	}
+	secret.Data["password"] = []byte("rotated")
+	expectedPassword.Store("rotated")
+	if err := kube.Update(ctx, secret); err != nil {
+		t.Fatal(err)
+	}
+	external, err = connector.Connect(ctx, obj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	observation, err = external.Observe(ctx, obj)
+	if err != nil || observation.ResourceUpToDate {
+		t.Fatalf("rotation observation = %+v, error = %v", observation, err)
+	}
+	failReset.Store(true)
+	if _, err := external.Update(ctx, obj); err == nil {
+		t.Fatal("expected failed reset")
+	}
+	failReset.Store(false)
+	external, err = connector.Connect(ctx, obj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	observation, err = external.Observe(ctx, obj)
+	if err != nil || observation.ResourceUpToDate {
+		t.Fatalf("retry observation = %+v, error = %v", observation, err)
+	}
+	if _, err := external.Update(ctx, obj); err != nil {
+		t.Fatal(err)
+	}
+	if resets.Load() != 3 {
+		t.Fatalf("got %d reset attempts, want 3", resets.Load())
+	}
+	if obj.GetID() != "db" {
+		t.Fatalf("database system ID changed to %q", obj.GetID())
+	}
+
+	for _, freshAdmin := range []string{"", "other"} {
+		t.Run("warm rotation with fresh admin "+freshAdmin, func(t *testing.T) {
+			currentAdmin.Store("admin")
+			item := &api.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Name: "warm-" + freshAdmin, Namespace: "default", UID: types.UID("warm-" + freshAdmin)}}
+			meta.SetExternalName(item, "db")
+			item.Spec.ForProvider.Credentials = []api.CredentialsParameters{{Username: &username, PasswordDetails: []api.PasswordDetailsParameters{{PasswordSecretRef: &password, PasswordTypeSecretRef: kind}}}}
+			c := newConnector()
+			e, err := c.Connect(ctx, item)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := e.Observe(ctx, item); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := e.Update(ctx, item); err != nil {
+				t.Fatal(err)
+			}
+			beforeRecovery := resets.Load()
+			currentAdmin.Store(freshAdmin)
+			e, err = c.Connect(ctx, item)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := e.Observe(ctx, item); err != nil {
+				t.Fatal(err)
+			}
+			currentAdmin.Store("admin")
+			e, err = c.Connect(ctx, item)
+			if err != nil {
+				t.Fatal(err)
+			}
+			recovered, err := e.Observe(ctx, item)
+			if err != nil || !recovered.ResourceUpToDate || resets.Load() != beforeRecovery {
+				t.Fatalf("unchanged credentials after recovery: observation = %+v, error = %v, resets = %d", recovered, err, resets.Load()-beforeRecovery)
+			}
+			if err := kube.Get(ctx, client.ObjectKeyFromObject(secret), secret); err != nil {
+				t.Fatal(err)
+			}
+			secret.Data["password"] = []byte("warm-rotation")
+			expectedPassword.Store("warm-rotation")
+			if err := kube.Update(ctx, secret); err != nil {
+				t.Fatal(err)
+			}
+			currentAdmin.Store(freshAdmin)
+			e, err = c.Connect(ctx, item)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := e.Observe(ctx, item); err != nil {
+				t.Fatal(err)
+			}
+			before := resets.Load()
+			if _, err := e.Update(ctx, item); err == nil || resets.Load() != before {
+				t.Fatalf("unverified rotation: error = %v, resets = %d", err, resets.Load()-before)
+			}
+			currentAdmin.Store("admin")
+			e, err = c.Connect(ctx, item)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := e.Observe(ctx, item); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := e.Update(ctx, item); err != nil || resets.Load() != before+1 {
+				t.Fatalf("verified rotation: error = %v, resets = %d", err, resets.Load()-before)
+			}
+			if err := kube.Get(ctx, client.ObjectKeyFromObject(secret), secret); err != nil {
+				t.Fatal(err)
+			}
+			secret.Data["password"] = []byte("rotated")
+			expectedPassword.Store("rotated")
+			if err := kube.Update(ctx, secret); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		name, username, desiredDetails, observedDetails, currentAdmin string
+		observed, observeOnly, wantUpdate                             bool
+	}{
+		{"observed admin", "admin", "", "", "admin", true, false, true},
+		{"observe then take over", "admin", "", "", "admin", false, true, true},
+		{"wrong username", "other", "", "", "admin", false, false, false},
+		{"unknown admin", "admin", "", "", "", false, false, false},
+		{"stale admin missing from read", "admin", "", "", "", true, false, false},
+		{"stale admin changed in read", "admin", "", "", "other", true, false, false},
+		{"changed instance details", "admin", "new", "old", "admin", true, false, false},
+		{"added instance details", "admin", "new", "", "admin", true, false, false},
+		{"cold import with instance details", "admin", "new", "", "admin", false, false, false},
+		{"cold import with state and instance details", "admin", "new", "", "admin", false, false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			currentAdmin.Store(tc.currentAdmin)
+			before := resets.Load()
+			item := &api.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Name: tc.name, Namespace: "default", UID: types.UID(tc.name)}}
+			meta.SetExternalName(item, "db")
+			if tc.name == "cold import with state and instance details" {
+				state := "ACTIVE"
+				item.Spec.ForProvider.State = &state
+			}
+			if tc.desiredDetails != "" {
+				item.Spec.ForProvider.InstancesDetails = []api.InstancesDetailsParameters{{DisplayName: &tc.desiredDetails}}
+			}
+			if tc.observedDetails != "" {
+				item.Status.AtProvider.InstancesDetails = []api.InstancesDetailsObservation{{DisplayName: &tc.observedDetails}}
+			}
+			if tc.observed {
+				item.Status.AtProvider.AdminUsername = &username
+			}
+			c := newConnector()
+			if tc.observeOnly {
+				writesBefore := updates.Load() + patches.Load() + resets.Load()
+				item.Spec.ManagementPolicies = xpv1.ManagementPolicies{xpv1.ManagementActionObserve}
+				e, err := c.Connect(ctx, item)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := e.Observe(ctx, item); err != nil {
+					t.Fatal(err)
+				}
+				if updates.Load()+patches.Load()+resets.Load() != writesBefore {
+					t.Fatal("observe-only sent a mutation request")
+				}
+				item.Spec.ManagementPolicies = xpv1.ManagementPolicies{xpv1.ManagementActionAll}
+				c = newConnector()
+			}
+			item.Spec.ForProvider.Credentials = []api.CredentialsParameters{{Username: &tc.username, PasswordDetails: []api.PasswordDetailsParameters{{PasswordSecretRef: &password, PasswordTypeSecretRef: kind}}}}
+			e, err := c.Connect(ctx, item)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := e.Observe(ctx, item); err != nil {
+				t.Fatal(err)
+			}
+			_, err = e.Update(ctx, item)
+			if tc.wantUpdate && (err != nil || resets.Load() != before+1) {
+				t.Fatalf("update error = %v, resets = %d", err, resets.Load()-before)
+			}
+			if !tc.wantUpdate && (err == nil || resets.Load() != before) {
+				t.Fatalf("replacement protection: error = %v, resets = %d", err, resets.Load()-before)
+			}
+			if tc.desiredDetails != tc.observedDetails && (err == nil || !strings.Contains(err.Error(), "instances_details")) {
+				t.Fatalf("instance details replacement error = %v", err)
+			}
+		})
+	}
+	t.Run("failed takeover retries", func(t *testing.T) {
+		currentAdmin.Store("admin")
+		item := &api.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Name: "retry", Namespace: "default", UID: types.UID("retry")}}
+		meta.SetExternalName(item, "db")
+		item.Spec.ForProvider.Credentials = []api.CredentialsParameters{{Username: &username, PasswordDetails: []api.PasswordDetailsParameters{{PasswordSecretRef: &password, PasswordTypeSecretRef: kind}}}}
+		c := newConnector()
+		e, err := c.Connect(ctx, item)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := e.Observe(ctx, item); err != nil {
+			t.Fatal(err)
+		}
+		before := resets.Load()
+		failReset.Store(true)
+		_, err = e.Update(ctx, item)
+		failReset.Store(false)
+		if err == nil || resets.Load() != before+1 {
+			t.Fatalf("failed reset: error = %v, attempts = %d", err, resets.Load()-before)
+		}
+		e, err = c.Connect(ctx, item)
+		if err != nil {
+			t.Fatal(err)
+		}
+		observation, err := e.Observe(ctx, item)
+		if err != nil || observation.ResourceUpToDate {
+			t.Fatalf("retry observation = %+v, error = %v", observation, err)
+		}
+		if _, err := e.Update(ctx, item); err != nil || resets.Load() != before+2 {
+			t.Fatalf("retry: error = %v, attempts = %d", err, resets.Load()-before)
+		}
+	})
+	t.Run("cold import without credentials retains replacement guard", func(t *testing.T) {
+		currentAdmin.Store("admin")
+		detail := "new"
+		item := &api.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Name: "no-credentials", Namespace: "default", UID: types.UID("no-credentials")}}
+		meta.SetExternalName(item, "db")
+		item.Spec.ForProvider.InstancesDetails = []api.InstancesDetailsParameters{{DisplayName: &detail}}
+		e, err := newConnector().Connect(ctx, item)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := e.Observe(ctx, item); err != nil {
+			t.Fatal(err)
+		}
+		_, err = e.Update(ctx, item)
+		if err == nil || !strings.Contains(err.Error(), "instances_details") {
+			t.Fatalf("replacement guard error = %v", err)
+		}
+	})
+	if patches.Load() != 0 {
+		t.Fatalf("credential updates sent %d patch requests", patches.Load())
+	}
+	t.Run("native replica patch", func(t *testing.T) {
+		resource := cfg.TerraformResource
+		state := &tf.InstanceState{ID: "db", Attributes: map[string]string{"id": "db", "instance_count": "1"}}
+		params := map[string]interface{}{"instance_count": 2, "patch_operations": []interface{}{map[string]interface{}{"operation": "INSERT", "selection": "/instances", "value": map[string]interface{}{"displayName": "replica"}}}}
+		diff, err := schema.InternalMap(resource.Schema).Diff(ctx, state, tf.NewResourceConfigRaw(params), nil, clientMeta, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := schema.InternalMap(resource.Schema).Data(state, diff)
+		if err != nil {
+			t.Fatal(err)
+		}
+		diagnostics := resource.UpdateContext(ctx, data, clientMeta)
+		if diagnostics.HasError() {
+			t.Fatalf("replica patch failed: %v", diagnostics)
+		}
+		body, ok := patchBody.Load().(map[string]interface{})
+		if !ok {
+			t.Fatal("replica patch was not sent")
+		}
+		items, ok := body["items"].([]interface{})
+		if !ok || len(items) != 1 {
+			t.Fatalf("unexpected patch items: %v", body["items"])
+		}
+		item, ok := items[0].(map[string]interface{})
+		if !ok || item["operation"] != "INSERT" || item["selection"] != "/instances" {
+			t.Fatalf("replica patch changed: %v", items[0])
+		}
+		value, ok := item["value"].(map[string]interface{})
+		if !ok || value["displayName"] != "replica" {
+			t.Fatalf("replica patch value changed: %v", item["value"])
+		}
+	})
+
+	for _, tc := range []struct {
+		name   string
+		params map[string]interface{}
+	}{
+		{"count without patch", map[string]interface{}{"instance_count": 2}},
+		{"count with carried empty patch", map[string]interface{}{"instance_count": 2, "patch_operations": []interface{}{}}},
+		{"patch without count change", map[string]interface{}{"instance_count": 1, "patch_operations": []interface{}{map[string]interface{}{"operation": "REMOVE", "selection": "/instances/replica"}}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			resource := cfg.TerraformResource
+			state := &tf.InstanceState{ID: "db", Attributes: map[string]string{"id": "db", "instance_count": "1"}}
+			if tc.name == "count with carried empty patch" {
+				state.Attributes["patch_operations.#"] = "0"
+			}
+			diff, err := schema.InternalMap(resource.Schema).Diff(ctx, state, tf.NewResourceConfigRaw(tc.params), nil, clientMeta, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			data, err := schema.InternalMap(resource.Schema).Data(state, diff)
+			if err != nil {
+				t.Fatal(err)
+			}
+			before := patches.Load()
+			diagnostics := resource.UpdateContext(ctx, data, clientMeta)
+			if !diagnostics.HasError() || !strings.Contains(fmt.Sprint(diagnostics), "instance count") || patches.Load() != before {
+				t.Fatalf("expected count validation without a patch, got %v", diagnostics)
+			}
+		})
+	}
+}
