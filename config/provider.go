@@ -101,6 +101,9 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 		ujconfig.WithMainTemplate(hack.MainTemplate),
 	)
 
+	if useTerraformJSONGenerationSchema {
+		removeStaleOCVPClusterExampleField(pc.Resources["oci_ocvp_cluster"])
+	}
 	register(pc)
 	configureSDKv2ScalarMapServerSideApplyMergeStrategies(pc)
 	pc.ConfigureResources()

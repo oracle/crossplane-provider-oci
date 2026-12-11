@@ -19,10 +19,30 @@ package config
 import (
 	"fmt"
 
+	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 	conversiontfjson "github.com/crossplane/upjet/v2/pkg/types/conversion/tfjson"
 	tfjson "github.com/hashicorp/terraform-json"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
+
+// The v9.16.0 Terraform docs still show this field in the Cluster example
+// after removing it from the schema.
+func removeStaleOCVPClusterExampleField(resource *ujconfig.Resource) {
+	const field = "initial_fault_domain_host_distribution"
+	if resource == nil || resource.MetaResource == nil || resource.TerraformResource.Schema[field] != nil {
+		return
+	}
+	for i := range resource.MetaResource.Examples {
+		example := &resource.MetaResource.Examples[i]
+		delete(example.Paved.UnstructuredContent(), field)
+		delete(example.References, field)
+		manifest, err := example.Paved.MarshalJSON()
+		if err != nil {
+			panic(fmt.Errorf("cannot encode OCVP Cluster example %q: %w", example.Name, err))
+		}
+		example.Manifest = string(manifest)
+	}
+}
 
 // applyTerraformJSONGenerationSchemas preserves the public API and CRD schema
 // while Upjet generates SDKv2 no-fork controllers. Upjet normally replaces its
