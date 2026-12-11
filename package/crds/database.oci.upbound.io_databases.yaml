@@ -200,8 +200,8 @@ spec:
                               type: object
                           type: object
                         backupTdePasswordSecretRef:
-                          description: (Applicable when source=DB_BACKUP) The password
-                            to open the TDE wallet.
+                          description: (Applicable when source=DATABASE | DB_BACKUP)
+                            The password to open the TDE wallet.
                           properties:
                             key:
                               description: The key to select.
@@ -218,9 +218,9 @@ spec:
                           - namespace
                           type: object
                         characterSet:
-                          description: '(Applicable when source=NONE) The character
-                            set for the database.  The default is AL32UTF8. Allowed
-                            values are:'
+                          description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) The character set for the database.  The default
+                            is AL32UTF8. Allowed values are:'
                           type: string
                         databaseAdminPasswordSecretRef:
                           description: The administrator password of the primary database
@@ -324,81 +324,84 @@ spec:
                               type: object
                           type: object
                         dbBackupConfig:
-                          description: (Applicable when source=NONE) (Updatable) Backup
-                            Options To use any of the API operations, you must be
-                            authorized in an IAM policy. If you're not authorized,
-                            talk to an administrator. If you're an administrator who
-                            needs to write policies to give users access, see Getting
-                            Started with Policies.
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) (Updatable) Backup Options To use any of the API
+                            operations, you must be authorized in an IAM policy. If
+                            you're not authorized, talk to an administrator. If you're
+                            an administrator who needs to write policies to give users
+                            access, see Getting Started with Policies.
                           items:
                             properties:
                               autoBackupEnabled:
-                                description: (Applicable when source=NONE) (Updatable)
-                                  If set to true, configures automatic backups. If
-                                  you previously used RMAN or dbcli to configure backups
-                                  and then you switch to using the Console or the
-                                  API for backups, a new backup configuration is created
-                                  and associated with your database. This means that
-                                  you can no longer rely on your previously configured
-                                  unmanaged backups to work.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) (Updatable) If set to true, configures automatic
+                                  backups. If you previously used RMAN or dbcli to
+                                  configure backups and then you switch to using the
+                                  Console or the API for backups, a new backup configuration
+                                  is created and associated with your database. This
+                                  means that you can no longer rely on your previously
+                                  configured unmanaged backups to work.
                                 type: boolean
                               autoBackupWindow:
-                                description: '(Applicable when source=NONE) (Updatable)
-                                  Time window selected for initiating automatic backup
-                                  for the database system. There are twelve available
-                                  two-hour time windows. If no option is selected,
-                                  a start time between 12:00 AM to 7:00 AM in the
-                                  region of the database is automatically chosen.
-                                  For example, if the user selects SLOT_TWO from the
-                                  enum list, the automatic backup job will start in
-                                  between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example:
-                                  SLOT_TWO'
+                                description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) (Updatable) Time window selected for initiating
+                                  automatic backup for the database system. There
+                                  are twelve available two-hour time windows. If no
+                                  option is selected, a start time between 12:00 AM
+                                  to 7:00 AM in the region of the database is automatically
+                                  chosen. For example, if the user selects SLOT_TWO
+                                  from the enum list, the automatic backup job will
+                                  start in between 2:00 AM (inclusive) to 4:00 AM
+                                  (exclusive).  Example: SLOT_TWO'
                                 type: string
                               autoFullBackupDay:
-                                description: (Applicable when source=NONE) Day of
-                                  the week the full backup should be applied on the
-                                  database system. If no option is selected, the value
-                                  is null and we will default to Sunday.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Day of the week the full backup should be
+                                  applied on the database system. If no option is
+                                  selected, the value is null and we will default
+                                  to Sunday.
                                 type: string
                               autoFullBackupWindow:
-                                description: '(Applicable when source=NONE) Time window
-                                  selected for initiating full backup for the database
-                                  system. There are twelve available two-hour time
-                                  windows. If no option is selected, the value is
-                                  null and a start time between 12:00 AM to 7:00 AM
-                                  in the region of the database is automatically chosen.
-                                  For example, if the user selects SLOT_TWO from the
-                                  enum list, the automatic backup job will start in
-                                  between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example:
-                                  SLOT_TWO'
+                                description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Time window selected for initiating full
+                                  backup for the database system. There are twelve
+                                  available two-hour time windows. If no option is
+                                  selected, the value is null and a start time between
+                                  12:00 AM to 7:00 AM in the region of the database
+                                  is automatically chosen. For example, if the user
+                                  selects SLOT_TWO from the enum list, the automatic
+                                  backup job will start in between 2:00 AM (inclusive)
+                                  to 4:00 AM (exclusive).  Example: SLOT_TWO'
                                 type: string
                               backupDeletionPolicy:
-                                description: (Applicable when source=NONE) This defines
-                                  when the backups will be deleted. - DELETE_IMMEDIATELY
-                                  option keep the backup for predefined time i.e 72
-                                  hours and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD
-                                  will keep the backups as per the policy defined
-                                  for database backups.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) This defines when the backups will be deleted.
+                                  - DELETE_IMMEDIATELY option keep the backup for
+                                  predefined time i.e 72 hours and then delete permanently...
+                                  - DELETE_AFTER_RETENTION_PERIOD will keep the backups
+                                  as per the policy defined for database backups.
                                 type: string
                               backupDestinationDetails:
-                                description: (Applicable when source=NONE) Backup
-                                  destination details.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Backup destination details.
                                 items:
                                   properties:
                                     backupRetentionPolicyOnTerminate:
-                                      description: (Applicable when source=NONE) Defines
-                                        the automatic and manual backup retention
-                                        policy for the Autonomous Database termination.  The
-                                        retention policy set on the Autonomous Container
-                                        Database is not applicable for cross region
-                                        remote backups and backups hosted on recovery
-                                        Appliance backup destination. Options are
-                                        'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The
-                                        default value is 'RETAIN_FOR_72_HOURS'.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Defines the automatic
+                                        and manual backup retention policy for the
+                                        Autonomous AI Database termination.  The retention
+                                        policy set on the Autonomous Container Database
+                                        is not applicable for cross region remote
+                                        backups and backups hosted on recovery Appliance
+                                        backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW'
+                                        or 'RETAIN_FOR_72_HOURS'.The default value
+                                        is 'RETAIN_FOR_72_HOURS'.
                                       type: string
                                     dbrsPolicyId:
-                                      description: (Applicable when source=NONE) The
-                                        OCID of the DBRS policy used for backup.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) The OCID of the DBRS
+                                        policy used for backup.
                                       type: string
                                     dbrsPolicyIdRef:
                                       description: Reference to a Policy in identity
@@ -477,57 +480,62 @@ spec:
                                           type: object
                                       type: object
                                     id:
-                                      description: (Applicable when source=NONE) The
-                                        OCID of the backup destination.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) The OCID of the backup
+                                        destination.
                                       type: string
                                     isRemote:
-                                      description: (Applicable when source=NONE) Indicates
-                                        whether the backup destination is cross-region
-                                        or local.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Indicates whether the
+                                        backup destination is cross-region or local.
                                       type: boolean
                                     isRetentionLockEnabled:
-                                      description: (Applicable when source=NONE) Indicates
-                                        if backup retention is locked for all the
-                                        database backups in the Autonomous Container
-                                        Database (ACD). The retention window cannot
-                                        be decreased if the backup retention lock
-                                        is enabled. Once applied on the Autonomous
-                                        Container Database, the retention lock cannot
-                                        be removed, or the retention period cannot
-                                        be decreased after a 14-day period. If the
-                                        backup is a Long Term Backup and retention
-                                        lock is enabled, the backup cannot be deleted
-                                        and must expire. The retention lock set on
-                                        the Autonomous Container Database is not applicable
-                                        for cross region remote backups and backups
-                                        hosted on recovery Appliance backup destination.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Indicates if backup
+                                        retention is locked for all the database backups
+                                        in the Autonomous Container Database (ACD).
+                                        The retention window cannot be decreased if
+                                        the backup retention lock is enabled. Once
+                                        applied on the Autonomous Container Database,
+                                        the retention lock cannot be removed, or the
+                                        retention period cannot be decreased after
+                                        a 14-day period. If the backup is a Long Term
+                                        Backup and retention lock is enabled, the
+                                        backup cannot be deleted and must expire.
+                                        The retention lock set on the Autonomous Container
+                                        Database is not applicable for cross region
+                                        remote backups and backups hosted on recovery
+                                        Appliance backup destination.
                                       type: boolean
                                     isZeroDataLossEnabled:
-                                      description: (Applicable when source=NONE) Indicates
-                                        whether Zero Data Loss functionality is enabled
-                                        for a Recovery Appliance backup destination
-                                        in an Autonomous Container Database. When
-                                        enabled, the database automatically ships
-                                        all redo logs in real-time to the Recovery
-                                        Appliance for a Zero Data Loss recovery setup
-                                        (sub-second RPO). Defaults to TRUE if no value
-                                        is given.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Indicates whether Zero
+                                        Data Loss functionality is enabled for a Recovery
+                                        Appliance backup destination in an Autonomous
+                                        Container Database. When enabled, the database
+                                        automatically ships all redo logs in real-time
+                                        to the Recovery Appliance for a Zero Data
+                                        Loss recovery setup (sub-second RPO). Defaults
+                                        to TRUE if no value is given.
                                       type: boolean
                                     remoteRegion:
-                                      description: (Applicable when source=NONE) The
-                                        name of the remote region where the remote
-                                        automatic incremental backups will be stored.           For
-                                        information about valid region names, see
-                                        Regions and Availability Domains.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) The name of the remote
+                                        region where the remote automatic incremental
+                                        backups will be stored.           For information
+                                        about valid region names, see Regions and
+                                        Availability Domains.
                                       type: string
                                     tdeWalletBackupDestination:
-                                      description: (Applicable when source=NONE) Backup
-                                        destination for the TDE wallet backups.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Backup destination for
+                                        the TDE wallet backups.
                                       items:
                                         properties:
                                           backupDestinationId:
-                                            description: (Applicable when source=NONE)
-                                              The OCID of the backup destination.
+                                            description: (Applicable when source=DB_CLONE
+                                              | DB_SNAPSHOT | NONE) The OCID of the
+                                              backup destination.
                                             type: string
                                           backupDestinationIdRef:
                                             description: Reference to a BackupDestination
@@ -638,28 +646,29 @@ spec:
                                   type: object
                                 type: array
                               recoveryWindowInDays:
-                                description: (Applicable when source=NONE) (Updatable)
-                                  Number of days between the current and the earliest
-                                  point of recoverability covered by automatic backups.
-                                  This value applies to automatic backups only. After
-                                  a new automatic backup has been created, Oracle
-                                  removes old automatic backups that are created before
-                                  the window. When the value is updated, it is applied
-                                  to all existing automatic backups.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) (Updatable) Number of days between the current
+                                  and the earliest point of recoverability covered
+                                  by automatic backups. This value applies to automatic
+                                  backups only. After a new automatic backup has been
+                                  created, Oracle removes old automatic backups that
+                                  are created before the window. When the value is
+                                  updated, it is applied to all existing automatic
+                                  backups.
                                 type: number
                               runImmediateFullBackup:
-                                description: (Applicable when source=NONE) If set
-                                  to true, configures automatic full backups in the
-                                  local region (the region of the DB system) for the
-                                  first backup run immediately.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) If set to true, configures automatic full
+                                  backups in the local region (the region of the DB
+                                  system) for the first backup run immediately.
                                 type: boolean
                             type: object
                           type: array
                         dbName:
                           description: The display name of the database to be created
-                            from the backup. It must begin with an alphabetic character
-                            and can contain a maximum of eight alphanumeric characters.
-                            Special characters are not permitted.
+                            from the snapshot/database. It must begin with an alphabetic
+                            character and can contain a maximum of eight alphanumeric
+                            characters. Special characters are not permitted.
                           type: string
                         dbUniqueName:
                           description: Specifies the DB_UNIQUE_NAME of the peer database
@@ -684,8 +693,9 @@ spec:
                           type: object
                           x-kubernetes-map-type: granular
                         encryptionKeyLocationDetails:
-                          description: (Applicable when source=NONE) Types of providers
-                            supported for managing database encryption keys
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) Types of providers supported for managing database
+                            encryption keys
                           items:
                             properties:
                               awsEncryptionKeyId:
@@ -1050,6 +1060,91 @@ spec:
                           description: (Applicable when source=DATAGUARD) True if
                             active Data Guard is enabled.
                           type: boolean
+                        isThinClone:
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT)
+                            Specifies whether thick or thin database cloning is to
+                            be performed.
+                          type: boolean
+                        keyStoreId:
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) The OCID of the key store of Oracle Vault.
+                          type: string
+                        keyStoreIdRef:
+                          description: Reference to a KeyStore in database to populate
+                            keyStoreId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        keyStoreIdSelector:
+                          description: Selector for a KeyStore in database to populate
+                            keyStoreId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
                         kmsKeyId:
                           description: (Applicable when source=NONE) The OCID of the
                             key container that is used as the master encryption key
@@ -1135,8 +1230,9 @@ spec:
                             data encryption (TDE) operations KMS Key can have multiple
                             key versions. If none is specified, the current key version
                             (latest) of the Key Id is used for the operation. Autonomous
-                            Database Serverless does not use key versions, hence is
-                            not applicable for Autonomous Database Serverless instances.
+                            AI Database Serverless does not use key versions, hence
+                            is not applicable for Autonomous AI Database Serverless
+                            instances.
                           type: string
                         kmsKeyVersionIdRef:
                           description: Reference to a KeyVersion in kms to populate
@@ -1297,6 +1393,14 @@ spec:
                                         the database for the selected version scheme.
                                       items:
                                         properties:
+                                          isOlderVersionAcknowledged:
+                                            description: Indicates whether the customer
+                                              acknowledged the risk of selecting an
+                                              older eligible database version for
+                                              the database. This value is used for
+                                              downstream Database service APIs that
+                                              requires older-version acknowledgement.
+                                            type: boolean
                                           majorVersion:
                                             description: The update should be applied
                                               on the database for the selected major
@@ -1322,9 +1426,10 @@ spec:
                             type: object
                           type: array
                         ncharacterSet:
-                          description: '(Applicable when source=NONE) The national
-                            character set for the database.  The default is AL16UTF16.
-                            Allowed values are: AL16UTF16 or UTF8.'
+                          description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) The national character set for the database.  The
+                            default is AL16UTF16. Allowed values are: AL16UTF16 or
+                            UTF8.'
                           type: string
                         patchOptions:
                           description: (Updatable) Options for DB Home and Database
@@ -1383,6 +1488,24 @@ spec:
                           description: Specifies a prefix for the Oracle SID of the
                             database to be created.
                           type: string
+                        sourceAdminPasswordSecretRef:
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT)
+                            The source database's password for SYS, SYSTEM.
+                          properties:
+                            key:
+                              description: The key to select.
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                            namespace:
+                              description: Namespace of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          - namespace
+                          type: object
                         sourceDatabaseId:
                           description: The OCID of the source database.
                           type: string
@@ -1463,9 +1586,9 @@ spec:
                               type: object
                           type: object
                         sourceEncryptionKeyLocationDetails:
-                          description: (Applicable when source=DATAGUARD | DB_BACKUP)
-                            Types of providers supported for managing database encryption
-                            keys
+                          description: (Applicable when source=DATABASE | DATAGUARD
+                            | DB_BACKUP | DB_CLONE | DB_SNAPSHOT) Types of providers
+                            supported for managing database encryption keys
                           items:
                             properties:
                               awsEncryptionKeyId:
@@ -1817,6 +1940,103 @@ spec:
                                 type: string
                             type: object
                           type: array
+                        sourceSnapshotId:
+                          description: The snapshot OCID.
+                          type: string
+                        sourceSnapshotIdRef:
+                          description: Reference to a DatabaseSnapshot in database
+                            to populate sourceSnapshotId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        sourceSnapshotIdSelector:
+                          description: Selector for a DatabaseSnapshot in database
+                            to populate sourceSnapshotId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                        sourceTdePasswordSecretRef:
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT)
+                            The password to open the TDE wallet.
+                          properties:
+                            key:
+                              description: The key to select.
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                            namespace:
+                              description: Namespace of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          - namespace
+                          type: object
                         sourceTdeWalletPasswordSecretRef:
                           description: The TDE wallet password of the source database
                             specified by 'sourceDatabaseId'.
@@ -1852,11 +2072,11 @@ spec:
                             type: object
                           type: array
                         tdeWalletPasswordSecretRef:
-                          description: '(Applicable when source=NONE) The optional
-                            password to open the TDE wallet. The password must be
-                            at least nine characters and contain at least two uppercase,
-                            two lowercase, two numeric, and two special characters.
-                            The special characters must be _, #, or -.'
+                          description: 'The optional password to open the TDE wallet.
+                            The password must be at least nine characters and contain
+                            at least two uppercase, two lowercase, two numeric, and
+                            two special characters. The special characters must be
+                            _, #, or -.'
                           properties:
                             key:
                               description: The key to select.
@@ -2122,8 +2342,8 @@ spec:
                       versions, use the ListDbVersions operation.
                     type: string
                   keyStoreId:
-                    description: (Applicable when source=NONE) The OCID of the key
-                      store of Oracle Vault.
+                    description: (Applicable when source=DB_CLONE | DB_SNAPSHOT |
+                      NONE) The OCID of the key store of Oracle Vault.
                     type: string
                   kmsKeyId:
                     description: (Applicable when source=NONE) The OCID of the key
@@ -2213,9 +2433,9 @@ spec:
                       container version that is used in database transparent data
                       encryption (TDE) operations KMS Key can have multiple key versions.
                       If none is specified, the current key version (latest) of the
-                      Key Id is used for the operation. Autonomous Database Serverless
+                      Key Id is used for the operation. Autonomous AI Database Serverless
                       does not use key versions, hence is not applicable for Autonomous
-                      Database Serverless instances.
+                      AI Database Serverless instances.
                     type: string
                   kmsKeyVersionIdRef:
                     description: Reference to a KeyVersion in kms to populate kmsKeyVersionId.
@@ -2542,8 +2762,8 @@ spec:
                               type: object
                           type: object
                         backupTdePasswordSecretRef:
-                          description: (Applicable when source=DB_BACKUP) The password
-                            to open the TDE wallet.
+                          description: (Applicable when source=DATABASE | DB_BACKUP)
+                            The password to open the TDE wallet.
                           properties:
                             key:
                               description: The key to select.
@@ -2560,9 +2780,9 @@ spec:
                           - namespace
                           type: object
                         characterSet:
-                          description: '(Applicable when source=NONE) The character
-                            set for the database.  The default is AL32UTF8. Allowed
-                            values are:'
+                          description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) The character set for the database.  The default
+                            is AL32UTF8. Allowed values are:'
                           type: string
                         databaseAdminPasswordSecretRef:
                           description: The administrator password of the primary database
@@ -2666,81 +2886,84 @@ spec:
                               type: object
                           type: object
                         dbBackupConfig:
-                          description: (Applicable when source=NONE) (Updatable) Backup
-                            Options To use any of the API operations, you must be
-                            authorized in an IAM policy. If you're not authorized,
-                            talk to an administrator. If you're an administrator who
-                            needs to write policies to give users access, see Getting
-                            Started with Policies.
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) (Updatable) Backup Options To use any of the API
+                            operations, you must be authorized in an IAM policy. If
+                            you're not authorized, talk to an administrator. If you're
+                            an administrator who needs to write policies to give users
+                            access, see Getting Started with Policies.
                           items:
                             properties:
                               autoBackupEnabled:
-                                description: (Applicable when source=NONE) (Updatable)
-                                  If set to true, configures automatic backups. If
-                                  you previously used RMAN or dbcli to configure backups
-                                  and then you switch to using the Console or the
-                                  API for backups, a new backup configuration is created
-                                  and associated with your database. This means that
-                                  you can no longer rely on your previously configured
-                                  unmanaged backups to work.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) (Updatable) If set to true, configures automatic
+                                  backups. If you previously used RMAN or dbcli to
+                                  configure backups and then you switch to using the
+                                  Console or the API for backups, a new backup configuration
+                                  is created and associated with your database. This
+                                  means that you can no longer rely on your previously
+                                  configured unmanaged backups to work.
                                 type: boolean
                               autoBackupWindow:
-                                description: '(Applicable when source=NONE) (Updatable)
-                                  Time window selected for initiating automatic backup
-                                  for the database system. There are twelve available
-                                  two-hour time windows. If no option is selected,
-                                  a start time between 12:00 AM to 7:00 AM in the
-                                  region of the database is automatically chosen.
-                                  For example, if the user selects SLOT_TWO from the
-                                  enum list, the automatic backup job will start in
-                                  between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example:
-                                  SLOT_TWO'
+                                description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) (Updatable) Time window selected for initiating
+                                  automatic backup for the database system. There
+                                  are twelve available two-hour time windows. If no
+                                  option is selected, a start time between 12:00 AM
+                                  to 7:00 AM in the region of the database is automatically
+                                  chosen. For example, if the user selects SLOT_TWO
+                                  from the enum list, the automatic backup job will
+                                  start in between 2:00 AM (inclusive) to 4:00 AM
+                                  (exclusive).  Example: SLOT_TWO'
                                 type: string
                               autoFullBackupDay:
-                                description: (Applicable when source=NONE) Day of
-                                  the week the full backup should be applied on the
-                                  database system. If no option is selected, the value
-                                  is null and we will default to Sunday.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Day of the week the full backup should be
+                                  applied on the database system. If no option is
+                                  selected, the value is null and we will default
+                                  to Sunday.
                                 type: string
                               autoFullBackupWindow:
-                                description: '(Applicable when source=NONE) Time window
-                                  selected for initiating full backup for the database
-                                  system. There are twelve available two-hour time
-                                  windows. If no option is selected, the value is
-                                  null and a start time between 12:00 AM to 7:00 AM
-                                  in the region of the database is automatically chosen.
-                                  For example, if the user selects SLOT_TWO from the
-                                  enum list, the automatic backup job will start in
-                                  between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example:
-                                  SLOT_TWO'
+                                description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Time window selected for initiating full
+                                  backup for the database system. There are twelve
+                                  available two-hour time windows. If no option is
+                                  selected, the value is null and a start time between
+                                  12:00 AM to 7:00 AM in the region of the database
+                                  is automatically chosen. For example, if the user
+                                  selects SLOT_TWO from the enum list, the automatic
+                                  backup job will start in between 2:00 AM (inclusive)
+                                  to 4:00 AM (exclusive).  Example: SLOT_TWO'
                                 type: string
                               backupDeletionPolicy:
-                                description: (Applicable when source=NONE) This defines
-                                  when the backups will be deleted. - DELETE_IMMEDIATELY
-                                  option keep the backup for predefined time i.e 72
-                                  hours and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD
-                                  will keep the backups as per the policy defined
-                                  for database backups.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) This defines when the backups will be deleted.
+                                  - DELETE_IMMEDIATELY option keep the backup for
+                                  predefined time i.e 72 hours and then delete permanently...
+                                  - DELETE_AFTER_RETENTION_PERIOD will keep the backups
+                                  as per the policy defined for database backups.
                                 type: string
                               backupDestinationDetails:
-                                description: (Applicable when source=NONE) Backup
-                                  destination details.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Backup destination details.
                                 items:
                                   properties:
                                     backupRetentionPolicyOnTerminate:
-                                      description: (Applicable when source=NONE) Defines
-                                        the automatic and manual backup retention
-                                        policy for the Autonomous Database termination.  The
-                                        retention policy set on the Autonomous Container
-                                        Database is not applicable for cross region
-                                        remote backups and backups hosted on recovery
-                                        Appliance backup destination. Options are
-                                        'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The
-                                        default value is 'RETAIN_FOR_72_HOURS'.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Defines the automatic
+                                        and manual backup retention policy for the
+                                        Autonomous AI Database termination.  The retention
+                                        policy set on the Autonomous Container Database
+                                        is not applicable for cross region remote
+                                        backups and backups hosted on recovery Appliance
+                                        backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW'
+                                        or 'RETAIN_FOR_72_HOURS'.The default value
+                                        is 'RETAIN_FOR_72_HOURS'.
                                       type: string
                                     dbrsPolicyId:
-                                      description: (Applicable when source=NONE) The
-                                        OCID of the DBRS policy used for backup.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) The OCID of the DBRS
+                                        policy used for backup.
                                       type: string
                                     dbrsPolicyIdRef:
                                       description: Reference to a Policy in identity
@@ -2819,57 +3042,62 @@ spec:
                                           type: object
                                       type: object
                                     id:
-                                      description: (Applicable when source=NONE) The
-                                        OCID of the backup destination.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) The OCID of the backup
+                                        destination.
                                       type: string
                                     isRemote:
-                                      description: (Applicable when source=NONE) Indicates
-                                        whether the backup destination is cross-region
-                                        or local.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Indicates whether the
+                                        backup destination is cross-region or local.
                                       type: boolean
                                     isRetentionLockEnabled:
-                                      description: (Applicable when source=NONE) Indicates
-                                        if backup retention is locked for all the
-                                        database backups in the Autonomous Container
-                                        Database (ACD). The retention window cannot
-                                        be decreased if the backup retention lock
-                                        is enabled. Once applied on the Autonomous
-                                        Container Database, the retention lock cannot
-                                        be removed, or the retention period cannot
-                                        be decreased after a 14-day period. If the
-                                        backup is a Long Term Backup and retention
-                                        lock is enabled, the backup cannot be deleted
-                                        and must expire. The retention lock set on
-                                        the Autonomous Container Database is not applicable
-                                        for cross region remote backups and backups
-                                        hosted on recovery Appliance backup destination.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Indicates if backup
+                                        retention is locked for all the database backups
+                                        in the Autonomous Container Database (ACD).
+                                        The retention window cannot be decreased if
+                                        the backup retention lock is enabled. Once
+                                        applied on the Autonomous Container Database,
+                                        the retention lock cannot be removed, or the
+                                        retention period cannot be decreased after
+                                        a 14-day period. If the backup is a Long Term
+                                        Backup and retention lock is enabled, the
+                                        backup cannot be deleted and must expire.
+                                        The retention lock set on the Autonomous Container
+                                        Database is not applicable for cross region
+                                        remote backups and backups hosted on recovery
+                                        Appliance backup destination.
                                       type: boolean
                                     isZeroDataLossEnabled:
-                                      description: (Applicable when source=NONE) Indicates
-                                        whether Zero Data Loss functionality is enabled
-                                        for a Recovery Appliance backup destination
-                                        in an Autonomous Container Database. When
-                                        enabled, the database automatically ships
-                                        all redo logs in real-time to the Recovery
-                                        Appliance for a Zero Data Loss recovery setup
-                                        (sub-second RPO). Defaults to TRUE if no value
-                                        is given.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Indicates whether Zero
+                                        Data Loss functionality is enabled for a Recovery
+                                        Appliance backup destination in an Autonomous
+                                        Container Database. When enabled, the database
+                                        automatically ships all redo logs in real-time
+                                        to the Recovery Appliance for a Zero Data
+                                        Loss recovery setup (sub-second RPO). Defaults
+                                        to TRUE if no value is given.
                                       type: boolean
                                     remoteRegion:
-                                      description: (Applicable when source=NONE) The
-                                        name of the remote region where the remote
-                                        automatic incremental backups will be stored.           For
-                                        information about valid region names, see
-                                        Regions and Availability Domains.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) The name of the remote
+                                        region where the remote automatic incremental
+                                        backups will be stored.           For information
+                                        about valid region names, see Regions and
+                                        Availability Domains.
                                       type: string
                                     tdeWalletBackupDestination:
-                                      description: (Applicable when source=NONE) Backup
-                                        destination for the TDE wallet backups.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Backup destination for
+                                        the TDE wallet backups.
                                       items:
                                         properties:
                                           backupDestinationId:
-                                            description: (Applicable when source=NONE)
-                                              The OCID of the backup destination.
+                                            description: (Applicable when source=DB_CLONE
+                                              | DB_SNAPSHOT | NONE) The OCID of the
+                                              backup destination.
                                             type: string
                                           backupDestinationIdRef:
                                             description: Reference to a BackupDestination
@@ -2980,28 +3208,29 @@ spec:
                                   type: object
                                 type: array
                               recoveryWindowInDays:
-                                description: (Applicable when source=NONE) (Updatable)
-                                  Number of days between the current and the earliest
-                                  point of recoverability covered by automatic backups.
-                                  This value applies to automatic backups only. After
-                                  a new automatic backup has been created, Oracle
-                                  removes old automatic backups that are created before
-                                  the window. When the value is updated, it is applied
-                                  to all existing automatic backups.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) (Updatable) Number of days between the current
+                                  and the earliest point of recoverability covered
+                                  by automatic backups. This value applies to automatic
+                                  backups only. After a new automatic backup has been
+                                  created, Oracle removes old automatic backups that
+                                  are created before the window. When the value is
+                                  updated, it is applied to all existing automatic
+                                  backups.
                                 type: number
                               runImmediateFullBackup:
-                                description: (Applicable when source=NONE) If set
-                                  to true, configures automatic full backups in the
-                                  local region (the region of the DB system) for the
-                                  first backup run immediately.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) If set to true, configures automatic full
+                                  backups in the local region (the region of the DB
+                                  system) for the first backup run immediately.
                                 type: boolean
                             type: object
                           type: array
                         dbName:
                           description: The display name of the database to be created
-                            from the backup. It must begin with an alphabetic character
-                            and can contain a maximum of eight alphanumeric characters.
-                            Special characters are not permitted.
+                            from the snapshot/database. It must begin with an alphabetic
+                            character and can contain a maximum of eight alphanumeric
+                            characters. Special characters are not permitted.
                           type: string
                         dbUniqueName:
                           description: Specifies the DB_UNIQUE_NAME of the peer database
@@ -3026,8 +3255,9 @@ spec:
                           type: object
                           x-kubernetes-map-type: granular
                         encryptionKeyLocationDetails:
-                          description: (Applicable when source=NONE) Types of providers
-                            supported for managing database encryption keys
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) Types of providers supported for managing database
+                            encryption keys
                           items:
                             properties:
                               awsEncryptionKeyId:
@@ -3392,6 +3622,91 @@ spec:
                           description: (Applicable when source=DATAGUARD) True if
                             active Data Guard is enabled.
                           type: boolean
+                        isThinClone:
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT)
+                            Specifies whether thick or thin database cloning is to
+                            be performed.
+                          type: boolean
+                        keyStoreId:
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) The OCID of the key store of Oracle Vault.
+                          type: string
+                        keyStoreIdRef:
+                          description: Reference to a KeyStore in database to populate
+                            keyStoreId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        keyStoreIdSelector:
+                          description: Selector for a KeyStore in database to populate
+                            keyStoreId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
                         kmsKeyId:
                           description: (Applicable when source=NONE) The OCID of the
                             key container that is used as the master encryption key
@@ -3477,8 +3792,9 @@ spec:
                             data encryption (TDE) operations KMS Key can have multiple
                             key versions. If none is specified, the current key version
                             (latest) of the Key Id is used for the operation. Autonomous
-                            Database Serverless does not use key versions, hence is
-                            not applicable for Autonomous Database Serverless instances.
+                            AI Database Serverless does not use key versions, hence
+                            is not applicable for Autonomous AI Database Serverless
+                            instances.
                           type: string
                         kmsKeyVersionIdRef:
                           description: Reference to a KeyVersion in kms to populate
@@ -3639,6 +3955,14 @@ spec:
                                         the database for the selected version scheme.
                                       items:
                                         properties:
+                                          isOlderVersionAcknowledged:
+                                            description: Indicates whether the customer
+                                              acknowledged the risk of selecting an
+                                              older eligible database version for
+                                              the database. This value is used for
+                                              downstream Database service APIs that
+                                              requires older-version acknowledgement.
+                                            type: boolean
                                           majorVersion:
                                             description: The update should be applied
                                               on the database for the selected major
@@ -3664,9 +3988,10 @@ spec:
                             type: object
                           type: array
                         ncharacterSet:
-                          description: '(Applicable when source=NONE) The national
-                            character set for the database.  The default is AL16UTF16.
-                            Allowed values are: AL16UTF16 or UTF8.'
+                          description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) The national character set for the database.  The
+                            default is AL16UTF16. Allowed values are: AL16UTF16 or
+                            UTF8.'
                           type: string
                         patchOptions:
                           description: (Updatable) Options for DB Home and Database
@@ -3725,6 +4050,24 @@ spec:
                           description: Specifies a prefix for the Oracle SID of the
                             database to be created.
                           type: string
+                        sourceAdminPasswordSecretRef:
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT)
+                            The source database's password for SYS, SYSTEM.
+                          properties:
+                            key:
+                              description: The key to select.
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                            namespace:
+                              description: Namespace of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          - namespace
+                          type: object
                         sourceDatabaseId:
                           description: The OCID of the source database.
                           type: string
@@ -3805,9 +4148,9 @@ spec:
                               type: object
                           type: object
                         sourceEncryptionKeyLocationDetails:
-                          description: (Applicable when source=DATAGUARD | DB_BACKUP)
-                            Types of providers supported for managing database encryption
-                            keys
+                          description: (Applicable when source=DATABASE | DATAGUARD
+                            | DB_BACKUP | DB_CLONE | DB_SNAPSHOT) Types of providers
+                            supported for managing database encryption keys
                           items:
                             properties:
                               awsEncryptionKeyId:
@@ -4159,6 +4502,103 @@ spec:
                                 type: string
                             type: object
                           type: array
+                        sourceSnapshotId:
+                          description: The snapshot OCID.
+                          type: string
+                        sourceSnapshotIdRef:
+                          description: Reference to a DatabaseSnapshot in database
+                            to populate sourceSnapshotId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        sourceSnapshotIdSelector:
+                          description: Selector for a DatabaseSnapshot in database
+                            to populate sourceSnapshotId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                        sourceTdePasswordSecretRef:
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT)
+                            The password to open the TDE wallet.
+                          properties:
+                            key:
+                              description: The key to select.
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                            namespace:
+                              description: Namespace of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          - namespace
+                          type: object
                         sourceTdeWalletPasswordSecretRef:
                           description: The TDE wallet password of the source database
                             specified by 'sourceDatabaseId'.
@@ -4194,11 +4634,11 @@ spec:
                             type: object
                           type: array
                         tdeWalletPasswordSecretRef:
-                          description: '(Applicable when source=NONE) The optional
-                            password to open the TDE wallet. The password must be
-                            at least nine characters and contain at least two uppercase,
-                            two lowercase, two numeric, and two special characters.
-                            The special characters must be _, #, or -.'
+                          description: 'The optional password to open the TDE wallet.
+                            The password must be at least nine characters and contain
+                            at least two uppercase, two lowercase, two numeric, and
+                            two special characters. The special characters must be
+                            _, #, or -.'
                           properties:
                             key:
                               description: The key to select.
@@ -4464,8 +4904,8 @@ spec:
                       versions, use the ListDbVersions operation.
                     type: string
                   keyStoreId:
-                    description: (Applicable when source=NONE) The OCID of the key
-                      store of Oracle Vault.
+                    description: (Applicable when source=DB_CLONE | DB_SNAPSHOT |
+                      NONE) The OCID of the key store of Oracle Vault.
                     type: string
                   kmsKeyId:
                     description: (Applicable when source=NONE) The OCID of the key
@@ -4555,9 +4995,9 @@ spec:
                       container version that is used in database transparent data
                       encryption (TDE) operations KMS Key can have multiple key versions.
                       If none is specified, the current key version (latest) of the
-                      Key Id is used for the operation. Autonomous Database Serverless
+                      Key Id is used for the operation. Autonomous AI Database Serverless
                       does not use key versions, hence is not applicable for Autonomous
-                      Database Serverless instances.
+                      AI Database Serverless instances.
                     type: string
                   kmsKeyVersionIdRef:
                     description: Reference to a KeyVersion in kms to populate kmsKeyVersionId.
@@ -4849,8 +5289,9 @@ spec:
                   actionTrigger:
                     type: number
                   characterSet:
-                    description: '(Applicable when source=NONE) The character set
-                      for the database.  The default is AL32UTF8. Allowed values are:'
+                    description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT |
+                      NONE) The character set for the database.  The default is AL32UTF8.
+                      Allowed values are:'
                     type: string
                   compartmentId:
                     description: The OCID of the compartment.
@@ -5007,9 +5448,9 @@ spec:
                           description: The backup OCID.
                           type: string
                         characterSet:
-                          description: '(Applicable when source=NONE) The character
-                            set for the database.  The default is AL32UTF8. Allowed
-                            values are:'
+                          description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) The character set for the database.  The default
+                            is AL32UTF8. Allowed values are:'
                           type: string
                         databaseId:
                           description: The OCID of the Database.
@@ -5019,134 +5460,142 @@ spec:
                             software image OCID
                           type: string
                         dbBackupConfig:
-                          description: (Applicable when source=NONE) (Updatable) Backup
-                            Options To use any of the API operations, you must be
-                            authorized in an IAM policy. If you're not authorized,
-                            talk to an administrator. If you're an administrator who
-                            needs to write policies to give users access, see Getting
-                            Started with Policies.
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) (Updatable) Backup Options To use any of the API
+                            operations, you must be authorized in an IAM policy. If
+                            you're not authorized, talk to an administrator. If you're
+                            an administrator who needs to write policies to give users
+                            access, see Getting Started with Policies.
                           items:
                             properties:
                               autoBackupEnabled:
-                                description: (Applicable when source=NONE) (Updatable)
-                                  If set to true, configures automatic backups. If
-                                  you previously used RMAN or dbcli to configure backups
-                                  and then you switch to using the Console or the
-                                  API for backups, a new backup configuration is created
-                                  and associated with your database. This means that
-                                  you can no longer rely on your previously configured
-                                  unmanaged backups to work.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) (Updatable) If set to true, configures automatic
+                                  backups. If you previously used RMAN or dbcli to
+                                  configure backups and then you switch to using the
+                                  Console or the API for backups, a new backup configuration
+                                  is created and associated with your database. This
+                                  means that you can no longer rely on your previously
+                                  configured unmanaged backups to work.
                                 type: boolean
                               autoBackupWindow:
-                                description: '(Applicable when source=NONE) (Updatable)
-                                  Time window selected for initiating automatic backup
-                                  for the database system. There are twelve available
-                                  two-hour time windows. If no option is selected,
-                                  a start time between 12:00 AM to 7:00 AM in the
-                                  region of the database is automatically chosen.
-                                  For example, if the user selects SLOT_TWO from the
-                                  enum list, the automatic backup job will start in
-                                  between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example:
-                                  SLOT_TWO'
+                                description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) (Updatable) Time window selected for initiating
+                                  automatic backup for the database system. There
+                                  are twelve available two-hour time windows. If no
+                                  option is selected, a start time between 12:00 AM
+                                  to 7:00 AM in the region of the database is automatically
+                                  chosen. For example, if the user selects SLOT_TWO
+                                  from the enum list, the automatic backup job will
+                                  start in between 2:00 AM (inclusive) to 4:00 AM
+                                  (exclusive).  Example: SLOT_TWO'
                                 type: string
                               autoFullBackupDay:
-                                description: (Applicable when source=NONE) Day of
-                                  the week the full backup should be applied on the
-                                  database system. If no option is selected, the value
-                                  is null and we will default to Sunday.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Day of the week the full backup should be
+                                  applied on the database system. If no option is
+                                  selected, the value is null and we will default
+                                  to Sunday.
                                 type: string
                               autoFullBackupWindow:
-                                description: '(Applicable when source=NONE) Time window
-                                  selected for initiating full backup for the database
-                                  system. There are twelve available two-hour time
-                                  windows. If no option is selected, the value is
-                                  null and a start time between 12:00 AM to 7:00 AM
-                                  in the region of the database is automatically chosen.
-                                  For example, if the user selects SLOT_TWO from the
-                                  enum list, the automatic backup job will start in
-                                  between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example:
-                                  SLOT_TWO'
+                                description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Time window selected for initiating full
+                                  backup for the database system. There are twelve
+                                  available two-hour time windows. If no option is
+                                  selected, the value is null and a start time between
+                                  12:00 AM to 7:00 AM in the region of the database
+                                  is automatically chosen. For example, if the user
+                                  selects SLOT_TWO from the enum list, the automatic
+                                  backup job will start in between 2:00 AM (inclusive)
+                                  to 4:00 AM (exclusive).  Example: SLOT_TWO'
                                 type: string
                               backupDeletionPolicy:
-                                description: (Applicable when source=NONE) This defines
-                                  when the backups will be deleted. - DELETE_IMMEDIATELY
-                                  option keep the backup for predefined time i.e 72
-                                  hours and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD
-                                  will keep the backups as per the policy defined
-                                  for database backups.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) This defines when the backups will be deleted.
+                                  - DELETE_IMMEDIATELY option keep the backup for
+                                  predefined time i.e 72 hours and then delete permanently...
+                                  - DELETE_AFTER_RETENTION_PERIOD will keep the backups
+                                  as per the policy defined for database backups.
                                 type: string
                               backupDestinationDetails:
-                                description: (Applicable when source=NONE) Backup
-                                  destination details.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Backup destination details.
                                 items:
                                   properties:
                                     backupRetentionPolicyOnTerminate:
-                                      description: (Applicable when source=NONE) Defines
-                                        the automatic and manual backup retention
-                                        policy for the Autonomous Database termination.  The
-                                        retention policy set on the Autonomous Container
-                                        Database is not applicable for cross region
-                                        remote backups and backups hosted on recovery
-                                        Appliance backup destination. Options are
-                                        'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The
-                                        default value is 'RETAIN_FOR_72_HOURS'.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Defines the automatic
+                                        and manual backup retention policy for the
+                                        Autonomous AI Database termination.  The retention
+                                        policy set on the Autonomous Container Database
+                                        is not applicable for cross region remote
+                                        backups and backups hosted on recovery Appliance
+                                        backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW'
+                                        or 'RETAIN_FOR_72_HOURS'.The default value
+                                        is 'RETAIN_FOR_72_HOURS'.
                                       type: string
                                     dbrsPolicyId:
-                                      description: (Applicable when source=NONE) The
-                                        OCID of the DBRS policy used for backup.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) The OCID of the DBRS
+                                        policy used for backup.
                                       type: string
                                     id:
-                                      description: (Applicable when source=NONE) The
-                                        OCID of the backup destination.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) The OCID of the backup
+                                        destination.
                                       type: string
                                     isRemote:
-                                      description: (Applicable when source=NONE) Indicates
-                                        whether the backup destination is cross-region
-                                        or local.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Indicates whether the
+                                        backup destination is cross-region or local.
                                       type: boolean
                                     isRetentionLockEnabled:
-                                      description: (Applicable when source=NONE) Indicates
-                                        if backup retention is locked for all the
-                                        database backups in the Autonomous Container
-                                        Database (ACD). The retention window cannot
-                                        be decreased if the backup retention lock
-                                        is enabled. Once applied on the Autonomous
-                                        Container Database, the retention lock cannot
-                                        be removed, or the retention period cannot
-                                        be decreased after a 14-day period. If the
-                                        backup is a Long Term Backup and retention
-                                        lock is enabled, the backup cannot be deleted
-                                        and must expire. The retention lock set on
-                                        the Autonomous Container Database is not applicable
-                                        for cross region remote backups and backups
-                                        hosted on recovery Appliance backup destination.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Indicates if backup
+                                        retention is locked for all the database backups
+                                        in the Autonomous Container Database (ACD).
+                                        The retention window cannot be decreased if
+                                        the backup retention lock is enabled. Once
+                                        applied on the Autonomous Container Database,
+                                        the retention lock cannot be removed, or the
+                                        retention period cannot be decreased after
+                                        a 14-day period. If the backup is a Long Term
+                                        Backup and retention lock is enabled, the
+                                        backup cannot be deleted and must expire.
+                                        The retention lock set on the Autonomous Container
+                                        Database is not applicable for cross region
+                                        remote backups and backups hosted on recovery
+                                        Appliance backup destination.
                                       type: boolean
                                     isZeroDataLossEnabled:
-                                      description: (Applicable when source=NONE) Indicates
-                                        whether Zero Data Loss functionality is enabled
-                                        for a Recovery Appliance backup destination
-                                        in an Autonomous Container Database. When
-                                        enabled, the database automatically ships
-                                        all redo logs in real-time to the Recovery
-                                        Appliance for a Zero Data Loss recovery setup
-                                        (sub-second RPO). Defaults to TRUE if no value
-                                        is given.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Indicates whether Zero
+                                        Data Loss functionality is enabled for a Recovery
+                                        Appliance backup destination in an Autonomous
+                                        Container Database. When enabled, the database
+                                        automatically ships all redo logs in real-time
+                                        to the Recovery Appliance for a Zero Data
+                                        Loss recovery setup (sub-second RPO). Defaults
+                                        to TRUE if no value is given.
                                       type: boolean
                                     remoteRegion:
-                                      description: (Applicable when source=NONE) The
-                                        name of the remote region where the remote
-                                        automatic incremental backups will be stored.           For
-                                        information about valid region names, see
-                                        Regions and Availability Domains.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) The name of the remote
+                                        region where the remote automatic incremental
+                                        backups will be stored.           For information
+                                        about valid region names, see Regions and
+                                        Availability Domains.
                                       type: string
                                     tdeWalletBackupDestination:
-                                      description: (Applicable when source=NONE) Backup
-                                        destination for the TDE wallet backups.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) Backup destination for
+                                        the TDE wallet backups.
                                       items:
                                         properties:
                                           backupDestinationId:
-                                            description: (Applicable when source=NONE)
-                                              The OCID of the backup destination.
+                                            description: (Applicable when source=DB_CLONE
+                                              | DB_SNAPSHOT | NONE) The OCID of the
+                                              backup destination.
                                             type: string
                                           backupDestinationType:
                                             description: Destination where TDE Wallet
@@ -5162,28 +5611,29 @@ spec:
                                   type: object
                                 type: array
                               recoveryWindowInDays:
-                                description: (Applicable when source=NONE) (Updatable)
-                                  Number of days between the current and the earliest
-                                  point of recoverability covered by automatic backups.
-                                  This value applies to automatic backups only. After
-                                  a new automatic backup has been created, Oracle
-                                  removes old automatic backups that are created before
-                                  the window. When the value is updated, it is applied
-                                  to all existing automatic backups.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) (Updatable) Number of days between the current
+                                  and the earliest point of recoverability covered
+                                  by automatic backups. This value applies to automatic
+                                  backups only. After a new automatic backup has been
+                                  created, Oracle removes old automatic backups that
+                                  are created before the window. When the value is
+                                  updated, it is applied to all existing automatic
+                                  backups.
                                 type: number
                               runImmediateFullBackup:
-                                description: (Applicable when source=NONE) If set
-                                  to true, configures automatic full backups in the
-                                  local region (the region of the DB system) for the
-                                  first backup run immediately.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) If set to true, configures automatic full
+                                  backups in the local region (the region of the DB
+                                  system) for the first backup run immediately.
                                 type: boolean
                             type: object
                           type: array
                         dbName:
                           description: The display name of the database to be created
-                            from the backup. It must begin with an alphabetic character
-                            and can contain a maximum of eight alphanumeric characters.
-                            Special characters are not permitted.
+                            from the snapshot/database. It must begin with an alphabetic
+                            character and can contain a maximum of eight alphanumeric
+                            characters. Special characters are not permitted.
                           type: string
                         dbUniqueName:
                           description: Specifies the DB_UNIQUE_NAME of the peer database
@@ -5208,8 +5658,9 @@ spec:
                           type: object
                           x-kubernetes-map-type: granular
                         encryptionKeyLocationDetails:
-                          description: (Applicable when source=NONE) Types of providers
-                            supported for managing database encryption keys
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) Types of providers supported for managing database
+                            encryption keys
                           items:
                             properties:
                               awsEncryptionKeyId:
@@ -5252,6 +5703,15 @@ spec:
                           description: (Applicable when source=DATAGUARD) True if
                             active Data Guard is enabled.
                           type: boolean
+                        isThinClone:
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT)
+                            Specifies whether thick or thin database cloning is to
+                            be performed.
+                          type: boolean
+                        keyStoreId:
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) The OCID of the key store of Oracle Vault.
+                          type: string
                         kmsKeyId:
                           description: (Applicable when source=NONE) The OCID of the
                             key container that is used as the master encryption key
@@ -5263,8 +5723,9 @@ spec:
                             data encryption (TDE) operations KMS Key can have multiple
                             key versions. If none is specified, the current key version
                             (latest) of the Key Id is used for the operation. Autonomous
-                            Database Serverless does not use key versions, hence is
-                            not applicable for Autonomous Database Serverless instances.
+                            AI Database Serverless does not use key versions, hence
+                            is not applicable for Autonomous AI Database Serverless
+                            instances.
                           type: string
                         managedSoftwareUpdateDetails:
                           description: (Applicable when source=DB_BACKUP | NONE) The
@@ -5349,6 +5810,14 @@ spec:
                                         the database for the selected version scheme.
                                       items:
                                         properties:
+                                          isOlderVersionAcknowledged:
+                                            description: Indicates whether the customer
+                                              acknowledged the risk of selecting an
+                                              older eligible database version for
+                                              the database. This value is used for
+                                              downstream Database service APIs that
+                                              requires older-version acknowledgement.
+                                            type: boolean
                                           majorVersion:
                                             description: The update should be applied
                                               on the database for the selected major
@@ -5374,9 +5843,10 @@ spec:
                             type: object
                           type: array
                         ncharacterSet:
-                          description: '(Applicable when source=NONE) The national
-                            character set for the database.  The default is AL16UTF16.
-                            Allowed values are: AL16UTF16 or UTF8.'
+                          description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) The national character set for the database.  The
+                            default is AL16UTF16. Allowed values are: AL16UTF16 or
+                            UTF8.'
                           type: string
                         patchOptions:
                           description: (Updatable) Options for DB Home and Database
@@ -5419,9 +5889,9 @@ spec:
                           description: The OCID of the source database.
                           type: string
                         sourceEncryptionKeyLocationDetails:
-                          description: (Applicable when source=DATAGUARD | DB_BACKUP)
-                            Types of providers supported for managing database encryption
-                            keys
+                          description: (Applicable when source=DATABASE | DATAGUARD
+                            | DB_BACKUP | DB_CLONE | DB_SNAPSHOT) Types of providers
+                            supported for managing database encryption keys
                           items:
                             properties:
                               awsEncryptionKeyId:
@@ -5451,6 +5921,9 @@ spec:
                                 type: string
                             type: object
                           type: array
+                        sourceSnapshotId:
+                          description: The snapshot OCID.
+                          type: string
                         storageSizeDetails:
                           description: The database storage size details. This database
                             option is supported for the Exadata VM cluster on Exascale
@@ -5506,93 +5979,95 @@ spec:
                       image OCID
                     type: string
                   dbBackupConfig:
-                    description: (Applicable when source=NONE) (Updatable) Backup
-                      Options To use any of the API operations, you must be authorized
-                      in an IAM policy. If you're not authorized, talk to an administrator.
-                      If you're an administrator who needs to write policies to give
-                      users access, see Getting Started with Policies.
+                    description: (Applicable when source=DB_CLONE | DB_SNAPSHOT |
+                      NONE) (Updatable) Backup Options To use any of the API operations,
+                      you must be authorized in an IAM policy. If you're not authorized,
+                      talk to an administrator. If you're an administrator who needs
+                      to write policies to give users access, see Getting Started
+                      with Policies.
                     items:
                       properties:
                         autoBackupEnabled:
-                          description: (Applicable when source=NONE) (Updatable) If
-                            set to true, configures automatic backups. If you previously
-                            used RMAN or dbcli to configure backups and then you switch
-                            to using the Console or the API for backups, a new backup
-                            configuration is created and associated with your database.
-                            This means that you can no longer rely on your previously
-                            configured unmanaged backups to work.
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) (Updatable) If set to true, configures automatic
+                            backups. If you previously used RMAN or dbcli to configure
+                            backups and then you switch to using the Console or the
+                            API for backups, a new backup configuration is created
+                            and associated with your database. This means that you
+                            can no longer rely on your previously configured unmanaged
+                            backups to work.
                           type: boolean
                         autoBackupWindow:
-                          description: '(Applicable when source=NONE) (Updatable)
-                            Time window selected for initiating automatic backup for
-                            the database system. There are twelve available two-hour
-                            time windows. If no option is selected, a start time between
-                            12:00 AM to 7:00 AM in the region of the database is automatically
-                            chosen. For example, if the user selects SLOT_TWO from
-                            the enum list, the automatic backup job will start in
-                            between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example:
-                            SLOT_TWO'
+                          description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) (Updatable) Time window selected for initiating
+                            automatic backup for the database system. There are twelve
+                            available two-hour time windows. If no option is selected,
+                            a start time between 12:00 AM to 7:00 AM in the region
+                            of the database is automatically chosen. For example,
+                            if the user selects SLOT_TWO from the enum list, the automatic
+                            backup job will start in between 2:00 AM (inclusive) to
+                            4:00 AM (exclusive).  Example: SLOT_TWO'
                           type: string
                         autoFullBackupDay:
-                          description: (Applicable when source=NONE) Day of the week
-                            the full backup should be applied on the database system.
-                            If no option is selected, the value is null and we will
-                            default to Sunday.
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) Day of the week the full backup should be applied
+                            on the database system. If no option is selected, the
+                            value is null and we will default to Sunday.
                           type: string
                         autoFullBackupWindow:
-                          description: '(Applicable when source=NONE) Time window
-                            selected for initiating full backup for the database system.
-                            There are twelve available two-hour time windows. If no
-                            option is selected, the value is null and a start time
-                            between 12:00 AM to 7:00 AM in the region of the database
-                            is automatically chosen. For example, if the user selects
-                            SLOT_TWO from the enum list, the automatic backup job
-                            will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example:
-                            SLOT_TWO'
+                          description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) Time window selected for initiating full backup
+                            for the database system. There are twelve available two-hour
+                            time windows. If no option is selected, the value is null
+                            and a start time between 12:00 AM to 7:00 AM in the region
+                            of the database is automatically chosen. For example,
+                            if the user selects SLOT_TWO from the enum list, the automatic
+                            backup job will start in between 2:00 AM (inclusive) to
+                            4:00 AM (exclusive).  Example: SLOT_TWO'
                           type: string
                         backupDeletionPolicy:
-                          description: (Applicable when source=NONE) This defines
-                            when the backups will be deleted. - DELETE_IMMEDIATELY
-                            option keep the backup for predefined time i.e 72 hours
-                            and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) This defines when the backups will be deleted.
+                            - DELETE_IMMEDIATELY option keep the backup for predefined
+                            time i.e 72 hours and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD
                             will keep the backups as per the policy defined for database
                             backups.
                           type: string
                         backupDestinationDetails:
-                          description: (Applicable when source=NONE) Backup destination
-                            details.
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) Backup destination details.
                           items:
                             properties:
                               backupRetentionPolicyOnTerminate:
-                                description: (Applicable when source=NONE) Defines
-                                  the automatic and manual backup retention policy
-                                  for the Autonomous Database termination.  The retention
-                                  policy set on the Autonomous Container Database
-                                  is not applicable for cross region remote backups
-                                  and backups hosted on recovery Appliance backup
-                                  destination. Options are 'RETAIN_PER_RETENTION_WINDOW'
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Defines the automatic and manual backup
+                                  retention policy for the Autonomous AI Database
+                                  termination.  The retention policy set on the Autonomous
+                                  Container Database is not applicable for cross region
+                                  remote backups and backups hosted on recovery Appliance
+                                  backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW'
                                   or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
                                 type: string
                               dbrsPolicyId:
-                                description: (Applicable when source=NONE) The OCID
-                                  of the DBRS policy used for backup.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) The OCID of the DBRS policy used for backup.
                                 type: string
                               id:
-                                description: (Applicable when source=NONE) The OCID
-                                  of the backup destination.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) The OCID of the backup destination.
                                 type: string
                               isRemote:
-                                description: (Applicable when source=NONE) Indicates
-                                  whether the backup destination is cross-region or
-                                  local.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Indicates whether the backup destination
+                                  is cross-region or local.
                                 type: boolean
                               isRetentionLockEnabled:
-                                description: (Applicable when source=NONE) Indicates
-                                  if backup retention is locked for all the database
-                                  backups in the Autonomous Container Database (ACD).
-                                  The retention window cannot be decreased if the
-                                  backup retention lock is enabled. Once applied on
-                                  the Autonomous Container Database, the retention
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Indicates if backup retention is locked
+                                  for all the database backups in the Autonomous Container
+                                  Database (ACD). The retention window cannot be decreased
+                                  if the backup retention lock is enabled. Once applied
+                                  on the Autonomous Container Database, the retention
                                   lock cannot be removed, or the retention period
                                   cannot be decreased after a 14-day period. If the
                                   backup is a Long Term Backup and retention lock
@@ -5603,30 +6078,31 @@ spec:
                                   backup destination.
                                 type: boolean
                               isZeroDataLossEnabled:
-                                description: (Applicable when source=NONE) Indicates
-                                  whether Zero Data Loss functionality is enabled
-                                  for a Recovery Appliance backup destination in an
-                                  Autonomous Container Database. When enabled, the
-                                  database automatically ships all redo logs in real-time
-                                  to the Recovery Appliance for a Zero Data Loss recovery
-                                  setup (sub-second RPO). Defaults to TRUE if no value
-                                  is given.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Indicates whether Zero Data Loss functionality
+                                  is enabled for a Recovery Appliance backup destination
+                                  in an Autonomous Container Database. When enabled,
+                                  the database automatically ships all redo logs in
+                                  real-time to the Recovery Appliance for a Zero Data
+                                  Loss recovery setup (sub-second RPO). Defaults to
+                                  TRUE if no value is given.
                                 type: boolean
                               remoteRegion:
-                                description: (Applicable when source=NONE) The name
-                                  of the remote region where the remote automatic
-                                  incremental backups will be stored.           For
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) The name of the remote region where the
+                                  remote automatic incremental backups will be stored.           For
                                   information about valid region names, see Regions
                                   and Availability Domains.
                                 type: string
                               tdeWalletBackupDestination:
-                                description: (Applicable when source=NONE) Backup
-                                  destination for the TDE wallet backups.
+                                description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                                  | NONE) Backup destination for the TDE wallet backups.
                                 items:
                                   properties:
                                     backupDestinationId:
-                                      description: (Applicable when source=NONE) The
-                                        OCID of the backup destination.
+                                      description: (Applicable when source=DB_CLONE
+                                        | DB_SNAPSHOT | NONE) The OCID of the backup
+                                        destination.
                                       type: string
                                     backupDestinationType:
                                       description: Destination where TDE Wallet backups
@@ -5644,19 +6120,20 @@ spec:
                             type: object
                           type: array
                         recoveryWindowInDays:
-                          description: (Applicable when source=NONE) (Updatable) Number
-                            of days between the current and the earliest point of
-                            recoverability covered by automatic backups. This value
-                            applies to automatic backups only. After a new automatic
-                            backup has been created, Oracle removes old automatic
-                            backups that are created before the window. When the value
-                            is updated, it is applied to all existing automatic backups.
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) (Updatable) Number of days between the current
+                            and the earliest point of recoverability covered by automatic
+                            backups. This value applies to automatic backups only.
+                            After a new automatic backup has been created, Oracle
+                            removes old automatic backups that are created before
+                            the window. When the value is updated, it is applied to
+                            all existing automatic backups.
                           type: number
                         runImmediateFullBackup:
-                          description: (Applicable when source=NONE) If set to true,
-                            configures automatic full backups in the local region
-                            (the region of the DB system) for the first backup run
-                            immediately.
+                          description: (Applicable when source=DB_CLONE | DB_SNAPSHOT
+                            | NONE) If set to true, configures automatic full backups
+                            in the local region (the region of the DB system) for
+                            the first backup run immediately.
                           type: boolean
                       type: object
                     type: array
@@ -5665,9 +6142,9 @@ spec:
                     type: string
                   dbName:
                     description: The display name of the database to be created from
-                      the backup. It must begin with an alphabetic character and can
-                      contain a maximum of eight alphanumeric characters. Special
-                      characters are not permitted.
+                      the snapshot/database. It must begin with an alphabetic character
+                      and can contain a maximum of eight alphanumeric characters.
+                      Special characters are not permitted.
                     type: string
                   dbSystemId:
                     description: The OCID of the DB system, Cloud VM cluster or VM
@@ -5708,15 +6185,15 @@ spec:
                     type: object
                     x-kubernetes-map-type: granular
                   id:
-                    description: (Applicable when source=NONE) The OCID of the backup
-                      destination.
+                    description: (Applicable when source=DB_CLONE | DB_SNAPSHOT |
+                      NONE) The OCID of the backup destination.
                     type: string
                   isCdb:
                     description: True if the database is a container database.
                     type: boolean
                   keyStoreId:
-                    description: (Applicable when source=NONE) The OCID of the key
-                      store of Oracle Vault.
+                    description: (Applicable when source=DB_CLONE | DB_SNAPSHOT |
+                      NONE) The OCID of the key store of Oracle Vault.
                     type: string
                   keyStoreWalletName:
                     description: The wallet name for Oracle Key Vault.
@@ -5735,9 +6212,9 @@ spec:
                       container version that is used in database transparent data
                       encryption (TDE) operations KMS Key can have multiple key versions.
                       If none is specified, the current key version (latest) of the
-                      Key Id is used for the operation. Autonomous Database Serverless
+                      Key Id is used for the operation. Autonomous AI Database Serverless
                       does not use key versions, hence is not applicable for Autonomous
-                      Database Serverless instances.
+                      AI Database Serverless instances.
                     type: string
                   lastBackupDurationInSeconds:
                     description: The duration when the latest database backup created.
@@ -5830,6 +6307,13 @@ spec:
                                   for the selected version scheme.
                                 items:
                                   properties:
+                                    isOlderVersionAcknowledged:
+                                      description: Indicates whether the customer
+                                        acknowledged the risk of selecting an older
+                                        eligible database version for the database.
+                                        This value is used for downstream Database
+                                        service APIs that requires older-version acknowledgement.
+                                      type: boolean
                                     majorVersion:
                                       description: The update should be applied on
                                         the database for the selected major version
@@ -5852,9 +6336,9 @@ spec:
                       type: object
                     type: array
                   ncharacterSet:
-                    description: '(Applicable when source=NONE) The national character
-                      set for the database.  The default is AL16UTF16. Allowed values
-                      are: AL16UTF16 or UTF8.'
+                    description: '(Applicable when source=DB_CLONE | DB_SNAPSHOT |
+                      NONE) The national character set for the database.  The default
+                      is AL16UTF16. Allowed values are: AL16UTF16 or UTF8.'
                     type: string
                   patchVersion:
                     description: The patch version of the database.

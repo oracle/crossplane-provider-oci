@@ -45,3 +45,4 @@ spec:
     secretIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_secret
+    shape: ${var.auto_scaling_configuration_shape}

@@ -182,19 +182,28 @@ spec:
                       {"Department": "Finance"}'
                     type: object
                     x-kubernetes-map-type: granular
+                  isAuditTrailCollectionContinuedAfterMemberRemoval:
+                    description: (Updatable) Indicates whether audit collection should
+                      continue on a target database audit trail after the target database
+                      is removed from this target database group. This property applies
+                      only to target database group audit profiles.
+                    type: boolean
                   isOverrideGlobalPaidUsage:
-                    description: Indicates whether audit paid usage settings specified
-                      at the target database level override both the global and the
-                      target database group level paid usage settings. Enabling paid
-                      usage continues the collection of audit records beyond the free
-                      limit of one million audit records per month per target database,
-                      potentially incurring additional charges. For more information,
-                      see Data Safe Price List.
+                    description: (Updatable) Indicates whether audit paid usage settings
+                      specified at the target database level override both the global
+                      and the target database group level paid usage settings. Enabling
+                      paid usage continues the collection of audit records beyond
+                      the free limit of one million audit records per month per target
+                      database, potentially incurring additional charges. For more
+                      information, see Data Safe Price List.
                     type: boolean
                   isOverrideGlobalRetentionSetting:
-                    description: Indicates whether audit retention settings like online
-                      and offline months set at the  target level override both the
-                      global settings and the target group level audit retention settings.
+                    description: Indicates whether audit retention settings specified
+                      at the target database or target database group level override
+                      the global retention settings. Target database group level retention
+                      settings will only override the target database level retention
+                      settings if isOverrideGlobalRetentionSetting is not set at target
+                      database level.
                     type: boolean
                   isPaidUsageEnabled:
                     description: (Updatable) Indicates if you want to continue collecting
@@ -418,19 +427,28 @@ spec:
                       {"Department": "Finance"}'
                     type: object
                     x-kubernetes-map-type: granular
+                  isAuditTrailCollectionContinuedAfterMemberRemoval:
+                    description: (Updatable) Indicates whether audit collection should
+                      continue on a target database audit trail after the target database
+                      is removed from this target database group. This property applies
+                      only to target database group audit profiles.
+                    type: boolean
                   isOverrideGlobalPaidUsage:
-                    description: Indicates whether audit paid usage settings specified
-                      at the target database level override both the global and the
-                      target database group level paid usage settings. Enabling paid
-                      usage continues the collection of audit records beyond the free
-                      limit of one million audit records per month per target database,
-                      potentially incurring additional charges. For more information,
-                      see Data Safe Price List.
+                    description: (Updatable) Indicates whether audit paid usage settings
+                      specified at the target database level override both the global
+                      and the target database group level paid usage settings. Enabling
+                      paid usage continues the collection of audit records beyond
+                      the free limit of one million audit records per month per target
+                      database, potentially incurring additional charges. For more
+                      information, see Data Safe Price List.
                     type: boolean
                   isOverrideGlobalRetentionSetting:
-                    description: Indicates whether audit retention settings like online
-                      and offline months set at the  target level override both the
-                      global settings and the target group level audit retention settings.
+                    description: Indicates whether audit retention settings specified
+                      at the target database or target database group level override
+                      the global retention settings. Target database group level retention
+                      settings will only override the target database level retention
+                      settings if isOverrideGlobalRetentionSetting is not set at target
+                      database level.
                     type: boolean
                   isPaidUsageEnabled:
                     description: (Updatable) Indicates if you want to continue collecting
@@ -733,6 +751,10 @@ spec:
                           description: The OCID of the target database or target database
                             group for which the audit profile is created.
                           type: string
+                        targetType:
+                          description: The resource type that is represented by the
+                            audit profile.
+                          type: string
                         timeCreated:
                           description: The date and time the audit trail was created,
                             in the format defined by RFC3339.
@@ -796,19 +818,28 @@ spec:
                   id:
                     description: The OCID of the audit trail.
                     type: string
+                  isAuditTrailCollectionContinuedAfterMemberRemoval:
+                    description: (Updatable) Indicates whether audit collection should
+                      continue on a target database audit trail after the target database
+                      is removed from this target database group. This property applies
+                      only to target database group audit profiles.
+                    type: boolean
                   isOverrideGlobalPaidUsage:
-                    description: Indicates whether audit paid usage settings specified
-                      at the target database level override both the global and the
-                      target database group level paid usage settings. Enabling paid
-                      usage continues the collection of audit records beyond the free
-                      limit of one million audit records per month per target database,
-                      potentially incurring additional charges. For more information,
-                      see Data Safe Price List.
+                    description: (Updatable) Indicates whether audit paid usage settings
+                      specified at the target database level override both the global
+                      and the target database group level paid usage settings. Enabling
+                      paid usage continues the collection of audit records beyond
+                      the free limit of one million audit records per month per target
+                      database, potentially incurring additional charges. For more
+                      information, see Data Safe Price List.
                     type: boolean
                   isOverrideGlobalRetentionSetting:
-                    description: Indicates whether audit retention settings like online
-                      and offline months set at the  target level override both the
-                      global settings and the target group level audit retention settings.
+                    description: Indicates whether audit retention settings specified
+                      at the target database or target database group level override
+                      the global retention settings. Target database group level retention
+                      settings will only override the target database level retention
+                      settings if isOverrideGlobalRetentionSetting is not set at target
+                      database level.
                     type: boolean
                   isPaidUsageEnabled:
                     description: (Updatable) Indicates if you want to continue collecting

@@ -120,6 +120,30 @@ func (mg *Job) ResolveReferences(ctx context.Context, c client.Reader) error {
 
 	}
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.JobInfrastructureConfigurationDetails); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration[i4].SubnetID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration[i4].SubnetIDRef,
+					Selector:     mg.Spec.ForProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration[i4].SubnetIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration[i4].SubnetID")
+			}
+			mg.Spec.ForProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration[i4].SubnetID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration[i4].SubnetIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.JobInfrastructureConfigurationDetails); i3++ {
 		{
 			m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
 			if err != nil {
@@ -232,6 +256,34 @@ func (mg *Job) ResolveReferences(ctx context.Context, c client.Reader) error {
 				mg.Spec.ForProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].ComputeTargetID = reference.ToPtrValue(rsp.ResolvedValue)
 				mg.Spec.ForProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].ComputeTargetIDRef = rsp.ResolvedReference
 
+			}
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.JobNodeConfigurationDetails); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList); i4++ {
+			for i5 := 0; i5 < len(mg.Spec.ForProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails); i5++ {
+				for i6 := 0; i6 < len(mg.Spec.ForProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration); i6++ {
+					{
+						m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
+						if err != nil {
+							return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+						}
+						rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+							CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetID),
+							Extract:      resource.ExtractResourceID(),
+							Namespace:    mg.GetNamespace(),
+							Reference:    mg.Spec.ForProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetIDRef,
+							Selector:     mg.Spec.ForProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetIDSelector,
+							To:           reference.To{List: l, Managed: m},
+						})
+					}
+					if err != nil {
+						return errors.Wrap(err, "mg.Spec.ForProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetID")
+					}
+					mg.Spec.ForProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetID = reference.ToPtrValue(rsp.ResolvedValue)
+					mg.Spec.ForProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetIDRef = rsp.ResolvedReference
+
+				}
 			}
 		}
 	}
@@ -368,6 +420,30 @@ func (mg *Job) ResolveReferences(ctx context.Context, c client.Reader) error {
 
 	}
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.JobInfrastructureConfigurationDetails); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration[i4].SubnetID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration[i4].SubnetIDRef,
+					Selector:     mg.Spec.InitProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration[i4].SubnetIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration[i4].SubnetID")
+			}
+			mg.Spec.InitProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration[i4].SubnetID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.JobInfrastructureConfigurationDetails[i3].NetworkConfiguration[i4].SubnetIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.JobInfrastructureConfigurationDetails); i3++ {
 		{
 			m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
 			if err != nil {
@@ -480,6 +556,34 @@ func (mg *Job) ResolveReferences(ctx context.Context, c client.Reader) error {
 				mg.Spec.InitProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].ComputeTargetID = reference.ToPtrValue(rsp.ResolvedValue)
 				mg.Spec.InitProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].ComputeTargetIDRef = rsp.ResolvedReference
 
+			}
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.JobNodeConfigurationDetails); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList); i4++ {
+			for i5 := 0; i5 < len(mg.Spec.InitProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails); i5++ {
+				for i6 := 0; i6 < len(mg.Spec.InitProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration); i6++ {
+					{
+						m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
+						if err != nil {
+							return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+						}
+						rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+							CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetID),
+							Extract:      resource.ExtractResourceID(),
+							Namespace:    mg.GetNamespace(),
+							Reference:    mg.Spec.InitProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetIDRef,
+							Selector:     mg.Spec.InitProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetIDSelector,
+							To:           reference.To{List: l, Managed: m},
+						})
+					}
+					if err != nil {
+						return errors.Wrap(err, "mg.Spec.InitProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetID")
+					}
+					mg.Spec.InitProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetID = reference.ToPtrValue(rsp.ResolvedValue)
+					mg.Spec.InitProvider.JobNodeConfigurationDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetIDRef = rsp.ResolvedReference
+
+				}
 			}
 		}
 	}
@@ -648,6 +752,30 @@ func (mg *JobRun) ResolveReferences(ctx context.Context, c client.Reader) error 
 
 	}
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.JobInfrastructureConfigurationOverrideDetails); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration[i4].SubnetID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration[i4].SubnetIDRef,
+					Selector:     mg.Spec.ForProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration[i4].SubnetIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration[i4].SubnetID")
+			}
+			mg.Spec.ForProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration[i4].SubnetID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration[i4].SubnetIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.JobInfrastructureConfigurationOverrideDetails); i3++ {
 		{
 			m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
 			if err != nil {
@@ -766,6 +894,34 @@ func (mg *JobRun) ResolveReferences(ctx context.Context, c client.Reader) error 
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails); i3++ {
 		for i4 := 0; i4 < len(mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList); i4++ {
 			for i5 := 0; i5 < len(mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails); i5++ {
+				for i6 := 0; i6 < len(mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration); i6++ {
+					{
+						m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
+						if err != nil {
+							return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+						}
+						rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+							CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetID),
+							Extract:      resource.ExtractResourceID(),
+							Namespace:    mg.GetNamespace(),
+							Reference:    mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetIDRef,
+							Selector:     mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetIDSelector,
+							To:           reference.To{List: l, Managed: m},
+						})
+					}
+					if err != nil {
+						return errors.Wrap(err, "mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetID")
+					}
+					mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetID = reference.ToPtrValue(rsp.ResolvedValue)
+					mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetIDRef = rsp.ResolvedReference
+
+				}
+			}
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList); i4++ {
+			for i5 := 0; i5 < len(mg.Spec.ForProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails); i5++ {
 				{
 					m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
 					if err != nil {
@@ -788,6 +944,50 @@ func (mg *JobRun) ResolveReferences(ctx context.Context, c client.Reader) error 
 
 			}
 		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("filestorage.oci.m.upbound.io", "v1alpha1", "Export", "ExportList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList[i3].ExportID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList[i3].ExportIDRef,
+				Selector:     mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList[i3].ExportIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList[i3].ExportID")
+		}
+		mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList[i3].ExportID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList[i3].ExportIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("filestorage.oci.m.upbound.io", "v1alpha1", "MountTarget", "MountTargetList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList[i3].MountTargetID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList[i3].MountTargetIDRef,
+				Selector:     mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList[i3].MountTargetIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList[i3].MountTargetID")
+		}
+		mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList[i3].MountTargetID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.JobStorageMountConfigurationOverrideDetailsList[i3].MountTargetIDRef = rsp.ResolvedReference
+
 	}
 	{
 		m, l, err = apisresolver.GetManagedResource("datascience.oci.m.upbound.io", "v1alpha1", "Project", "ProjectList")
@@ -870,6 +1070,30 @@ func (mg *JobRun) ResolveReferences(ctx context.Context, c client.Reader) error 
 		mg.Spec.InitProvider.JobInfrastructureConfigurationOverrideDetails[i3].ComputeTargetID = reference.ToPtrValue(rsp.ResolvedValue)
 		mg.Spec.InitProvider.JobInfrastructureConfigurationOverrideDetails[i3].ComputeTargetIDRef = rsp.ResolvedReference
 
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.JobInfrastructureConfigurationOverrideDetails); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration[i4].SubnetID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration[i4].SubnetIDRef,
+					Selector:     mg.Spec.InitProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration[i4].SubnetIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration[i4].SubnetID")
+			}
+			mg.Spec.InitProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration[i4].SubnetID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.JobInfrastructureConfigurationOverrideDetails[i3].NetworkConfiguration[i4].SubnetIDRef = rsp.ResolvedReference
+
+		}
 	}
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.JobInfrastructureConfigurationOverrideDetails); i3++ {
 		{
@@ -990,6 +1214,34 @@ func (mg *JobRun) ResolveReferences(ctx context.Context, c client.Reader) error 
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails); i3++ {
 		for i4 := 0; i4 < len(mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList); i4++ {
 			for i5 := 0; i5 < len(mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails); i5++ {
+				for i6 := 0; i6 < len(mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration); i6++ {
+					{
+						m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
+						if err != nil {
+							return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+						}
+						rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+							CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetID),
+							Extract:      resource.ExtractResourceID(),
+							Namespace:    mg.GetNamespace(),
+							Reference:    mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetIDRef,
+							Selector:     mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetIDSelector,
+							To:           reference.To{List: l, Managed: m},
+						})
+					}
+					if err != nil {
+						return errors.Wrap(err, "mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetID")
+					}
+					mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetID = reference.ToPtrValue(rsp.ResolvedValue)
+					mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails[i5].NetworkConfiguration[i6].SubnetIDRef = rsp.ResolvedReference
+
+				}
+			}
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList); i4++ {
+			for i5 := 0; i5 < len(mg.Spec.InitProvider.JobNodeConfigurationOverrideDetails[i3].JobNodeGroupConfigurationDetailsList[i4].JobInfrastructureConfigurationDetails); i5++ {
 				{
 					m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
 					if err != nil {
@@ -1012,6 +1264,50 @@ func (mg *JobRun) ResolveReferences(ctx context.Context, c client.Reader) error 
 
 			}
 		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("filestorage.oci.m.upbound.io", "v1alpha1", "Export", "ExportList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList[i3].ExportID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList[i3].ExportIDRef,
+				Selector:     mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList[i3].ExportIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList[i3].ExportID")
+		}
+		mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList[i3].ExportID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList[i3].ExportIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("filestorage.oci.m.upbound.io", "v1alpha1", "MountTarget", "MountTargetList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList[i3].MountTargetID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList[i3].MountTargetIDRef,
+				Selector:     mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList[i3].MountTargetIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList[i3].MountTargetID")
+		}
+		mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList[i3].MountTargetID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.JobStorageMountConfigurationOverrideDetailsList[i3].MountTargetIDRef = rsp.ResolvedReference
+
 	}
 	{
 		m, l, err = apisresolver.GetManagedResource("datascience.oci.m.upbound.io", "v1alpha1", "Project", "ProjectList")
@@ -1688,6 +1984,178 @@ func (mg *Model) ResolveReferences(ctx context.Context, c client.Reader) error {
 	}
 	mg.Spec.InitProvider.ProjectID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.ProjectIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this ModelArtifactSignature.
+func (mg *ModelArtifactSignature) ResolveReferences(ctx context.Context, c client.Reader) error {
+	var m xpresource.Managed
+	var l xpresource.ManagedList
+	r := reference.NewAPINamespacedResolver(c, mg)
+
+	var rsp reference.NamespacedResolutionResponse
+	var err error
+	{
+		m, l, err = apisresolver.GetManagedResource("identity.oci.m.upbound.io", "v1alpha1", "Compartment", "CompartmentList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.CompartmentID),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.CompartmentIDRef,
+			Selector:     mg.Spec.ForProvider.CompartmentIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.CompartmentID")
+	}
+	mg.Spec.ForProvider.CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.CompartmentIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("kms.oci.m.upbound.io", "v1alpha1", "Key", "KeyList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.KMSKeyID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.KMSKeyIDRef,
+			Selector:     mg.Spec.ForProvider.KMSKeyIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.KMSKeyID")
+	}
+	mg.Spec.ForProvider.KMSKeyID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.KMSKeyIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("kms.oci.m.upbound.io", "v1alpha1", "KeyVersion", "KeyVersionList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.KMSKeyVersionID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.KMSKeyVersionIDRef,
+			Selector:     mg.Spec.ForProvider.KMSKeyVersionIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.KMSKeyVersionID")
+	}
+	mg.Spec.ForProvider.KMSKeyVersionID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.KMSKeyVersionIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("datascience.oci.m.upbound.io", "v1alpha1", "Model", "ModelList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ModelID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.ModelIDRef,
+			Selector:     mg.Spec.ForProvider.ModelIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.ModelID")
+	}
+	mg.Spec.ForProvider.ModelID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.ModelIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("identity.oci.m.upbound.io", "v1alpha1", "Compartment", "CompartmentList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.CompartmentID),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.CompartmentIDRef,
+			Selector:     mg.Spec.InitProvider.CompartmentIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.CompartmentID")
+	}
+	mg.Spec.InitProvider.CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.CompartmentIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("kms.oci.m.upbound.io", "v1alpha1", "Key", "KeyList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.KMSKeyID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.KMSKeyIDRef,
+			Selector:     mg.Spec.InitProvider.KMSKeyIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.KMSKeyID")
+	}
+	mg.Spec.InitProvider.KMSKeyID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.KMSKeyIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("kms.oci.m.upbound.io", "v1alpha1", "KeyVersion", "KeyVersionList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.KMSKeyVersionID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.KMSKeyVersionIDRef,
+			Selector:     mg.Spec.InitProvider.KMSKeyVersionIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.KMSKeyVersionID")
+	}
+	mg.Spec.InitProvider.KMSKeyVersionID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.KMSKeyVersionIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("datascience.oci.m.upbound.io", "v1alpha1", "Model", "ModelList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ModelID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.ModelIDRef,
+			Selector:     mg.Spec.InitProvider.ModelIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.ModelID")
+	}
+	mg.Spec.InitProvider.ModelID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.ModelIDRef = rsp.ResolvedReference
 
 	return nil
 }

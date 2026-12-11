@@ -493,6 +493,12 @@ spec:
                       storage is configured for the VM cluster. If false, database
                       backup on local Exadata storage is not available in the VM cluster.
                     type: boolean
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database/GI version for the VM
+                      Cluster. This value is used for downstream Database service
+                      APIs that requires older-version acknowledgement.
+                    type: boolean
                   isSparseDiskgroupEnabled:
                     description: (Updatable) If true, the sparse disk group is configured
                       for the VM cluster. If false, the sparse disk group is not created.
@@ -1083,6 +1089,12 @@ spec:
                       storage is configured for the VM cluster. If false, database
                       backup on local Exadata storage is not available in the VM cluster.
                     type: boolean
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database/GI version for the VM
+                      Cluster. This value is used for downstream Database service
+                      APIs that requires older-version acknowledgement.
+                    type: boolean
                   isSparseDiskgroupEnabled:
                     description: (Updatable) If true, the sparse disk group is configured
                       for the VM cluster. If false, the sparse disk group is not created.
@@ -1558,6 +1570,12 @@ spec:
                     description: (Updatable) If true, database backup on local Exadata
                       storage is configured for the VM cluster. If false, database
                       backup on local Exadata storage is not available in the VM cluster.
+                    type: boolean
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database/GI version for the VM
+                      Cluster. This value is used for downstream Database service
+                      APIs that requires older-version acknowledgement.
                     type: boolean
                   isSparseDiskgroupEnabled:
                     description: (Updatable) If true, the sparse disk group is configured

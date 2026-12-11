@@ -1,0 +1,21 @@
+apiVersion: distributeddatabase.oci.m.upbound.io/v1alpha1
+kind: DistributedDatabasesInsertDg
+metadata:
+  annotations:
+    meta.upbound.io/example-id: distributeddatabase/v1alpha1/distributeddatabasesinsertdg
+  labels:
+    testing.upbound.io/example-name: insert_dg
+  name: insert-dg
+  namespace: upbound-system
+spec:
+  forProvider:
+    distributedDatabaseIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    insertDg:
+    - database:
+      - adminPasswordSecretId: ${var.standby_password_secret_id}
+        source: XS_EXISTING_CLUSTER
+        vmClusterId: ${var.standby_vm_cluster_id}
+      replicaName: standby
+      selection: catalogDetails[?originalReplica.database.name == 'catalog-database-a'].originalReplica.database

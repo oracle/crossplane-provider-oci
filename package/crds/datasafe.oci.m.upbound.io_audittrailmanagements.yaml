@@ -611,6 +611,9 @@ spec:
                   auditProfileId:
                     description: The OCID of the  parent audit.
                     type: string
+                  auditTrailId:
+                    description: The OCID of the audit trail.
+                    type: string
                   canUpdateLastArchiveTimeOnTarget:
                     description: (Updatable) Indicates if the Datasafe updates last
                       archive time on target database. If isAutoPurgeEnabled field
@@ -656,6 +659,21 @@ spec:
                     description: Details about the current state of the audit trail
                       in Data Safe.
                     type: string
+                  peerTargetDatabaseKey:
+                    description: The secondary id assigned for the peer database registered
+                      with Data Safe.
+                    type: number
+                  purgeJobDetails:
+                    description: The details of the audit trail purge job that ran
+                      at the time specified by purge_job_time.
+                    type: string
+                  purgeJobStatus:
+                    description: The current status of the audit trail purge job.
+                    type: string
+                  purgeJobTime:
+                    description: The date and time of the last purge job, in the format
+                      defined by RFC3339.
+                    type: string
                   resumeTrigger:
                     description: (Updatable) An optional property when set to true
                       triggers Resume.
@@ -686,6 +704,10 @@ spec:
                   targetId:
                     description: The OCID of the target.
                     type: string
+                  targetType:
+                    description: The resource type that is represented by the audit
+                      trail.
+                    type: string
                   timeCreated:
                     description: The date and time the audit trail was created, in
                       the format defined by RFC3339.
@@ -703,6 +725,9 @@ spec:
                     description: An audit trail location represents the source of
                       audit records that provides documentary evidence of the sequence
                       of activities in the target database.
+                    type: string
+                  trailSource:
+                    description: The underlying source of unified audit trail.
                     type: string
                   workRequestId:
                     description: The OCID of the workrequest for audit trail which

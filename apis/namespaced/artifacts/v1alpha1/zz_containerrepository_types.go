@@ -39,14 +39,32 @@ type ContainerRepositoryInitParameters struct {
 	// +mapType=granular
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
 
-	// (Updatable) Whether the repository is immutable. Images cannot be overwritten in an immutable repository.
+	// (Updatable) Whether the repository is immutable. Images cannot be overwritten in an immutable repository. Currently, setting this flag is not supported yet and is set to false by default.
 	IsImmutable *bool `json:"isImmutable,omitempty" tf:"is_immutable,omitempty"`
 
 	// (Updatable) Whether the repository is public. A public repository allows unauthenticated access.
 	IsPublic *bool `json:"isPublic,omitempty" tf:"is_public,omitempty"`
 
+	// Whether the repository is top-level. A top-level repository reserves its name in namespace as a prefix and allows images to be hosted under child paths of that prefix.
+	IsTopLevel *bool `json:"isTopLevel,omitempty" tf:"is_top_level,omitempty"`
+
+	// List of peer regions that define the multi-region group. Peer regions must be specified using canonical region names (for example, us-phoenix-1). The peer set must match a supported multi-region endpoint group and MUST include the local OCIR region where the repository is created. Required when repositoryType is MULTI_REGION.
+	MultiRegionPeers []*string `json:"multiRegionPeers,omitempty" tf:"multi_region_peers,omitempty"`
+
 	// (Updatable) Container repository readme.
 	Readme []ReadmeInitParameters `json:"readme,omitempty" tf:"readme,omitempty"`
+
+	// The type of container repository. This determines the repository behavior and required settings.
+	RepositoryType *string `json:"repositoryType,omitempty" tf:"repository_type,omitempty"`
+
+	// (Updatable) The OCID of the Oracle Cloud Infrastructure Vault secret that contains the upstream registry password as base64 encoded string for a pull-through cache repository. Required when repositoryType is PULL_THROUGH.  Example: ocid1.vaultsecret.oc1..exampleuniqueID
+	UpstreamSecretID *string `json:"upstreamSecretId,omitempty" tf:"upstream_secret_id,omitempty"`
+
+	// The upstream registry URL for a pull-through cache repository. Required when repositoryType is PULL_THROUGH. The value must include the registry endpoint and repository path, and must not include a tag or digest.
+	UpstreamURL *string `json:"upstreamUrl,omitempty" tf:"upstream_url,omitempty"`
+
+	// (Updatable) The upstream registry username for a pull-through cache repository. Required when repositoryType is PULL_THROUGH.
+	UpstreamUsername *string `json:"upstreamUsername,omitempty" tf:"upstream_username,omitempty"`
 }
 
 type ContainerRepositoryObservation struct {
@@ -77,11 +95,14 @@ type ContainerRepositoryObservation struct {
 	// Total number of images.
 	ImageCount *float64 `json:"imageCount,omitempty" tf:"image_count,omitempty"`
 
-	// (Updatable) Whether the repository is immutable. Images cannot be overwritten in an immutable repository.
+	// (Updatable) Whether the repository is immutable. Images cannot be overwritten in an immutable repository. Currently, setting this flag is not supported yet and is set to false by default.
 	IsImmutable *bool `json:"isImmutable,omitempty" tf:"is_immutable,omitempty"`
 
 	// (Updatable) Whether the repository is public. A public repository allows unauthenticated access.
 	IsPublic *bool `json:"isPublic,omitempty" tf:"is_public,omitempty"`
+
+	// Whether the repository is top-level. A top-level repository reserves its name in namespace as a prefix and allows images to be hosted under child paths of that prefix.
+	IsTopLevel *bool `json:"isTopLevel,omitempty" tf:"is_top_level,omitempty"`
 
 	// Total number of layers.
 	LayerCount *float64 `json:"layerCount,omitempty" tf:"layer_count,omitempty"`
@@ -89,11 +110,17 @@ type ContainerRepositoryObservation struct {
 	// Total storage in bytes consumed by layers.
 	LayersSizeInBytes *string `json:"layersSizeInBytes,omitempty" tf:"layers_size_in_bytes,omitempty"`
 
+	// List of peer regions that define the multi-region group. Peer regions must be specified using canonical region names (for example, us-phoenix-1). The peer set must match a supported multi-region endpoint group and MUST include the local OCIR region where the repository is created. Required when repositoryType is MULTI_REGION.
+	MultiRegionPeers []*string `json:"multiRegionPeers,omitempty" tf:"multi_region_peers,omitempty"`
+
 	// The tenancy namespace used in the container repository path.
 	Namespace *string `json:"namespace,omitempty" tf:"namespace,omitempty"`
 
 	// (Updatable) Container repository readme.
 	Readme []ReadmeObservation `json:"readme,omitempty" tf:"readme,omitempty"`
+
+	// The type of container repository. This determines the repository behavior and required settings.
+	RepositoryType *string `json:"repositoryType,omitempty" tf:"repository_type,omitempty"`
 
 	// The current state of the container repository.
 	State *string `json:"state,omitempty" tf:"state,omitempty"`
@@ -107,6 +134,15 @@ type ContainerRepositoryObservation struct {
 
 	// An RFC 3339 timestamp indicating when an image was last pushed to the repository.
 	TimeLastPushed *string `json:"timeLastPushed,omitempty" tf:"time_last_pushed,omitempty"`
+
+	// (Updatable) The OCID of the Oracle Cloud Infrastructure Vault secret that contains the upstream registry password as base64 encoded string for a pull-through cache repository. Required when repositoryType is PULL_THROUGH.  Example: ocid1.vaultsecret.oc1..exampleuniqueID
+	UpstreamSecretID *string `json:"upstreamSecretId,omitempty" tf:"upstream_secret_id,omitempty"`
+
+	// The upstream registry URL for a pull-through cache repository. Required when repositoryType is PULL_THROUGH. The value must include the registry endpoint and repository path, and must not include a tag or digest.
+	UpstreamURL *string `json:"upstreamUrl,omitempty" tf:"upstream_url,omitempty"`
+
+	// (Updatable) The upstream registry username for a pull-through cache repository. Required when repositoryType is PULL_THROUGH.
+	UpstreamUsername *string `json:"upstreamUsername,omitempty" tf:"upstream_username,omitempty"`
 }
 
 type ContainerRepositoryParameters struct {
@@ -138,7 +174,7 @@ type ContainerRepositoryParameters struct {
 	// +mapType=granular
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
 
-	// (Updatable) Whether the repository is immutable. Images cannot be overwritten in an immutable repository.
+	// (Updatable) Whether the repository is immutable. Images cannot be overwritten in an immutable repository. Currently, setting this flag is not supported yet and is set to false by default.
 	// +kubebuilder:validation:Optional
 	IsImmutable *bool `json:"isImmutable,omitempty" tf:"is_immutable,omitempty"`
 
@@ -146,9 +182,33 @@ type ContainerRepositoryParameters struct {
 	// +kubebuilder:validation:Optional
 	IsPublic *bool `json:"isPublic,omitempty" tf:"is_public,omitempty"`
 
+	// Whether the repository is top-level. A top-level repository reserves its name in namespace as a prefix and allows images to be hosted under child paths of that prefix.
+	// +kubebuilder:validation:Optional
+	IsTopLevel *bool `json:"isTopLevel,omitempty" tf:"is_top_level,omitempty"`
+
+	// List of peer regions that define the multi-region group. Peer regions must be specified using canonical region names (for example, us-phoenix-1). The peer set must match a supported multi-region endpoint group and MUST include the local OCIR region where the repository is created. Required when repositoryType is MULTI_REGION.
+	// +kubebuilder:validation:Optional
+	MultiRegionPeers []*string `json:"multiRegionPeers,omitempty" tf:"multi_region_peers,omitempty"`
+
 	// (Updatable) Container repository readme.
 	// +kubebuilder:validation:Optional
 	Readme []ReadmeParameters `json:"readme,omitempty" tf:"readme,omitempty"`
+
+	// The type of container repository. This determines the repository behavior and required settings.
+	// +kubebuilder:validation:Optional
+	RepositoryType *string `json:"repositoryType,omitempty" tf:"repository_type,omitempty"`
+
+	// (Updatable) The OCID of the Oracle Cloud Infrastructure Vault secret that contains the upstream registry password as base64 encoded string for a pull-through cache repository. Required when repositoryType is PULL_THROUGH.  Example: ocid1.vaultsecret.oc1..exampleuniqueID
+	// +kubebuilder:validation:Optional
+	UpstreamSecretID *string `json:"upstreamSecretId,omitempty" tf:"upstream_secret_id,omitempty"`
+
+	// The upstream registry URL for a pull-through cache repository. Required when repositoryType is PULL_THROUGH. The value must include the registry endpoint and repository path, and must not include a tag or digest.
+	// +kubebuilder:validation:Optional
+	UpstreamURL *string `json:"upstreamUrl,omitempty" tf:"upstream_url,omitempty"`
+
+	// (Updatable) The upstream registry username for a pull-through cache repository. Required when repositoryType is PULL_THROUGH.
+	// +kubebuilder:validation:Optional
+	UpstreamUsername *string `json:"upstreamUsername,omitempty" tf:"upstream_username,omitempty"`
 }
 
 type ReadmeInitParameters struct {

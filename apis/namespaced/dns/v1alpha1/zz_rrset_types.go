@@ -89,8 +89,8 @@ type RrsetInitParameters struct {
 	// The target fully-qualified domain name (FQDN) within the target zone.
 	Domain *string `json:"domain,omitempty" tf:"domain,omitempty"`
 
-	// (Updatable)
-	// NOTE Omitting items at time of create will delete any existing records in the RRSet
+	// is omitted. Import an existing
+	// RRSet before managing it.
 	Items []ItemsInitParameters `json:"items,omitempty" tf:"items,omitempty"`
 
 	// The type of DNS record, such as A or CNAME. For more information, see Resource Record (RR) TYPEs.
@@ -100,17 +100,7 @@ type RrsetInitParameters struct {
 	Scope *string `json:"scope,omitempty" tf:"scope,omitempty"`
 
 	// The OCID of the view the zone is associated with. Required when accessing a private zone by name.
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.View
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	ViewID *string `json:"viewId,omitempty" tf:"view_id,omitempty"`
-
-	// Reference to a View in dns to populate viewId.
-	// +kubebuilder:validation:Optional
-	ViewIDRef *v1.NamespacedReference `json:"viewIdRef,omitempty" tf:"-"`
-
-	// Selector for a View in dns to populate viewId.
-	// +kubebuilder:validation:Optional
-	ViewIDSelector *v1.NamespacedSelector `json:"viewIdSelector,omitempty" tf:"-"`
 
 	// The name or OCID of the target zone.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.Zone
@@ -136,8 +126,8 @@ type RrsetObservation struct {
 
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// (Updatable)
-	// NOTE Omitting items at time of create will delete any existing records in the RRSet
+	// is omitted. Import an existing
+	// RRSet before managing it.
 	Items []ItemsObservation `json:"items,omitempty" tf:"items,omitempty"`
 
 	// The type of DNS record, such as A or CNAME. For more information, see Resource Record (RR) TYPEs.
@@ -172,8 +162,8 @@ type RrsetParameters struct {
 	// +kubebuilder:validation:Optional
 	Domain *string `json:"domain,omitempty" tf:"domain,omitempty"`
 
-	// (Updatable)
-	// NOTE Omitting items at time of create will delete any existing records in the RRSet
+	// is omitted. Import an existing
+	// RRSet before managing it.
 	// +kubebuilder:validation:Optional
 	Items []ItemsParameters `json:"items,omitempty" tf:"items,omitempty"`
 
@@ -186,18 +176,8 @@ type RrsetParameters struct {
 	Scope *string `json:"scope,omitempty" tf:"scope,omitempty"`
 
 	// The OCID of the view the zone is associated with. Required when accessing a private zone by name.
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.View
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	ViewID *string `json:"viewId,omitempty" tf:"view_id,omitempty"`
-
-	// Reference to a View in dns to populate viewId.
-	// +kubebuilder:validation:Optional
-	ViewIDRef *v1.NamespacedReference `json:"viewIdRef,omitempty" tf:"-"`
-
-	// Selector for a View in dns to populate viewId.
-	// +kubebuilder:validation:Optional
-	ViewIDSelector *v1.NamespacedSelector `json:"viewIdSelector,omitempty" tf:"-"`
 
 	// The name or OCID of the target zone.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.Zone

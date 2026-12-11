@@ -634,18 +634,25 @@ spec:
                     items:
                       properties:
                         remoteSources:
-                          description: (Updatable) Remote cluster sources to trust
-                            for reindexing.
+                          description: (Updatable) Remote sources trusted for reindexing.
+                            When creating a cluster with this configuration, provide
+                            at least one source. When updating a cluster, this list
+                            replaces the existing sources. Specify an empty list to
+                            remove all remote-reindex trust configuration. Each source
+                            must specify exactly one non-empty ca_bundle_id or certificate_id,
+                            not both.
                           items:
                             properties:
-                              certificateId:
-                                description: (Updatable) OCID of the certificate or
-                                  CA chain used to verify the remote cluster's HTTPS
-                                  certificate.
+                              caBundleId:
+                                description: (Updatable) OCID of the Oracle Cloud
+                                  Infrastructure Certificates service CA bundle containing
+                                  the trusted CA certificates used to verify the remote
+                                  cluster's HTTPS certificate. Required when certificate_id
+                                  is not specified.
                                 type: string
-                              certificateIdRef:
-                                description: Reference to a Certificate in apigateway
-                                  to populate certificateId.
+                              caBundleIdRef:
+                                description: Reference to a CaBundle in certificatesmanagement
+                                  to populate caBundleId.
                                 properties:
                                   name:
                                     description: Name of the referenced object.
@@ -678,9 +685,9 @@ spec:
                                 required:
                                 - name
                                 type: object
-                              certificateIdSelector:
-                                description: Selector for a Certificate in apigateway
-                                  to populate certificateId.
+                              caBundleIdSelector:
+                                description: Selector for a CaBundle in certificatesmanagement
+                                  to populate caBundleId.
                                 properties:
                                   matchControllerRef:
                                     description: |-
@@ -719,6 +726,14 @@ spec:
                                         type: string
                                     type: object
                                 type: object
+                              certificateId:
+                                description: (Updatable) Deprecated Alias for ca_bundle_id;
+                                  use ca_bundle_id instead. The value must be an OCI
+                                  Certificates service CA bundle OCID, not a certificate
+                                  OCID. Existing configurations remain supported during
+                                  the deprecation period; removal requires a major
+                                  provider release.
+                                type: string
                               endpoint:
                                 description: (Updatable) HTTPS endpoint of the remote
                                   Elasticsearch or OpenSearch cluster. The hostname
@@ -1940,18 +1955,25 @@ spec:
                     items:
                       properties:
                         remoteSources:
-                          description: (Updatable) Remote cluster sources to trust
-                            for reindexing.
+                          description: (Updatable) Remote sources trusted for reindexing.
+                            When creating a cluster with this configuration, provide
+                            at least one source. When updating a cluster, this list
+                            replaces the existing sources. Specify an empty list to
+                            remove all remote-reindex trust configuration. Each source
+                            must specify exactly one non-empty ca_bundle_id or certificate_id,
+                            not both.
                           items:
                             properties:
-                              certificateId:
-                                description: (Updatable) OCID of the certificate or
-                                  CA chain used to verify the remote cluster's HTTPS
-                                  certificate.
+                              caBundleId:
+                                description: (Updatable) OCID of the Oracle Cloud
+                                  Infrastructure Certificates service CA bundle containing
+                                  the trusted CA certificates used to verify the remote
+                                  cluster's HTTPS certificate. Required when certificate_id
+                                  is not specified.
                                 type: string
-                              certificateIdRef:
-                                description: Reference to a Certificate in apigateway
-                                  to populate certificateId.
+                              caBundleIdRef:
+                                description: Reference to a CaBundle in certificatesmanagement
+                                  to populate caBundleId.
                                 properties:
                                   name:
                                     description: Name of the referenced object.
@@ -1984,9 +2006,9 @@ spec:
                                 required:
                                 - name
                                 type: object
-                              certificateIdSelector:
-                                description: Selector for a Certificate in apigateway
-                                  to populate certificateId.
+                              caBundleIdSelector:
+                                description: Selector for a CaBundle in certificatesmanagement
+                                  to populate caBundleId.
                                 properties:
                                   matchControllerRef:
                                     description: |-
@@ -2025,6 +2047,14 @@ spec:
                                         type: string
                                     type: object
                                 type: object
+                              certificateId:
+                                description: (Updatable) Deprecated Alias for ca_bundle_id;
+                                  use ca_bundle_id instead. The value must be an OCI
+                                  Certificates service CA bundle OCID, not a certificate
+                                  OCID. Existing configurations remain supported during
+                                  the deprecation period; removal requires a major
+                                  provider release.
+                                type: string
                               endpoint:
                                 description: (Updatable) HTTPS endpoint of the remote
                                   Elasticsearch or OpenSearch cluster. The hostname
@@ -3122,14 +3152,29 @@ spec:
                     items:
                       properties:
                         remoteSources:
-                          description: (Updatable) Remote cluster sources to trust
-                            for reindexing.
+                          description: (Updatable) Remote sources trusted for reindexing.
+                            When creating a cluster with this configuration, provide
+                            at least one source. When updating a cluster, this list
+                            replaces the existing sources. Specify an empty list to
+                            remove all remote-reindex trust configuration. Each source
+                            must specify exactly one non-empty ca_bundle_id or certificate_id,
+                            not both.
                           items:
                             properties:
+                              caBundleId:
+                                description: (Updatable) OCID of the Oracle Cloud
+                                  Infrastructure Certificates service CA bundle containing
+                                  the trusted CA certificates used to verify the remote
+                                  cluster's HTTPS certificate. Required when certificate_id
+                                  is not specified.
+                                type: string
                               certificateId:
-                                description: (Updatable) OCID of the certificate or
-                                  CA chain used to verify the remote cluster's HTTPS
-                                  certificate.
+                                description: (Updatable) Deprecated Alias for ca_bundle_id;
+                                  use ca_bundle_id instead. The value must be an OCI
+                                  Certificates service CA bundle OCID, not a certificate
+                                  OCID. Existing configurations remain supported during
+                                  the deprecation period; removal requires a major
+                                  provider release.
                                 type: string
                               endpoint:
                                 description: (Updatable) HTTPS endpoint of the remote

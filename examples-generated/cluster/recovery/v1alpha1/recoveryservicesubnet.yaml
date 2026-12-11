@@ -15,7 +15,7 @@ spec:
       foo-namespace.bar-key: value
     displayName: ${var.recovery_service_subnet_display_name}
     freeformTags:
-      bar-key: value
+      Department: Finance
     nsgIds: ${var.recovery_service_subnet_nsg_ids}
     securityAttributes: ${var.recovery_service_subnet_security_attributes}
     subnetIdSelector:

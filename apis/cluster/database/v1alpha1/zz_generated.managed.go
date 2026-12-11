@@ -957,6 +957,56 @@ func (mg *AutonomousVmCluster) SetWriteConnectionSecretToReference(r *xpv1.Secre
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
+// GetCondition of this AutonomousVmClusterKmsManagement.
+func (mg *AutonomousVmClusterKmsManagement) GetCondition(ct xpv1.ConditionType) xpv1.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetDeletionPolicy of this AutonomousVmClusterKmsManagement.
+func (mg *AutonomousVmClusterKmsManagement) GetDeletionPolicy() xpv1.DeletionPolicy {
+	return mg.Spec.DeletionPolicy
+}
+
+// GetManagementPolicies of this AutonomousVmClusterKmsManagement.
+func (mg *AutonomousVmClusterKmsManagement) GetManagementPolicies() xpv1.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this AutonomousVmClusterKmsManagement.
+func (mg *AutonomousVmClusterKmsManagement) GetProviderConfigReference() *xpv1.Reference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this AutonomousVmClusterKmsManagement.
+func (mg *AutonomousVmClusterKmsManagement) GetWriteConnectionSecretToReference() *xpv1.SecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this AutonomousVmClusterKmsManagement.
+func (mg *AutonomousVmClusterKmsManagement) SetConditions(c ...xpv1.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetDeletionPolicy of this AutonomousVmClusterKmsManagement.
+func (mg *AutonomousVmClusterKmsManagement) SetDeletionPolicy(r xpv1.DeletionPolicy) {
+	mg.Spec.DeletionPolicy = r
+}
+
+// SetManagementPolicies of this AutonomousVmClusterKmsManagement.
+func (mg *AutonomousVmClusterKmsManagement) SetManagementPolicies(r xpv1.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this AutonomousVmClusterKmsManagement.
+func (mg *AutonomousVmClusterKmsManagement) SetProviderConfigReference(r *xpv1.Reference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this AutonomousVmClusterKmsManagement.
+func (mg *AutonomousVmClusterKmsManagement) SetWriteConnectionSecretToReference(r *xpv1.SecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}
+
 // GetCondition of this AutonomousVmClusterOrdsCertificateManagement.
 func (mg *AutonomousVmClusterOrdsCertificateManagement) GetCondition(ct xpv1.ConditionType) xpv1.Condition {
 	return mg.Status.GetCondition(ct)
@@ -1254,6 +1304,56 @@ func (mg *CloudAutonomousVmCluster) SetProviderConfigReference(r *xpv1.Reference
 
 // SetWriteConnectionSecretToReference of this CloudAutonomousVmCluster.
 func (mg *CloudAutonomousVmCluster) SetWriteConnectionSecretToReference(r *xpv1.SecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}
+
+// GetCondition of this CloudAutonomousVmClusterKmsManagement.
+func (mg *CloudAutonomousVmClusterKmsManagement) GetCondition(ct xpv1.ConditionType) xpv1.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetDeletionPolicy of this CloudAutonomousVmClusterKmsManagement.
+func (mg *CloudAutonomousVmClusterKmsManagement) GetDeletionPolicy() xpv1.DeletionPolicy {
+	return mg.Spec.DeletionPolicy
+}
+
+// GetManagementPolicies of this CloudAutonomousVmClusterKmsManagement.
+func (mg *CloudAutonomousVmClusterKmsManagement) GetManagementPolicies() xpv1.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this CloudAutonomousVmClusterKmsManagement.
+func (mg *CloudAutonomousVmClusterKmsManagement) GetProviderConfigReference() *xpv1.Reference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this CloudAutonomousVmClusterKmsManagement.
+func (mg *CloudAutonomousVmClusterKmsManagement) GetWriteConnectionSecretToReference() *xpv1.SecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this CloudAutonomousVmClusterKmsManagement.
+func (mg *CloudAutonomousVmClusterKmsManagement) SetConditions(c ...xpv1.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetDeletionPolicy of this CloudAutonomousVmClusterKmsManagement.
+func (mg *CloudAutonomousVmClusterKmsManagement) SetDeletionPolicy(r xpv1.DeletionPolicy) {
+	mg.Spec.DeletionPolicy = r
+}
+
+// SetManagementPolicies of this CloudAutonomousVmClusterKmsManagement.
+func (mg *CloudAutonomousVmClusterKmsManagement) SetManagementPolicies(r xpv1.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this CloudAutonomousVmClusterKmsManagement.
+func (mg *CloudAutonomousVmClusterKmsManagement) SetProviderConfigReference(r *xpv1.Reference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this CloudAutonomousVmClusterKmsManagement.
+func (mg *CloudAutonomousVmClusterKmsManagement) SetWriteConnectionSecretToReference(r *xpv1.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
@@ -1654,6 +1754,56 @@ func (mg *Database) SetProviderConfigReference(r *xpv1.Reference) {
 
 // SetWriteConnectionSecretToReference of this Database.
 func (mg *Database) SetWriteConnectionSecretToReference(r *xpv1.SecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}
+
+// GetCondition of this DatabaseSnapshot.
+func (mg *DatabaseSnapshot) GetCondition(ct xpv1.ConditionType) xpv1.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetDeletionPolicy of this DatabaseSnapshot.
+func (mg *DatabaseSnapshot) GetDeletionPolicy() xpv1.DeletionPolicy {
+	return mg.Spec.DeletionPolicy
+}
+
+// GetManagementPolicies of this DatabaseSnapshot.
+func (mg *DatabaseSnapshot) GetManagementPolicies() xpv1.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this DatabaseSnapshot.
+func (mg *DatabaseSnapshot) GetProviderConfigReference() *xpv1.Reference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this DatabaseSnapshot.
+func (mg *DatabaseSnapshot) GetWriteConnectionSecretToReference() *xpv1.SecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this DatabaseSnapshot.
+func (mg *DatabaseSnapshot) SetConditions(c ...xpv1.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetDeletionPolicy of this DatabaseSnapshot.
+func (mg *DatabaseSnapshot) SetDeletionPolicy(r xpv1.DeletionPolicy) {
+	mg.Spec.DeletionPolicy = r
+}
+
+// SetManagementPolicies of this DatabaseSnapshot.
+func (mg *DatabaseSnapshot) SetManagementPolicies(r xpv1.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this DatabaseSnapshot.
+func (mg *DatabaseSnapshot) SetProviderConfigReference(r *xpv1.Reference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this DatabaseSnapshot.
+func (mg *DatabaseSnapshot) SetWriteConnectionSecretToReference(r *xpv1.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 

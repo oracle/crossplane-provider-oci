@@ -52,3 +52,7 @@ spec:
       key: example-key
       name: example-secret
       namespace: upbound-system
+    workloadIdentityConfig:
+    - providerConfigs:
+      - desiredState: ${var.pluggable_database_workload_identity_config_provider_configs_desired_state}
+        pluggableDatabaseProvider: ${var.pluggable_database_workload_identity_config_provider_configs_pluggable_database_provider}

@@ -241,6 +241,9 @@ type JobInfrastructureConfigurationOverrideDetailsInitParameters struct {
 	// The size of the block storage volume to attach to the instance running the job
 	BlockStorageSizeInGbs *float64 `json:"blockStorageSizeInGbs,omitempty" tf:"block_storage_size_in_gbs,omitempty"`
 
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | STANDALONE) This specifies the OCID of the customer-managed compute capacity reservation to be used for launching jobs.  Supported for STANDALONE and ME_STANDALONE infrastructure only.
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
+
 	// The OCID of the compute target.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/datascience/v1alpha1.ComputeTarget
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
@@ -260,13 +263,16 @@ type JobInfrastructureConfigurationOverrideDetailsInitParameters struct {
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) Details for the job run shape configuration. Specify only when a flex shape is selected.
 	JobShapeConfigDetails []JobInfrastructureConfigurationOverrideDetailsJobShapeConfigDetailsInitParameters `json:"jobShapeConfigDetails,omitempty" tf:"job_shape_config_details,omitempty"`
 
+	// (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER) The network configuration details for the compute target job.
+	NetworkConfiguration []JobInfrastructureConfigurationOverrideDetailsNetworkConfigurationInitParameters `json:"networkConfiguration,omitempty" tf:"network_configuration,omitempty"`
+
 	// Details for the compute target job resource configuration.
 	ResourceConfiguration []JobInfrastructureConfigurationOverrideDetailsResourceConfigurationInitParameters `json:"resourceConfiguration,omitempty" tf:"resource_configuration,omitempty"`
 
 	// The name that corresponds to the JobShapeSummary to use for the job node
 	ShapeName *string `json:"shapeName,omitempty" tf:"shape_name,omitempty"`
 
-	// The subnet to create a secondary vnic in to attach to the instance running the job
+	// The OCID of the customer-supplied subnet for VNIC attach
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
@@ -282,6 +288,9 @@ type JobInfrastructureConfigurationOverrideDetailsInitParameters struct {
 
 type JobInfrastructureConfigurationOverrideDetailsJobShapeConfigDetailsInitParameters struct {
 
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The baseline OCPU utilization for a subcore burstable VM instance. If this attribute is left blank, it will default to BASELINE_1_1. The following values are supported: BASELINE_1_8 - baseline usage is 1/8 of an OCPU. BASELINE_1_2 - baseline usage is 1/2 of an OCPU. BASELINE_1_1 - baseline usage is an entire OCPU. This represents a non-burstable instance.
+	CPUBaseline *string `json:"cpuBaseline,omitempty" tf:"cpu_baseline,omitempty"`
+
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The total amount of memory available to the job run instance, in gigabytes.
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
@@ -290,6 +299,9 @@ type JobInfrastructureConfigurationOverrideDetailsJobShapeConfigDetailsInitParam
 }
 
 type JobInfrastructureConfigurationOverrideDetailsJobShapeConfigDetailsObservation struct {
+
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The baseline OCPU utilization for a subcore burstable VM instance. If this attribute is left blank, it will default to BASELINE_1_1. The following values are supported: BASELINE_1_8 - baseline usage is 1/8 of an OCPU. BASELINE_1_2 - baseline usage is 1/2 of an OCPU. BASELINE_1_1 - baseline usage is an entire OCPU. This represents a non-burstable instance.
+	CPUBaseline *string `json:"cpuBaseline,omitempty" tf:"cpu_baseline,omitempty"`
 
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The total amount of memory available to the job run instance, in gigabytes.
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
@@ -300,6 +312,10 @@ type JobInfrastructureConfigurationOverrideDetailsJobShapeConfigDetailsObservati
 
 type JobInfrastructureConfigurationOverrideDetailsJobShapeConfigDetailsParameters struct {
 
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The baseline OCPU utilization for a subcore burstable VM instance. If this attribute is left blank, it will default to BASELINE_1_1. The following values are supported: BASELINE_1_8 - baseline usage is 1/8 of an OCPU. BASELINE_1_2 - baseline usage is 1/2 of an OCPU. BASELINE_1_1 - baseline usage is an entire OCPU. This represents a non-burstable instance.
+	// +kubebuilder:validation:Optional
+	CPUBaseline *string `json:"cpuBaseline,omitempty" tf:"cpu_baseline,omitempty"`
+
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The total amount of memory available to the job run instance, in gigabytes.
 	// +kubebuilder:validation:Optional
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
@@ -309,10 +325,62 @@ type JobInfrastructureConfigurationOverrideDetailsJobShapeConfigDetailsParameter
 	Ocpus *float64 `json:"ocpus,omitempty" tf:"ocpus,omitempty"`
 }
 
+type JobInfrastructureConfigurationOverrideDetailsNetworkConfigurationInitParameters struct {
+
+	// The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	NetworkType *string `json:"networkType,omitempty" tf:"network_type,omitempty"`
+
+	// The OCID of the customer-supplied subnet for VNIC attach
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+
+	// Reference to a Subnet in networking to populate subnetId.
+	// +kubebuilder:validation:Optional
+	SubnetIDRef *v1.Reference `json:"subnetIdRef,omitempty" tf:"-"`
+
+	// Selector for a Subnet in networking to populate subnetId.
+	// +kubebuilder:validation:Optional
+	SubnetIDSelector *v1.Selector `json:"subnetIdSelector,omitempty" tf:"-"`
+}
+
+type JobInfrastructureConfigurationOverrideDetailsNetworkConfigurationObservation struct {
+
+	// The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	NetworkType *string `json:"networkType,omitempty" tf:"network_type,omitempty"`
+
+	// The OCID of the customer-supplied subnet for VNIC attach
+	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+}
+
+type JobInfrastructureConfigurationOverrideDetailsNetworkConfigurationParameters struct {
+
+	// The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	// +kubebuilder:validation:Optional
+	NetworkType *string `json:"networkType" tf:"network_type,omitempty"`
+
+	// The OCID of the customer-supplied subnet for VNIC attach
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+
+	// Reference to a Subnet in networking to populate subnetId.
+	// +kubebuilder:validation:Optional
+	SubnetIDRef *v1.Reference `json:"subnetIdRef,omitempty" tf:"-"`
+
+	// Selector for a Subnet in networking to populate subnetId.
+	// +kubebuilder:validation:Optional
+	SubnetIDSelector *v1.Selector `json:"subnetIdSelector,omitempty" tf:"-"`
+}
+
 type JobInfrastructureConfigurationOverrideDetailsObservation struct {
 
 	// The size of the block storage volume to attach to the instance running the job
 	BlockStorageSizeInGbs *float64 `json:"blockStorageSizeInGbs,omitempty" tf:"block_storage_size_in_gbs,omitempty"`
+
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | STANDALONE) This specifies the OCID of the customer-managed compute capacity reservation to be used for launching jobs.  Supported for STANDALONE and ME_STANDALONE infrastructure only.
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
 
 	// The OCID of the compute target.
 	ComputeTargetID *string `json:"computeTargetId,omitempty" tf:"compute_target_id,omitempty"`
@@ -323,13 +391,16 @@ type JobInfrastructureConfigurationOverrideDetailsObservation struct {
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) Details for the job run shape configuration. Specify only when a flex shape is selected.
 	JobShapeConfigDetails []JobInfrastructureConfigurationOverrideDetailsJobShapeConfigDetailsObservation `json:"jobShapeConfigDetails,omitempty" tf:"job_shape_config_details,omitempty"`
 
+	// (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER) The network configuration details for the compute target job.
+	NetworkConfiguration []JobInfrastructureConfigurationOverrideDetailsNetworkConfigurationObservation `json:"networkConfiguration,omitempty" tf:"network_configuration,omitempty"`
+
 	// Details for the compute target job resource configuration.
 	ResourceConfiguration []JobInfrastructureConfigurationOverrideDetailsResourceConfigurationObservation `json:"resourceConfiguration,omitempty" tf:"resource_configuration,omitempty"`
 
 	// The name that corresponds to the JobShapeSummary to use for the job node
 	ShapeName *string `json:"shapeName,omitempty" tf:"shape_name,omitempty"`
 
-	// The subnet to create a secondary vnic in to attach to the instance running the job
+	// The OCID of the customer-supplied subnet for VNIC attach
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
 }
 
@@ -338,6 +409,10 @@ type JobInfrastructureConfigurationOverrideDetailsParameters struct {
 	// The size of the block storage volume to attach to the instance running the job
 	// +kubebuilder:validation:Optional
 	BlockStorageSizeInGbs *float64 `json:"blockStorageSizeInGbs,omitempty" tf:"block_storage_size_in_gbs,omitempty"`
+
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | STANDALONE) This specifies the OCID of the customer-managed compute capacity reservation to be used for launching jobs.  Supported for STANDALONE and ME_STANDALONE infrastructure only.
+	// +kubebuilder:validation:Optional
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
 
 	// The OCID of the compute target.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/datascience/v1alpha1.ComputeTarget
@@ -361,6 +436,10 @@ type JobInfrastructureConfigurationOverrideDetailsParameters struct {
 	// +kubebuilder:validation:Optional
 	JobShapeConfigDetails []JobInfrastructureConfigurationOverrideDetailsJobShapeConfigDetailsParameters `json:"jobShapeConfigDetails,omitempty" tf:"job_shape_config_details,omitempty"`
 
+	// (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER) The network configuration details for the compute target job.
+	// +kubebuilder:validation:Optional
+	NetworkConfiguration []JobInfrastructureConfigurationOverrideDetailsNetworkConfigurationParameters `json:"networkConfiguration,omitempty" tf:"network_configuration,omitempty"`
+
 	// Details for the compute target job resource configuration.
 	// +kubebuilder:validation:Optional
 	ResourceConfiguration []JobInfrastructureConfigurationOverrideDetailsResourceConfigurationParameters `json:"resourceConfiguration,omitempty" tf:"resource_configuration,omitempty"`
@@ -369,7 +448,7 @@ type JobInfrastructureConfigurationOverrideDetailsParameters struct {
 	// +kubebuilder:validation:Optional
 	ShapeName *string `json:"shapeName,omitempty" tf:"shape_name,omitempty"`
 
-	// The subnet to create a secondary vnic in to attach to the instance running the job
+	// The OCID of the customer-supplied subnet for VNIC attach
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -590,10 +669,10 @@ type JobNodeConfigurationOverrideDetailsInitParameters struct {
 
 type JobNodeConfigurationOverrideDetailsJobNetworkConfigurationInitParameters struct {
 
-	// job network type
+	// The job network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
 	JobNetworkType *string `json:"jobNetworkType,omitempty" tf:"job_network_type,omitempty"`
 
-	// The subnet to create a secondary vnic in to attach to the instance running the job
+	// The OCID of the customer-supplied subnet for VNIC attach
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
@@ -609,20 +688,20 @@ type JobNodeConfigurationOverrideDetailsJobNetworkConfigurationInitParameters st
 
 type JobNodeConfigurationOverrideDetailsJobNetworkConfigurationObservation struct {
 
-	// job network type
+	// The job network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
 	JobNetworkType *string `json:"jobNetworkType,omitempty" tf:"job_network_type,omitempty"`
 
-	// The subnet to create a secondary vnic in to attach to the instance running the job
+	// The OCID of the customer-supplied subnet for VNIC attach
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
 }
 
 type JobNodeConfigurationOverrideDetailsJobNetworkConfigurationParameters struct {
 
-	// job network type
+	// The job network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
 	// +kubebuilder:validation:Optional
 	JobNetworkType *string `json:"jobNetworkType" tf:"job_network_type,omitempty"`
 
-	// The subnet to create a secondary vnic in to attach to the instance running the job
+	// The OCID of the customer-supplied subnet for VNIC attach
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -794,6 +873,9 @@ type JobNodeConfigurationOverrideDetailsJobNodeGroupConfigurationDetailsListJobI
 	// The size of the block storage volume to attach to the instance running the job
 	BlockStorageSizeInGbs *float64 `json:"blockStorageSizeInGbs,omitempty" tf:"block_storage_size_in_gbs,omitempty"`
 
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | STANDALONE) This specifies the OCID of the customer-managed compute capacity reservation to be used for launching jobs.  Supported for STANDALONE and ME_STANDALONE infrastructure only.
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
+
 	// The OCID of the compute target.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/datascience/v1alpha1.ComputeTarget
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
@@ -813,13 +895,16 @@ type JobNodeConfigurationOverrideDetailsJobNodeGroupConfigurationDetailsListJobI
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) Details for the job run shape configuration. Specify only when a flex shape is selected.
 	JobShapeConfigDetails []JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsJobShapeConfigDetailsInitParameters `json:"jobShapeConfigDetails,omitempty" tf:"job_shape_config_details,omitempty"`
 
+	// (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER) The network configuration details for the compute target job.
+	NetworkConfiguration []JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsNetworkConfigurationInitParameters `json:"networkConfiguration,omitempty" tf:"network_configuration,omitempty"`
+
 	// Details for the compute target job resource configuration.
 	ResourceConfiguration []JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsResourceConfigurationInitParameters `json:"resourceConfiguration,omitempty" tf:"resource_configuration,omitempty"`
 
 	// The name that corresponds to the JobShapeSummary to use for the job node
 	ShapeName *string `json:"shapeName,omitempty" tf:"shape_name,omitempty"`
 
-	// The subnet to create a secondary vnic in to attach to the instance running the job
+	// The OCID of the customer-supplied subnet for VNIC attach
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
@@ -838,6 +923,9 @@ type JobNodeConfigurationOverrideDetailsJobNodeGroupConfigurationDetailsListJobI
 	// The size of the block storage volume to attach to the instance running the job
 	BlockStorageSizeInGbs *float64 `json:"blockStorageSizeInGbs,omitempty" tf:"block_storage_size_in_gbs,omitempty"`
 
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | STANDALONE) This specifies the OCID of the customer-managed compute capacity reservation to be used for launching jobs.  Supported for STANDALONE and ME_STANDALONE infrastructure only.
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
+
 	// The OCID of the compute target.
 	ComputeTargetID *string `json:"computeTargetId,omitempty" tf:"compute_target_id,omitempty"`
 
@@ -847,13 +935,16 @@ type JobNodeConfigurationOverrideDetailsJobNodeGroupConfigurationDetailsListJobI
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) Details for the job run shape configuration. Specify only when a flex shape is selected.
 	JobShapeConfigDetails []JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsJobShapeConfigDetailsObservation `json:"jobShapeConfigDetails,omitempty" tf:"job_shape_config_details,omitempty"`
 
+	// (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER) The network configuration details for the compute target job.
+	NetworkConfiguration []JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsNetworkConfigurationObservation `json:"networkConfiguration,omitempty" tf:"network_configuration,omitempty"`
+
 	// Details for the compute target job resource configuration.
 	ResourceConfiguration []JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsResourceConfigurationObservation `json:"resourceConfiguration,omitempty" tf:"resource_configuration,omitempty"`
 
 	// The name that corresponds to the JobShapeSummary to use for the job node
 	ShapeName *string `json:"shapeName,omitempty" tf:"shape_name,omitempty"`
 
-	// The subnet to create a secondary vnic in to attach to the instance running the job
+	// The OCID of the customer-supplied subnet for VNIC attach
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
 }
 
@@ -862,6 +953,10 @@ type JobNodeConfigurationOverrideDetailsJobNodeGroupConfigurationDetailsListJobI
 	// The size of the block storage volume to attach to the instance running the job
 	// +kubebuilder:validation:Optional
 	BlockStorageSizeInGbs *float64 `json:"blockStorageSizeInGbs,omitempty" tf:"block_storage_size_in_gbs,omitempty"`
+
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | STANDALONE) This specifies the OCID of the customer-managed compute capacity reservation to be used for launching jobs.  Supported for STANDALONE and ME_STANDALONE infrastructure only.
+	// +kubebuilder:validation:Optional
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
 
 	// The OCID of the compute target.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/datascience/v1alpha1.ComputeTarget
@@ -885,6 +980,10 @@ type JobNodeConfigurationOverrideDetailsJobNodeGroupConfigurationDetailsListJobI
 	// +kubebuilder:validation:Optional
 	JobShapeConfigDetails []JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsJobShapeConfigDetailsParameters `json:"jobShapeConfigDetails,omitempty" tf:"job_shape_config_details,omitempty"`
 
+	// (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER) The network configuration details for the compute target job.
+	// +kubebuilder:validation:Optional
+	NetworkConfiguration []JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsNetworkConfigurationParameters `json:"networkConfiguration,omitempty" tf:"network_configuration,omitempty"`
+
 	// Details for the compute target job resource configuration.
 	// +kubebuilder:validation:Optional
 	ResourceConfiguration []JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsResourceConfigurationParameters `json:"resourceConfiguration,omitempty" tf:"resource_configuration,omitempty"`
@@ -893,7 +992,7 @@ type JobNodeConfigurationOverrideDetailsJobNodeGroupConfigurationDetailsListJobI
 	// +kubebuilder:validation:Optional
 	ShapeName *string `json:"shapeName,omitempty" tf:"shape_name,omitempty"`
 
-	// The subnet to create a secondary vnic in to attach to the instance running the job
+	// The OCID of the customer-supplied subnet for VNIC attach
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1058,6 +1157,9 @@ type JobNodeGroupConfigurationDetailsListJobConfigurationDetailsStartupProbeDeta
 
 type JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsJobShapeConfigDetailsInitParameters struct {
 
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The baseline OCPU utilization for a subcore burstable VM instance. If this attribute is left blank, it will default to BASELINE_1_1. The following values are supported: BASELINE_1_8 - baseline usage is 1/8 of an OCPU. BASELINE_1_2 - baseline usage is 1/2 of an OCPU. BASELINE_1_1 - baseline usage is an entire OCPU. This represents a non-burstable instance.
+	CPUBaseline *string `json:"cpuBaseline,omitempty" tf:"cpu_baseline,omitempty"`
+
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The total amount of memory available to the job run instance, in gigabytes.
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
@@ -1066,6 +1168,9 @@ type JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsJo
 }
 
 type JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsJobShapeConfigDetailsObservation struct {
+
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The baseline OCPU utilization for a subcore burstable VM instance. If this attribute is left blank, it will default to BASELINE_1_1. The following values are supported: BASELINE_1_8 - baseline usage is 1/8 of an OCPU. BASELINE_1_2 - baseline usage is 1/2 of an OCPU. BASELINE_1_1 - baseline usage is an entire OCPU. This represents a non-burstable instance.
+	CPUBaseline *string `json:"cpuBaseline,omitempty" tf:"cpu_baseline,omitempty"`
 
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The total amount of memory available to the job run instance, in gigabytes.
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
@@ -1076,6 +1181,10 @@ type JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsJo
 
 type JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsJobShapeConfigDetailsParameters struct {
 
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The baseline OCPU utilization for a subcore burstable VM instance. If this attribute is left blank, it will default to BASELINE_1_1. The following values are supported: BASELINE_1_8 - baseline usage is 1/8 of an OCPU. BASELINE_1_2 - baseline usage is 1/2 of an OCPU. BASELINE_1_1 - baseline usage is an entire OCPU. This represents a non-burstable instance.
+	// +kubebuilder:validation:Optional
+	CPUBaseline *string `json:"cpuBaseline,omitempty" tf:"cpu_baseline,omitempty"`
+
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The total amount of memory available to the job run instance, in gigabytes.
 	// +kubebuilder:validation:Optional
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
@@ -1083,6 +1192,55 @@ type JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsJo
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The total number of OCPUs available to the job run instance.
 	// +kubebuilder:validation:Optional
 	Ocpus *float64 `json:"ocpus,omitempty" tf:"ocpus,omitempty"`
+}
+
+type JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsNetworkConfigurationInitParameters struct {
+
+	// The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	NetworkType *string `json:"networkType,omitempty" tf:"network_type,omitempty"`
+
+	// The OCID of the customer-supplied subnet for VNIC attach
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+
+	// Reference to a Subnet in networking to populate subnetId.
+	// +kubebuilder:validation:Optional
+	SubnetIDRef *v1.Reference `json:"subnetIdRef,omitempty" tf:"-"`
+
+	// Selector for a Subnet in networking to populate subnetId.
+	// +kubebuilder:validation:Optional
+	SubnetIDSelector *v1.Selector `json:"subnetIdSelector,omitempty" tf:"-"`
+}
+
+type JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsNetworkConfigurationObservation struct {
+
+	// The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	NetworkType *string `json:"networkType,omitempty" tf:"network_type,omitempty"`
+
+	// The OCID of the customer-supplied subnet for VNIC attach
+	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+}
+
+type JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsNetworkConfigurationParameters struct {
+
+	// The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	// +kubebuilder:validation:Optional
+	NetworkType *string `json:"networkType" tf:"network_type,omitempty"`
+
+	// The OCID of the customer-supplied subnet for VNIC attach
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+
+	// Reference to a Subnet in networking to populate subnetId.
+	// +kubebuilder:validation:Optional
+	SubnetIDRef *v1.Reference `json:"subnetIdRef,omitempty" tf:"-"`
+
+	// Selector for a Subnet in networking to populate subnetId.
+	// +kubebuilder:validation:Optional
+	SubnetIDSelector *v1.Selector `json:"subnetIdSelector,omitempty" tf:"-"`
 }
 
 type JobNodeGroupConfigurationDetailsListJobInfrastructureConfigurationDetailsResourceConfigurationInitParameters struct {
@@ -1238,6 +1396,12 @@ type JobRunInitParameters struct {
 	// The job node configuration details
 	JobNodeConfigurationOverrideDetails []JobNodeConfigurationOverrideDetailsInitParameters `json:"jobNodeConfigurationOverrideDetails,omitempty" tf:"job_node_configuration_override_details,omitempty"`
 
+	// Retention period in days for job run.
+	JobRunRetentionPeriodInDaysOverride *float64 `json:"jobRunRetentionPeriodInDaysOverride,omitempty" tf:"job_run_retention_period_in_days_override,omitempty"`
+
+	// Collection of JobStorageMountConfigurationDetails.
+	JobStorageMountConfigurationOverrideDetailsList []JobStorageMountConfigurationOverrideDetailsListInitParameters `json:"jobStorageMountConfigurationOverrideDetailsList,omitempty" tf:"job_storage_mount_configuration_override_details_list,omitempty"`
+
 	// URL to fetch the Resource Principal Token from the parent resource.
 	OpcParentRptURL *string `json:"opcParentRptUrl,omitempty" tf:"opc_parent_rpt_url,omitempty"`
 
@@ -1263,7 +1427,7 @@ type JobRunJobInfrastructureConfigurationDetailsJobShapeConfigDetailsInitParamet
 
 type JobRunJobInfrastructureConfigurationDetailsJobShapeConfigDetailsObservation struct {
 
-	// The baseline OCPU utilization for a subcore burstable VM instance. If this attribute is left blank, it will default to BASELINE_1_1. The following values are supported: BASELINE_1_8 - baseline usage is 1/8 of an OCPU. BASELINE_1_2 - baseline usage is 1/2 of an OCPU. BASELINE_1_1 - baseline usage is an entire OCPU. This represents a non-burstable instance.
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The baseline OCPU utilization for a subcore burstable VM instance. If this attribute is left blank, it will default to BASELINE_1_1. The following values are supported: BASELINE_1_8 - baseline usage is 1/8 of an OCPU. BASELINE_1_2 - baseline usage is 1/2 of an OCPU. BASELINE_1_1 - baseline usage is an entire OCPU. This represents a non-burstable instance.
 	CPUBaseline *string `json:"cpuBaseline,omitempty" tf:"cpu_baseline,omitempty"`
 
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) The total amount of memory available to the job run instance, in gigabytes.
@@ -1276,10 +1440,28 @@ type JobRunJobInfrastructureConfigurationDetailsJobShapeConfigDetailsObservation
 type JobRunJobInfrastructureConfigurationDetailsJobShapeConfigDetailsParameters struct {
 }
 
+type JobRunJobInfrastructureConfigurationDetailsNetworkConfigurationInitParameters struct {
+}
+
+type JobRunJobInfrastructureConfigurationDetailsNetworkConfigurationObservation struct {
+
+	// The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	NetworkType *string `json:"networkType,omitempty" tf:"network_type,omitempty"`
+
+	// The OCID of the customer-supplied subnet for VNIC attach
+	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+}
+
+type JobRunJobInfrastructureConfigurationDetailsNetworkConfigurationParameters struct {
+}
+
 type JobRunJobInfrastructureConfigurationDetailsObservation struct {
 
 	// The size of the block storage volume to attach to the instance running the job
 	BlockStorageSizeInGbs *float64 `json:"blockStorageSizeInGbs,omitempty" tf:"block_storage_size_in_gbs,omitempty"`
+
+	// (Applicable when job_infrastructure_type=ME_STANDALONE | STANDALONE) This specifies the OCID of the customer-managed compute capacity reservation to be used for launching jobs.  Supported for STANDALONE and ME_STANDALONE infrastructure only.
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
 
 	// The OCID of the compute target.
 	ComputeTargetID *string `json:"computeTargetId,omitempty" tf:"compute_target_id,omitempty"`
@@ -1290,13 +1472,16 @@ type JobRunJobInfrastructureConfigurationDetailsObservation struct {
 	// (Applicable when job_infrastructure_type=ME_STANDALONE | MULTI_NODE | STANDALONE) Details for the job run shape configuration. Specify only when a flex shape is selected.
 	JobShapeConfigDetails []JobRunJobInfrastructureConfigurationDetailsJobShapeConfigDetailsObservation `json:"jobShapeConfigDetails,omitempty" tf:"job_shape_config_details,omitempty"`
 
+	// (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER) The network configuration details for the compute target job.
+	NetworkConfiguration []JobRunJobInfrastructureConfigurationDetailsNetworkConfigurationObservation `json:"networkConfiguration,omitempty" tf:"network_configuration,omitempty"`
+
 	// Details for the compute target job resource configuration.
 	ResourceConfiguration []JobRunJobInfrastructureConfigurationDetailsResourceConfigurationObservation `json:"resourceConfiguration,omitempty" tf:"resource_configuration,omitempty"`
 
 	// The name that corresponds to the JobShapeSummary to use for the job node
 	ShapeName *string `json:"shapeName,omitempty" tf:"shape_name,omitempty"`
 
-	// The subnet to create a secondary vnic in to attach to the instance running the job
+	// The OCID of the customer-supplied subnet for VNIC attach
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
 }
 
@@ -1397,8 +1582,14 @@ type JobRunObservation struct {
 	// The job node configuration details
 	JobNodeConfigurationOverrideDetails []JobNodeConfigurationOverrideDetailsObservation `json:"jobNodeConfigurationOverrideDetails,omitempty" tf:"job_node_configuration_override_details,omitempty"`
 
+	// Retention period in days for job run.
+	JobRunRetentionPeriodInDaysOverride *float64 `json:"jobRunRetentionPeriodInDaysOverride,omitempty" tf:"job_run_retention_period_in_days_override,omitempty"`
+
 	// Collection of JobStorageMountConfigurationDetails.
 	JobStorageMountConfigurationDetailsList []JobRunJobStorageMountConfigurationDetailsListObservation `json:"jobStorageMountConfigurationDetailsList,omitempty" tf:"job_storage_mount_configuration_details_list,omitempty"`
+
+	// Collection of JobStorageMountConfigurationDetails.
+	JobStorageMountConfigurationOverrideDetailsList []JobStorageMountConfigurationOverrideDetailsListObservation `json:"jobStorageMountConfigurationOverrideDetailsList,omitempty" tf:"job_storage_mount_configuration_override_details_list,omitempty"`
 
 	// Details of the state of the job run.
 	LifecycleDetails *string `json:"lifecycleDetails,omitempty" tf:"lifecycle_details,omitempty"`
@@ -1495,6 +1686,14 @@ type JobRunParameters struct {
 	// +kubebuilder:validation:Optional
 	JobNodeConfigurationOverrideDetails []JobNodeConfigurationOverrideDetailsParameters `json:"jobNodeConfigurationOverrideDetails,omitempty" tf:"job_node_configuration_override_details,omitempty"`
 
+	// Retention period in days for job run.
+	// +kubebuilder:validation:Optional
+	JobRunRetentionPeriodInDaysOverride *float64 `json:"jobRunRetentionPeriodInDaysOverride,omitempty" tf:"job_run_retention_period_in_days_override,omitempty"`
+
+	// Collection of JobStorageMountConfigurationDetails.
+	// +kubebuilder:validation:Optional
+	JobStorageMountConfigurationOverrideDetailsList []JobStorageMountConfigurationOverrideDetailsListParameters `json:"jobStorageMountConfigurationOverrideDetailsList,omitempty" tf:"job_storage_mount_configuration_override_details_list,omitempty"`
+
 	// URL to fetch the Resource Principal Token from the parent resource.
 	// +kubebuilder:validation:Optional
 	OpcParentRptURL *string `json:"opcParentRptUrl,omitempty" tf:"opc_parent_rpt_url,omitempty"`
@@ -1512,6 +1711,135 @@ type JobRunParameters struct {
 	// Selector for a Project in datascience to populate projectId.
 	// +kubebuilder:validation:Optional
 	ProjectIDSelector *v1.Selector `json:"projectIdSelector,omitempty" tf:"-"`
+}
+
+type JobStorageMountConfigurationOverrideDetailsListInitParameters struct {
+
+	// The object storage bucket
+	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
+
+	// The local directory name to be mounted
+	DestinationDirectoryName *string `json:"destinationDirectoryName,omitempty" tf:"destination_directory_name,omitempty"`
+
+	// The local path of the mounted directory, excluding directory name.
+	DestinationPath *string `json:"destinationPath,omitempty" tf:"destination_path,omitempty"`
+
+	// OCID of the export
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/filestorage/v1alpha1.Export
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	ExportID *string `json:"exportId,omitempty" tf:"export_id,omitempty"`
+
+	// Reference to a Export in filestorage to populate exportId.
+	// +kubebuilder:validation:Optional
+	ExportIDRef *v1.Reference `json:"exportIdRef,omitempty" tf:"-"`
+
+	// Selector for a Export in filestorage to populate exportId.
+	// +kubebuilder:validation:Optional
+	ExportIDSelector *v1.Selector `json:"exportIdSelector,omitempty" tf:"-"`
+
+	// OCID of the mount target
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/filestorage/v1alpha1.MountTarget
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	MountTargetID *string `json:"mountTargetId,omitempty" tf:"mount_target_id,omitempty"`
+
+	// Reference to a MountTarget in filestorage to populate mountTargetId.
+	// +kubebuilder:validation:Optional
+	MountTargetIDRef *v1.Reference `json:"mountTargetIdRef,omitempty" tf:"-"`
+
+	// Selector for a MountTarget in filestorage to populate mountTargetId.
+	// +kubebuilder:validation:Optional
+	MountTargetIDSelector *v1.Selector `json:"mountTargetIdSelector,omitempty" tf:"-"`
+
+	// The object storage namespace
+	Namespace *string `json:"namespace,omitempty" tf:"namespace,omitempty"`
+
+	// (Applicable when storage_type=OBJECT_STORAGE) Prefix in the bucket to mount
+	Prefix *string `json:"prefix,omitempty" tf:"prefix,omitempty"`
+
+	// The type of storage.
+	StorageType *string `json:"storageType,omitempty" tf:"storage_type,omitempty"`
+}
+
+type JobStorageMountConfigurationOverrideDetailsListObservation struct {
+
+	// The object storage bucket
+	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
+
+	// The local directory name to be mounted
+	DestinationDirectoryName *string `json:"destinationDirectoryName,omitempty" tf:"destination_directory_name,omitempty"`
+
+	// The local path of the mounted directory, excluding directory name.
+	DestinationPath *string `json:"destinationPath,omitempty" tf:"destination_path,omitempty"`
+
+	// OCID of the export
+	ExportID *string `json:"exportId,omitempty" tf:"export_id,omitempty"`
+
+	// OCID of the mount target
+	MountTargetID *string `json:"mountTargetId,omitempty" tf:"mount_target_id,omitempty"`
+
+	// The object storage namespace
+	Namespace *string `json:"namespace,omitempty" tf:"namespace,omitempty"`
+
+	// (Applicable when storage_type=OBJECT_STORAGE) Prefix in the bucket to mount
+	Prefix *string `json:"prefix,omitempty" tf:"prefix,omitempty"`
+
+	// The type of storage.
+	StorageType *string `json:"storageType,omitempty" tf:"storage_type,omitempty"`
+}
+
+type JobStorageMountConfigurationOverrideDetailsListParameters struct {
+
+	// The object storage bucket
+	// +kubebuilder:validation:Optional
+	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
+
+	// The local directory name to be mounted
+	// +kubebuilder:validation:Optional
+	DestinationDirectoryName *string `json:"destinationDirectoryName" tf:"destination_directory_name,omitempty"`
+
+	// The local path of the mounted directory, excluding directory name.
+	// +kubebuilder:validation:Optional
+	DestinationPath *string `json:"destinationPath,omitempty" tf:"destination_path,omitempty"`
+
+	// OCID of the export
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/filestorage/v1alpha1.Export
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	ExportID *string `json:"exportId,omitempty" tf:"export_id,omitempty"`
+
+	// Reference to a Export in filestorage to populate exportId.
+	// +kubebuilder:validation:Optional
+	ExportIDRef *v1.Reference `json:"exportIdRef,omitempty" tf:"-"`
+
+	// Selector for a Export in filestorage to populate exportId.
+	// +kubebuilder:validation:Optional
+	ExportIDSelector *v1.Selector `json:"exportIdSelector,omitempty" tf:"-"`
+
+	// OCID of the mount target
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/filestorage/v1alpha1.MountTarget
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	MountTargetID *string `json:"mountTargetId,omitempty" tf:"mount_target_id,omitempty"`
+
+	// Reference to a MountTarget in filestorage to populate mountTargetId.
+	// +kubebuilder:validation:Optional
+	MountTargetIDRef *v1.Reference `json:"mountTargetIdRef,omitempty" tf:"-"`
+
+	// Selector for a MountTarget in filestorage to populate mountTargetId.
+	// +kubebuilder:validation:Optional
+	MountTargetIDSelector *v1.Selector `json:"mountTargetIdSelector,omitempty" tf:"-"`
+
+	// The object storage namespace
+	// +kubebuilder:validation:Optional
+	Namespace *string `json:"namespace,omitempty" tf:"namespace,omitempty"`
+
+	// (Applicable when storage_type=OBJECT_STORAGE) Prefix in the bucket to mount
+	// +kubebuilder:validation:Optional
+	Prefix *string `json:"prefix,omitempty" tf:"prefix,omitempty"`
+
+	// The type of storage.
+	// +kubebuilder:validation:Optional
+	StorageType *string `json:"storageType" tf:"storage_type,omitempty"`
 }
 
 type LogDetailsInitParameters struct {

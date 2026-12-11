@@ -88,6 +88,9 @@ type AuditTrailManagementObservation struct {
 	// The OCID of the  parent audit.
 	AuditProfileID *string `json:"auditProfileId,omitempty" tf:"audit_profile_id,omitempty"`
 
+	// The OCID of the audit trail.
+	AuditTrailID *string `json:"auditTrailId,omitempty" tf:"audit_trail_id,omitempty"`
+
 	// (Updatable) Indicates if the Datasafe updates last archive time on target database. If isAutoPurgeEnabled field is enabled, this field must be true.
 	CanUpdateLastArchiveTimeOnTarget *bool `json:"canUpdateLastArchiveTimeOnTarget,omitempty" tf:"can_update_last_archive_time_on_target,omitempty"`
 
@@ -117,6 +120,18 @@ type AuditTrailManagementObservation struct {
 	// Details about the current state of the audit trail in Data Safe.
 	LifecycleDetails *string `json:"lifecycleDetails,omitempty" tf:"lifecycle_details,omitempty"`
 
+	// The secondary id assigned for the peer database registered with Data Safe.
+	PeerTargetDatabaseKey *float64 `json:"peerTargetDatabaseKey,omitempty" tf:"peer_target_database_key,omitempty"`
+
+	// The details of the audit trail purge job that ran at the time specified by purge_job_time.
+	PurgeJobDetails *string `json:"purgeJobDetails,omitempty" tf:"purge_job_details,omitempty"`
+
+	// The current status of the audit trail purge job.
+	PurgeJobStatus *string `json:"purgeJobStatus,omitempty" tf:"purge_job_status,omitempty"`
+
+	// The date and time of the last purge job, in the format defined by RFC3339.
+	PurgeJobTime *string `json:"purgeJobTime,omitempty" tf:"purge_job_time,omitempty"`
+
 	// (Updatable) An optional property when set to true triggers Resume.
 	ResumeTrigger *bool `json:"resumeTrigger,omitempty" tf:"resume_trigger,omitempty"`
 
@@ -139,6 +154,9 @@ type AuditTrailManagementObservation struct {
 	// The OCID of the target.
 	TargetID *string `json:"targetId,omitempty" tf:"target_id,omitempty"`
 
+	// The resource type that is represented by the audit trail.
+	TargetType *string `json:"targetType,omitempty" tf:"target_type,omitempty"`
+
 	// The date and time the audit trail was created, in the format defined by RFC3339.
 	TimeCreated *string `json:"timeCreated,omitempty" tf:"time_created,omitempty"`
 
@@ -150,6 +168,9 @@ type AuditTrailManagementObservation struct {
 
 	// An audit trail location represents the source of audit records that provides documentary evidence of the sequence of activities in the target database.
 	TrailLocation *string `json:"trailLocation,omitempty" tf:"trail_location,omitempty"`
+
+	// The underlying source of unified audit trail.
+	TrailSource *string `json:"trailSource,omitempty" tf:"trail_source,omitempty"`
 
 	// The OCID of the workrequest for audit trail which collects audit records.
 	WorkRequestID *string `json:"workRequestId,omitempty" tf:"work_request_id,omitempty"`

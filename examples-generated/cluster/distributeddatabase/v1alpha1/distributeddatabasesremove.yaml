@@ -1,0 +1,16 @@
+apiVersion: distributeddatabase.oci.upbound.io/v1alpha1
+kind: DistributedDatabasesRemove
+metadata:
+  annotations:
+    meta.upbound.io/example-id: distributeddatabase/v1alpha1/distributeddatabasesremove
+  labels:
+    testing.upbound.io/example-name: remove
+  name: remove
+spec:
+  forProvider:
+    distributedDatabaseIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    remove:
+    - selection: systemRaftClusters[?name == 'raft-cluster-a'].databases[?name ==
+        'database-a']

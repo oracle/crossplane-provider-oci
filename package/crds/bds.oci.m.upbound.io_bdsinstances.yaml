@@ -207,7 +207,10 @@ spec:
                       connection.
                     type: string
                   clusterVersion:
-                    description: Version of the Hadoop distribution
+                    description: Version of the Hadoop distribution. The SDK supports
+                      ODH3_0 for ODH 3 clusters, as well as ODH2_0, ODH1, ODH0_9,
+                      and CDH. Select a distribution and compatible bds_cluster_version_summary
+                      values supported by the service.
                     type: string
                   compartmentId:
                     description: (Updatable) The OCID of the compartment
@@ -315,7 +318,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -328,8 +331,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -447,7 +450,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -460,8 +463,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -583,8 +586,8 @@ spec:
                       be configured.
                     type: boolean
                   isSecretReused:
-                    description: Boolean flag specifying whether or not to persist
-                      the provided secret OCID and reuse it for future operations.
+                    description: (Updatable) Whether to persist the provided secret
+                      OCID and reuse it for future operations.
                     type: boolean
                   isSecure:
                     description: Boolean flag specifying whether or not the cluster
@@ -600,7 +603,7 @@ spec:
                             needed for attachment are managed by service itself.
                           type: string
                         numberOfKafkaNodes:
-                          description: The list of nodes in the Big Data Service cluster.
+                          description: The list of nodes in the cluster.
                           type: number
                         shape:
                           description: Shape of the node
@@ -611,7 +614,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -624,8 +627,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -739,7 +742,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -752,8 +755,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -839,6 +842,19 @@ spec:
                           type: object
                       type: object
                     type: array
+                  moveInstancesIntoCapacityReservationTrigger:
+                    description: (Updatable) Increment this integer counter to move
+                      all existing Compute instances in the cluster into the Compute
+                      capacity reservations referenced by the cluster's current active
+                      BDS capacity reservation configuration. Each update must increase
+                      the previous value.
+                    type: number
+                  moveInstancesOutOfCapacityReservationTrigger:
+                    description: (Updatable) Increment this integer counter to move
+                      all existing Compute instances in the cluster out of their Compute
+                      capacity reservations and into on-demand capacity. Each update
+                      must increase the previous value.
+                    type: number
                   networkConfig:
                     description: Additional configuration of the user's network.
                     items:
@@ -853,13 +869,16 @@ spec:
                     type: array
                   osPatchVersion:
                     description: (Updatable) The version of the patch to be updated.
+                      To patch a selected node, use oci_bds_bds_instance_os_patch_action
+                      with the NODE_BASED strategy and node_ids.
                     type: string
                   removeNode:
                     description: (Updatable) An optional property when used triggers
                       Remove Node from an Active Cluster. Takes the node ocid as input
                     type: string
                   removeNodes:
-                    description: The list of nodes in the Big Data Service cluster.
+                    description: (Updatable) A list of node OCIDs to remove from an
+                      active cluster.
                     items:
                       type: string
                     type: array
@@ -953,7 +972,7 @@ spec:
                           items:
                             properties:
                               nodeType:
-                                description: The Big Data Service cluster node type.
+                                description: Cluster node type.
                                 type: string
                               shape:
                                 description: Shape of the node
@@ -987,7 +1006,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -1000,8 +1019,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -1108,7 +1127,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -1121,8 +1140,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -1369,7 +1388,10 @@ spec:
                       connection.
                     type: string
                   clusterVersion:
-                    description: Version of the Hadoop distribution
+                    description: Version of the Hadoop distribution. The SDK supports
+                      ODH3_0 for ODH 3 clusters, as well as ODH2_0, ODH1, ODH0_9,
+                      and CDH. Select a distribution and compatible bds_cluster_version_summary
+                      values supported by the service.
                     type: string
                   compartmentId:
                     description: (Updatable) The OCID of the compartment
@@ -1477,7 +1499,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -1490,8 +1512,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -1609,7 +1631,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -1622,8 +1644,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -1745,8 +1767,8 @@ spec:
                       be configured.
                     type: boolean
                   isSecretReused:
-                    description: Boolean flag specifying whether or not to persist
-                      the provided secret OCID and reuse it for future operations.
+                    description: (Updatable) Whether to persist the provided secret
+                      OCID and reuse it for future operations.
                     type: boolean
                   isSecure:
                     description: Boolean flag specifying whether or not the cluster
@@ -1762,7 +1784,7 @@ spec:
                             needed for attachment are managed by service itself.
                           type: string
                         numberOfKafkaNodes:
-                          description: The list of nodes in the Big Data Service cluster.
+                          description: The list of nodes in the cluster.
                           type: number
                         shape:
                           description: Shape of the node
@@ -1773,7 +1795,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -1786,8 +1808,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -1901,7 +1923,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -1914,8 +1936,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -2001,6 +2023,19 @@ spec:
                           type: object
                       type: object
                     type: array
+                  moveInstancesIntoCapacityReservationTrigger:
+                    description: (Updatable) Increment this integer counter to move
+                      all existing Compute instances in the cluster into the Compute
+                      capacity reservations referenced by the cluster's current active
+                      BDS capacity reservation configuration. Each update must increase
+                      the previous value.
+                    type: number
+                  moveInstancesOutOfCapacityReservationTrigger:
+                    description: (Updatable) Increment this integer counter to move
+                      all existing Compute instances in the cluster out of their Compute
+                      capacity reservations and into on-demand capacity. Each update
+                      must increase the previous value.
+                    type: number
                   networkConfig:
                     description: Additional configuration of the user's network.
                     items:
@@ -2015,13 +2050,16 @@ spec:
                     type: array
                   osPatchVersion:
                     description: (Updatable) The version of the patch to be updated.
+                      To patch a selected node, use oci_bds_bds_instance_os_patch_action
+                      with the NODE_BASED strategy and node_ids.
                     type: string
                   removeNode:
                     description: (Updatable) An optional property when used triggers
                       Remove Node from an Active Cluster. Takes the node ocid as input
                     type: string
                   removeNodes:
-                    description: The list of nodes in the Big Data Service cluster.
+                    description: (Updatable) A list of node OCIDs to remove from an
+                      active cluster.
                     items:
                       type: string
                     type: array
@@ -2115,7 +2153,7 @@ spec:
                           items:
                             properties:
                               nodeType:
-                                description: The Big Data Service cluster node type.
+                                description: Cluster node type.
                                 type: string
                               shape:
                                 description: Shape of the node
@@ -2149,7 +2187,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -2162,8 +2200,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -2270,7 +2308,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -2283,8 +2321,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -2552,7 +2590,7 @@ spec:
                           type: array
                         memoryInGbs:
                           description: The total amount of memory available to the
-                            node, in gigabytes.
+                            node, in gigabytes
                           type: number
                         nvmes:
                           description: The number of NVMe drives to be used for storage.
@@ -2628,7 +2666,10 @@ spec:
                       connection.
                     type: string
                   clusterVersion:
-                    description: Version of the Hadoop distribution
+                    description: Version of the Hadoop distribution. The SDK supports
+                      ODH3_0 for ODH 3 clusters, as well as ODH2_0, ODH1, ODH0_9,
+                      and CDH. Select a distribution and compatible bds_cluster_version_summary
+                      values supported by the service.
                     type: string
                   compartmentId:
                     description: (Updatable) The OCID of the compartment
@@ -2654,7 +2695,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -2667,8 +2708,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                       type: object
                     type: array
@@ -2707,7 +2748,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -2720,8 +2761,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                       type: object
                     type: array
@@ -2764,8 +2805,8 @@ spec:
                       be configured.
                     type: boolean
                   isSecretReused:
-                    description: Boolean flag specifying whether or not to persist
-                      the provided secret OCID and reuse it for future operations.
+                    description: (Updatable) Whether to persist the provided secret
+                      OCID and reuse it for future operations.
                     type: boolean
                   isSecure:
                     description: Boolean flag specifying whether or not the cluster
@@ -2781,7 +2822,7 @@ spec:
                             needed for attachment are managed by service itself.
                           type: string
                         numberOfKafkaNodes:
-                          description: The list of nodes in the Big Data Service cluster.
+                          description: The list of nodes in the cluster.
                           type: number
                         shape:
                           description: Shape of the node
@@ -2792,7 +2833,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -2805,8 +2846,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                       type: object
                     type: array
@@ -2838,7 +2879,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -2851,11 +2892,24 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                       type: object
                     type: array
+                  moveInstancesIntoCapacityReservationTrigger:
+                    description: (Updatable) Increment this integer counter to move
+                      all existing Compute instances in the cluster into the Compute
+                      capacity reservations referenced by the cluster's current active
+                      BDS capacity reservation configuration. Each update must increase
+                      the previous value.
+                    type: number
+                  moveInstancesOutOfCapacityReservationTrigger:
+                    description: (Updatable) Increment this integer counter to move
+                      all existing Compute instances in the cluster out of their Compute
+                      capacity reservations and into on-demand capacity. Each update
+                      must increase the previous value.
+                    type: number
                   networkConfig:
                     description: Additional configuration of the user's network.
                     items:
@@ -2869,7 +2923,7 @@ spec:
                       type: object
                     type: array
                   nodes:
-                    description: The list of nodes in the Big Data Service cluster.
+                    description: The list of nodes in the cluster.
                     items:
                       properties:
                         attachedBlockVolumes:
@@ -2924,10 +2978,10 @@ spec:
                           type: number
                         memoryInGbs:
                           description: The total amount of memory available to the
-                            node, in gigabytes.
+                            node, in gigabytes
                           type: number
                         nodeType:
-                          description: The Big Data Service cluster node type.
+                          description: Cluster node type.
                           type: string
                         nvmes:
                           description: The number of NVMe drives to be used for storage.
@@ -2955,8 +3009,8 @@ spec:
                             Could be set to ACTIVE or INACTIVE.
                           type: string
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                         timeCreated:
                           description: The time the BDS capacity reservation configuration
@@ -2976,13 +3030,16 @@ spec:
                     type: number
                   osPatchVersion:
                     description: (Updatable) The version of the patch to be updated.
+                      To patch a selected node, use oci_bds_bds_instance_os_patch_action
+                      with the NODE_BASED strategy and node_ids.
                     type: string
                   removeNode:
                     description: (Updatable) An optional property when used triggers
                       Remove Node from an Active Cluster. Takes the node ocid as input
                     type: string
                   removeNodes:
-                    description: The list of nodes in the Big Data Service cluster.
+                    description: (Updatable) A list of node OCIDs to remove from an
+                      active cluster.
                     items:
                       type: string
                     type: array
@@ -2996,7 +3053,7 @@ spec:
                           items:
                             properties:
                               nodeType:
-                                description: The Big Data Service cluster node type.
+                                description: Cluster node type.
                                 type: string
                               shape:
                                 description: Shape of the node
@@ -3042,7 +3099,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -3055,8 +3112,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                       type: object
                     type: array
@@ -3081,7 +3138,7 @@ spec:
                             properties:
                               memoryInGbs:
                                 description: The total amount of memory available
-                                  to the node, in gigabytes.
+                                  to the node, in gigabytes
                                 type: number
                               nvmes:
                                 description: The number of NVMe drives to be used
@@ -3094,8 +3151,8 @@ spec:
                             type: object
                           type: array
                         subnetId:
-                          description: The OCID of the subnet in which the node will
-                            be created.
+                          description: The OCID of the subnet in which the node should
+                            be created
                           type: string
                       type: object
                     type: array

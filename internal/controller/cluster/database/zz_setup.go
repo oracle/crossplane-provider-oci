@@ -28,18 +28,21 @@ import (
 	autonomousdatabasewallet "github.com/oracle/provider-oci/internal/controller/cluster/database/autonomousdatabasewallet"
 	autonomousexadatainfrastructure "github.com/oracle/provider-oci/internal/controller/cluster/database/autonomousexadatainfrastructure"
 	autonomousvmcluster "github.com/oracle/provider-oci/internal/controller/cluster/database/autonomousvmcluster"
+	autonomousvmclusterkmsmanagement "github.com/oracle/provider-oci/internal/controller/cluster/database/autonomousvmclusterkmsmanagement"
 	autonomousvmclusterordscertificatemanagement "github.com/oracle/provider-oci/internal/controller/cluster/database/autonomousvmclusterordscertificatemanagement"
 	autonomousvmclustersslcertificatemanagement "github.com/oracle/provider-oci/internal/controller/cluster/database/autonomousvmclustersslcertificatemanagement"
 	backup "github.com/oracle/provider-oci/internal/controller/cluster/database/backup"
 	backupcancelmanagement "github.com/oracle/provider-oci/internal/controller/cluster/database/backupcancelmanagement"
 	backupdestination "github.com/oracle/provider-oci/internal/controller/cluster/database/backupdestination"
 	cloudautonomousvmcluster "github.com/oracle/provider-oci/internal/controller/cluster/database/cloudautonomousvmcluster"
+	cloudautonomousvmclusterkmsmanagement "github.com/oracle/provider-oci/internal/controller/cluster/database/cloudautonomousvmclusterkmsmanagement"
 	clouddatabasemanagement "github.com/oracle/provider-oci/internal/controller/cluster/database/clouddatabasemanagement"
 	cloudexadatainfrastructure "github.com/oracle/provider-oci/internal/controller/cluster/database/cloudexadatainfrastructure"
 	cloudexadatainfrastructureconfigureexascalemanagement "github.com/oracle/provider-oci/internal/controller/cluster/database/cloudexadatainfrastructureconfigureexascalemanagement"
 	cloudvmcluster "github.com/oracle/provider-oci/internal/controller/cluster/database/cloudvmcluster"
 	cloudvmclusteriormconfig "github.com/oracle/provider-oci/internal/controller/cluster/database/cloudvmclusteriormconfig"
 	database "github.com/oracle/provider-oci/internal/controller/cluster/database/database"
+	databasesnapshot "github.com/oracle/provider-oci/internal/controller/cluster/database/databasesnapshot"
 	databasesnapshotstandby "github.com/oracle/provider-oci/internal/controller/cluster/database/databasesnapshotstandby"
 	databasesoftwareimage "github.com/oracle/provider-oci/internal/controller/cluster/database/databasesoftwareimage"
 	databasesoftwareschedulemanagement "github.com/oracle/provider-oci/internal/controller/cluster/database/databasesoftwareschedulemanagement"
@@ -187,18 +190,21 @@ func Setup_database(mgr ctrl.Manager, o controller.Options) error {
 		autonomousdatabasewallet.Setup,
 		autonomousexadatainfrastructure.Setup,
 		autonomousvmcluster.Setup,
+		autonomousvmclusterkmsmanagement.Setup,
 		autonomousvmclusterordscertificatemanagement.Setup,
 		autonomousvmclustersslcertificatemanagement.Setup,
 		backup.Setup,
 		backupcancelmanagement.Setup,
 		backupdestination.Setup,
 		cloudautonomousvmcluster.Setup,
+		cloudautonomousvmclusterkmsmanagement.Setup,
 		clouddatabasemanagement.Setup,
 		cloudexadatainfrastructure.Setup,
 		cloudexadatainfrastructureconfigureexascalemanagement.Setup,
 		cloudvmcluster.Setup,
 		cloudvmclusteriormconfig.Setup,
 		database.Setup,
+		databasesnapshot.Setup,
 		databasesnapshotstandby.Setup,
 		databasesoftwareimage.Setup,
 		databasesoftwareschedulemanagement.Setup,
@@ -352,18 +358,21 @@ func SetupGated_database(mgr ctrl.Manager, o controller.Options) error {
 		autonomousdatabasewallet.SetupGated,
 		autonomousexadatainfrastructure.SetupGated,
 		autonomousvmcluster.SetupGated,
+		autonomousvmclusterkmsmanagement.SetupGated,
 		autonomousvmclusterordscertificatemanagement.SetupGated,
 		autonomousvmclustersslcertificatemanagement.SetupGated,
 		backup.SetupGated,
 		backupcancelmanagement.SetupGated,
 		backupdestination.SetupGated,
 		cloudautonomousvmcluster.SetupGated,
+		cloudautonomousvmclusterkmsmanagement.SetupGated,
 		clouddatabasemanagement.SetupGated,
 		cloudexadatainfrastructure.SetupGated,
 		cloudexadatainfrastructureconfigureexascalemanagement.SetupGated,
 		cloudvmcluster.SetupGated,
 		cloudvmclusteriormconfig.SetupGated,
 		database.SetupGated,
+		databasesnapshot.SetupGated,
 		databasesnapshotstandby.SetupGated,
 		databasesoftwareimage.SetupGated,
 		databasesoftwareschedulemanagement.SetupGated,

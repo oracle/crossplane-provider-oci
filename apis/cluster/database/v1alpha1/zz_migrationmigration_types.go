@@ -152,7 +152,7 @@ type DataPumpParametersParameters struct {
 
 type DataTransferMediumDetailsInitParameters struct {
 
-	// (Applicable when type=AWS_S3) (Updatable) AWS access key credentials identifier Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys
+	// (Updatable) AWS access key credentials identifier Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/kms/v1alpha1.Key
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
@@ -165,14 +165,33 @@ type DataTransferMediumDetailsInitParameters struct {
 	// +kubebuilder:validation:Optional
 	AccessKeyIDSelector *v1.Selector `json:"accessKeyIdSelector,omitempty" tf:"-"`
 
+	// (Updatable) Google Cloud Storage bucket name.
+	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
+
+	// (Updatable) Azure Blob container name.
+	ContainerName *string `json:"containerName,omitempty" tf:"container_name,omitempty"`
+
 	// (Updatable) Parameter name.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// (Updatable) In lieu of a network database link, Oracle Cloud Infrastructure Object Storage bucket will be used to store Data Pump dump files for the migration. Additionally, it can be specified alongside a database link data transfer medium.
+	// (Applicable when type=AWS_S3 | DBLINK | NFS | OBJECT_STORAGE) (Updatable) In lieu of a network database link, Oracle Cloud Infrastructure Object Storage bucket will be used to store Data Pump dump files for the migration. Additionally, it can be specified alongside a database link data transfer medium.
 	ObjectStorageBucket []ObjectStorageBucketInitParameters `json:"objectStorageBucket,omitempty" tf:"object_storage_bucket,omitempty"`
 
 	// (Applicable when type=AWS_S3) (Updatable) AWS region code where the S3 bucket is located. Region code should match the documented available regions: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-available-regions
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
+
+	// (Updatable) OCID of Oracle Cloud Infrastructure Vault secret that contains the GCS HMAC secret access key.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate secretAccessKeySecretId.
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretIDRef *v1.Reference `json:"secretAccessKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate secretAccessKeySecretId.
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretIDSelector *v1.Selector `json:"secretAccessKeySecretIdSelector,omitempty" tf:"-"`
 
 	// (Applicable when type=AWS_S3) (Updatable) AWS secret access key credentials Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys
 	SecretAccessKeySecretRef *v1.SecretKeySelector `json:"secretAccessKeySecretRef,omitempty" tf:"-"`
@@ -193,6 +212,22 @@ type DataTransferMediumDetailsInitParameters struct {
 	// (Applicable when type=NFS | OBJECT_STORAGE) (Updatable) Optional additional properties for dump transfer in source or target host. Default kind is CURL.
 	Source []SourceInitParameters `json:"source,omitempty" tf:"source,omitempty"`
 
+	// (Updatable) OCID of Oracle Cloud Infrastructure Vault secret that contains the Azure Storage Account Key.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	StorageAccountKeySecretID *string `json:"storageAccountKeySecretId,omitempty" tf:"storage_account_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate storageAccountKeySecretId.
+	// +kubebuilder:validation:Optional
+	StorageAccountKeySecretIDRef *v1.Reference `json:"storageAccountKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate storageAccountKeySecretId.
+	// +kubebuilder:validation:Optional
+	StorageAccountKeySecretIDSelector *v1.Selector `json:"storageAccountKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Azure Storage account name.
+	StorageAccountName *string `json:"storageAccountName,omitempty" tf:"storage_account_name,omitempty"`
+
 	// (Applicable when type=NFS | OBJECT_STORAGE) (Updatable) Optional additional properties for dump transfer in source or target host. Default kind is CURL.
 	Target []TargetInitParameters `json:"target,omitempty" tf:"target,omitempty"`
 
@@ -202,23 +237,38 @@ type DataTransferMediumDetailsInitParameters struct {
 
 type DataTransferMediumDetailsObservation struct {
 
-	// (Applicable when type=AWS_S3) (Updatable) AWS access key credentials identifier Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys
+	// (Updatable) AWS access key credentials identifier Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
+
+	// (Updatable) Google Cloud Storage bucket name.
+	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
+
+	// (Updatable) Azure Blob container name.
+	ContainerName *string `json:"containerName,omitempty" tf:"container_name,omitempty"`
 
 	// (Updatable) Parameter name.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// (Updatable) In lieu of a network database link, Oracle Cloud Infrastructure Object Storage bucket will be used to store Data Pump dump files for the migration. Additionally, it can be specified alongside a database link data transfer medium.
+	// (Applicable when type=AWS_S3 | DBLINK | NFS | OBJECT_STORAGE) (Updatable) In lieu of a network database link, Oracle Cloud Infrastructure Object Storage bucket will be used to store Data Pump dump files for the migration. Additionally, it can be specified alongside a database link data transfer medium.
 	ObjectStorageBucket []ObjectStorageBucketObservation `json:"objectStorageBucket,omitempty" tf:"object_storage_bucket,omitempty"`
 
 	// (Applicable when type=AWS_S3) (Updatable) AWS region code where the S3 bucket is located. Region code should match the documented available regions: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-available-regions
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
+
+	// (Updatable) OCID of Oracle Cloud Infrastructure Vault secret that contains the GCS HMAC secret access key.
+	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
 
 	// (Applicable when type=NFS) (Updatable) OCID of the shared storage mount target
 	SharedStorageMountTargetID *string `json:"sharedStorageMountTargetId,omitempty" tf:"shared_storage_mount_target_id,omitempty"`
 
 	// (Applicable when type=NFS | OBJECT_STORAGE) (Updatable) Optional additional properties for dump transfer in source or target host. Default kind is CURL.
 	Source []SourceObservation `json:"source,omitempty" tf:"source,omitempty"`
+
+	// (Updatable) OCID of Oracle Cloud Infrastructure Vault secret that contains the Azure Storage Account Key.
+	StorageAccountKeySecretID *string `json:"storageAccountKeySecretId,omitempty" tf:"storage_account_key_secret_id,omitempty"`
+
+	// (Updatable) Azure Storage account name.
+	StorageAccountName *string `json:"storageAccountName,omitempty" tf:"storage_account_name,omitempty"`
 
 	// (Applicable when type=NFS | OBJECT_STORAGE) (Updatable) Optional additional properties for dump transfer in source or target host. Default kind is CURL.
 	Target []TargetObservation `json:"target,omitempty" tf:"target,omitempty"`
@@ -229,7 +279,7 @@ type DataTransferMediumDetailsObservation struct {
 
 type DataTransferMediumDetailsParameters struct {
 
-	// (Applicable when type=AWS_S3) (Updatable) AWS access key credentials identifier Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys
+	// (Updatable) AWS access key credentials identifier Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/kms/v1alpha1.Key
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -243,17 +293,39 @@ type DataTransferMediumDetailsParameters struct {
 	// +kubebuilder:validation:Optional
 	AccessKeyIDSelector *v1.Selector `json:"accessKeyIdSelector,omitempty" tf:"-"`
 
+	// (Updatable) Google Cloud Storage bucket name.
+	// +kubebuilder:validation:Optional
+	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
+
+	// (Updatable) Azure Blob container name.
+	// +kubebuilder:validation:Optional
+	ContainerName *string `json:"containerName,omitempty" tf:"container_name,omitempty"`
+
 	// (Updatable) Parameter name.
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// (Updatable) In lieu of a network database link, Oracle Cloud Infrastructure Object Storage bucket will be used to store Data Pump dump files for the migration. Additionally, it can be specified alongside a database link data transfer medium.
+	// (Applicable when type=AWS_S3 | DBLINK | NFS | OBJECT_STORAGE) (Updatable) In lieu of a network database link, Oracle Cloud Infrastructure Object Storage bucket will be used to store Data Pump dump files for the migration. Additionally, it can be specified alongside a database link data transfer medium.
 	// +kubebuilder:validation:Optional
 	ObjectStorageBucket []ObjectStorageBucketParameters `json:"objectStorageBucket,omitempty" tf:"object_storage_bucket,omitempty"`
 
 	// (Applicable when type=AWS_S3) (Updatable) AWS region code where the S3 bucket is located. Region code should match the documented available regions: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-available-regions
 	// +kubebuilder:validation:Optional
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
+
+	// (Updatable) OCID of Oracle Cloud Infrastructure Vault secret that contains the GCS HMAC secret access key.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate secretAccessKeySecretId.
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretIDRef *v1.Reference `json:"secretAccessKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate secretAccessKeySecretId.
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretIDSelector *v1.Selector `json:"secretAccessKeySecretIdSelector,omitempty" tf:"-"`
 
 	// (Applicable when type=AWS_S3) (Updatable) AWS secret access key credentials Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys
 	// +kubebuilder:validation:Optional
@@ -276,6 +348,24 @@ type DataTransferMediumDetailsParameters struct {
 	// (Applicable when type=NFS | OBJECT_STORAGE) (Updatable) Optional additional properties for dump transfer in source or target host. Default kind is CURL.
 	// +kubebuilder:validation:Optional
 	Source []SourceParameters `json:"source,omitempty" tf:"source,omitempty"`
+
+	// (Updatable) OCID of Oracle Cloud Infrastructure Vault secret that contains the Azure Storage Account Key.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	StorageAccountKeySecretID *string `json:"storageAccountKeySecretId,omitempty" tf:"storage_account_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate storageAccountKeySecretId.
+	// +kubebuilder:validation:Optional
+	StorageAccountKeySecretIDRef *v1.Reference `json:"storageAccountKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate storageAccountKeySecretId.
+	// +kubebuilder:validation:Optional
+	StorageAccountKeySecretIDSelector *v1.Selector `json:"storageAccountKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Azure Storage account name.
+	// +kubebuilder:validation:Optional
+	StorageAccountName *string `json:"storageAccountName,omitempty" tf:"storage_account_name,omitempty"`
 
 	// (Applicable when type=NFS | OBJECT_STORAGE) (Updatable) Optional additional properties for dump transfer in source or target host. Default kind is CURL.
 	// +kubebuilder:validation:Optional
@@ -964,6 +1054,9 @@ type MigrationMigrationInitParameters struct {
 	// (Updatable) Optional settings for Data Pump Export and Import jobs
 	InitialLoadSettings []InitialLoadSettingsInitParameters `json:"initialLoadSettings,omitempty" tf:"initial_load_settings,omitempty"`
 
+	// (Updatable) An optional property when incremented triggers Run Data Verification. Could be set to any integer value.
+	RunDataVerificationTrigger *float64 `json:"runDataVerificationTrigger,omitempty" tf:"run_data_verification_trigger,omitempty"`
+
 	// (Applicable when database_combination=ORACLE) (Updatable) The OCID of the resource being referenced.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/database/v1alpha1.MigrationConnection
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
@@ -1080,6 +1173,9 @@ type MigrationMigrationObservation struct {
 
 	// Additional status related to the execution and current state of the Migration.
 	LifecycleDetails *string `json:"lifecycleDetails,omitempty" tf:"lifecycle_details,omitempty"`
+
+	// (Updatable) An optional property when incremented triggers Run Data Verification. Could be set to any integer value.
+	RunDataVerificationTrigger *float64 `json:"runDataVerificationTrigger,omitempty" tf:"run_data_verification_trigger,omitempty"`
 
 	// (Applicable when database_combination=ORACLE) (Updatable) The OCID of the resource being referenced.
 	SourceContainerDatabaseConnectionID *string `json:"sourceContainerDatabaseConnectionId,omitempty" tf:"source_container_database_connection_id,omitempty"`
@@ -1203,6 +1299,10 @@ type MigrationMigrationParameters struct {
 	// +kubebuilder:validation:Optional
 	InitialLoadSettings []InitialLoadSettingsParameters `json:"initialLoadSettings,omitempty" tf:"initial_load_settings,omitempty"`
 
+	// (Updatable) An optional property when incremented triggers Run Data Verification. Could be set to any integer value.
+	// +kubebuilder:validation:Optional
+	RunDataVerificationTrigger *float64 `json:"runDataVerificationTrigger,omitempty" tf:"run_data_verification_trigger,omitempty"`
+
 	// (Applicable when database_combination=ORACLE) (Updatable) The OCID of the resource being referenced.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/database/v1alpha1.MigrationConnection
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
@@ -1266,7 +1366,7 @@ type MigrationMigrationParameters struct {
 
 type ObjectStorageBucketInitParameters struct {
 
-	// (Updatable) Bucket name.
+	// (Updatable) Google Cloud Storage bucket name.
 	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
 
 	// (Updatable) Namespace name of the object store bucket.
@@ -1275,7 +1375,7 @@ type ObjectStorageBucketInitParameters struct {
 
 type ObjectStorageBucketObservation struct {
 
-	// (Updatable) Bucket name.
+	// (Updatable) Google Cloud Storage bucket name.
 	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
 
 	// (Updatable) Namespace name of the object store bucket.
@@ -1284,7 +1384,7 @@ type ObjectStorageBucketObservation struct {
 
 type ObjectStorageBucketParameters struct {
 
-	// (Updatable) Bucket name.
+	// (Updatable) Google Cloud Storage bucket name.
 	// +kubebuilder:validation:Optional
 	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
 

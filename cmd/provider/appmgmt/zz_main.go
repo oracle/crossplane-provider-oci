@@ -44,7 +44,7 @@ import (
 	namespacedcontroller "github.com/oracle/provider-oci/internal/controller/namespaced/appmgmt"
 )
 
-var terraformProviderVersion = "9.0.0"
+var terraformProviderVersion = "9.16.0"
 
 func defaultProviderVersion() string {
 	return "provider-oci:" + terraformProviderVersion

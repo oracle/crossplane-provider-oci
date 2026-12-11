@@ -16,19 +16,19 @@ import (
 
 type ConfigurationDetailsInitParameters struct {
 
-	// List of ConfigurationInfo objects.
+	// Set of ConfigurationInfo objects. Item ordering is not significant.
 	Items []ItemsInitParameters `json:"items,omitempty" tf:"items,omitempty"`
 }
 
 type ConfigurationDetailsObservation struct {
 
-	// List of ConfigurationInfo objects.
+	// Set of ConfigurationInfo objects. Item ordering is not significant.
 	Items []ItemsObservation `json:"items,omitempty" tf:"items,omitempty"`
 }
 
 type ConfigurationDetailsParameters struct {
 
-	// List of ConfigurationInfo objects.
+	// Set of ConfigurationInfo objects. Item ordering is not significant.
 	// +kubebuilder:validation:Optional
 	Items []ItemsParameters `json:"items" tf:"items,omitempty"`
 }

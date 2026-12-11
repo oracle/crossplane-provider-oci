@@ -201,18 +201,21 @@ import (
 	autonomousdatabasewallet "github.com/oracle/provider-oci/internal/controller/namespaced/database/autonomousdatabasewallet"
 	autonomousexadatainfrastructure "github.com/oracle/provider-oci/internal/controller/namespaced/database/autonomousexadatainfrastructure"
 	autonomousvmcluster "github.com/oracle/provider-oci/internal/controller/namespaced/database/autonomousvmcluster"
+	autonomousvmclusterkmsmanagement "github.com/oracle/provider-oci/internal/controller/namespaced/database/autonomousvmclusterkmsmanagement"
 	autonomousvmclusterordscertificatemanagement "github.com/oracle/provider-oci/internal/controller/namespaced/database/autonomousvmclusterordscertificatemanagement"
 	autonomousvmclustersslcertificatemanagement "github.com/oracle/provider-oci/internal/controller/namespaced/database/autonomousvmclustersslcertificatemanagement"
 	backup "github.com/oracle/provider-oci/internal/controller/namespaced/database/backup"
 	backupcancelmanagement "github.com/oracle/provider-oci/internal/controller/namespaced/database/backupcancelmanagement"
 	backupdestination "github.com/oracle/provider-oci/internal/controller/namespaced/database/backupdestination"
 	cloudautonomousvmcluster "github.com/oracle/provider-oci/internal/controller/namespaced/database/cloudautonomousvmcluster"
+	cloudautonomousvmclusterkmsmanagement "github.com/oracle/provider-oci/internal/controller/namespaced/database/cloudautonomousvmclusterkmsmanagement"
 	clouddatabasemanagement "github.com/oracle/provider-oci/internal/controller/namespaced/database/clouddatabasemanagement"
 	cloudexadatainfrastructure "github.com/oracle/provider-oci/internal/controller/namespaced/database/cloudexadatainfrastructure"
 	cloudexadatainfrastructureconfigureexascalemanagement "github.com/oracle/provider-oci/internal/controller/namespaced/database/cloudexadatainfrastructureconfigureexascalemanagement"
 	cloudvmcluster "github.com/oracle/provider-oci/internal/controller/namespaced/database/cloudvmcluster"
 	cloudvmclusteriormconfig "github.com/oracle/provider-oci/internal/controller/namespaced/database/cloudvmclusteriormconfig"
 	database "github.com/oracle/provider-oci/internal/controller/namespaced/database/database"
+	databasesnapshot "github.com/oracle/provider-oci/internal/controller/namespaced/database/databasesnapshot"
 	databasesnapshotstandby "github.com/oracle/provider-oci/internal/controller/namespaced/database/databasesnapshotstandby"
 	databasesoftwareimage "github.com/oracle/provider-oci/internal/controller/namespaced/database/databasesoftwareimage"
 	databasesoftwareschedulemanagement "github.com/oracle/provider-oci/internal/controller/namespaced/database/databasesoftwareschedulemanagement"
@@ -448,6 +451,7 @@ import (
 	modeldatascience "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/model"
 	modelartifactexport "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/modelartifactexport"
 	modelartifactimport "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/modelartifactimport"
+	modelartifactsignature "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/modelartifactsignature"
 	modelcustommetadataartifact "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/modelcustommetadataartifact"
 	modeldefinedmetadataartifact "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/modeldefinedmetadataartifact"
 	modeldeployment "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/modeldeployment"
@@ -502,6 +506,21 @@ import (
 	drplan "github.com/oracle/provider-oci/internal/controller/namespaced/disasterrecovery/drplan"
 	drplanexecution "github.com/oracle/provider-oci/internal/controller/namespaced/disasterrecovery/drplanexecution"
 	drprotectiongroup "github.com/oracle/provider-oci/internal/controller/namespaced/disasterrecovery/drprotectiongroup"
+	distributedautonomousdatabase "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributedautonomousdatabase"
+	distributedautonomousdatabasesaddgdscontrolnode "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributedautonomousdatabasesaddgdscontrolnode"
+	distributedautonomousdatabasesconfiguresharding "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributedautonomousdatabasesconfiguresharding"
+	distributedautonomousdatabasesinsert "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributedautonomousdatabasesinsert"
+	distributedautonomousdatabasesinsertdg "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributedautonomousdatabasesinsertdg"
+	distributedautonomousdatabasesremove "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributedautonomousdatabasesremove"
+	distributedautonomousdatabasesremovedg "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributedautonomousdatabasesremovedg"
+	distributeddatabase "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributeddatabase"
+	distributeddatabaseprivateendpoint "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributeddatabaseprivateendpoint"
+	distributeddatabasesaddgdscontrolnode "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributeddatabasesaddgdscontrolnode"
+	distributeddatabasesconfiguresharding "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributeddatabasesconfiguresharding"
+	distributeddatabasesinsert "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributeddatabasesinsert"
+	distributeddatabasesinsertdg "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributeddatabasesinsertdg"
+	distributeddatabasesremove "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributeddatabasesremove"
+	distributeddatabasesremovedg "github.com/oracle/provider-oci/internal/controller/namespaced/distributeddatabase/distributeddatabasesremovedg"
 	actioncreatezonefromzonefile "github.com/oracle/provider-oci/internal/controller/namespaced/dns/actioncreatezonefromzonefile"
 	record "github.com/oracle/provider-oci/internal/controller/namespaced/dns/record"
 	resolver "github.com/oracle/provider-oci/internal/controller/namespaced/dns/resolver"
@@ -708,6 +727,7 @@ import (
 	lbhostname "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/lbhostname"
 	listener "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/listener"
 	loadbalancer "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/loadbalancer"
+	loadbalancericmpconfig "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/loadbalancericmpconfig"
 	pathrouteset "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/pathrouteset"
 	routingpolicy "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/routingpolicy"
 	ruleset "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/ruleset"
@@ -951,6 +971,7 @@ import (
 	psqlbackup "github.com/oracle/provider-oci/internal/controller/namespaced/psql/psqlbackup"
 	psqlconfiguration "github.com/oracle/provider-oci/internal/controller/namespaced/psql/psqlconfiguration"
 	psqldbsystem "github.com/oracle/provider-oci/internal/controller/namespaced/psql/psqldbsystem"
+	instancepss "github.com/oracle/provider-oci/internal/controller/namespaced/pss/instance"
 	consumergroup "github.com/oracle/provider-oci/internal/controller/namespaced/queue/consumergroup"
 	queue "github.com/oracle/provider-oci/internal/controller/namespaced/queue/queue"
 	protecteddatabase "github.com/oracle/provider-oci/internal/controller/namespaced/recovery/protecteddatabase"
@@ -1002,6 +1023,7 @@ import (
 	connectharness "github.com/oracle/provider-oci/internal/controller/namespaced/streaming/connectharness"
 	stream "github.com/oracle/provider-oci/internal/controller/namespaced/streaming/stream"
 	streampool "github.com/oracle/provider-oci/internal/controller/namespaced/streaming/streampool"
+	childtenancy "github.com/oracle/provider-oci/internal/controller/namespaced/tenantmanagercontrolplane/childtenancy"
 	subscriptionmapping "github.com/oracle/provider-oci/internal/controller/namespaced/tenantmanagercontrolplane/subscriptionmapping"
 	subscriptionredeemableuser "github.com/oracle/provider-oci/internal/controller/namespaced/usageproxy/subscriptionredeemableuser"
 	secret "github.com/oracle/provider-oci/internal/controller/namespaced/vault/secret"
@@ -1224,18 +1246,21 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		autonomousdatabasewallet.Setup,
 		autonomousexadatainfrastructure.Setup,
 		autonomousvmcluster.Setup,
+		autonomousvmclusterkmsmanagement.Setup,
 		autonomousvmclusterordscertificatemanagement.Setup,
 		autonomousvmclustersslcertificatemanagement.Setup,
 		backup.Setup,
 		backupcancelmanagement.Setup,
 		backupdestination.Setup,
 		cloudautonomousvmcluster.Setup,
+		cloudautonomousvmclusterkmsmanagement.Setup,
 		clouddatabasemanagement.Setup,
 		cloudexadatainfrastructure.Setup,
 		cloudexadatainfrastructureconfigureexascalemanagement.Setup,
 		cloudvmcluster.Setup,
 		cloudvmclusteriormconfig.Setup,
 		database.Setup,
+		databasesnapshot.Setup,
 		databasesnapshotstandby.Setup,
 		databasesoftwareimage.Setup,
 		databasesoftwareschedulemanagement.Setup,
@@ -1471,6 +1496,7 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		modeldatascience.Setup,
 		modelartifactexport.Setup,
 		modelartifactimport.Setup,
+		modelartifactsignature.Setup,
 		modelcustommetadataartifact.Setup,
 		modeldefinedmetadataartifact.Setup,
 		modeldeployment.Setup,
@@ -1525,6 +1551,21 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		drplan.Setup,
 		drplanexecution.Setup,
 		drprotectiongroup.Setup,
+		distributedautonomousdatabase.Setup,
+		distributedautonomousdatabasesaddgdscontrolnode.Setup,
+		distributedautonomousdatabasesconfiguresharding.Setup,
+		distributedautonomousdatabasesinsert.Setup,
+		distributedautonomousdatabasesinsertdg.Setup,
+		distributedautonomousdatabasesremove.Setup,
+		distributedautonomousdatabasesremovedg.Setup,
+		distributeddatabase.Setup,
+		distributeddatabaseprivateendpoint.Setup,
+		distributeddatabasesaddgdscontrolnode.Setup,
+		distributeddatabasesconfiguresharding.Setup,
+		distributeddatabasesinsert.Setup,
+		distributeddatabasesinsertdg.Setup,
+		distributeddatabasesremove.Setup,
+		distributeddatabasesremovedg.Setup,
 		actioncreatezonefromzonefile.Setup,
 		record.Setup,
 		resolver.Setup,
@@ -1731,6 +1772,7 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		lbhostname.Setup,
 		listener.Setup,
 		loadbalancer.Setup,
+		loadbalancericmpconfig.Setup,
 		pathrouteset.Setup,
 		routingpolicy.Setup,
 		ruleset.Setup,
@@ -1974,6 +2016,7 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		psqlbackup.Setup,
 		psqlconfiguration.Setup,
 		psqldbsystem.Setup,
+		instancepss.Setup,
 		consumergroup.Setup,
 		queue.Setup,
 		protecteddatabase.Setup,
@@ -2025,6 +2068,7 @@ func Setup_monolith(mgr ctrl.Manager, o controller.Options) error {
 		connectharness.Setup,
 		stream.Setup,
 		streampool.Setup,
+		childtenancy.Setup,
 		subscriptionmapping.Setup,
 		subscriptionredeemableuser.Setup,
 		secret.Setup,
@@ -2253,18 +2297,21 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		autonomousdatabasewallet.SetupGated,
 		autonomousexadatainfrastructure.SetupGated,
 		autonomousvmcluster.SetupGated,
+		autonomousvmclusterkmsmanagement.SetupGated,
 		autonomousvmclusterordscertificatemanagement.SetupGated,
 		autonomousvmclustersslcertificatemanagement.SetupGated,
 		backup.SetupGated,
 		backupcancelmanagement.SetupGated,
 		backupdestination.SetupGated,
 		cloudautonomousvmcluster.SetupGated,
+		cloudautonomousvmclusterkmsmanagement.SetupGated,
 		clouddatabasemanagement.SetupGated,
 		cloudexadatainfrastructure.SetupGated,
 		cloudexadatainfrastructureconfigureexascalemanagement.SetupGated,
 		cloudvmcluster.SetupGated,
 		cloudvmclusteriormconfig.SetupGated,
 		database.SetupGated,
+		databasesnapshot.SetupGated,
 		databasesnapshotstandby.SetupGated,
 		databasesoftwareimage.SetupGated,
 		databasesoftwareschedulemanagement.SetupGated,
@@ -2500,6 +2547,7 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		modeldatascience.SetupGated,
 		modelartifactexport.SetupGated,
 		modelartifactimport.SetupGated,
+		modelartifactsignature.SetupGated,
 		modelcustommetadataartifact.SetupGated,
 		modeldefinedmetadataartifact.SetupGated,
 		modeldeployment.SetupGated,
@@ -2554,6 +2602,21 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		drplan.SetupGated,
 		drplanexecution.SetupGated,
 		drprotectiongroup.SetupGated,
+		distributedautonomousdatabase.SetupGated,
+		distributedautonomousdatabasesaddgdscontrolnode.SetupGated,
+		distributedautonomousdatabasesconfiguresharding.SetupGated,
+		distributedautonomousdatabasesinsert.SetupGated,
+		distributedautonomousdatabasesinsertdg.SetupGated,
+		distributedautonomousdatabasesremove.SetupGated,
+		distributedautonomousdatabasesremovedg.SetupGated,
+		distributeddatabase.SetupGated,
+		distributeddatabaseprivateendpoint.SetupGated,
+		distributeddatabasesaddgdscontrolnode.SetupGated,
+		distributeddatabasesconfiguresharding.SetupGated,
+		distributeddatabasesinsert.SetupGated,
+		distributeddatabasesinsertdg.SetupGated,
+		distributeddatabasesremove.SetupGated,
+		distributeddatabasesremovedg.SetupGated,
 		actioncreatezonefromzonefile.SetupGated,
 		record.SetupGated,
 		resolver.SetupGated,
@@ -2760,6 +2823,7 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		lbhostname.SetupGated,
 		listener.SetupGated,
 		loadbalancer.SetupGated,
+		loadbalancericmpconfig.SetupGated,
 		pathrouteset.SetupGated,
 		routingpolicy.SetupGated,
 		ruleset.SetupGated,
@@ -3003,6 +3067,7 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		psqlbackup.SetupGated,
 		psqlconfiguration.SetupGated,
 		psqldbsystem.SetupGated,
+		instancepss.SetupGated,
 		consumergroup.SetupGated,
 		queue.SetupGated,
 		protecteddatabase.SetupGated,
@@ -3054,6 +3119,7 @@ func SetupGated_monolith(mgr ctrl.Manager, o controller.Options) error {
 		connectharness.SetupGated,
 		stream.SetupGated,
 		streampool.SetupGated,
+		childtenancy.SetupGated,
 		subscriptionmapping.SetupGated,
 		subscriptionredeemableuser.SetupGated,
 		secret.SetupGated,

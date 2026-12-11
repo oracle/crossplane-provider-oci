@@ -76,7 +76,10 @@ spec:
         providerType: ${var.database_database_encryption_key_location_details_provider_type}
       freeformTags: ${var.database_database_freeform_tags}
       isActiveDataGuardEnabled: ${var.database_database_is_active_data_guard_enabled}
-      key_store_id: ${oci_database_key_store.test_key_store.id}
+      isThinClone: ${var.database_database_is_thin_clone}
+      keyStoreIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_key_store
       kmsKeyIdSelector:
         matchLabels:
           testing.upbound.io/example-name: test_key
@@ -104,6 +107,9 @@ spec:
         key: example-key
         name: example-secret
       sidPrefix: ${var.database_database_sid_prefix}
+      sourceAdminPasswordSecretRef:
+        key: example-key
+        name: example-secret
       sourceDatabaseIdSelector:
         matchLabels:
           testing.upbound.io/example-name: test_database
@@ -124,6 +130,12 @@ spec:
           key: example-key
           name: example-secret
         providerType: ${var.database_database_source_encryption_key_location_details_provider_type}
+      sourceSnapshotIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_database_snapshot
+      sourceTdePasswordSecretRef:
+        key: example-key
+        name: example-secret
       sourceTdeWalletPasswordSecretRef:
         key: example-key
         name: example-secret

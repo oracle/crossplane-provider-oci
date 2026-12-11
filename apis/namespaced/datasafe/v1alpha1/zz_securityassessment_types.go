@@ -289,6 +289,9 @@ type ReferencesObservation struct {
 	// Relevant section from OBP.
 	Obp *string `json:"obp,omitempty" tf:"obp,omitempty"`
 
+	// Relevant section from ORP.
+	Orp *string `json:"orp,omitempty" tf:"orp,omitempty"`
+
 	// Relevant section from STIG.
 	Stig *string `json:"stig,omitempty" tf:"stig,omitempty"`
 }

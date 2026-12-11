@@ -489,8 +489,12 @@ spec:
                     type: object
                     x-kubernetes-map-type: granular
                   targetId:
-                    description: The OCID of the Data Safe target for which the audit
-                      trail is created.
+                    description: The OCID of the target database or target database
+                      group for which the audit trail is created.
+                    type: string
+                  targetType:
+                    description: The resource type that is represented by the audit
+                      trail.
                     type: string
                   timeCreated:
                     description: The date and time the audit trail was created, in

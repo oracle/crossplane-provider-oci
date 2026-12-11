@@ -280,8 +280,8 @@ spec:
                     items:
                       properties:
                         accessKeyId:
-                          description: '(Applicable when type=AWS_S3) (Updatable)
-                            AWS access key credentials identifier Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys'
+                          description: '(Updatable) AWS access key credentials identifier
+                            Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys'
                           type: string
                         accessKeyIdRef:
                           description: Reference to a Key in kms to populate accessKeyId.
@@ -357,19 +357,27 @@ spec:
                                   type: string
                               type: object
                           type: object
+                        bucket:
+                          description: (Updatable) Google Cloud Storage bucket name.
+                          type: string
+                        containerName:
+                          description: (Updatable) Azure Blob container name.
+                          type: string
                         name:
                           description: (Updatable) Parameter name.
                           type: string
                         objectStorageBucket:
-                          description: (Updatable) In lieu of a network database link,
-                            Oracle Cloud Infrastructure Object Storage bucket will
-                            be used to store Data Pump dump files for the migration.
+                          description: (Applicable when type=AWS_S3 | DBLINK | NFS
+                            | OBJECT_STORAGE) (Updatable) In lieu of a network database
+                            link, Oracle Cloud Infrastructure Object Storage bucket
+                            will be used to store Data Pump dump files for the migration.
                             Additionally, it can be specified alongside a database
                             link data transfer medium.
                           items:
                             properties:
                               bucket:
-                                description: (Updatable) Bucket name.
+                                description: (Updatable) Google Cloud Storage bucket
+                                  name.
                                 type: string
                               namespace:
                                 description: (Updatable) Namespace name of the object
@@ -382,6 +390,87 @@ spec:
                             AWS region code where the S3 bucket is located. Region
                             code should match the documented available regions: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-available-regions'
                           type: string
+                        secretAccessKeySecretId:
+                          description: (Updatable) OCID of Oracle Cloud Infrastructure
+                            Vault secret that contains the GCS HMAC secret access
+                            key.
+                          type: string
+                        secretAccessKeySecretIdRef:
+                          description: Reference to a Secret in vault to populate
+                            secretAccessKeySecretId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        secretAccessKeySecretIdSelector:
+                          description: Selector for a Secret in vault to populate
+                            secretAccessKeySecretId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
                         secretAccessKeySecretRef:
                           description: '(Applicable when type=AWS_S3) (Updatable)
                             AWS secret access key credentials Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys'
@@ -503,6 +592,89 @@ spec:
                                 type: string
                             type: object
                           type: array
+                        storageAccountKeySecretId:
+                          description: (Updatable) OCID of Oracle Cloud Infrastructure
+                            Vault secret that contains the Azure Storage Account Key.
+                          type: string
+                        storageAccountKeySecretIdRef:
+                          description: Reference to a Secret in vault to populate
+                            storageAccountKeySecretId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        storageAccountKeySecretIdSelector:
+                          description: Selector for a Secret in vault to populate
+                            storageAccountKeySecretId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                        storageAccountName:
+                          description: (Updatable) Azure Storage account name.
+                          type: string
                         target:
                           description: (Applicable when type=NFS | OBJECT_STORAGE)
                             (Updatable) Optional additional properties for dump transfer
@@ -1078,6 +1250,11 @@ spec:
                           type: array
                       type: object
                     type: array
+                  runDataVerificationTrigger:
+                    description: (Updatable) An optional property when incremented
+                      triggers Run Data Verification. Could be set to any integer
+                      value.
+                    type: number
                   sourceContainerDatabaseConnectionId:
                     description: (Applicable when database_combination=ORACLE) (Updatable)
                       The OCID of the resource being referenced.
@@ -1619,8 +1796,8 @@ spec:
                     items:
                       properties:
                         accessKeyId:
-                          description: '(Applicable when type=AWS_S3) (Updatable)
-                            AWS access key credentials identifier Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys'
+                          description: '(Updatable) AWS access key credentials identifier
+                            Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys'
                           type: string
                         accessKeyIdRef:
                           description: Reference to a Key in kms to populate accessKeyId.
@@ -1696,19 +1873,27 @@ spec:
                                   type: string
                               type: object
                           type: object
+                        bucket:
+                          description: (Updatable) Google Cloud Storage bucket name.
+                          type: string
+                        containerName:
+                          description: (Updatable) Azure Blob container name.
+                          type: string
                         name:
                           description: (Updatable) Parameter name.
                           type: string
                         objectStorageBucket:
-                          description: (Updatable) In lieu of a network database link,
-                            Oracle Cloud Infrastructure Object Storage bucket will
-                            be used to store Data Pump dump files for the migration.
+                          description: (Applicable when type=AWS_S3 | DBLINK | NFS
+                            | OBJECT_STORAGE) (Updatable) In lieu of a network database
+                            link, Oracle Cloud Infrastructure Object Storage bucket
+                            will be used to store Data Pump dump files for the migration.
                             Additionally, it can be specified alongside a database
                             link data transfer medium.
                           items:
                             properties:
                               bucket:
-                                description: (Updatable) Bucket name.
+                                description: (Updatable) Google Cloud Storage bucket
+                                  name.
                                 type: string
                               namespace:
                                 description: (Updatable) Namespace name of the object
@@ -1721,6 +1906,87 @@ spec:
                             AWS region code where the S3 bucket is located. Region
                             code should match the documented available regions: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-available-regions'
                           type: string
+                        secretAccessKeySecretId:
+                          description: (Updatable) OCID of Oracle Cloud Infrastructure
+                            Vault secret that contains the GCS HMAC secret access
+                            key.
+                          type: string
+                        secretAccessKeySecretIdRef:
+                          description: Reference to a Secret in vault to populate
+                            secretAccessKeySecretId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        secretAccessKeySecretIdSelector:
+                          description: Selector for a Secret in vault to populate
+                            secretAccessKeySecretId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
                         secretAccessKeySecretRef:
                           description: '(Applicable when type=AWS_S3) (Updatable)
                             AWS secret access key credentials Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys'
@@ -1842,6 +2108,89 @@ spec:
                                 type: string
                             type: object
                           type: array
+                        storageAccountKeySecretId:
+                          description: (Updatable) OCID of Oracle Cloud Infrastructure
+                            Vault secret that contains the Azure Storage Account Key.
+                          type: string
+                        storageAccountKeySecretIdRef:
+                          description: Reference to a Secret in vault to populate
+                            storageAccountKeySecretId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        storageAccountKeySecretIdSelector:
+                          description: Selector for a Secret in vault to populate
+                            storageAccountKeySecretId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                        storageAccountName:
+                          description: (Updatable) Azure Storage account name.
+                          type: string
                         target:
                           description: (Applicable when type=NFS | OBJECT_STORAGE)
                             (Updatable) Optional additional properties for dump transfer
@@ -2419,6 +2768,11 @@ spec:
                           type: array
                       type: object
                     type: array
+                  runDataVerificationTrigger:
+                    description: (Updatable) An optional property when incremented
+                      triggers Run Data Verification. Could be set to any integer
+                      value.
+                    type: number
                   sourceContainerDatabaseConnectionId:
                     description: (Applicable when database_combination=ORACLE) (Updatable)
                       The OCID of the resource being referenced.
@@ -2897,22 +3251,30 @@ spec:
                     items:
                       properties:
                         accessKeyId:
-                          description: '(Applicable when type=AWS_S3) (Updatable)
-                            AWS access key credentials identifier Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys'
+                          description: '(Updatable) AWS access key credentials identifier
+                            Details: https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html#access-keys-and-secret-access-keys'
+                          type: string
+                        bucket:
+                          description: (Updatable) Google Cloud Storage bucket name.
+                          type: string
+                        containerName:
+                          description: (Updatable) Azure Blob container name.
                           type: string
                         name:
                           description: (Updatable) Parameter name.
                           type: string
                         objectStorageBucket:
-                          description: (Updatable) In lieu of a network database link,
-                            Oracle Cloud Infrastructure Object Storage bucket will
-                            be used to store Data Pump dump files for the migration.
+                          description: (Applicable when type=AWS_S3 | DBLINK | NFS
+                            | OBJECT_STORAGE) (Updatable) In lieu of a network database
+                            link, Oracle Cloud Infrastructure Object Storage bucket
+                            will be used to store Data Pump dump files for the migration.
                             Additionally, it can be specified alongside a database
                             link data transfer medium.
                           items:
                             properties:
                               bucket:
-                                description: (Updatable) Bucket name.
+                                description: (Updatable) Google Cloud Storage bucket
+                                  name.
                                 type: string
                               namespace:
                                 description: (Updatable) Namespace name of the object
@@ -2924,6 +3286,11 @@ spec:
                           description: '(Applicable when type=AWS_S3) (Updatable)
                             AWS region code where the S3 bucket is located. Region
                             code should match the documented available regions: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-available-regions'
+                          type: string
+                        secretAccessKeySecretId:
+                          description: (Updatable) OCID of Oracle Cloud Infrastructure
+                            Vault secret that contains the GCS HMAC secret access
+                            key.
                           type: string
                         sharedStorageMountTargetId:
                           description: (Applicable when type=NFS) (Updatable) OCID
@@ -2952,6 +3319,13 @@ spec:
                                 type: string
                             type: object
                           type: array
+                        storageAccountKeySecretId:
+                          description: (Updatable) OCID of Oracle Cloud Infrastructure
+                            Vault secret that contains the Azure Storage Account Key.
+                          type: string
+                        storageAccountName:
+                          description: (Updatable) Azure Storage account name.
+                          type: string
                         target:
                           description: (Applicable when type=NFS | OBJECT_STORAGE)
                             (Updatable) Optional additional properties for dump transfer
@@ -3384,6 +3758,11 @@ spec:
                     description: Additional status related to the execution and current
                       state of the Migration.
                     type: string
+                  runDataVerificationTrigger:
+                    description: (Updatable) An optional property when incremented
+                      triggers Run Data Verification. Could be set to any integer
+                      value.
+                    type: number
                   sourceContainerDatabaseConnectionId:
                     description: (Applicable when database_combination=ORACLE) (Updatable)
                       The OCID of the resource being referenced.

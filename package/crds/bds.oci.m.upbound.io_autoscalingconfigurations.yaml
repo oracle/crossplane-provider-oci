@@ -644,6 +644,14 @@ spec:
                             type: string
                         type: object
                     type: object
+                  shape:
+                    description: (Updatable) Shape to use for autoscaling. Supports
+                      service-compatible generic shapes, such as VM.Standard.Generic,
+                      and DEFAULT. This is the top-level configuration shape, distinct
+                      from a scheduled policy's target_shape; it does not replace
+                      the policy_details definition. The service validates shape compatibility
+                      with the cluster and node type.
+                    type: string
                 type: object
               initProvider:
                 description: |-
@@ -1241,6 +1249,14 @@ spec:
                             type: string
                         type: object
                     type: object
+                  shape:
+                    description: (Updatable) Shape to use for autoscaling. Supports
+                      service-compatible generic shapes, such as VM.Standard.Generic,
+                      and DEFAULT. This is the top-level configuration shape, distinct
+                      from a scheduled policy's target_shape; it does not replace
+                      the policy_details definition. The service validates shape compatibility
+                      with the cluster and node type.
+                    type: string
                 type: object
               managementPolicies:
                 default:
@@ -1736,6 +1752,14 @@ spec:
                     type: array
                   secretId:
                     description: (Updatable) The secretId for the clusterAdminPassword.
+                    type: string
+                  shape:
+                    description: (Updatable) Shape to use for autoscaling. Supports
+                      service-compatible generic shapes, such as VM.Standard.Generic,
+                      and DEFAULT. This is the top-level configuration shape, distinct
+                      from a scheduled policy's target_shape; it does not replace
+                      the policy_details definition. The service validates shape compatibility
+                      with the cluster and node type.
                     type: string
                   state:
                     description: The state of the autoscale configuration.

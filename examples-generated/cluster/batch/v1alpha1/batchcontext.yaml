@@ -19,6 +19,9 @@ spec:
     fleets:
     - maxConcurrentTasks: ${var.batch_context_fleets_max_concurrent_tasks}
       name: ${var.batch_context_fleets_name}
+      reservation:
+      - capacityReservationIds: ${var.batch_context_fleets_reservation_capacity_reservation_ids}
+        type: ${var.batch_context_fleets_reservation_type}
       shape:
       - diskSizeInGbs: ${var.batch_context_fleets_shape_disk_size_in_gbs}
         memoryInGbs: ${var.batch_context_fleets_shape_memory_in_gbs}

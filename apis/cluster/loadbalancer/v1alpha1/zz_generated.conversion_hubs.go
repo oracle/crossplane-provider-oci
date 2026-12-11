@@ -25,6 +25,9 @@ func (tr *Listener) Hub() {}
 func (tr *LoadBalancer) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *LoadBalancerIcmpConfig) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *PathRouteSet) Hub() {}
 
 // Hub marks this type as a conversion hub.

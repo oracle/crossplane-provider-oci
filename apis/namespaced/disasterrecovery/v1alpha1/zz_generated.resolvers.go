@@ -632,6 +632,84 @@ func (mg *DrProtectionGroup) ResolveReferences(ctx context.Context, c client.Rea
 
 	}
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.Members); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.Members[i3].DrDrillProperties); i4++ {
+			for i5 := 0; i5 < len(mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings); i5++ {
+				{
+					m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "PrivateIp", "PrivateIpList")
+					if err != nil {
+						return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+					}
+					rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+						CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPrimaryPrivateIPID),
+						Extract:      resource.ExtractResourceID(),
+						Namespace:    mg.GetNamespace(),
+						Reference:    mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPrimaryPrivateIPIDRef,
+						Selector:     mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPrimaryPrivateIPIDSelector,
+						To:           reference.To{List: l, Managed: m},
+					})
+				}
+				if err != nil {
+					return errors.Wrap(err, "mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPrimaryPrivateIPID")
+				}
+				mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPrimaryPrivateIPID = reference.ToPtrValue(rsp.ResolvedValue)
+				mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPrimaryPrivateIPIDRef = rsp.ResolvedReference
+
+			}
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Members); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.Members[i3].DrDrillProperties); i4++ {
+			for i5 := 0; i5 < len(mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings); i5++ {
+				{
+					m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "PublicIp", "PublicIpList")
+					if err != nil {
+						return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+					}
+					rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+						CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPublicIPID),
+						Extract:      resource.ExtractResourceID(),
+						Namespace:    mg.GetNamespace(),
+						Reference:    mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPublicIPIDRef,
+						Selector:     mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPublicIPIDSelector,
+						To:           reference.To{List: l, Managed: m},
+					})
+				}
+				if err != nil {
+					return errors.Wrap(err, "mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPublicIPID")
+				}
+				mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPublicIPID = reference.ToPtrValue(rsp.ResolvedValue)
+				mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPublicIPIDRef = rsp.ResolvedReference
+
+			}
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Members); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.Members[i3].DrDrillProperties); i4++ {
+			for i5 := 0; i5 < len(mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings); i5++ {
+				{
+					m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
+					if err != nil {
+						return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+					}
+					rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+						CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationSubnetID),
+						Extract:      resource.ExtractResourceID(),
+						Namespace:    mg.GetNamespace(),
+						Reference:    mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationSubnetIDRef,
+						Selector:     mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationSubnetIDSelector,
+						To:           reference.To{List: l, Managed: m},
+					})
+				}
+				if err != nil {
+					return errors.Wrap(err, "mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationSubnetID")
+				}
+				mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationSubnetID = reference.ToPtrValue(rsp.ResolvedValue)
+				mg.Spec.ForProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationSubnetIDRef = rsp.ResolvedReference
+
+			}
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Members); i3++ {
 		for i4 := 0; i4 < len(mg.Spec.ForProvider.Members[i3].ExportMappings); i4++ {
 			{
 				m, l, err = apisresolver.GetManagedResource("filestorage.oci.m.upbound.io", "v1alpha1", "MountTarget", "MountTargetList")
@@ -1040,6 +1118,30 @@ func (mg *DrProtectionGroup) ResolveReferences(ctx context.Context, c client.Rea
 			}
 			mg.Spec.ForProvider.Members[i3].VnicMapping[i4].DestinationSubnetID = reference.ToPtrValue(rsp.ResolvedValue)
 			mg.Spec.ForProvider.Members[i3].VnicMapping[i4].DestinationSubnetIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Members); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.Members[i3].VnicMappings); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "PrivateIp", "PrivateIpList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Members[i3].VnicMappings[i4].DestinationReservedPrimaryPrivateIPID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.Members[i3].VnicMappings[i4].DestinationReservedPrimaryPrivateIPIDRef,
+					Selector:     mg.Spec.ForProvider.Members[i3].VnicMappings[i4].DestinationReservedPrimaryPrivateIPIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.Members[i3].VnicMappings[i4].DestinationReservedPrimaryPrivateIPID")
+			}
+			mg.Spec.ForProvider.Members[i3].VnicMappings[i4].DestinationReservedPrimaryPrivateIPID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.Members[i3].VnicMappings[i4].DestinationReservedPrimaryPrivateIPIDRef = rsp.ResolvedReference
 
 		}
 	}
@@ -1514,6 +1616,84 @@ func (mg *DrProtectionGroup) ResolveReferences(ctx context.Context, c client.Rea
 
 	}
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.Members); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.Members[i3].DrDrillProperties); i4++ {
+			for i5 := 0; i5 < len(mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings); i5++ {
+				{
+					m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "PrivateIp", "PrivateIpList")
+					if err != nil {
+						return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+					}
+					rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+						CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPrimaryPrivateIPID),
+						Extract:      resource.ExtractResourceID(),
+						Namespace:    mg.GetNamespace(),
+						Reference:    mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPrimaryPrivateIPIDRef,
+						Selector:     mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPrimaryPrivateIPIDSelector,
+						To:           reference.To{List: l, Managed: m},
+					})
+				}
+				if err != nil {
+					return errors.Wrap(err, "mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPrimaryPrivateIPID")
+				}
+				mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPrimaryPrivateIPID = reference.ToPtrValue(rsp.ResolvedValue)
+				mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPrimaryPrivateIPIDRef = rsp.ResolvedReference
+
+			}
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Members); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.Members[i3].DrDrillProperties); i4++ {
+			for i5 := 0; i5 < len(mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings); i5++ {
+				{
+					m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "PublicIp", "PublicIpList")
+					if err != nil {
+						return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+					}
+					rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+						CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPublicIPID),
+						Extract:      resource.ExtractResourceID(),
+						Namespace:    mg.GetNamespace(),
+						Reference:    mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPublicIPIDRef,
+						Selector:     mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPublicIPIDSelector,
+						To:           reference.To{List: l, Managed: m},
+					})
+				}
+				if err != nil {
+					return errors.Wrap(err, "mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPublicIPID")
+				}
+				mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPublicIPID = reference.ToPtrValue(rsp.ResolvedValue)
+				mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationReservedPublicIPIDRef = rsp.ResolvedReference
+
+			}
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Members); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.Members[i3].DrDrillProperties); i4++ {
+			for i5 := 0; i5 < len(mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings); i5++ {
+				{
+					m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
+					if err != nil {
+						return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+					}
+					rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+						CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationSubnetID),
+						Extract:      resource.ExtractResourceID(),
+						Namespace:    mg.GetNamespace(),
+						Reference:    mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationSubnetIDRef,
+						Selector:     mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationSubnetIDSelector,
+						To:           reference.To{List: l, Managed: m},
+					})
+				}
+				if err != nil {
+					return errors.Wrap(err, "mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationSubnetID")
+				}
+				mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationSubnetID = reference.ToPtrValue(rsp.ResolvedValue)
+				mg.Spec.InitProvider.Members[i3].DrDrillProperties[i4].VnicMappings[i5].DestinationSubnetIDRef = rsp.ResolvedReference
+
+			}
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Members); i3++ {
 		for i4 := 0; i4 < len(mg.Spec.InitProvider.Members[i3].ExportMappings); i4++ {
 			{
 				m, l, err = apisresolver.GetManagedResource("filestorage.oci.m.upbound.io", "v1alpha1", "MountTarget", "MountTargetList")
@@ -1922,6 +2102,30 @@ func (mg *DrProtectionGroup) ResolveReferences(ctx context.Context, c client.Rea
 			}
 			mg.Spec.InitProvider.Members[i3].VnicMapping[i4].DestinationSubnetID = reference.ToPtrValue(rsp.ResolvedValue)
 			mg.Spec.InitProvider.Members[i3].VnicMapping[i4].DestinationSubnetIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Members); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.Members[i3].VnicMappings); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "PrivateIp", "PrivateIpList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Members[i3].VnicMappings[i4].DestinationReservedPrimaryPrivateIPID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.Members[i3].VnicMappings[i4].DestinationReservedPrimaryPrivateIPIDRef,
+					Selector:     mg.Spec.InitProvider.Members[i3].VnicMappings[i4].DestinationReservedPrimaryPrivateIPIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.Members[i3].VnicMappings[i4].DestinationReservedPrimaryPrivateIPID")
+			}
+			mg.Spec.InitProvider.Members[i3].VnicMappings[i4].DestinationReservedPrimaryPrivateIPID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.Members[i3].VnicMappings[i4].DestinationReservedPrimaryPrivateIPIDRef = rsp.ResolvedReference
 
 		}
 	}

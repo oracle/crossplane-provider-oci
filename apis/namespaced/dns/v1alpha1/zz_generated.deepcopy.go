@@ -2237,16 +2237,6 @@ func (in *ResolverEndpointInitParameters) DeepCopyInto(out *ResolverEndpointInit
 		*out = new(string)
 		**out = **in
 	}
-	if in.ResolverIDRef != nil {
-		in, out := &in.ResolverIDRef, &out.ResolverIDRef
-		*out = new(v1.NamespacedReference)
-		(*in).DeepCopyInto(*out)
-	}
-	if in.ResolverIDSelector != nil {
-		in, out := &in.ResolverIDSelector, &out.ResolverIDSelector
-		*out = new(v1.NamespacedSelector)
-		(*in).DeepCopyInto(*out)
-	}
 	if in.Scope != nil {
 		in, out := &in.Scope, &out.Scope
 		*out = new(string)
@@ -2579,16 +2569,6 @@ func (in *ResolverEndpointParameters) DeepCopyInto(out *ResolverEndpointParamete
 		*out = new(string)
 		**out = **in
 	}
-	if in.ResolverIDRef != nil {
-		in, out := &in.ResolverIDRef, &out.ResolverIDRef
-		*out = new(v1.NamespacedReference)
-		(*in).DeepCopyInto(*out)
-	}
-	if in.ResolverIDSelector != nil {
-		in, out := &in.ResolverIDSelector, &out.ResolverIDSelector
-		*out = new(v1.NamespacedSelector)
-		(*in).DeepCopyInto(*out)
-	}
 	if in.Scope != nil {
 		in, out := &in.Scope, &out.Scope
 		*out = new(string)
@@ -2738,16 +2718,6 @@ func (in *ResolverInitParameters) DeepCopyInto(out *ResolverInitParameters) {
 		in, out := &in.ResolverID, &out.ResolverID
 		*out = new(string)
 		**out = **in
-	}
-	if in.ResolverIDRef != nil {
-		in, out := &in.ResolverIDRef, &out.ResolverIDRef
-		*out = new(v1.NamespacedReference)
-		(*in).DeepCopyInto(*out)
-	}
-	if in.ResolverIDSelector != nil {
-		in, out := &in.ResolverIDSelector, &out.ResolverIDSelector
-		*out = new(v1.NamespacedSelector)
-		(*in).DeepCopyInto(*out)
 	}
 	if in.Rules != nil {
 		in, out := &in.Rules, &out.Rules
@@ -3000,16 +2970,6 @@ func (in *ResolverParameters) DeepCopyInto(out *ResolverParameters) {
 		*out = new(string)
 		**out = **in
 	}
-	if in.ResolverIDRef != nil {
-		in, out := &in.ResolverIDRef, &out.ResolverIDRef
-		*out = new(v1.NamespacedReference)
-		(*in).DeepCopyInto(*out)
-	}
-	if in.ResolverIDSelector != nil {
-		in, out := &in.ResolverIDSelector, &out.ResolverIDSelector
-		*out = new(v1.NamespacedSelector)
-		(*in).DeepCopyInto(*out)
-	}
 	if in.Rules != nil {
 		in, out := &in.Rules, &out.Rules
 		*out = make([]RulesParameters, len(*in))
@@ -3140,16 +3100,6 @@ func (in *RrsetInitParameters) DeepCopyInto(out *RrsetInitParameters) {
 		in, out := &in.ViewID, &out.ViewID
 		*out = new(string)
 		**out = **in
-	}
-	if in.ViewIDRef != nil {
-		in, out := &in.ViewIDRef, &out.ViewIDRef
-		*out = new(v1.NamespacedReference)
-		(*in).DeepCopyInto(*out)
-	}
-	if in.ViewIDSelector != nil {
-		in, out := &in.ViewIDSelector, &out.ViewIDSelector
-		*out = new(v1.NamespacedSelector)
-		(*in).DeepCopyInto(*out)
 	}
 	if in.ZoneNameOrID != nil {
 		in, out := &in.ZoneNameOrID, &out.ZoneNameOrID
@@ -3312,16 +3262,6 @@ func (in *RrsetParameters) DeepCopyInto(out *RrsetParameters) {
 		*out = new(string)
 		**out = **in
 	}
-	if in.ViewIDRef != nil {
-		in, out := &in.ViewIDRef, &out.ViewIDRef
-		*out = new(v1.NamespacedReference)
-		(*in).DeepCopyInto(*out)
-	}
-	if in.ViewIDSelector != nil {
-		in, out := &in.ViewIDSelector, &out.ViewIDSelector
-		*out = new(v1.NamespacedSelector)
-		(*in).DeepCopyInto(*out)
-	}
 	if in.ZoneNameOrID != nil {
 		in, out := &in.ZoneNameOrID, &out.ZoneNameOrID
 		*out = new(string)
@@ -3429,6 +3369,16 @@ func (in *RulesInitParameters) DeepCopyInto(out *RulesInitParameters) {
 		in, out := &in.SourceEndpointName, &out.SourceEndpointName
 		*out = new(string)
 		**out = **in
+	}
+	if in.SourceEndpointNameRef != nil {
+		in, out := &in.SourceEndpointNameRef, &out.SourceEndpointNameRef
+		*out = new(v1.NamespacedReference)
+		(*in).DeepCopyInto(*out)
+	}
+	if in.SourceEndpointNameSelector != nil {
+		in, out := &in.SourceEndpointNameSelector, &out.SourceEndpointNameSelector
+		*out = new(v1.NamespacedSelector)
+		(*in).DeepCopyInto(*out)
 	}
 }
 
@@ -3545,6 +3495,16 @@ func (in *RulesParameters) DeepCopyInto(out *RulesParameters) {
 		in, out := &in.SourceEndpointName, &out.SourceEndpointName
 		*out = new(string)
 		**out = **in
+	}
+	if in.SourceEndpointNameRef != nil {
+		in, out := &in.SourceEndpointNameRef, &out.SourceEndpointNameRef
+		*out = new(v1.NamespacedReference)
+		(*in).DeepCopyInto(*out)
+	}
+	if in.SourceEndpointNameSelector != nil {
+		in, out := &in.SourceEndpointNameSelector, &out.SourceEndpointNameSelector
+		*out = new(v1.NamespacedSelector)
+		(*in).DeepCopyInto(*out)
 	}
 }
 

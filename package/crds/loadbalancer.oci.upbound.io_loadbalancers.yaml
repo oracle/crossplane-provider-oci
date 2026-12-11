@@ -211,14 +211,15 @@ spec:
                     type: string
                   reservedIps:
                     description: (Updatable) An array of reserved Ips. Pre-created
-                      public IP that will be used as the IP of this load balancer.
-                      This reserved IP will not be deleted when load balancer is deleted.
-                      This ip should not be already mapped to any other resource.
+                      public or private IP that will be used as the IP of this load
+                      balancer. This reserved IP will not be deleted when load balancer
+                      is deleted. This ip should not be already mapped to any other
+                      resource.
                     items:
                       properties:
                         id:
-                          description: (Updatable) Ocid of the Reserved IP/Public
-                            Ip created with VCN.
+                          description: (Updatable) Ocid of the Reserved IP (Public
+                            IP or Private IP) created with VCN.
                           type: string
                       type: object
                     type: array
@@ -498,14 +499,15 @@ spec:
                     type: string
                   reservedIps:
                     description: (Updatable) An array of reserved Ips. Pre-created
-                      public IP that will be used as the IP of this load balancer.
-                      This reserved IP will not be deleted when load balancer is deleted.
-                      This ip should not be already mapped to any other resource.
+                      public or private IP that will be used as the IP of this load
+                      balancer. This reserved IP will not be deleted when load balancer
+                      is deleted. This ip should not be already mapped to any other
+                      resource.
                     items:
                       properties:
                         id:
-                          description: (Updatable) Ocid of the Reserved IP/Public
-                            Ip created with VCN.
+                          description: (Updatable) Ocid of the Reserved IP (Public
+                            IP or Private IP) created with VCN.
                           type: string
                       type: object
                     type: array
@@ -763,9 +765,36 @@ spec:
                       {"Department": "Finance"}'
                     type: object
                     x-kubernetes-map-type: granular
+                  icmpBackendSetNames:
+                    description: The list of backend set names that control whether
+                      the load balancer responds to ICMP echo (ping) requests. Ping
+                      requests are commonly used to verify that a network endpoint
+                      is reachable.
+                    items:
+                      type: string
+                    type: array
+                  icmpConfig:
+                    description: The ICMP ping response configuration for the load
+                      balancer.
+                    items:
+                      properties:
+                        icmpBackendSetNames:
+                          description: The list of backend set names that control
+                            whether the load balancer responds to ICMP echo (ping)
+                            requests. Ping requests are commonly used to verify that
+                            a network endpoint is reachable.
+                          items:
+                            type: string
+                          type: array
+                        icmpResponseBasedOn:
+                          description: The source used to determine whether the load
+                            balancer responds to ICMP echo (ping) requests.
+                          type: string
+                      type: object
+                    type: array
                   id:
-                    description: (Updatable) Ocid of the Reserved IP/Public Ip created
-                      with VCN.
+                    description: (Updatable) Ocid of the Reserved IP (Public IP or
+                      Private IP) created with VCN.
                     type: string
                   ipAddressDetails:
                     description: An array of IP addresses.
@@ -781,8 +810,8 @@ spec:
                           items:
                             properties:
                               id:
-                                description: (Updatable) Ocid of the Reserved IP/Public
-                                  Ip created with VCN.
+                                description: (Updatable) Ocid of the Reserved IP (Public
+                                  IP or Private IP) created with VCN.
                                 type: string
                             type: object
                           type: array
@@ -827,16 +856,27 @@ spec:
                       load balancer to the load balancer backends and to every response
                       from the load balancer.
                     type: string
-                  reservedIps:
-                    description: (Updatable) An array of reserved Ips. Pre-created
-                      public IP that will be used as the IP of this load balancer.
-                      This reserved IP will not be deleted when load balancer is deleted.
-                      This ip should not be already mapped to any other resource.
+                  reservedIpAddresses:
+                    description: An array of reservedIP addresses.
                     items:
                       properties:
                         id:
-                          description: (Updatable) Ocid of the Reserved IP/Public
-                            Ip created with VCN.
+                          description: (Updatable) Ocid of the Reserved IP (Public
+                            IP or Private IP) created with VCN.
+                          type: string
+                      type: object
+                    type: array
+                  reservedIps:
+                    description: (Updatable) An array of reserved Ips. Pre-created
+                      public or private IP that will be used as the IP of this load
+                      balancer. This reserved IP will not be deleted when load balancer
+                      is deleted. This ip should not be already mapped to any other
+                      resource.
+                    items:
+                      properties:
+                        id:
+                          description: (Updatable) Ocid of the Reserved IP (Public
+                            IP or Private IP) created with VCN.
                           type: string
                       type: object
                     type: array

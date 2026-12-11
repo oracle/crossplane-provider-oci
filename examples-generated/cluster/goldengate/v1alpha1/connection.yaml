@@ -22,6 +22,61 @@ spec:
     additionalAttributes:
     - name: ${var.connection_additional_attributes_name}
       value: ${var.connection_additional_attributes_value}
+    artifactLocation:
+    - accountKey: ${var.connection_artifact_location_account_key}
+      accountKeySecretIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_secret
+      configuration:
+      - accessKeyIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_key
+        authenticationType: ${var.connection_artifact_location_configuration_authentication_type}
+        bucket: ${var.connection_artifact_location_configuration_bucket}
+        namespace: ${var.connection_artifact_location_configuration_namespace}
+        parUrlSecretIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_secret
+        parUrlSecretRef:
+          key: example-key
+          name: example-secret
+          namespace: upbound-system
+        path: ${var.connection_artifact_location_configuration_path}
+        privateKeyFileSecretIdSecretRef:
+          key: attribute.id
+          name: example-vault-secret
+          namespace: upbound-system
+        privateKeyFileSecretRef:
+          key: example-key
+          name: example-secret
+          namespace: upbound-system
+        privateKeyPassphraseSecretIdSecretRef:
+          key: attribute.id
+          name: example-vault-secret
+          namespace: upbound-system
+        privateKeyPassphraseSecretRef:
+          key: example-key
+          name: example-secret
+          namespace: upbound-system
+        publicKeyFingerprint: ${var.connection_artifact_location_configuration_public_key_fingerprint}
+        region: ${var.connection_artifact_location_configuration_region}
+        secretAccessKeySecretIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_secret
+        secretAccessKeySecretRef:
+          key: example-key
+          name: example-secret
+          namespace: upbound-system
+        tenancyId: ${oci_identity_tenancy.test_tenancy.id}
+        userIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_user
+      endpointSuffix: ${var.connection_artifact_location_endpoint_suffix}
+      filesystem: ${var.connection_artifact_location_filesystem}
+      locationType: ${var.connection_artifact_location_location_type}
+      path: ${var.connection_artifact_location_path}
+      shouldOverwriteExisting: ${var.connection_artifact_location_should_overwrite_existing}
+      storageAccount: ${var.connection_artifact_location_storage_account}
     authDetails:
     - apiKeySecretIdSelector:
         matchLabels:
@@ -38,6 +93,20 @@ spec:
       userIdSelector:
         matchLabels:
           testing.upbound.io/example-name: test_user
+    authSecretSecretIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_secret
+    authSecretSecretRef:
+      key: example-key
+      name: example-secret
+      namespace: upbound-system
+    authTokenSecretIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_secret
+    authTokenSecretRef:
+      key: example-key
+      name: example-secret
+      namespace: upbound-system
     authenticationMode: ${var.connection_authentication_mode}
     authenticationType: ${var.connection_authentication_type}
     azureAuthorityHost: ${var.connection_azure_authority_host}
@@ -47,6 +116,23 @@ spec:
       port: ${var.connection_bootstrap_servers_port}
     catalog:
     - branch: ${var.connection_catalog_branch}
+      catalogConfig:
+      - catalogConfigType: ${var.connection_catalog_catalog_config_catalog_config_type}
+        databaseIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_database
+        databaseType: ${var.connection_catalog_catalog_config_database_type}
+        deploymentIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_deployment
+        passwordSecretIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_secret
+        passwordSecretRef:
+          key: example-key
+          name: example-secret
+          namespace: upbound-system
+        username: ${var.connection_catalog_catalog_config_username}
       catalogType: ${var.connection_catalog_catalog_type}
       clientId: ${oci_golden_gate_client.test_client.id}
       clientSecret: ${var.connection_catalog_client_secret}
@@ -69,6 +155,7 @@ spec:
       key: example-key
       name: example-secret
       namespace: upbound-system
+    clusterEndpoint: ${var.connection_cluster_endpoint}
     clusterIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_cluster
@@ -134,6 +221,7 @@ spec:
       key: example-key
       name: example-secret
       namespace: upbound-system
+    keyStoreType: ${var.connection_key_store_type}
     locks:
     - message: ${var.connection_locks_message}
       type: ${var.connection_locks_type}
@@ -163,13 +251,23 @@ spec:
       name: example-secret
       namespace: upbound-system
     producerProperties: ${var.connection_producer_properties}
+    providerId: ${oci_golden_gate_provider.test_provider.id}
     providerType: ${var.connection_provider_type}
     publicKeyFingerprint: ${var.connection_public_key_fingerprint}
     redisClusterIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_redis_cluster
     region: ${var.connection_region}
+    restAuthSecretKeySecretIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_secret
+    restAuthSecretKeySecretRef:
+      key: example-key
+      name: example-secret
+      namespace: upbound-system
+    restEndpoint: ${var.connection_rest_endpoint}
     routingMethod: ${var.connection_routing_method}
+    rpcCipher: ${var.connection_rpc_cipher}
     sasTokenSecretIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_secret
@@ -261,6 +359,7 @@ spec:
     streamPoolIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_stream_pool
+    submitMode: ${var.connection_submit_mode}
     subnetIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_subnet
@@ -270,10 +369,9 @@ spec:
     tenantId: ${oci_golden_gate_tenant.test_tenant.id}
     tlsCaFile: ${var.connection_tls_ca_file}
     tlsCertificateKeyFile: ${var.connection_tls_certificate_key_file}
-    tlsCertificateKeyFilePasswordSecretIdSecretRef:
-      key: attribute.id
-      name: example-vault-secret
-      namespace: upbound-system
+    tlsCertificateKeyFilePasswordSecretIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_secret
     tlsCertificateKeyFilePasswordSecretRef:
       key: example-key
       name: example-secret
@@ -281,6 +379,7 @@ spec:
     tlsCertificateKeyFileSecretIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_secret
+    tlsProtocol: ${var.connection_tls_protocol}
     trustStorePasswordSecretIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_secret
@@ -295,6 +394,7 @@ spec:
       key: example-key
       name: example-secret
       namespace: upbound-system
+    trustStoreType: ${var.connection_trust_store_type}
     url: ${var.connection_url}
     userIdSelector:
       matchLabels:
@@ -310,3 +410,32 @@ spec:
       key: example-key
       name: example-secret
       namespace: upbound-system
+    warehouseName: ${var.connection_warehouse_name}
+    warehouseStorage:
+    - accessKeyIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_key
+      accountKeySecretIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_secret
+      accountKeySecretRef:
+        key: example-key
+        name: example-secret
+        namespace: upbound-system
+      accountName: ${var.connection_warehouse_storage_account_name}
+      endpointUrl: ${var.connection_warehouse_storage_endpoint_url}
+      namespace: ${var.connection_warehouse_storage_namespace}
+      region: ${var.connection_warehouse_storage_region}
+      secretAccessKeySecretIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_secret
+      secretAccessKeySecretRef:
+        key: example-key
+        name: example-secret
+        namespace: upbound-system
+      storageType: ${var.connection_warehouse_storage_storage_type}
+      trustStore: ${var.connection_warehouse_storage_trust_store}
+      trustStoreSecretIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_secret
+    workspaceUrl: ${var.connection_workspace_url}

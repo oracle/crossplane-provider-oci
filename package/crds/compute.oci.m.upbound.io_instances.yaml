@@ -1194,6 +1194,11 @@ spec:
                     description: (Updatable) Whether to enable AI enterprise on the
                       instance.
                     type: boolean
+                  isLocalNvmeDataLossAcknowledged:
+                    description: |-
+                      (Updatable) Acknowledges permanent loss of all local NVMe data during diagnostic reboot migration of a supported DenseIO VM. Defaults to false. Applies only to state = "DIAGNOSTICREBOOT". DenseIO requests with false or omitted acknowledgement are rejected. Back up required data before setting this to true. Other migration eligibility and service availability checks still apply.
+                      Acknowledges permanent loss of all local NVMe data during diagnostic reboot migration of a supported DenseIO VM. Applies to state DIAGNOSTICREBOOT. Back up required data before setting this to true.
+                    type: boolean
                   isPvEncryptionInTransitEnabled:
                     description: Whether to enable in-transit encryption for the data
                       volume's paravirtualized attachment. The default value is false.
@@ -2017,8 +2022,8 @@ spec:
                       type: object
                     type: array
                   state:
-                    description: (Updatable) The target state for the instance. Could
-                      be set to RUNNING or STOPPED.
+                    description: (Updatable) Selects RUNNING (START), STOPPED (STOP),
+                      or DIAGNOSTICREBOOT (diagnostic reboot).
                     type: string
                   subnetId:
                     description: The OCID of the subnet to create the VNIC in. When
@@ -3177,6 +3182,11 @@ spec:
                     description: (Updatable) Whether to enable AI enterprise on the
                       instance.
                     type: boolean
+                  isLocalNvmeDataLossAcknowledged:
+                    description: |-
+                      (Updatable) Acknowledges permanent loss of all local NVMe data during diagnostic reboot migration of a supported DenseIO VM. Defaults to false. Applies only to state = "DIAGNOSTICREBOOT". DenseIO requests with false or omitted acknowledgement are rejected. Back up required data before setting this to true. Other migration eligibility and service availability checks still apply.
+                      Acknowledges permanent loss of all local NVMe data during diagnostic reboot migration of a supported DenseIO VM. Applies to state DIAGNOSTICREBOOT. Back up required data before setting this to true.
+                    type: boolean
                   isPvEncryptionInTransitEnabled:
                     description: Whether to enable in-transit encryption for the data
                       volume's paravirtualized attachment. The default value is false.
@@ -4000,8 +4010,8 @@ spec:
                       type: object
                     type: array
                   state:
-                    description: (Updatable) The target state for the instance. Could
-                      be set to RUNNING or STOPPED.
+                    description: (Updatable) Selects RUNNING (START), STOPPED (STOP),
+                      or DIAGNOSTICREBOOT (diagnostic reboot).
                     type: string
                   subnetId:
                     description: The OCID of the subnet to create the VNIC in. When
@@ -4406,6 +4416,11 @@ spec:
                   isCrossNumaNode:
                     description: Whether the instance’s OCPUs and memory are distributed
                       across multiple NUMA nodes.
+                    type: boolean
+                  isLocalNvmeDataLossAcknowledged:
+                    description: |-
+                      (Updatable) Acknowledges permanent loss of all local NVMe data during diagnostic reboot migration of a supported DenseIO VM. Defaults to false. Applies only to state = "DIAGNOSTICREBOOT". DenseIO requests with false or omitted acknowledgement are rejected. Back up required data before setting this to true. Other migration eligibility and service availability checks still apply.
+                      Acknowledges permanent loss of all local NVMe data during diagnostic reboot migration of a supported DenseIO VM. Applies to state DIAGNOSTICREBOOT. Back up required data before setting this to true.
                     type: boolean
                   isPvEncryptionInTransitEnabled:
                     description: Whether to enable in-transit encryption for the data
@@ -4878,8 +4893,8 @@ spec:
                       type: object
                     type: array
                   state:
-                    description: (Updatable) The target state for the instance. Could
-                      be set to RUNNING or STOPPED.
+                    description: (Updatable) Selects RUNNING (START), STOPPED (STOP),
+                      or DIAGNOSTICREBOOT (diagnostic reboot).
                     type: string
                   subnetId:
                     description: The OCID of the subnet to create the VNIC in. When

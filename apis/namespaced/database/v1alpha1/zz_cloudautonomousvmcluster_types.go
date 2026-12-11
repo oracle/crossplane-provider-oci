@@ -135,6 +135,27 @@ type CloudAutonomousVmClusterInitParameters struct {
 	UnregisterPkcsTrigger *float64 `json:"unregisterPkcsTrigger,omitempty" tf:"unregister_pkcs_trigger,omitempty"`
 }
 
+type CloudAutonomousVmClusterKeyManagementSystemDetailsInitParameters struct {
+}
+
+type CloudAutonomousVmClusterKeyManagementSystemDetailsObservation struct {
+
+	// If true, ACDs within this Cluster cannot use a different key management system than what is configured in AVM Cluster.
+	IsExclusive *bool `json:"isExclusive,omitempty" tf:"is_exclusive,omitempty"`
+
+	// The type of key management system used.
+	KeyManagementSystem *string `json:"keyManagementSystem,omitempty" tf:"key_management_system,omitempty"`
+
+	// The OCID of the key store of Oracle Vault.
+	KeyStoreID *string `json:"keyStoreId,omitempty" tf:"key_store_id,omitempty"`
+
+	// Thales HSM Port. Default is 9000.
+	ThalesHSMPort *float64 `json:"thalesHsmPort,omitempty" tf:"thales_hsm_port,omitempty"`
+}
+
+type CloudAutonomousVmClusterKeyManagementSystemDetailsParameters struct {
+}
+
 type CloudAutonomousVmClusterMaintenanceWindowDaysOfWeekInitParameters struct {
 }
 
@@ -446,6 +467,9 @@ type CloudAutonomousVmClusterObservation struct {
 
 	// (Updatable) Enable mutual TLS(mTLS) authentication for database at time of provisioning a VMCluster. This is applicable to database TLS Certificates only. Default is TLS
 	IsMtlsEnabledVMCluster *bool `json:"isMtlsEnabledVmCluster,omitempty" tf:"is_mtls_enabled_vm_cluster,omitempty"`
+
+	// Autonomous VM Cluster Key Management System details.
+	KeyManagementSystemDetails []CloudAutonomousVmClusterKeyManagementSystemDetailsObservation `json:"keyManagementSystemDetails,omitempty" tf:"key_management_system_details,omitempty"`
 
 	// The OCID of the last maintenance run.
 	LastMaintenanceRunID *string `json:"lastMaintenanceRunId,omitempty" tf:"last_maintenance_run_id,omitempty"`

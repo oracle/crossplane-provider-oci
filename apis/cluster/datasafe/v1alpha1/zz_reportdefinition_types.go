@@ -13,6 +13,25 @@ import (
 	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
 )
 
+type AttestationsInitParameters struct {
+
+	// (Updatable) The attestation text.
+	Text *string `json:"text,omitempty" tf:"text,omitempty"`
+}
+
+type AttestationsObservation struct {
+
+	// (Updatable) The attestation text.
+	Text *string `json:"text,omitempty" tf:"text,omitempty"`
+}
+
+type AttestationsParameters struct {
+
+	// (Updatable) The attestation text.
+	// +kubebuilder:validation:Optional
+	Text *string `json:"text" tf:"text,omitempty"`
+}
+
 type ColumnFiltersInitParameters struct {
 
 	// (Updatable) An array of expressions based on the operator type. A filter may have one or more expressions.
@@ -192,6 +211,9 @@ type ColumnSortingsParameters struct {
 
 type ReportDefinitionInitParameters struct {
 
+	// (Updatable) Ordered attestation statements to persist with the report definition.
+	Attestations []AttestationsInitParameters `json:"attestations,omitempty" tf:"attestations,omitempty"`
+
 	// (Updatable) An array of column filter objects. A column Filter object stores all information about a column filter including field name, an operator, one or more expressions, if the filter is enabled, or if the filter is hidden.
 	ColumnFilters []ColumnFiltersInitParameters `json:"columnFilters,omitempty" tf:"column_filters,omitempty"`
 
@@ -235,6 +257,9 @@ type ReportDefinitionInitParameters struct {
 }
 
 type ReportDefinitionObservation struct {
+
+	// (Updatable) Ordered attestation statements to persist with the report definition.
+	Attestations []AttestationsObservation `json:"attestations,omitempty" tf:"attestations,omitempty"`
 
 	// Specifies the name of the category that this report belongs to.
 	Category *string `json:"category,omitempty" tf:"category,omitempty"`
@@ -328,6 +353,10 @@ type ReportDefinitionObservation struct {
 }
 
 type ReportDefinitionParameters struct {
+
+	// (Updatable) Ordered attestation statements to persist with the report definition.
+	// +kubebuilder:validation:Optional
+	Attestations []AttestationsParameters `json:"attestations,omitempty" tf:"attestations,omitempty"`
 
 	// (Updatable) An array of column filter objects. A column Filter object stores all information about a column filter including field name, an operator, one or more expressions, if the filter is enabled, or if the filter is hidden.
 	// +kubebuilder:validation:Optional

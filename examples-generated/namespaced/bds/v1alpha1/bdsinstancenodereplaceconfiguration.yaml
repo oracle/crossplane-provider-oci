@@ -25,3 +25,4 @@ spec:
     secretIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_secret
+    shape: ${var.bds_instance_node_replace_configuration_shape}

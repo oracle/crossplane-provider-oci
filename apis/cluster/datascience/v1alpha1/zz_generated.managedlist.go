@@ -79,6 +79,15 @@ func (l *ModelArtifactImportList) GetItems() []resource.Managed {
 	return items
 }
 
+// GetItems of this ModelArtifactSignatureList.
+func (l *ModelArtifactSignatureList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
 // GetItems of this ModelCustomMetadataArtifactList.
 func (l *ModelCustomMetadataArtifactList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))

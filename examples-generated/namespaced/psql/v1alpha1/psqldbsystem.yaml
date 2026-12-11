@@ -9,6 +9,7 @@ metadata:
   namespace: upbound-system
 spec:
   forProvider:
+    allowMajorVersionUpgrade: false
     compartmentIdSelector:
       matchLabels:
         testing.upbound.io/example-name: example
@@ -43,7 +44,35 @@ spec:
       displayName: ${var.db_system_instances_details_display_name}
       privateIp: ${var.db_system_instances_details_private_ip}
     managementPolicy:
-    - backupPolicy:
+    - autoscalingPolicy:
+      - isEnabled: ${var.db_system_management_policy_autoscaling_policy_is_enabled}
+        targets:
+        - capacity:
+          - maximumCount: 5
+            minimumCount: 0
+          policies:
+          - displayName: weekday-readers
+            executionSchedule:
+            - expression: 0 0 14 ? * MON-FRI *
+              timezone: UTC
+            isEnabled: true
+            policyType: SCHEDULED
+            targetCapacity: 2
+          - displayName: cpu-readers
+            isEnabled: true
+            metric:
+            - name: CPU_UTILIZATION
+              source: PREDEFINED
+            policyType: THRESHOLD
+            rules:
+            - adjustmentCount: 1
+              coolDownInSeconds: 300
+              direction: SCALE_OUT
+              evaluationWindowInSeconds: 300
+              operator: GTE
+              threshold: 80
+          scalingTarget: READ_REPLICAS
+      backupPolicy:
       - backupStart: ${var.db_system_management_policy_backup_policy_backup_start}
         copyPolicy:
         - compartmentId: ${var.compartment_id}

@@ -1,0 +1,14 @@
+apiVersion: loadbalancer.oci.upbound.io/v1alpha1
+kind: LoadBalancerIcmpConfig
+metadata:
+  annotations:
+    meta.upbound.io/example-id: loadbalancer/v1alpha1/loadbalancericmpconfig
+  labels:
+    testing.upbound.io/example-name: test_load_balancer_icmp_config
+  name: test-load-balancer-icmp-config
+spec:
+  forProvider:
+    icmpBackendSetNames: ${var.load_balancer_icmp_config_icmp_backend_set_names}
+    loadBalancerIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_load_balancer

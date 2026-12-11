@@ -210,27 +210,29 @@ func (mg *Resolver) ResolveReferences(ctx context.Context, c client.Reader) erro
 	}
 	mg.Spec.ForProvider.CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.CompartmentIDRef = rsp.ResolvedReference
-	{
-		m, l, err = apisresolver.GetManagedResource("dns.oci.m.upbound.io", "v1alpha1", "Resolver", "ResolverList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Rules); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("dns.oci.m.upbound.io", "v1alpha1", "ResolverEndpoint", "ResolverEndpointList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Rules[i3].SourceEndpointName),
+				Extract:      resource.ExtractParamPath("name", false),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.Rules[i3].SourceEndpointNameRef,
+				Selector:     mg.Spec.ForProvider.Rules[i3].SourceEndpointNameSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
 		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.Rules[i3].SourceEndpointName")
+		}
+		mg.Spec.ForProvider.Rules[i3].SourceEndpointName = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.Rules[i3].SourceEndpointNameRef = rsp.ResolvedReference
 
-		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ResolverID),
-			Extract:      resource.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.ForProvider.ResolverIDRef,
-			Selector:     mg.Spec.ForProvider.ResolverIDSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
 	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.ForProvider.ResolverID")
-	}
-	mg.Spec.ForProvider.ResolverID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.ForProvider.ResolverIDRef = rsp.ResolvedReference
-
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.AttachedViews); i3++ {
 		{
 			m, l, err = apisresolver.GetManagedResource("dns.oci.m.upbound.io", "v1alpha1", "View", "ViewList")
@@ -272,26 +274,29 @@ func (mg *Resolver) ResolveReferences(ctx context.Context, c client.Reader) erro
 	}
 	mg.Spec.InitProvider.CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.CompartmentIDRef = rsp.ResolvedReference
-	{
-		m, l, err = apisresolver.GetManagedResource("dns.oci.m.upbound.io", "v1alpha1", "Resolver", "ResolverList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
 
-		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ResolverID),
-			Extract:      resource.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.InitProvider.ResolverIDRef,
-			Selector:     mg.Spec.InitProvider.ResolverIDSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Rules); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("dns.oci.m.upbound.io", "v1alpha1", "ResolverEndpoint", "ResolverEndpointList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Rules[i3].SourceEndpointName),
+				Extract:      resource.ExtractParamPath("name", false),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.Rules[i3].SourceEndpointNameRef,
+				Selector:     mg.Spec.InitProvider.Rules[i3].SourceEndpointNameSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.Rules[i3].SourceEndpointName")
+		}
+		mg.Spec.InitProvider.Rules[i3].SourceEndpointName = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.Rules[i3].SourceEndpointNameRef = rsp.ResolvedReference
+
 	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.InitProvider.ResolverID")
-	}
-	mg.Spec.InitProvider.ResolverID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.InitProvider.ResolverIDRef = rsp.ResolvedReference
 
 	return nil
 }
@@ -325,26 +330,6 @@ func (mg *ResolverEndpoint) ResolveReferences(ctx context.Context, c client.Read
 	}
 	mg.Spec.ForProvider.NsgIds = reference.ToPtrValues(mrsp.ResolvedValues)
 	mg.Spec.ForProvider.NsgIdsRefs = mrsp.ResolvedReferences
-	{
-		m, l, err = apisresolver.GetManagedResource("dns.oci.m.upbound.io", "v1alpha1", "Resolver", "ResolverList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-
-		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ResolverID),
-			Extract:      resource.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.ForProvider.ResolverIDRef,
-			Selector:     mg.Spec.ForProvider.ResolverIDSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.ForProvider.ResolverID")
-	}
-	mg.Spec.ForProvider.ResolverID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.ForProvider.ResolverIDRef = rsp.ResolvedReference
 	{
 		m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
 		if err != nil {
@@ -385,26 +370,6 @@ func (mg *ResolverEndpoint) ResolveReferences(ctx context.Context, c client.Read
 	}
 	mg.Spec.InitProvider.NsgIds = reference.ToPtrValues(mrsp.ResolvedValues)
 	mg.Spec.InitProvider.NsgIdsRefs = mrsp.ResolvedReferences
-	{
-		m, l, err = apisresolver.GetManagedResource("dns.oci.m.upbound.io", "v1alpha1", "Resolver", "ResolverList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-
-		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ResolverID),
-			Extract:      resource.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.InitProvider.ResolverIDRef,
-			Selector:     mg.Spec.InitProvider.ResolverIDSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.InitProvider.ResolverID")
-	}
-	mg.Spec.InitProvider.ResolverID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.InitProvider.ResolverIDRef = rsp.ResolvedReference
 	{
 		m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Subnet", "SubnetList")
 		if err != nil {
@@ -458,26 +423,6 @@ func (mg *Rrset) ResolveReferences(ctx context.Context, c client.Reader) error {
 	mg.Spec.ForProvider.CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.CompartmentIDRef = rsp.ResolvedReference
 	{
-		m, l, err = apisresolver.GetManagedResource("dns.oci.m.upbound.io", "v1alpha1", "View", "ViewList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-
-		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ViewID),
-			Extract:      resource.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.ForProvider.ViewIDRef,
-			Selector:     mg.Spec.ForProvider.ViewIDSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.ForProvider.ViewID")
-	}
-	mg.Spec.ForProvider.ViewID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.ForProvider.ViewIDRef = rsp.ResolvedReference
-	{
 		m, l, err = apisresolver.GetManagedResource("dns.oci.m.upbound.io", "v1alpha1", "Zone", "ZoneList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
@@ -517,26 +462,6 @@ func (mg *Rrset) ResolveReferences(ctx context.Context, c client.Reader) error {
 	}
 	mg.Spec.InitProvider.CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.CompartmentIDRef = rsp.ResolvedReference
-	{
-		m, l, err = apisresolver.GetManagedResource("dns.oci.m.upbound.io", "v1alpha1", "View", "ViewList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-
-		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ViewID),
-			Extract:      resource.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.InitProvider.ViewIDRef,
-			Selector:     mg.Spec.InitProvider.ViewIDSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.InitProvider.ViewID")
-	}
-	mg.Spec.InitProvider.ViewID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.InitProvider.ViewIDRef = rsp.ResolvedReference
 	{
 		m, l, err = apisresolver.GetManagedResource("dns.oci.m.upbound.io", "v1alpha1", "Zone", "ZoneList")
 		if err != nil {

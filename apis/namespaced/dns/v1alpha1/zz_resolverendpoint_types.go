@@ -56,17 +56,7 @@ type ResolverEndpointInitParameters struct {
 	NsgIdsSelector *v1.NamespacedSelector `json:"nsgIdsSelector,omitempty" tf:"-"`
 
 	// The OCID of the target resolver.
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.Resolver
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	ResolverID *string `json:"resolverId,omitempty" tf:"resolver_id,omitempty"`
-
-	// Reference to a Resolver in dns to populate resolverId.
-	// +kubebuilder:validation:Optional
-	ResolverIDRef *v1.NamespacedReference `json:"resolverIdRef,omitempty" tf:"-"`
-
-	// Selector for a Resolver in dns to populate resolverId.
-	// +kubebuilder:validation:Optional
-	ResolverIDSelector *v1.NamespacedSelector `json:"resolverIdSelector,omitempty" tf:"-"`
 
 	// Value must be PRIVATE when creating private name resolver endpoints.
 	Scope *string `json:"scope,omitempty" tf:"scope,omitempty"`
@@ -209,18 +199,8 @@ type ResolverEndpointParameters struct {
 	NsgIdsSelector *v1.NamespacedSelector `json:"nsgIdsSelector,omitempty" tf:"-"`
 
 	// The OCID of the target resolver.
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.Resolver
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	ResolverID *string `json:"resolverId,omitempty" tf:"resolver_id,omitempty"`
-
-	// Reference to a Resolver in dns to populate resolverId.
-	// +kubebuilder:validation:Optional
-	ResolverIDRef *v1.NamespacedReference `json:"resolverIdRef,omitempty" tf:"-"`
-
-	// Selector for a Resolver in dns to populate resolverId.
-	// +kubebuilder:validation:Optional
-	ResolverIDSelector *v1.NamespacedSelector `json:"resolverIdSelector,omitempty" tf:"-"`
 
 	// Value must be PRIVATE when creating private name resolver endpoints.
 	// +kubebuilder:validation:Optional
@@ -285,6 +265,7 @@ type ResolverEndpoint struct {
 	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.isForwarding) || (has(self.initProvider) && has(self.initProvider.isForwarding))",message="spec.forProvider.isForwarding is a required parameter"
 	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.isListening) || (has(self.initProvider) && has(self.initProvider.isListening))",message="spec.forProvider.isListening is a required parameter"
 	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.name) || (has(self.initProvider) && has(self.initProvider.name))",message="spec.forProvider.name is a required parameter"
+	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.resolverId) || (has(self.initProvider) && has(self.initProvider.resolverId))",message="spec.forProvider.resolverId is a required parameter"
 	Spec   ResolverEndpointSpec   `json:"spec"`
 	Status ResolverEndpointStatus `json:"status,omitempty"`
 }
