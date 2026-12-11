@@ -1,0 +1,18 @@
+apiVersion: database.oci.m.upbound.io/v1alpha1
+kind: DatabaseSnapshot
+metadata:
+  annotations:
+    meta.upbound.io/example-id: database/v1alpha1/databasesnapshot
+  labels:
+    testing.upbound.io/example-name: test_database_snapshot
+  name: test-database-snapshot
+  namespace: upbound-system
+spec:
+  forProvider:
+    databaseIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_database
+    definedTags: ${var.database_snapshot_defined_tags}
+    freeformTags:
+      Department: Finance
+    name: ${var.database_snapshot_name}

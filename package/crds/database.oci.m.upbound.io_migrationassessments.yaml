@@ -255,8 +255,7 @@ spec:
                       type: object
                     type: array
                   migrationScope:
-                    description: (Updatable) Assessment migration scope. Defaults
-                      to SCHEMA.
+                    description: (Updatable) Assessment migration scope.
                     type: string
                   networkSpeedMegabitPerSecond:
                     description: (Updatable) A network speed in Megabits per second.
@@ -504,8 +503,7 @@ spec:
                       type: object
                     type: array
                   migrationScope:
-                    description: (Updatable) Assessment migration scope. Defaults
-                      to SCHEMA.
+                    description: (Updatable) Assessment migration scope.
                     type: string
                   networkSpeedMegabitPerSecond:
                     description: (Updatable) A network speed in Megabits per second.
@@ -765,8 +763,7 @@ spec:
                     description: The OCID of the resource being referenced.
                     type: string
                   migrationScope:
-                    description: (Updatable) Assessment migration scope. Defaults
-                      to SCHEMA.
+                    description: (Updatable) Assessment migration scope.
                     type: string
                   networkSpeedMegabitPerSecond:
                     description: (Updatable) A network speed in Megabits per second.

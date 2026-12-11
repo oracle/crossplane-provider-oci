@@ -1,0 +1,21 @@
+apiVersion: tenantmanagercontrolplane.oci.upbound.io/v1alpha1
+kind: ChildTenancy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: tenantmanagercontrolplane/v1alpha1/childtenancy
+  labels:
+    testing.upbound.io/example-name: test_child_tenancy
+  name: test-child-tenancy
+spec:
+  forProvider:
+    adminEmail: ${var.child_tenancy_admin_email}
+    compartmentIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    features: ${var.child_tenancy_features}
+    governanceStatus: ${var.child_tenancy_governance_status}
+    homeRegion: ${var.child_tenancy_home_region}
+    policyNameSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_policy
+    tenancyName: ${oci_identity_tenancy.test_tenancy.name}

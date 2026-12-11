@@ -601,6 +601,8 @@ spec:
                       backup on local Exadata storage is not available in the cloud
                       VM cluster.
                     type: boolean
+                  isOlderVersionAcknowledged:
+                    type: boolean
                   isSparseDiskgroupEnabled:
                     description: (Updatable) If true, the sparse disk group is configured
                       for the cloud VM cluster. If false, the sparse disk group is
@@ -1418,6 +1420,8 @@ spec:
                       backup on local Exadata storage is not available in the cloud
                       VM cluster.
                     type: boolean
+                  isOlderVersionAcknowledged:
+                    type: boolean
                   isSparseDiskgroupEnabled:
                     description: (Updatable) If true, the sparse disk group is configured
                       for the cloud VM cluster. If false, the sparse disk group is
@@ -2087,6 +2091,8 @@ spec:
                       storage is configured for the cloud VM cluster. If false, database
                       backup on local Exadata storage is not available in the cloud
                       VM cluster.
+                    type: boolean
+                  isOlderVersionAcknowledged:
                     type: boolean
                   isSparseDiskgroupEnabled:
                     description: (Updatable) If true, the sparse disk group is configured

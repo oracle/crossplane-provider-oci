@@ -183,7 +183,7 @@ type MigrationAssessmentInitParameters struct {
 	// Database objects to include from migration, cannot be specified alongside 'excludeObjects'
 	IncludeObjects []IncludeObjectsInitParameters `json:"includeObjects,omitempty" tf:"include_objects,omitempty"`
 
-	// (Updatable) Assessment migration scope. Defaults to SCHEMA.
+	// (Updatable) Assessment migration scope.
 	MigrationScope *string `json:"migrationScope,omitempty" tf:"migration_scope,omitempty"`
 
 	// (Updatable) A network speed in Megabits per second.
@@ -251,7 +251,7 @@ type MigrationAssessmentObservation struct {
 	// The OCID of the resource being referenced.
 	MigrationID *string `json:"migrationId,omitempty" tf:"migration_id,omitempty"`
 
-	// (Updatable) Assessment migration scope. Defaults to SCHEMA.
+	// (Updatable) Assessment migration scope.
 	MigrationScope *string `json:"migrationScope,omitempty" tf:"migration_scope,omitempty"`
 
 	// (Updatable) A network speed in Megabits per second.
@@ -342,7 +342,7 @@ type MigrationAssessmentParameters struct {
 	// +kubebuilder:validation:Optional
 	IncludeObjects []IncludeObjectsParameters `json:"includeObjects,omitempty" tf:"include_objects,omitempty"`
 
-	// (Updatable) Assessment migration scope. Defaults to SCHEMA.
+	// (Updatable) Assessment migration scope.
 	// +kubebuilder:validation:Optional
 	MigrationScope *string `json:"migrationScope,omitempty" tf:"migration_scope,omitempty"`
 

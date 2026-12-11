@@ -8,6 +8,8 @@ metadata:
   name: test-report-definition
 spec:
   forProvider:
+    attestations:
+    - text: ${var.report_definition_attestations_text}
     columnFilters:
     - expressions: ${var.report_definition_column_filters_expressions}
       fieldName: ${var.report_definition_column_filters_field_name}

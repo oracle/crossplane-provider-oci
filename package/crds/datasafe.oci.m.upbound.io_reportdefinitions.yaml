@@ -60,6 +60,16 @@ spec:
             properties:
               forProvider:
                 properties:
+                  attestations:
+                    description: (Updatable) Ordered attestation statements to persist
+                      with the report definition.
+                    items:
+                      properties:
+                        text:
+                          description: (Updatable) The attestation text.
+                          type: string
+                      type: object
+                    type: array
                   columnFilters:
                     description: (Updatable) An array of column filter objects. A
                       column Filter object stores all information about a column filter
@@ -315,6 +325,16 @@ spec:
                   for example because of an external controller is managing them, like an
                   autoscaler.
                 properties:
+                  attestations:
+                    description: (Updatable) Ordered attestation statements to persist
+                      with the report definition.
+                    items:
+                      properties:
+                        text:
+                          description: (Updatable) The attestation text.
+                          type: string
+                      type: object
+                    type: array
                   columnFilters:
                     description: (Updatable) An array of column filter objects. A
                       column Filter object stores all information about a column filter
@@ -647,6 +667,16 @@ spec:
             properties:
               atProvider:
                 properties:
+                  attestations:
+                    description: (Updatable) Ordered attestation statements to persist
+                      with the report definition.
+                    items:
+                      properties:
+                        text:
+                          description: (Updatable) The attestation text.
+                          type: string
+                      type: object
+                    type: array
                   category:
                     description: Specifies the name of the category that this report
                       belongs to.

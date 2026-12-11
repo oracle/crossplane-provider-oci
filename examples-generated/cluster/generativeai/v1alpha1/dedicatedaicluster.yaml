@@ -8,6 +8,7 @@ metadata:
   name: test-dedicated-ai-cluster
 spec:
   forProvider:
+    capacityReservationId: ${oci_generative_ai_capacity_reservation.test_capacity_reservation.id}
     compartmentIdSelector:
       matchLabels:
         testing.upbound.io/example-name: example

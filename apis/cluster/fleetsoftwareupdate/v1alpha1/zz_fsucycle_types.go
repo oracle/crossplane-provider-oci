@@ -479,6 +479,9 @@ type GoalVersionDetailsInitParameters struct {
 	// (Applicable when component_type=GI) (Updatable) Goal home policy to use when Staging the Goal Version during patching. CREATE_NEW: Create a new DBHome (for Database Collections) for the specified image or version. USE_EXISTING: All database targets in the same VMCluster or CloudVmCluster will be moved to a shared database home.  If an existing home for the selected image or version is not found in the VM Cluster for a target database, then a new home will be created.  If more than one existing home for the selected image is found, then the home with the least number of databases will be used.  If multiple homes have the least number of databases, then a home will be selected at random.
 	HomePolicy *string `json:"homePolicy,omitempty" tf:"home_policy,omitempty"`
 
+	// (Updatable) Indicates whether the customer acknowledged the risk of selecting an older eligible software version for this Exadata Fleet Update Cycle. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
+
 	// (Applicable when component_type=GI) (Updatable) Prefix name used for new DB home resources created as part of the Stage Action. Format: <specified_prefix>_ If not specified, a default Oracle Cloud Infrastructure DB home resource will be generated for the new DB home resources created.
 	NewHomePrefix *string `json:"newHomePrefix,omitempty" tf:"new_home_prefix,omitempty"`
 
@@ -510,6 +513,9 @@ type GoalVersionDetailsObservation struct {
 	// (Applicable when component_type=GI) (Updatable) Goal home policy to use when Staging the Goal Version during patching. CREATE_NEW: Create a new DBHome (for Database Collections) for the specified image or version. USE_EXISTING: All database targets in the same VMCluster or CloudVmCluster will be moved to a shared database home.  If an existing home for the selected image or version is not found in the VM Cluster for a target database, then a new home will be created.  If more than one existing home for the selected image is found, then the home with the least number of databases will be used.  If multiple homes have the least number of databases, then a home will be selected at random.
 	HomePolicy *string `json:"homePolicy,omitempty" tf:"home_policy,omitempty"`
 
+	// (Updatable) Indicates whether the customer acknowledged the risk of selecting an older eligible software version for this Exadata Fleet Update Cycle. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
+
 	// (Applicable when component_type=GI) (Updatable) Prefix name used for new DB home resources created as part of the Stage Action. Format: <specified_prefix>_ If not specified, a default Oracle Cloud Infrastructure DB home resource will be generated for the new DB home resources created.
 	NewHomePrefix *string `json:"newHomePrefix,omitempty" tf:"new_home_prefix,omitempty"`
 
@@ -532,6 +538,10 @@ type GoalVersionDetailsParameters struct {
 	// (Applicable when component_type=GI) (Updatable) Goal home policy to use when Staging the Goal Version during patching. CREATE_NEW: Create a new DBHome (for Database Collections) for the specified image or version. USE_EXISTING: All database targets in the same VMCluster or CloudVmCluster will be moved to a shared database home.  If an existing home for the selected image or version is not found in the VM Cluster for a target database, then a new home will be created.  If more than one existing home for the selected image is found, then the home with the least number of databases will be used.  If multiple homes have the least number of databases, then a home will be selected at random.
 	// +kubebuilder:validation:Optional
 	HomePolicy *string `json:"homePolicy,omitempty" tf:"home_policy,omitempty"`
+
+	// (Updatable) Indicates whether the customer acknowledged the risk of selecting an older eligible software version for this Exadata Fleet Update Cycle. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	// +kubebuilder:validation:Optional
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
 
 	// (Applicable when component_type=GI) (Updatable) Prefix name used for new DB home resources created as part of the Stage Action. Format: <specified_prefix>_ If not specified, a default Oracle Cloud Infrastructure DB home resource will be generated for the new DB home resources created.
 	// +kubebuilder:validation:Optional

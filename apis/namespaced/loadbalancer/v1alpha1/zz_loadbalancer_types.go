@@ -31,6 +31,21 @@ type IPAddressDetailsObservation struct {
 type IPAddressDetailsParameters struct {
 }
 
+type IcmpConfigInitParameters struct {
+}
+
+type IcmpConfigObservation struct {
+
+	// The list of backend set names that control whether the load balancer responds to ICMP echo (ping) requests. Ping requests are commonly used to verify that a network endpoint is reachable.
+	IcmpBackendSetNames []*string `json:"icmpBackendSetNames,omitempty" tf:"icmp_backend_set_names,omitempty"`
+
+	// The source used to determine whether the load balancer responds to ICMP echo (ping) requests.
+	IcmpResponseBasedOn *string `json:"icmpResponseBasedOn,omitempty" tf:"icmp_response_based_on,omitempty"`
+}
+
+type IcmpConfigParameters struct {
+}
+
 type LoadBalancerInitParameters struct {
 
 	// (Updatable) The OCID of the compartment in which to create the load balancer.
@@ -78,7 +93,7 @@ type LoadBalancerInitParameters struct {
 	// (Updatable) If isRequestIdEnabled is true then this field contains the name of the header field that contains the unique request id that is attached to every request from the load balancer to the load balancer backends and to every response from the load balancer.
 	RequestIDHeader *string `json:"requestIdHeader,omitempty" tf:"request_id_header,omitempty"`
 
-	// (Updatable) An array of reserved Ips. Pre-created public IP that will be used as the IP of this load balancer. This reserved IP will not be deleted when load balancer is deleted. This ip should not be already mapped to any other resource.
+	// (Updatable) An array of reserved Ips. Pre-created public or private IP that will be used as the IP of this load balancer. This reserved IP will not be deleted when load balancer is deleted. This ip should not be already mapped to any other resource.
 	ReservedIps []ReservedIpsInitParameters `json:"reservedIps,omitempty" tf:"reserved_ips,omitempty"`
 
 	// (Updatable) Extended Defined tags for ZPR for this resource. Each key is predefined and scoped to a namespace.  Example: {"Oracle-ZPR": {"MaxEgressCount": {"value":"42","mode":"audit", "usagetype" : "zpr"}}}
@@ -120,7 +135,7 @@ type LoadBalancerObservation struct {
 	// +mapType=granular
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
 
-	// (Updatable) Ocid of the Reserved IP/Public Ip created with VCN.
+	// (Updatable) Ocid of the Reserved IP (Public IP or Private IP) created with VCN.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
 	// An array of IP addresses.
@@ -131,6 +146,12 @@ type LoadBalancerObservation struct {
 
 	// IPv6 is currently supported only in the Government Cloud. Whether the load balancer has an IPv4 or IPv6 IP address.
 	IPMode *string `json:"ipMode,omitempty" tf:"ip_mode,omitempty"`
+
+	// The list of backend set names that control whether the load balancer responds to ICMP echo (ping) requests. Ping requests are commonly used to verify that a network endpoint is reachable.
+	IcmpBackendSetNames []*string `json:"icmpBackendSetNames,omitempty" tf:"icmp_backend_set_names,omitempty"`
+
+	// The ICMP ping response configuration for the load balancer.
+	IcmpConfig []IcmpConfigObservation `json:"icmpConfig,omitempty" tf:"icmp_config,omitempty"`
 
 	// (Updatable) Applies to IPV6 LB creation only.
 	Ipv6SubnetCidr *string `json:"ipv6subnetCidr,omitempty" tf:"ipv6subnet_cidr,omitempty"`
@@ -151,7 +172,10 @@ type LoadBalancerObservation struct {
 	// (Updatable) If isRequestIdEnabled is true then this field contains the name of the header field that contains the unique request id that is attached to every request from the load balancer to the load balancer backends and to every response from the load balancer.
 	RequestIDHeader *string `json:"requestIdHeader,omitempty" tf:"request_id_header,omitempty"`
 
-	// (Updatable) An array of reserved Ips. Pre-created public IP that will be used as the IP of this load balancer. This reserved IP will not be deleted when load balancer is deleted. This ip should not be already mapped to any other resource.
+	// An array of reservedIP addresses.
+	ReservedIPAddresses []ReservedIPAddressesObservation `json:"reservedIpAddresses,omitempty" tf:"reserved_ip_addresses,omitempty"`
+
+	// (Updatable) An array of reserved Ips. Pre-created public or private IP that will be used as the IP of this load balancer. This reserved IP will not be deleted when load balancer is deleted. This ip should not be already mapped to any other resource.
 	ReservedIps []ReservedIpsObservation `json:"reservedIps,omitempty" tf:"reserved_ips,omitempty"`
 
 	// (Updatable) Extended Defined tags for ZPR for this resource. Each key is predefined and scoped to a namespace.  Example: {"Oracle-ZPR": {"MaxEgressCount": {"value":"42","mode":"audit", "usagetype" : "zpr"}}}
@@ -236,7 +260,7 @@ type LoadBalancerParameters struct {
 	// +kubebuilder:validation:Optional
 	RequestIDHeader *string `json:"requestIdHeader,omitempty" tf:"request_id_header,omitempty"`
 
-	// (Updatable) An array of reserved Ips. Pre-created public IP that will be used as the IP of this load balancer. This reserved IP will not be deleted when load balancer is deleted. This ip should not be already mapped to any other resource.
+	// (Updatable) An array of reserved Ips. Pre-created public or private IP that will be used as the IP of this load balancer. This reserved IP will not be deleted when load balancer is deleted. This ip should not be already mapped to any other resource.
 	// +kubebuilder:validation:Optional
 	ReservedIps []ReservedIpsParameters `json:"reservedIps,omitempty" tf:"reserved_ips,omitempty"`
 
@@ -267,12 +291,24 @@ type LoadBalancerParameters struct {
 	SubnetIdsSelector *v1.NamespacedSelector `json:"subnetIdsSelector,omitempty" tf:"-"`
 }
 
+type ReservedIPAddressesInitParameters struct {
+}
+
+type ReservedIPAddressesObservation struct {
+
+	// (Updatable) Ocid of the Reserved IP (Public IP or Private IP) created with VCN.
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+}
+
+type ReservedIPAddressesParameters struct {
+}
+
 type ReservedIPInitParameters struct {
 }
 
 type ReservedIPObservation struct {
 
-	// (Updatable) Ocid of the Reserved IP/Public Ip created with VCN.
+	// (Updatable) Ocid of the Reserved IP (Public IP or Private IP) created with VCN.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 }
 
@@ -281,19 +317,19 @@ type ReservedIPParameters struct {
 
 type ReservedIpsInitParameters struct {
 
-	// (Updatable) Ocid of the Reserved IP/Public Ip created with VCN.
+	// (Updatable) Ocid of the Reserved IP (Public IP or Private IP) created with VCN.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 }
 
 type ReservedIpsObservation struct {
 
-	// (Updatable) Ocid of the Reserved IP/Public Ip created with VCN.
+	// (Updatable) Ocid of the Reserved IP (Public IP or Private IP) created with VCN.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 }
 
 type ReservedIpsParameters struct {
 
-	// (Updatable) Ocid of the Reserved IP/Public Ip created with VCN.
+	// (Updatable) Ocid of the Reserved IP (Public IP or Private IP) created with VCN.
 	// +kubebuilder:validation:Optional
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 }

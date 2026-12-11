@@ -1604,12 +1604,34 @@ func (mg *AutonomousDatabase) ResolveReferences(ctx context.Context, c client.Re
 	}
 	mg.Spec.ForProvider.VaultID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.VaultIDRef = rsp.ResolvedReference
+
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.VectorUserConfig); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.VectorUserConfig[i3].SecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.VectorUserConfig[i3].SecretIDRef,
+				Selector:     mg.Spec.ForProvider.VectorUserConfig[i3].SecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.VectorUserConfig[i3].SecretID")
+		}
+		mg.Spec.ForProvider.VectorUserConfig[i3].SecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.VectorUserConfig[i3].SecretIDRef = rsp.ResolvedReference
+
+	}
 	{
 		m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "AutonomousContainerDatabase", "AutonomousContainerDatabaseList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-
 		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
 			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.AutonomousContainerDatabaseID),
 			Extract:      resource.ExtractResourceID(),
@@ -1852,6 +1874,29 @@ func (mg *AutonomousDatabase) ResolveReferences(ctx context.Context, c client.Re
 	}
 	mg.Spec.InitProvider.VaultID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.VaultIDRef = rsp.ResolvedReference
+
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.VectorUserConfig); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.VectorUserConfig[i3].SecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.VectorUserConfig[i3].SecretIDRef,
+				Selector:     mg.Spec.InitProvider.VectorUserConfig[i3].SecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.VectorUserConfig[i3].SecretID")
+		}
+		mg.Spec.InitProvider.VectorUserConfig[i3].SecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.VectorUserConfig[i3].SecretIDRef = rsp.ResolvedReference
+
+	}
 
 	return nil
 }
@@ -2336,6 +2381,98 @@ func (mg *AutonomousVmCluster) ResolveReferences(ctx context.Context, c client.R
 	}
 	mg.Spec.InitProvider.VMClusterNetworkID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.VMClusterNetworkIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this AutonomousVmClusterKmsManagement.
+func (mg *AutonomousVmClusterKmsManagement) ResolveReferences(ctx context.Context, c client.Reader) error {
+	var m xpresource.Managed
+	var l xpresource.ManagedList
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+	{
+		m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "AutonomousVmCluster", "AutonomousVmClusterList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.AutonomousVMClusterID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.AutonomousVMClusterIDRef,
+			Selector:     mg.Spec.ForProvider.AutonomousVMClusterIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.AutonomousVMClusterID")
+	}
+	mg.Spec.ForProvider.AutonomousVMClusterID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.AutonomousVMClusterIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "KeyStore", "KeyStoreList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.KeyStoreID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.KeyStoreIDRef,
+			Selector:     mg.Spec.ForProvider.KeyStoreIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.KeyStoreID")
+	}
+	mg.Spec.ForProvider.KeyStoreID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.KeyStoreIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "AutonomousVmCluster", "AutonomousVmClusterList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.AutonomousVMClusterID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.AutonomousVMClusterIDRef,
+			Selector:     mg.Spec.InitProvider.AutonomousVMClusterIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.AutonomousVMClusterID")
+	}
+	mg.Spec.InitProvider.AutonomousVMClusterID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.AutonomousVMClusterIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "KeyStore", "KeyStoreList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.KeyStoreID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.KeyStoreIDRef,
+			Selector:     mg.Spec.InitProvider.KeyStoreIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.KeyStoreID")
+	}
+	mg.Spec.InitProvider.KeyStoreID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.KeyStoreIDRef = rsp.ResolvedReference
 
 	return nil
 }
@@ -2968,6 +3105,98 @@ func (mg *CloudAutonomousVmCluster) ResolveReferences(ctx context.Context, c cli
 	}
 	mg.Spec.InitProvider.SubnetID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.SubnetIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this CloudAutonomousVmClusterKmsManagement.
+func (mg *CloudAutonomousVmClusterKmsManagement) ResolveReferences(ctx context.Context, c client.Reader) error {
+	var m xpresource.Managed
+	var l xpresource.ManagedList
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+	{
+		m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "CloudAutonomousVmCluster", "CloudAutonomousVmClusterList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.CloudAutonomousVMClusterID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.CloudAutonomousVMClusterIDRef,
+			Selector:     mg.Spec.ForProvider.CloudAutonomousVMClusterIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.CloudAutonomousVMClusterID")
+	}
+	mg.Spec.ForProvider.CloudAutonomousVMClusterID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.CloudAutonomousVMClusterIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "KeyStore", "KeyStoreList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.KeyStoreID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.KeyStoreIDRef,
+			Selector:     mg.Spec.ForProvider.KeyStoreIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.KeyStoreID")
+	}
+	mg.Spec.ForProvider.KeyStoreID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.KeyStoreIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "CloudAutonomousVmCluster", "CloudAutonomousVmClusterList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.CloudAutonomousVMClusterID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.CloudAutonomousVMClusterIDRef,
+			Selector:     mg.Spec.InitProvider.CloudAutonomousVMClusterIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.CloudAutonomousVMClusterID")
+	}
+	mg.Spec.InitProvider.CloudAutonomousVMClusterID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.CloudAutonomousVMClusterIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "KeyStore", "KeyStoreList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.KeyStoreID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.KeyStoreIDRef,
+			Selector:     mg.Spec.InitProvider.KeyStoreIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.KeyStoreID")
+	}
+	mg.Spec.InitProvider.KeyStoreID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.KeyStoreIDRef = rsp.ResolvedReference
 
 	return nil
 }
@@ -4086,6 +4315,28 @@ func (mg *Database) ResolveReferences(ctx context.Context, c client.Reader) erro
 	}
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.Database); i3++ {
 		{
+			m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "KeyStore", "KeyStoreList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Database[i3].KeyStoreID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.Database[i3].KeyStoreIDRef,
+				Selector:     mg.Spec.ForProvider.Database[i3].KeyStoreIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.Database[i3].KeyStoreID")
+		}
+		mg.Spec.ForProvider.Database[i3].KeyStoreID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.Database[i3].KeyStoreIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Database); i3++ {
+		{
 			m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "Database", "DatabaseList")
 			if err != nil {
 				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
@@ -4201,6 +4452,28 @@ func (mg *Database) ResolveReferences(ctx context.Context, c client.Reader) erro
 			mg.Spec.ForProvider.Database[i3].SourceEncryptionKeyLocationDetails[i4].GoogleCloudProviderEncryptionKeyIDRef = rsp.ResolvedReference
 
 		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Database); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "DatabaseSnapshot", "DatabaseSnapshotList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Database[i3].SourceSnapshotID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.Database[i3].SourceSnapshotIDRef,
+				Selector:     mg.Spec.ForProvider.Database[i3].SourceSnapshotIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.Database[i3].SourceSnapshotID")
+		}
+		mg.Spec.ForProvider.Database[i3].SourceSnapshotID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.Database[i3].SourceSnapshotIDRef = rsp.ResolvedReference
+
 	}
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.Database); i3++ {
 		{
@@ -4546,6 +4819,28 @@ func (mg *Database) ResolveReferences(ctx context.Context, c client.Reader) erro
 	}
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.Database); i3++ {
 		{
+			m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "KeyStore", "KeyStoreList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Database[i3].KeyStoreID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.Database[i3].KeyStoreIDRef,
+				Selector:     mg.Spec.InitProvider.Database[i3].KeyStoreIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.Database[i3].KeyStoreID")
+		}
+		mg.Spec.InitProvider.Database[i3].KeyStoreID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.Database[i3].KeyStoreIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Database); i3++ {
+		{
 			m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "Database", "DatabaseList")
 			if err != nil {
 				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
@@ -4664,6 +4959,28 @@ func (mg *Database) ResolveReferences(ctx context.Context, c client.Reader) erro
 	}
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.Database); i3++ {
 		{
+			m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "DatabaseSnapshot", "DatabaseSnapshotList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Database[i3].SourceSnapshotID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.Database[i3].SourceSnapshotIDRef,
+				Selector:     mg.Spec.InitProvider.Database[i3].SourceSnapshotIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.Database[i3].SourceSnapshotID")
+		}
+		mg.Spec.InitProvider.Database[i3].SourceSnapshotID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.Database[i3].SourceSnapshotIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Database); i3++ {
+		{
 			m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "VmCluster", "VmClusterList")
 			if err != nil {
 				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
@@ -4745,6 +5062,58 @@ func (mg *Database) ResolveReferences(ctx context.Context, c client.Reader) erro
 	}
 	mg.Spec.InitProvider.KMSKeyVersionID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.KMSKeyVersionIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this DatabaseSnapshot.
+func (mg *DatabaseSnapshot) ResolveReferences(ctx context.Context, c client.Reader) error {
+	var m xpresource.Managed
+	var l xpresource.ManagedList
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+	{
+		m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "Database", "DatabaseList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.DatabaseID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.DatabaseIDRef,
+			Selector:     mg.Spec.ForProvider.DatabaseIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.DatabaseID")
+	}
+	mg.Spec.ForProvider.DatabaseID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.DatabaseIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("database.oci.upbound.io", "v1alpha1", "Database", "DatabaseList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.DatabaseID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.DatabaseIDRef,
+			Selector:     mg.Spec.InitProvider.DatabaseIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.DatabaseID")
+	}
+	mg.Spec.InitProvider.DatabaseID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.DatabaseIDRef = rsp.ResolvedReference
 
 	return nil
 }
@@ -6874,12 +7243,34 @@ func (mg *ExadataInfrastructure) ResolveReferences(ctx context.Context, c client
 	}
 	mg.Spec.ForProvider.CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.CompartmentIDRef = rsp.ResolvedReference
+
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.SSLInspectionConfiguration); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("certificatesmanagement.oci.upbound.io", "v1alpha1", "CertificateAuthority", "CertificateAuthorityList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.SSLInspectionConfiguration[i3].CertificateAuthorityID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.SSLInspectionConfiguration[i3].CertificateAuthorityIDRef,
+				Selector:     mg.Spec.ForProvider.SSLInspectionConfiguration[i3].CertificateAuthorityIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.SSLInspectionConfiguration[i3].CertificateAuthorityID")
+		}
+		mg.Spec.ForProvider.SSLInspectionConfiguration[i3].CertificateAuthorityID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.SSLInspectionConfiguration[i3].CertificateAuthorityIDRef = rsp.ResolvedReference
+
+	}
 	{
 		m, l, err = apisresolver.GetManagedResource("identity.oci.upbound.io", "v1alpha1", "Compartment", "CompartmentList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-
 		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
 			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.CompartmentID),
 			Extract:      reference.ExternalName(),
@@ -6894,6 +7285,29 @@ func (mg *ExadataInfrastructure) ResolveReferences(ctx context.Context, c client
 	}
 	mg.Spec.InitProvider.CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.CompartmentIDRef = rsp.ResolvedReference
+
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.SSLInspectionConfiguration); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("certificatesmanagement.oci.upbound.io", "v1alpha1", "CertificateAuthority", "CertificateAuthorityList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.SSLInspectionConfiguration[i3].CertificateAuthorityID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.SSLInspectionConfiguration[i3].CertificateAuthorityIDRef,
+				Selector:     mg.Spec.InitProvider.SSLInspectionConfiguration[i3].CertificateAuthorityIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.SSLInspectionConfiguration[i3].CertificateAuthorityID")
+		}
+		mg.Spec.InitProvider.SSLInspectionConfiguration[i3].CertificateAuthorityID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.SSLInspectionConfiguration[i3].CertificateAuthorityIDRef = rsp.ResolvedReference
+
+	}
 
 	return nil
 }
@@ -13243,6 +13657,28 @@ func (mg *MigrationMigration) ResolveReferences(ctx context.Context, c client.Re
 	}
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.DataTransferMediumDetails); i3++ {
 		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.DataTransferMediumDetails[i3].SecretAccessKeySecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.DataTransferMediumDetails[i3].SecretAccessKeySecretIDRef,
+				Selector:     mg.Spec.ForProvider.DataTransferMediumDetails[i3].SecretAccessKeySecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.DataTransferMediumDetails[i3].SecretAccessKeySecretID")
+		}
+		mg.Spec.ForProvider.DataTransferMediumDetails[i3].SecretAccessKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.DataTransferMediumDetails[i3].SecretAccessKeySecretIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.DataTransferMediumDetails); i3++ {
+		{
 			m, l, err = apisresolver.GetManagedResource("filestorage.oci.upbound.io", "v1alpha1", "MountTarget", "MountTargetList")
 			if err != nil {
 				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
@@ -13261,6 +13697,28 @@ func (mg *MigrationMigration) ResolveReferences(ctx context.Context, c client.Re
 		}
 		mg.Spec.ForProvider.DataTransferMediumDetails[i3].SharedStorageMountTargetID = reference.ToPtrValue(rsp.ResolvedValue)
 		mg.Spec.ForProvider.DataTransferMediumDetails[i3].SharedStorageMountTargetIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.DataTransferMediumDetails); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.DataTransferMediumDetails[i3].StorageAccountKeySecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.DataTransferMediumDetails[i3].StorageAccountKeySecretIDRef,
+				Selector:     mg.Spec.ForProvider.DataTransferMediumDetails[i3].StorageAccountKeySecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.DataTransferMediumDetails[i3].StorageAccountKeySecretID")
+		}
+		mg.Spec.ForProvider.DataTransferMediumDetails[i3].StorageAccountKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.DataTransferMediumDetails[i3].StorageAccountKeySecretIDRef = rsp.ResolvedReference
 
 	}
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.HubDetails); i3++ {
@@ -13451,6 +13909,28 @@ func (mg *MigrationMigration) ResolveReferences(ctx context.Context, c client.Re
 	}
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.DataTransferMediumDetails); i3++ {
 		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.DataTransferMediumDetails[i3].SecretAccessKeySecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.DataTransferMediumDetails[i3].SecretAccessKeySecretIDRef,
+				Selector:     mg.Spec.InitProvider.DataTransferMediumDetails[i3].SecretAccessKeySecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.DataTransferMediumDetails[i3].SecretAccessKeySecretID")
+		}
+		mg.Spec.InitProvider.DataTransferMediumDetails[i3].SecretAccessKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.DataTransferMediumDetails[i3].SecretAccessKeySecretIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.DataTransferMediumDetails); i3++ {
+		{
 			m, l, err = apisresolver.GetManagedResource("filestorage.oci.upbound.io", "v1alpha1", "MountTarget", "MountTargetList")
 			if err != nil {
 				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
@@ -13469,6 +13949,28 @@ func (mg *MigrationMigration) ResolveReferences(ctx context.Context, c client.Re
 		}
 		mg.Spec.InitProvider.DataTransferMediumDetails[i3].SharedStorageMountTargetID = reference.ToPtrValue(rsp.ResolvedValue)
 		mg.Spec.InitProvider.DataTransferMediumDetails[i3].SharedStorageMountTargetIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.DataTransferMediumDetails); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.DataTransferMediumDetails[i3].StorageAccountKeySecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.DataTransferMediumDetails[i3].StorageAccountKeySecretIDRef,
+				Selector:     mg.Spec.InitProvider.DataTransferMediumDetails[i3].StorageAccountKeySecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.DataTransferMediumDetails[i3].StorageAccountKeySecretID")
+		}
+		mg.Spec.InitProvider.DataTransferMediumDetails[i3].StorageAccountKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.DataTransferMediumDetails[i3].StorageAccountKeySecretIDRef = rsp.ResolvedReference
 
 	}
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.HubDetails); i3++ {

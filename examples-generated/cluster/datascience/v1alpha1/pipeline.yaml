@@ -45,6 +45,7 @@ spec:
         matchLabels:
           testing.upbound.io/example-name: test_log
     parameters: ${var.pipeline_parameters}
+    pipelineRunRetentionPeriodInDays: ${var.pipeline_pipeline_run_retention_period_in_days}
     projectIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_project

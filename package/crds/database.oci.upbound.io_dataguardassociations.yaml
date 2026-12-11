@@ -417,6 +417,12 @@ spec:
                   isActiveDataGuardEnabled:
                     description: (Updatable) True if active Data Guard is enabled.
                     type: boolean
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database version for the dataguard
+                      association. This value is used for downstream Database service
+                      APIs that requires older-version acknowledgement.
+                    type: boolean
                   licenseModel:
                     description: (Applicable when creation_type=NewDbSystem) The Oracle
                       license model that applies to all the databases on the dataguard
@@ -1177,6 +1183,12 @@ spec:
                   isActiveDataGuardEnabled:
                     description: (Updatable) True if active Data Guard is enabled.
                     type: boolean
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database version for the dataguard
+                      association. This value is used for downstream Database service
+                      APIs that requires older-version acknowledgement.
+                    type: boolean
                   licenseModel:
                     description: (Applicable when creation_type=NewDbSystem) The Oracle
                       license model that applies to all the databases on the dataguard
@@ -1885,6 +1897,12 @@ spec:
                     type: string
                   isActiveDataGuardEnabled:
                     description: (Updatable) True if active Data Guard is enabled.
+                    type: boolean
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database version for the dataguard
+                      association. This value is used for downstream Database service
+                      APIs that requires older-version acknowledgement.
                     type: boolean
                   licenseModel:
                     description: (Applicable when creation_type=NewDbSystem) The Oracle

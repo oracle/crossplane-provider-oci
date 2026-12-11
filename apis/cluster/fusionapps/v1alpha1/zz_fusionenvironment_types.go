@@ -142,7 +142,7 @@ type CreateFusionEnvironmentAdminUserDetailsParameters struct {
 
 type FusionEnvironmentInitParameters struct {
 
-	// (Updatable) Additional egress rules that should be applied to the environment. Some standard ports are open for general use; see [Securing Network Access to a Fusion Applications Environment][iaas/Content/fusion-applications/plan-environment.htm#internet-cache]. If access to a non-standard port is required, however, they can be listed here.
+	// (Updatable) Additional egress rules that should be applied to the environment. Some standard ports are open for general use; see Securing Network Access to a Fusion Applications Environment. If access to a non-standard port is required, however, they can be listed here.
 	AdditionalEgressRules []AdditionalEgressRulesInitParameters `json:"additionalEgressRules,omitempty" tf:"additional_egress_rules,omitempty"`
 
 	// (Updatable) Language packs.
@@ -218,7 +218,7 @@ type FusionEnvironmentInitParameters struct {
 
 type FusionEnvironmentObservation struct {
 
-	// (Updatable) Additional egress rules that should be applied to the environment. Some standard ports are open for general use; see [Securing Network Access to a Fusion Applications Environment][iaas/Content/fusion-applications/plan-environment.htm#internet-cache]. If access to a non-standard port is required, however, they can be listed here.
+	// (Updatable) Additional egress rules that should be applied to the environment. Some standard ports are open for general use; see Securing Network Access to a Fusion Applications Environment. If access to a non-standard port is required, however, they can be listed here.
 	AdditionalEgressRules []AdditionalEgressRulesObservation `json:"additionalEgressRules,omitempty" tf:"additional_egress_rules,omitempty"`
 
 	// (Updatable) Language packs.
@@ -316,7 +316,7 @@ type FusionEnvironmentObservation struct {
 
 type FusionEnvironmentParameters struct {
 
-	// (Updatable) Additional egress rules that should be applied to the environment. Some standard ports are open for general use; see [Securing Network Access to a Fusion Applications Environment][iaas/Content/fusion-applications/plan-environment.htm#internet-cache]. If access to a non-standard port is required, however, they can be listed here.
+	// (Updatable) Additional egress rules that should be applied to the environment. Some standard ports are open for general use; see Securing Network Access to a Fusion Applications Environment. If access to a non-standard port is required, however, they can be listed here.
 	// +kubebuilder:validation:Optional
 	AdditionalEgressRules []AdditionalEgressRulesParameters `json:"additionalEgressRules,omitempty" tf:"additional_egress_rules,omitempty"`
 

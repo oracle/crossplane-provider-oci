@@ -231,6 +231,28 @@ func (mg *Resolver) ResolveReferences(ctx context.Context, c client.Reader) erro
 	mg.Spec.ForProvider.ResolverID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.ResolverIDRef = rsp.ResolvedReference
 
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Rules); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("dns.oci.upbound.io", "v1alpha1", "ResolverEndpoint", "ResolverEndpointList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Rules[i3].SourceEndpointName),
+				Extract:      resource.ExtractParamPath("name", false),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.Rules[i3].SourceEndpointNameRef,
+				Selector:     mg.Spec.ForProvider.Rules[i3].SourceEndpointNameSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.Rules[i3].SourceEndpointName")
+		}
+		mg.Spec.ForProvider.Rules[i3].SourceEndpointName = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.Rules[i3].SourceEndpointNameRef = rsp.ResolvedReference
+
+	}
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.AttachedViews); i3++ {
 		{
 			m, l, err = apisresolver.GetManagedResource("dns.oci.upbound.io", "v1alpha1", "View", "ViewList")
@@ -292,6 +314,29 @@ func (mg *Resolver) ResolveReferences(ctx context.Context, c client.Reader) erro
 	}
 	mg.Spec.InitProvider.ResolverID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.ResolverIDRef = rsp.ResolvedReference
+
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Rules); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("dns.oci.upbound.io", "v1alpha1", "ResolverEndpoint", "ResolverEndpointList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Rules[i3].SourceEndpointName),
+				Extract:      resource.ExtractParamPath("name", false),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.Rules[i3].SourceEndpointNameRef,
+				Selector:     mg.Spec.InitProvider.Rules[i3].SourceEndpointNameSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.Rules[i3].SourceEndpointName")
+		}
+		mg.Spec.InitProvider.Rules[i3].SourceEndpointName = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.Rules[i3].SourceEndpointNameRef = rsp.ResolvedReference
+
+	}
 
 	return nil
 }

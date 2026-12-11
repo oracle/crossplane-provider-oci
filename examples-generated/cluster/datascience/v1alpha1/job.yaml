@@ -47,6 +47,11 @@ spec:
       jobShapeConfigDetails:
       - memoryInGbs: ${var.job_job_infrastructure_configuration_details_job_shape_config_details_memory_in_gbs}
         ocpus: ${var.job_job_infrastructure_configuration_details_job_shape_config_details_ocpus}
+      networkConfiguration:
+      - networkType: ${var.job_job_infrastructure_configuration_details_network_configuration_network_type}
+        subnetIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_subnet
       resourceConfiguration:
       - resourceLimitConfiguration:
         - memoryInGbs: ${var.job_job_infrastructure_configuration_details_resource_configuration_resource_limit_configuration_memory_in_gbs}
@@ -102,6 +107,11 @@ spec:
           jobShapeConfigDetails:
           - memoryInGbs: ${var.job_job_node_configuration_details_job_node_group_configuration_details_list_job_infrastructure_configuration_details_job_shape_config_details_memory_in_gbs}
             ocpus: ${var.job_job_node_configuration_details_job_node_group_configuration_details_list_job_infrastructure_configuration_details_job_shape_config_details_ocpus}
+          networkConfiguration:
+          - networkType: ${var.job_job_node_configuration_details_job_node_group_configuration_details_list_job_infrastructure_configuration_details_network_configuration_network_type}
+            subnetIdSelector:
+              matchLabels:
+                testing.upbound.io/example-name: test_subnet
           resourceConfiguration:
           - resourceLimitConfiguration:
             - memoryInGbs: ${var.job_job_node_configuration_details_job_node_group_configuration_details_list_job_infrastructure_configuration_details_resource_configuration_resource_limit_configuration_memory_in_gbs}
@@ -120,6 +130,7 @@ spec:
       jobNodeType: ${var.job_job_node_configuration_details_job_node_type}
       maximumRuntimeInMinutes: ${var.job_job_node_configuration_details_maximum_runtime_in_minutes}
       startupOrder: ${var.job_job_node_configuration_details_startup_order}
+    jobRunRetentionPeriodInDays: ${var.job_job_run_retention_period_in_days}
     jobStorageMountConfigurationDetailsList:
     - bucket: ${var.job_job_storage_mount_configuration_details_list_bucket}
       destinationDirectoryName: ${var.job_job_storage_mount_configuration_details_list_destination_directory_name}

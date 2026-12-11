@@ -22,7 +22,7 @@ spec:
     deletionSchedule: DELETE_AFTER_72_HOURS
     displayName: ${var.protected_database_display_name}
     freeformTags:
-      bar-key: value
+      Department: Finance
     isRedoLogsShipped: ${var.protected_database_is_redo_logs_shipped}
     passwordSecretRef:
       key: example-key

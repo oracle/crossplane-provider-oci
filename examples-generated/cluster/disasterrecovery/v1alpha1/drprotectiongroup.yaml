@@ -114,6 +114,21 @@ spec:
       destinationSnapshotPolicyIdSelector:
         matchLabels:
           testing.upbound.io/example-name: test_policy
+      drDrillProperties:
+      - vnicMappings:
+        - destinationNsgIdList: ${var.dr_protection_group_members_dr_drill_properties_vnic_mappings_destination_nsg_id_list}
+          destinationPrimaryPrivateIpAddress: ${var.dr_protection_group_members_dr_drill_properties_vnic_mappings_destination_primary_private_ip_address}
+          destinationPrimaryPrivateIpHostnameLabel: ${var.dr_protection_group_members_dr_drill_properties_vnic_mappings_destination_primary_private_ip_hostname_label}
+          destinationReservedPrimaryPrivateIpIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_private_ip
+          destinationReservedPublicIpIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_public_ip
+          destinationSubnetIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_subnet
+          sourceVnicId: ${oci_core_vnic.test_vnic.id}
       exportMappings:
       - destinationMountTargetIdSelector:
           matchLabels:
@@ -209,6 +224,9 @@ spec:
       - destinationNsgIdList: ${var.dr_protection_group_members_vnic_mappings_destination_nsg_id_list}
         destinationPrimaryPrivateIpAddress: ${var.dr_protection_group_members_vnic_mappings_destination_primary_private_ip_address}
         destinationPrimaryPrivateIpHostnameLabel: ${var.dr_protection_group_members_vnic_mappings_destination_primary_private_ip_hostname_label}
+        destinationReservedPrimaryPrivateIpIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_private_ip
         destinationReservedPublicIpIdSelector:
           matchLabels:
             testing.upbound.io/example-name: test_public_ip

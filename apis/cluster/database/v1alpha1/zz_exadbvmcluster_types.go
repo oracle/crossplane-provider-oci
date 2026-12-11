@@ -135,6 +135,9 @@ type ExadbVmClusterInitParameters struct {
 	// The hostname for the Exadata VM cluster on Exascale Infrastructure. The hostname must begin with an alphabetic character, and  can contain alphanumeric characters and hyphens (-). For Exadata systems, the maximum length of the hostname is 12 characters.
 	Hostname *string `json:"hostname,omitempty" tf:"hostname,omitempty"`
 
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database/GI version for the Exadata VM Cluster. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
+
 	// (Updatable) The Oracle license model that applies to the Exadata VM cluster on Exascale Infrastructure. The default is BRING_YOUR_OWN_LICENSE.
 	LicenseModel *string `json:"licenseModel,omitempty" tf:"license_model,omitempty"`
 
@@ -325,6 +328,9 @@ type ExadbVmClusterObservation struct {
 	// The IORM settings of the Exadata DB system.
 	IormConfigCache []ExadbVmClusterIormConfigCacheObservation `json:"iormConfigCache,omitempty" tf:"iorm_config_cache,omitempty"`
 
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database/GI version for the Exadata VM Cluster. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
+
 	// The OCID of the last maintenance update history entry. This value is updated when a maintenance update starts.
 	LastUpdateHistoryEntryID *string `json:"lastUpdateHistoryEntryId,omitempty" tf:"last_update_history_entry_id,omitempty"`
 
@@ -514,6 +520,10 @@ type ExadbVmClusterParameters struct {
 	// The hostname for the Exadata VM cluster on Exascale Infrastructure. The hostname must begin with an alphabetic character, and  can contain alphanumeric characters and hyphens (-). For Exadata systems, the maximum length of the hostname is 12 characters.
 	// +kubebuilder:validation:Optional
 	Hostname *string `json:"hostname,omitempty" tf:"hostname,omitempty"`
+
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database/GI version for the Exadata VM Cluster. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	// +kubebuilder:validation:Optional
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
 
 	// (Updatable) The Oracle license model that applies to the Exadata VM cluster on Exascale Infrastructure. The default is BRING_YOUR_OWN_LICENSE.
 	// +kubebuilder:validation:Optional

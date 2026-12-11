@@ -1197,6 +1197,26 @@ spec:
                       for database at time of provisioning a VMCluster. This is applicable
                       to database TLS Certificates only. Default is TLS
                     type: boolean
+                  keyManagementSystemDetails:
+                    description: Autonomous VM Cluster Key Management System details.
+                    items:
+                      properties:
+                        isExclusive:
+                          description: If true, ACDs within this Cluster cannot use
+                            a different key management system than what is configured
+                            in AVM Cluster.
+                          type: boolean
+                        keyManagementSystem:
+                          description: The type of key management system used.
+                          type: string
+                        keyStoreId:
+                          description: The OCID of the key store of Oracle Vault.
+                          type: string
+                        thalesHsmPort:
+                          description: Thales HSM Port. Default is 9000.
+                          type: number
+                      type: object
+                    type: array
                   lastMaintenanceRunId:
                     description: The OCID of the last maintenance run.
                     type: string

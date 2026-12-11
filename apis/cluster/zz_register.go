@@ -63,6 +63,7 @@ import (
 	v1alpha1devops "github.com/oracle/provider-oci/apis/cluster/devops/v1alpha1"
 	v1alpha1dif "github.com/oracle/provider-oci/apis/cluster/dif/v1alpha1"
 	v1alpha1disasterrecovery "github.com/oracle/provider-oci/apis/cluster/disasterrecovery/v1alpha1"
+	v1alpha1distributeddatabase "github.com/oracle/provider-oci/apis/cluster/distributeddatabase/v1alpha1"
 	v1alpha1dns "github.com/oracle/provider-oci/apis/cluster/dns/v1alpha1"
 	v1alpha1email "github.com/oracle/provider-oci/apis/cluster/email/v1alpha1"
 	v1alpha1events "github.com/oracle/provider-oci/apis/cluster/events/v1alpha1"
@@ -119,6 +120,7 @@ import (
 	v1alpha1ospgateway "github.com/oracle/provider-oci/apis/cluster/ospgateway/v1alpha1"
 	v1alpha1psa "github.com/oracle/provider-oci/apis/cluster/psa/v1alpha1"
 	v1alpha1psql "github.com/oracle/provider-oci/apis/cluster/psql/v1alpha1"
+	v1alpha1pss "github.com/oracle/provider-oci/apis/cluster/pss/v1alpha1"
 	v1alpha1queue "github.com/oracle/provider-oci/apis/cluster/queue/v1alpha1"
 	v1alpha1recovery "github.com/oracle/provider-oci/apis/cluster/recovery/v1alpha1"
 	v1alpha1redis "github.com/oracle/provider-oci/apis/cluster/redis/v1alpha1"
@@ -202,6 +204,7 @@ func init() {
 		v1alpha1devops.SchemeBuilder.AddToScheme,
 		v1alpha1dif.SchemeBuilder.AddToScheme,
 		v1alpha1disasterrecovery.SchemeBuilder.AddToScheme,
+		v1alpha1distributeddatabase.SchemeBuilder.AddToScheme,
 		v1alpha1dns.SchemeBuilder.AddToScheme,
 		v1alpha1email.SchemeBuilder.AddToScheme,
 		v1alpha1events.SchemeBuilder.AddToScheme,
@@ -258,6 +261,7 @@ func init() {
 		v1alpha1ospgateway.SchemeBuilder.AddToScheme,
 		v1alpha1psa.SchemeBuilder.AddToScheme,
 		v1alpha1psql.SchemeBuilder.AddToScheme,
+		v1alpha1pss.SchemeBuilder.AddToScheme,
 		v1alpha1queue.SchemeBuilder.AddToScheme,
 		v1alpha1recovery.SchemeBuilder.AddToScheme,
 		v1alpha1redis.SchemeBuilder.AddToScheme,

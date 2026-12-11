@@ -18,6 +18,7 @@ import (
 	model "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/model"
 	modelartifactexport "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/modelartifactexport"
 	modelartifactimport "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/modelartifactimport"
+	modelartifactsignature "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/modelartifactsignature"
 	modelcustommetadataartifact "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/modelcustommetadataartifact"
 	modeldefinedmetadataartifact "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/modeldefinedmetadataartifact"
 	modeldeployment "github.com/oracle/provider-oci/internal/controller/namespaced/datascience/modeldeployment"
@@ -47,6 +48,7 @@ func Setup_datascience(mgr ctrl.Manager, o controller.Options) error {
 		model.Setup,
 		modelartifactexport.Setup,
 		modelartifactimport.Setup,
+		modelartifactsignature.Setup,
 		modelcustommetadataartifact.Setup,
 		modeldefinedmetadataartifact.Setup,
 		modeldeployment.Setup,
@@ -82,6 +84,7 @@ func SetupGated_datascience(mgr ctrl.Manager, o controller.Options) error {
 		model.SetupGated,
 		modelartifactexport.SetupGated,
 		modelartifactimport.SetupGated,
+		modelartifactsignature.SetupGated,
 		modelcustommetadataartifact.SetupGated,
 		modeldefinedmetadataartifact.SetupGated,
 		modeldeployment.SetupGated,

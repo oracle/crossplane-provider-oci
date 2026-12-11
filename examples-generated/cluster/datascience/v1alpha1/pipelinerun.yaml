@@ -47,6 +47,7 @@ spec:
     pipelineIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_pipeline
+    pipelineRunRetentionPeriodInDaysOverride: ${var.pipeline_run_pipeline_run_retention_period_in_days_override}
     projectIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_project

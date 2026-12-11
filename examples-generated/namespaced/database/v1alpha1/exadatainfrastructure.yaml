@@ -57,6 +57,11 @@ spec:
       drNetworkBondingMode: ${var.exadata_infrastructure_network_bonding_mode_details_dr_network_bonding_mode}
     ntpServer: ${var.exadata_infrastructure_ntp_server}
     shape: ${var.exadata_infrastructure_shape}
+    sslInspectionConfiguration:
+    - certificateAuthorityIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_certificate_authority
+      isEnabled: ${var.exadata_infrastructure_ssl_inspection_configuration_is_enabled}
     storageCount: ${var.exadata_infrastructure_storage_count}
     storageServerType: ${var.exadata_infrastructure_storage_server_type}
     timeZone: ${var.exadata_infrastructure_time_zone}

@@ -1,0 +1,19 @@
+apiVersion: distributeddatabase.oci.upbound.io/v1alpha1
+kind: DistributedAutonomousDatabasesInsertDg
+metadata:
+  annotations:
+    meta.upbound.io/example-id: distributeddatabase/v1alpha1/distributedautonomousdatabasesinsertdg
+  labels:
+    testing.upbound.io/example-name: insert_dg
+  name: insert-dg
+spec:
+  forProvider:
+    distributedAutonomousDatabaseIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    insertDg:
+    - database:
+      - cloudAutonomousVmClusterId: ${var.standby_vm_cluster_id}
+        source: ADBD_EXISTING_CLUSTER
+      replicaName: standby
+      selection: catalogDetails[?originalReplica.database.name == 'catalog-database-a'].originalReplica.database

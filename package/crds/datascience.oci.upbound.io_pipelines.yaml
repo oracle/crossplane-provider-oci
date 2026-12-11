@@ -522,6 +522,9 @@ spec:
                     description: (Updatable) Parameters used in the pipeline.
                     type: object
                     x-kubernetes-map-type: granular
+                  pipelineRunRetentionPeriodInDays:
+                    description: Retention period in days for pipeline runs.
+                    type: number
                   projectId:
                     description: The OCID of the project to associate the pipeline
                       with.
@@ -1987,6 +1990,9 @@ spec:
                     description: (Updatable) Parameters used in the pipeline.
                     type: object
                     x-kubernetes-map-type: granular
+                  pipelineRunRetentionPeriodInDays:
+                    description: Retention period in days for pipeline runs.
+                    type: number
                   projectId:
                     description: The OCID of the project to associate the pipeline
                       with.
@@ -3246,6 +3252,9 @@ spec:
                     description: (Updatable) Parameters used in the pipeline.
                     type: object
                     x-kubernetes-map-type: granular
+                  pipelineRunRetentionPeriodInDays:
+                    description: Retention period in days for pipeline runs.
+                    type: number
                   projectId:
                     description: The OCID of the project to associate the pipeline
                       with.

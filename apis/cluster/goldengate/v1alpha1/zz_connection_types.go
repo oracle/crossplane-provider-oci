@@ -42,6 +42,125 @@ type AdditionalAttributesParameters struct {
 	Value *string `json:"value,omitempty" tf:"value,omitempty"`
 }
 
+type ArtifactLocationInitParameters struct {
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Azure storage account key. This property is required when 'authenticationType' is set to 'SHARED_KEY'. e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ== Deprecated: This field is deprecated and replaced by "accountKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	AccountKey *string `json:"accountKey,omitempty" tf:"account_key,omitempty"`
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	AccountKeySecretID *string `json:"accountKeySecretId,omitempty" tf:"account_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate accountKeySecretId.
+	// +kubebuilder:validation:Optional
+	AccountKeySecretIDRef *v1.Reference `json:"accountKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate accountKeySecretId.
+	// +kubebuilder:validation:Optional
+	AccountKeySecretIDSelector *v1.Selector `json:"accountKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Oracle Cloud Infrastructure Object Storage configuration for the artifact location.
+	Configuration []ConfigurationInitParameters `json:"configuration,omitempty" tf:"configuration,omitempty"`
+
+	// (Applicable when location_type=AZURE_DATE_LAKE_STORAGE) (Updatable) Endpoint suffix. Defaults to dfs.core.windows.net.
+	EndpointSuffix *string `json:"endpointSuffix,omitempty" tf:"endpoint_suffix,omitempty"`
+
+	// (Updatable) Azure Data Lake Storage Gen2 filesystem containing the application artifacts. Example: "ggs-artifacts"
+	Filesystem *string `json:"filesystem,omitempty" tf:"filesystem,omitempty"`
+
+	// (Updatable) The type of location used to share Databricks application artifacts.
+	LocationType *string `json:"locationType,omitempty" tf:"location_type,omitempty"`
+
+	// (Updatable) Object path used for application artifacts.
+	Path *string `json:"path,omitempty" tf:"path,omitempty"`
+
+	// (Applicable when connection_type=DATABRICKS_ENGINE | SPARK) (Updatable) Controls whether a staged Spark application artifact replaces an existing file or object with the same name at the configured destination. The artifact is typically a GGFAB pipeline package or one of its dependency files.
+	ShouldOverwriteExisting *bool `json:"shouldOverwriteExisting,omitempty" tf:"should_overwrite_existing,omitempty"`
+
+	// (Updatable) Azure Data Lake Storage Gen2 storage-account name.
+	StorageAccount *string `json:"storageAccount,omitempty" tf:"storage_account,omitempty"`
+}
+
+type ArtifactLocationObservation struct {
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Azure storage account key. This property is required when 'authenticationType' is set to 'SHARED_KEY'. e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ== Deprecated: This field is deprecated and replaced by "accountKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	AccountKey *string `json:"accountKey,omitempty" tf:"account_key,omitempty"`
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
+	AccountKeySecretID *string `json:"accountKeySecretId,omitempty" tf:"account_key_secret_id,omitempty"`
+
+	// (Updatable) Oracle Cloud Infrastructure Object Storage configuration for the artifact location.
+	Configuration []ConfigurationObservation `json:"configuration,omitempty" tf:"configuration,omitempty"`
+
+	// (Applicable when location_type=AZURE_DATE_LAKE_STORAGE) (Updatable) Endpoint suffix. Defaults to dfs.core.windows.net.
+	EndpointSuffix *string `json:"endpointSuffix,omitempty" tf:"endpoint_suffix,omitempty"`
+
+	// (Updatable) Azure Data Lake Storage Gen2 filesystem containing the application artifacts. Example: "ggs-artifacts"
+	Filesystem *string `json:"filesystem,omitempty" tf:"filesystem,omitempty"`
+
+	// (Updatable) The type of location used to share Databricks application artifacts.
+	LocationType *string `json:"locationType,omitempty" tf:"location_type,omitempty"`
+
+	// (Updatable) Object path used for application artifacts.
+	Path *string `json:"path,omitempty" tf:"path,omitempty"`
+
+	// (Applicable when connection_type=DATABRICKS_ENGINE | SPARK) (Updatable) Controls whether a staged Spark application artifact replaces an existing file or object with the same name at the configured destination. The artifact is typically a GGFAB pipeline package or one of its dependency files.
+	ShouldOverwriteExisting *bool `json:"shouldOverwriteExisting,omitempty" tf:"should_overwrite_existing,omitempty"`
+
+	// (Updatable) Azure Data Lake Storage Gen2 storage-account name.
+	StorageAccount *string `json:"storageAccount,omitempty" tf:"storage_account,omitempty"`
+}
+
+type ArtifactLocationParameters struct {
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Azure storage account key. This property is required when 'authenticationType' is set to 'SHARED_KEY'. e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ== Deprecated: This field is deprecated and replaced by "accountKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// +kubebuilder:validation:Optional
+	AccountKey *string `json:"accountKey,omitempty" tf:"account_key,omitempty"`
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	AccountKeySecretID *string `json:"accountKeySecretId,omitempty" tf:"account_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate accountKeySecretId.
+	// +kubebuilder:validation:Optional
+	AccountKeySecretIDRef *v1.Reference `json:"accountKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate accountKeySecretId.
+	// +kubebuilder:validation:Optional
+	AccountKeySecretIDSelector *v1.Selector `json:"accountKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Oracle Cloud Infrastructure Object Storage configuration for the artifact location.
+	// +kubebuilder:validation:Optional
+	Configuration []ConfigurationParameters `json:"configuration,omitempty" tf:"configuration,omitempty"`
+
+	// (Applicable when location_type=AZURE_DATE_LAKE_STORAGE) (Updatable) Endpoint suffix. Defaults to dfs.core.windows.net.
+	// +kubebuilder:validation:Optional
+	EndpointSuffix *string `json:"endpointSuffix,omitempty" tf:"endpoint_suffix,omitempty"`
+
+	// (Updatable) Azure Data Lake Storage Gen2 filesystem containing the application artifacts. Example: "ggs-artifacts"
+	// +kubebuilder:validation:Optional
+	Filesystem *string `json:"filesystem,omitempty" tf:"filesystem,omitempty"`
+
+	// (Updatable) The type of location used to share Databricks application artifacts.
+	// +kubebuilder:validation:Optional
+	LocationType *string `json:"locationType" tf:"location_type,omitempty"`
+
+	// (Updatable) Object path used for application artifacts.
+	// +kubebuilder:validation:Optional
+	Path *string `json:"path,omitempty" tf:"path,omitempty"`
+
+	// (Applicable when connection_type=DATABRICKS_ENGINE | SPARK) (Updatable) Controls whether a staged Spark application artifact replaces an existing file or object with the same name at the configured destination. The artifact is typically a GGFAB pipeline package or one of its dependency files.
+	// +kubebuilder:validation:Optional
+	ShouldOverwriteExisting *bool `json:"shouldOverwriteExisting,omitempty" tf:"should_overwrite_existing,omitempty"`
+
+	// (Updatable) Azure Data Lake Storage Gen2 storage-account name.
+	// +kubebuilder:validation:Optional
+	StorageAccount *string `json:"storageAccount,omitempty" tf:"storage_account,omitempty"`
+}
+
 type AuthDetailsInitParameters struct {
 
 	// (Updatable) API key secret OCID for the AI model connection.
@@ -69,13 +188,13 @@ type AuthDetailsInitParameters struct {
 	// (Updatable) Oracle Cloud Infrastructure Generative AI key fingerprint.
 	KeyFingerprint *string `json:"keyFingerprint,omitempty" tf:"key_fingerprint,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) Oracle Cloud Infrastructure Generative AI tenancy OCID. If this value is not provided, or is updated to an empty value, it defaults to the tenancy OCID of the user who is executing the operation.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the related Oracle Cloud Infrastructure tenancy.
 	TenancyID *string `json:"tenancyId,omitempty" tf:"tenancy_id,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) Oracle Cloud Infrastructure Generative AI user OCID. If this value is not provided, or is updated to an empty value, it defaults to the OCID of the user who is executing the operation.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Oracle Cloud Infrastructure user whose API key is used to access the artifact location. If not provided it will default to the current user.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/identity/v1alpha1.User
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	UserID *string `json:"userId,omitempty" tf:"user_id,omitempty"`
@@ -103,13 +222,13 @@ type AuthDetailsObservation struct {
 	// (Updatable) Oracle Cloud Infrastructure Generative AI key fingerprint.
 	KeyFingerprint *string `json:"keyFingerprint,omitempty" tf:"key_fingerprint,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) Oracle Cloud Infrastructure Generative AI tenancy OCID. If this value is not provided, or is updated to an empty value, it defaults to the tenancy OCID of the user who is executing the operation.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the related Oracle Cloud Infrastructure tenancy.
 	TenancyID *string `json:"tenancyId,omitempty" tf:"tenancy_id,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) Oracle Cloud Infrastructure Generative AI user OCID. If this value is not provided, or is updated to an empty value, it defaults to the OCID of the user who is executing the operation.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Oracle Cloud Infrastructure user whose API key is used to access the artifact location. If not provided it will default to the current user.
 	UserID *string `json:"userId,omitempty" tf:"user_id,omitempty"`
 }
 
@@ -145,15 +264,15 @@ type AuthDetailsParameters struct {
 	// +kubebuilder:validation:Optional
 	KeyFingerprint *string `json:"keyFingerprint,omitempty" tf:"key_fingerprint,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
 	// +kubebuilder:validation:Optional
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) Oracle Cloud Infrastructure Generative AI tenancy OCID. If this value is not provided, or is updated to an empty value, it defaults to the tenancy OCID of the user who is executing the operation.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the related Oracle Cloud Infrastructure tenancy.
 	// +kubebuilder:validation:Optional
 	TenancyID *string `json:"tenancyId,omitempty" tf:"tenancy_id,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) Oracle Cloud Infrastructure Generative AI user OCID. If this value is not provided, or is updated to an empty value, it defaults to the OCID of the user who is executing the operation.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Oracle Cloud Infrastructure user whose API key is used to access the artifact location. If not provided it will default to the current user.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/identity/v1alpha1.User
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -200,10 +319,149 @@ type BootstrapServersParameters struct {
 	Port *float64 `json:"port,omitempty" tf:"port,omitempty"`
 }
 
+type CatalogConfigInitParameters struct {
+
+	// (Updatable) The Oracle AI Data Catalog configuration type.
+	CatalogConfigType *string `json:"catalogConfigType,omitempty" tf:"catalog_config_type,omitempty"`
+
+	// (Updatable) The OCID of the database being referenced.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/database/v1alpha1.Database
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	DatabaseID *string `json:"databaseId,omitempty" tf:"database_id,omitempty"`
+
+	// Reference to a Database in database to populate databaseId.
+	// +kubebuilder:validation:Optional
+	DatabaseIDRef *v1.Reference `json:"databaseIdRef,omitempty" tf:"-"`
+
+	// Selector for a Database in database to populate databaseId.
+	// +kubebuilder:validation:Optional
+	DatabaseIDSelector *v1.Selector `json:"databaseIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) The database type where Oracle AI Data Catalog is configured.
+	DatabaseType *string `json:"databaseType,omitempty" tf:"database_type,omitempty"`
+
+	// (Updatable) The OCID of the deployment being referenced.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/goldengate/v1alpha1.Deployment
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	DeploymentID *string `json:"deploymentId,omitempty" tf:"deployment_id,omitempty"`
+
+	// Reference to a Deployment in goldengate to populate deploymentId.
+	// +kubebuilder:validation:Optional
+	DeploymentIDRef *v1.Reference `json:"deploymentIdRef,omitempty" tf:"-"`
+
+	// Selector for a Deployment in goldengate to populate deploymentId.
+	// +kubebuilder:validation:Optional
+	DeploymentIDSelector *v1.Selector `json:"deploymentIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when catalog_config_type=DB_CREDENTIALS) (Updatable) The OCID of the Secret where the password is stored. The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. If secretId is used plaintext field must not be provided. Note: When provided, 'password' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	PasswordSecretID *string `json:"passwordSecretId,omitempty" tf:"password_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate passwordSecretId.
+	// +kubebuilder:validation:Optional
+	PasswordSecretIDRef *v1.Reference `json:"passwordSecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate passwordSecretId.
+	// +kubebuilder:validation:Optional
+	PasswordSecretIDSelector *v1.Selector `json:"passwordSecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when catalog_config_type=DB_CREDENTIALS) (Updatable) The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. Deprecated: This field is deprecated and replaced by "passwordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	PasswordSecretRef *v1.SecretKeySelector `json:"passwordSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) The username Oracle GoldenGate uses to connect the associated system of the given technology. This username must already exist and be available by the system/application to be connected to and must conform to the case sensitivty requirments defined in it.
+	Username *string `json:"username,omitempty" tf:"username,omitempty"`
+}
+
+type CatalogConfigObservation struct {
+
+	// (Updatable) The Oracle AI Data Catalog configuration type.
+	CatalogConfigType *string `json:"catalogConfigType,omitempty" tf:"catalog_config_type,omitempty"`
+
+	// (Updatable) The OCID of the database being referenced.
+	DatabaseID *string `json:"databaseId,omitempty" tf:"database_id,omitempty"`
+
+	// (Updatable) The database type where Oracle AI Data Catalog is configured.
+	DatabaseType *string `json:"databaseType,omitempty" tf:"database_type,omitempty"`
+
+	// (Updatable) The OCID of the deployment being referenced.
+	DeploymentID *string `json:"deploymentId,omitempty" tf:"deployment_id,omitempty"`
+
+	// (Applicable when catalog_config_type=DB_CREDENTIALS) (Updatable) The OCID of the Secret where the password is stored. The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. If secretId is used plaintext field must not be provided. Note: When provided, 'password' field must not be provided.
+	PasswordSecretID *string `json:"passwordSecretId,omitempty" tf:"password_secret_id,omitempty"`
+
+	// (Updatable) The username Oracle GoldenGate uses to connect the associated system of the given technology. This username must already exist and be available by the system/application to be connected to and must conform to the case sensitivty requirments defined in it.
+	Username *string `json:"username,omitempty" tf:"username,omitempty"`
+}
+
+type CatalogConfigParameters struct {
+
+	// (Updatable) The Oracle AI Data Catalog configuration type.
+	// +kubebuilder:validation:Optional
+	CatalogConfigType *string `json:"catalogConfigType" tf:"catalog_config_type,omitempty"`
+
+	// (Updatable) The OCID of the database being referenced.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/database/v1alpha1.Database
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	DatabaseID *string `json:"databaseId,omitempty" tf:"database_id,omitempty"`
+
+	// Reference to a Database in database to populate databaseId.
+	// +kubebuilder:validation:Optional
+	DatabaseIDRef *v1.Reference `json:"databaseIdRef,omitempty" tf:"-"`
+
+	// Selector for a Database in database to populate databaseId.
+	// +kubebuilder:validation:Optional
+	DatabaseIDSelector *v1.Selector `json:"databaseIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) The database type where Oracle AI Data Catalog is configured.
+	// +kubebuilder:validation:Optional
+	DatabaseType *string `json:"databaseType,omitempty" tf:"database_type,omitempty"`
+
+	// (Updatable) The OCID of the deployment being referenced.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/goldengate/v1alpha1.Deployment
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	DeploymentID *string `json:"deploymentId,omitempty" tf:"deployment_id,omitempty"`
+
+	// Reference to a Deployment in goldengate to populate deploymentId.
+	// +kubebuilder:validation:Optional
+	DeploymentIDRef *v1.Reference `json:"deploymentIdRef,omitempty" tf:"-"`
+
+	// Selector for a Deployment in goldengate to populate deploymentId.
+	// +kubebuilder:validation:Optional
+	DeploymentIDSelector *v1.Selector `json:"deploymentIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when catalog_config_type=DB_CREDENTIALS) (Updatable) The OCID of the Secret where the password is stored. The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. If secretId is used plaintext field must not be provided. Note: When provided, 'password' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	PasswordSecretID *string `json:"passwordSecretId,omitempty" tf:"password_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate passwordSecretId.
+	// +kubebuilder:validation:Optional
+	PasswordSecretIDRef *v1.Reference `json:"passwordSecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate passwordSecretId.
+	// +kubebuilder:validation:Optional
+	PasswordSecretIDSelector *v1.Selector `json:"passwordSecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when catalog_config_type=DB_CREDENTIALS) (Updatable) The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. Deprecated: This field is deprecated and replaced by "passwordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// +kubebuilder:validation:Optional
+	PasswordSecretRef *v1.SecretKeySelector `json:"passwordSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) The username Oracle GoldenGate uses to connect the associated system of the given technology. This username must already exist and be available by the system/application to be connected to and must conform to the case sensitivty requirments defined in it.
+	// +kubebuilder:validation:Optional
+	Username *string `json:"username,omitempty" tf:"username,omitempty"`
+}
+
 type CatalogInitParameters struct {
 
 	// (Updatable) The active branch of the Nessie catalog from which Iceberg reads and writes table metadata.
 	Branch *string `json:"branch,omitempty" tf:"branch,omitempty"`
+
+	// (Updatable) The information about a new Oracle AI Data Catalog configuration of given type used in an Iceberg connection.
+	CatalogConfig []CatalogConfigInitParameters `json:"catalogConfig,omitempty" tf:"catalog_config,omitempty"`
 
 	// (Updatable) The catalog type.
 	CatalogType *string `json:"catalogType,omitempty" tf:"catalog_type,omitempty"`
@@ -252,7 +510,7 @@ type CatalogInitParameters struct {
 	// +kubebuilder:validation:Optional
 	PropertiesSecretIDSelector *v1.Selector `json:"propertiesSecretIdSelector,omitempty" tf:"-"`
 
-	// (Updatable)
+	// (Updatable) The URL endpoint for the Polaris API. e.g.: 'https://.snowflakecomputing.com/polaris/api/catalog'
 	URI *string `json:"uri,omitempty" tf:"uri,omitempty"`
 }
 
@@ -260,6 +518,9 @@ type CatalogObservation struct {
 
 	// (Updatable) The active branch of the Nessie catalog from which Iceberg reads and writes table metadata.
 	Branch *string `json:"branch,omitempty" tf:"branch,omitempty"`
+
+	// (Updatable) The information about a new Oracle AI Data Catalog configuration of given type used in an Iceberg connection.
+	CatalogConfig []CatalogConfigObservation `json:"catalogConfig,omitempty" tf:"catalog_config,omitempty"`
 
 	// (Updatable) The catalog type.
 	CatalogType *string `json:"catalogType,omitempty" tf:"catalog_type,omitempty"`
@@ -288,7 +549,7 @@ type CatalogObservation struct {
 	// (Applicable when catalog_type=REST) (Updatable) The OCID of the Secret that stores the content of the configuration file containing additional properties for the REST catalog. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
 	PropertiesSecretID *string `json:"propertiesSecretId,omitempty" tf:"properties_secret_id,omitempty"`
 
-	// (Updatable)
+	// (Updatable) The URL endpoint for the Polaris API. e.g.: 'https://.snowflakecomputing.com/polaris/api/catalog'
 	URI *string `json:"uri,omitempty" tf:"uri,omitempty"`
 }
 
@@ -297,6 +558,10 @@ type CatalogParameters struct {
 	// (Updatable) The active branch of the Nessie catalog from which Iceberg reads and writes table metadata.
 	// +kubebuilder:validation:Optional
 	Branch *string `json:"branch,omitempty" tf:"branch,omitempty"`
+
+	// (Updatable) The information about a new Oracle AI Data Catalog configuration of given type used in an Iceberg connection.
+	// +kubebuilder:validation:Optional
+	CatalogConfig []CatalogConfigParameters `json:"catalogConfig,omitempty" tf:"catalog_config,omitempty"`
 
 	// (Updatable) The catalog type.
 	// +kubebuilder:validation:Optional
@@ -354,14 +619,255 @@ type CatalogParameters struct {
 	// +kubebuilder:validation:Optional
 	PropertiesSecretIDSelector *v1.Selector `json:"propertiesSecretIdSelector,omitempty" tf:"-"`
 
-	// (Updatable)
+	// (Updatable) The URL endpoint for the Polaris API. e.g.: 'https://.snowflakecomputing.com/polaris/api/catalog'
 	// +kubebuilder:validation:Optional
 	URI *string `json:"uri,omitempty" tf:"uri,omitempty"`
 }
 
+type ConfigurationInitParameters struct {
+
+	// (Updatable)
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/kms/v1alpha1.Key
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
+
+	// Reference to a Key in kms to populate accessKeyId.
+	// +kubebuilder:validation:Optional
+	AccessKeyIDRef *v1.Reference `json:"accessKeyIdRef,omitempty" tf:"-"`
+
+	// Selector for a Key in kms to populate accessKeyId.
+	// +kubebuilder:validation:Optional
+	AccessKeyIDSelector *v1.Selector `json:"accessKeyIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Authentication method used to access Oracle Cloud Infrastructure Object Storage.
+	AuthenticationType *string `json:"authenticationType,omitempty" tf:"authentication_type,omitempty"`
+
+	// (Updatable) Oracle Cloud Infrastructure Object Storage bucket containing application artifacts.
+	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
+
+	// (Updatable) The Oracle Cloud Infrastructure Object Storage namespace containing the bucket. Example: "mynamespace"
+	Namespace *string `json:"namespace,omitempty" tf:"namespace,omitempty"`
+
+	// (Applicable when authentication_type=PRE_AUTHENTICATED_REQUEST) (Updatable) The OCID of the Secret that stores the pre-authenticated request (PAR) URL. Note: When provided, parUrl must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	ParURLSecretID *string `json:"parUrlSecretId,omitempty" tf:"par_url_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate parUrlSecretId.
+	// +kubebuilder:validation:Optional
+	ParURLSecretIDRef *v1.Reference `json:"parUrlSecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate parUrlSecretId.
+	// +kubebuilder:validation:Optional
+	ParURLSecretIDSelector *v1.Selector `json:"parUrlSecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=PRE_AUTHENTICATED_REQUEST) (Updatable) A pre-authenticated request (PAR) URL that provides access to the artifact location. Deprecated: This field is deprecated and replaced by "parUrlSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	ParURLSecretRef *v1.SecretKeySelector `json:"parUrlSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) Object path used for application artifacts.
+	Path *string `json:"path,omitempty" tf:"path,omitempty"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Secret that stores the content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Note: When provided, 'privateKeyFile' field must not be provided.
+	PrivateKeyFileSecretIDSecretRef *v1.SecretKeySelector `json:"privateKeyFileSecretIdSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The base64 encoded content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Deprecated: This field is deprecated and replaced by "privateKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	PrivateKeyFileSecretRef *v1.SecretKeySelector `json:"privateKeyFileSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Secret that stores the passphrase of the private key. Note: When provided, 'privateKeyPassphrase' field must not be provided.
+	PrivateKeyPassphraseSecretIDSecretRef *v1.SecretKeySelector `json:"privateKeyPassphraseSecretIdSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The passphrase of the private key. Deprecated: This field is deprecated and replaced by "privateKeyPassphraseSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	PrivateKeyPassphraseSecretRef *v1.SecretKeySelector `json:"privateKeyPassphraseSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) The fingerprint of the API Key of the user specified by the userId. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
+	PublicKeyFingerprint *string `json:"publicKeyFingerprint,omitempty" tf:"public_key_fingerprint,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	Region *string `json:"region,omitempty" tf:"region,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) The OCID of the Secret that stores the secret access key. Note: When provided, secretAccessKey must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate secretAccessKeySecretId.
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretIDRef *v1.Reference `json:"secretAccessKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate secretAccessKeySecretId.
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretIDSelector *v1.Selector `json:"secretAccessKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) Secret access key used for Oracle Cloud Infrastructure Object Storage secret-key authentication. Deprecated: This field is deprecated and replaced by "secretAccessKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	SecretAccessKeySecretRef *v1.SecretKeySelector `json:"secretAccessKeySecretRef,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the related Oracle Cloud Infrastructure tenancy.
+	TenancyID *string `json:"tenancyId,omitempty" tf:"tenancy_id,omitempty"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Oracle Cloud Infrastructure user whose API key is used to access the artifact location. If not provided it will default to the current user.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/identity/v1alpha1.User
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	UserID *string `json:"userId,omitempty" tf:"user_id,omitempty"`
+
+	// Reference to a User in identity to populate userId.
+	// +kubebuilder:validation:Optional
+	UserIDRef *v1.Reference `json:"userIdRef,omitempty" tf:"-"`
+
+	// Selector for a User in identity to populate userId.
+	// +kubebuilder:validation:Optional
+	UserIDSelector *v1.Selector `json:"userIdSelector,omitempty" tf:"-"`
+}
+
+type ConfigurationObservation struct {
+
+	// (Updatable)
+	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
+
+	// (Updatable) Authentication method used to access Oracle Cloud Infrastructure Object Storage.
+	AuthenticationType *string `json:"authenticationType,omitempty" tf:"authentication_type,omitempty"`
+
+	// (Updatable) Oracle Cloud Infrastructure Object Storage bucket containing application artifacts.
+	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
+
+	// (Updatable) The Oracle Cloud Infrastructure Object Storage namespace containing the bucket. Example: "mynamespace"
+	Namespace *string `json:"namespace,omitempty" tf:"namespace,omitempty"`
+
+	// (Applicable when authentication_type=PRE_AUTHENTICATED_REQUEST) (Updatable) The OCID of the Secret that stores the pre-authenticated request (PAR) URL. Note: When provided, parUrl must not be provided.
+	ParURLSecretID *string `json:"parUrlSecretId,omitempty" tf:"par_url_secret_id,omitempty"`
+
+	// (Updatable) Object path used for application artifacts.
+	Path *string `json:"path,omitempty" tf:"path,omitempty"`
+
+	// (Updatable) The fingerprint of the API Key of the user specified by the userId. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
+	PublicKeyFingerprint *string `json:"publicKeyFingerprint,omitempty" tf:"public_key_fingerprint,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	Region *string `json:"region,omitempty" tf:"region,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) The OCID of the Secret that stores the secret access key. Note: When provided, secretAccessKey must not be provided.
+	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the related Oracle Cloud Infrastructure tenancy.
+	TenancyID *string `json:"tenancyId,omitempty" tf:"tenancy_id,omitempty"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Oracle Cloud Infrastructure user whose API key is used to access the artifact location. If not provided it will default to the current user.
+	UserID *string `json:"userId,omitempty" tf:"user_id,omitempty"`
+}
+
+type ConfigurationParameters struct {
+
+	// (Updatable)
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/kms/v1alpha1.Key
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
+
+	// Reference to a Key in kms to populate accessKeyId.
+	// +kubebuilder:validation:Optional
+	AccessKeyIDRef *v1.Reference `json:"accessKeyIdRef,omitempty" tf:"-"`
+
+	// Selector for a Key in kms to populate accessKeyId.
+	// +kubebuilder:validation:Optional
+	AccessKeyIDSelector *v1.Selector `json:"accessKeyIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Authentication method used to access Oracle Cloud Infrastructure Object Storage.
+	// +kubebuilder:validation:Optional
+	AuthenticationType *string `json:"authenticationType" tf:"authentication_type,omitempty"`
+
+	// (Updatable) Oracle Cloud Infrastructure Object Storage bucket containing application artifacts.
+	// +kubebuilder:validation:Optional
+	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
+
+	// (Updatable) The Oracle Cloud Infrastructure Object Storage namespace containing the bucket. Example: "mynamespace"
+	// +kubebuilder:validation:Optional
+	Namespace *string `json:"namespace,omitempty" tf:"namespace,omitempty"`
+
+	// (Applicable when authentication_type=PRE_AUTHENTICATED_REQUEST) (Updatable) The OCID of the Secret that stores the pre-authenticated request (PAR) URL. Note: When provided, parUrl must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	ParURLSecretID *string `json:"parUrlSecretId,omitempty" tf:"par_url_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate parUrlSecretId.
+	// +kubebuilder:validation:Optional
+	ParURLSecretIDRef *v1.Reference `json:"parUrlSecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate parUrlSecretId.
+	// +kubebuilder:validation:Optional
+	ParURLSecretIDSelector *v1.Selector `json:"parUrlSecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=PRE_AUTHENTICATED_REQUEST) (Updatable) A pre-authenticated request (PAR) URL that provides access to the artifact location. Deprecated: This field is deprecated and replaced by "parUrlSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// +kubebuilder:validation:Optional
+	ParURLSecretRef *v1.SecretKeySelector `json:"parUrlSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) Object path used for application artifacts.
+	// +kubebuilder:validation:Optional
+	Path *string `json:"path,omitempty" tf:"path,omitempty"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Secret that stores the content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Note: When provided, 'privateKeyFile' field must not be provided.
+	// +kubebuilder:validation:Optional
+	PrivateKeyFileSecretIDSecretRef *v1.SecretKeySelector `json:"privateKeyFileSecretIdSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The base64 encoded content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Deprecated: This field is deprecated and replaced by "privateKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// +kubebuilder:validation:Optional
+	PrivateKeyFileSecretRef *v1.SecretKeySelector `json:"privateKeyFileSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Secret that stores the passphrase of the private key. Note: When provided, 'privateKeyPassphrase' field must not be provided.
+	// +kubebuilder:validation:Optional
+	PrivateKeyPassphraseSecretIDSecretRef *v1.SecretKeySelector `json:"privateKeyPassphraseSecretIdSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The passphrase of the private key. Deprecated: This field is deprecated and replaced by "privateKeyPassphraseSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// +kubebuilder:validation:Optional
+	PrivateKeyPassphraseSecretRef *v1.SecretKeySelector `json:"privateKeyPassphraseSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) The fingerprint of the API Key of the user specified by the userId. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
+	// +kubebuilder:validation:Optional
+	PublicKeyFingerprint *string `json:"publicKeyFingerprint,omitempty" tf:"public_key_fingerprint,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	// +kubebuilder:validation:Optional
+	Region *string `json:"region,omitempty" tf:"region,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) The OCID of the Secret that stores the secret access key. Note: When provided, secretAccessKey must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate secretAccessKeySecretId.
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretIDRef *v1.Reference `json:"secretAccessKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate secretAccessKeySecretId.
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretIDSelector *v1.Selector `json:"secretAccessKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) Secret access key used for Oracle Cloud Infrastructure Object Storage secret-key authentication. Deprecated: This field is deprecated and replaced by "secretAccessKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretRef *v1.SecretKeySelector `json:"secretAccessKeySecretRef,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the related Oracle Cloud Infrastructure tenancy.
+	// +kubebuilder:validation:Optional
+	TenancyID *string `json:"tenancyId,omitempty" tf:"tenancy_id,omitempty"`
+
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Oracle Cloud Infrastructure user whose API key is used to access the artifact location. If not provided it will default to the current user.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/identity/v1alpha1.User
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	UserID *string `json:"userId,omitempty" tf:"user_id,omitempty"`
+
+	// Reference to a User in identity to populate userId.
+	// +kubebuilder:validation:Optional
+	UserIDRef *v1.Reference `json:"userIdRef,omitempty" tf:"-"`
+
+	// Selector for a User in identity to populate userId.
+	// +kubebuilder:validation:Optional
+	UserIDSelector *v1.Selector `json:"userIdSelector,omitempty" tf:"-"`
+}
+
 type ConnectionInitParameters struct {
 
-	// (Updatable) Access key ID for Amazon connection types.
+	// (Updatable)
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/kms/v1alpha1.Key
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
@@ -396,13 +902,48 @@ type ConnectionInitParameters struct {
 	// (Applicable when connection_type=DB2 | MICROSOFT_SQLSERVER | MYSQL | POSTGRESQL) (Updatable) An array of name-value pair attribute entries. Used as additional parameters in connection string.
 	AdditionalAttributes []AdditionalAttributesInitParameters `json:"additionalAttributes,omitempty" tf:"additional_attributes,omitempty"`
 
-	// (Applicable when connection_type=AI_MODEL) (Updatable) The information about new authentication details for an AI Model connection.
+	// (Updatable) Location used to share engine application artifacts.
+	ArtifactLocation []ArtifactLocationInitParameters `json:"artifactLocation,omitempty" tf:"artifact_location,omitempty"`
+
+	// (Updatable) Authentication details for an AI Model or AI Provider connection.
 	AuthDetails []AuthDetailsInitParameters `json:"authDetails,omitempty" tf:"auth_details,omitempty"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) The OCID of the Secret that stores the Spark authentication shared secret. Applicable when authenticationType is SHARED_SECRET. Note: When provided, 'authSecret' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	AuthSecretSecretID *string `json:"authSecretSecretId,omitempty" tf:"auth_secret_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate authSecretSecretId.
+	// +kubebuilder:validation:Optional
+	AuthSecretSecretIDRef *v1.Reference `json:"authSecretSecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate authSecretSecretId.
+	// +kubebuilder:validation:Optional
+	AuthSecretSecretIDSelector *v1.Selector `json:"authSecretSecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) The shared secret used for Spark authentication. Applicable when authenticationType is SHARED_SECRET.
+	AuthSecretSecretRef *v1.SecretKeySelector `json:"authSecretSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=DATABRICKS_ENGINE) (Updatable) The OCID of the Secret where the personal access token is stored. Only applicable for authenticationType == PERSONAL_ACCESS_TOKEN. Note: When provided, 'authToken' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	AuthTokenSecretID *string `json:"authTokenSecretId,omitempty" tf:"auth_token_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate authTokenSecretId.
+	// +kubebuilder:validation:Optional
+	AuthTokenSecretIDRef *v1.Reference `json:"authTokenSecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate authTokenSecretId.
+	// +kubebuilder:validation:Optional
+	AuthTokenSecretIDSelector *v1.Selector `json:"authTokenSecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=DATABRICKS_ENGINE) (Updatable) Personal access token used to connect to the Databricks Engine REST API. Only applicable for authenticationType == PERSONAL_ACCESS_TOKEN. Deprecated: This field is deprecated and replaced by "authTokenSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	AuthTokenSecretRef *v1.SecretKeySelector `json:"authTokenSecretRef,omitempty" tf:"-"`
 
 	// (Applicable when connection_type=ORACLE) (Updatable) Authentication mode. It can be provided at creation of Oracle Autonomous Database Serverless connections, when a databaseId is provided. The default value is MTLS.
 	AuthenticationMode *string `json:"authenticationMode,omitempty" tf:"authentication_mode,omitempty"`
 
-	// (Updatable) Used authentication mechanism to be provided for the following connection types:
+	// (Updatable) Authentication method used to access Oracle Cloud Infrastructure Object Storage.
 	AuthenticationType *string `json:"authenticationType,omitempty" tf:"authentication_type,omitempty"`
 
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The endpoint used for authentication with Microsoft Entra ID (formerly Azure Active Directory). Default value: https://login.microsoftonline.com When connecting to a non-public Azure Cloud, the endpoint must be provided, eg:
@@ -435,6 +976,9 @@ type ConnectionInitParameters struct {
 
 	// (Applicable when catalog_type=POLARIS) (Updatable) Client secret required to connect to Polaris.
 	ClientSecretSecretRef *v1.SecretKeySelector `json:"clientSecretSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) Spark master URL used for job submission. Required for both submitMode SUBMIT and REST. e.g.: 'spark://spark-master.example.com:7077' High availability can be configured with a comma-separated list, for example: 'spark://h1.example.com:7077,h2.example.com:7077'
+	ClusterEndpoint *string `json:"clusterEndpoint,omitempty" tf:"cluster_endpoint,omitempty"`
 
 	// (Applicable when connection_type=KAFKA) (Updatable) The OCID of the Kafka cluster being referenced from Oracle Cloud Infrastructure Streaming with Apache Kafka.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/containerengine/v1alpha1.Cluster
@@ -477,7 +1021,7 @@ type ConnectionInitParameters struct {
 	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE) (Updatable) The of Java class implementing javax.jms.ConnectionFactory interface supplied by the Java Message Service provider. e.g.: 'com.stc.jmsjca.core.JConnectionFactoryXA'
 	ConnectionFactory *string `json:"connectionFactory,omitempty" tf:"connection_factory,omitempty"`
 
-	// (Updatable)
+	// (Updatable) JDBC connection string. e.g.: 'jdbc:sqlserver://.sql.azuresynapse.net:1433;database=;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.sql.azuresynapse.net;loginTimeout=300;'
 	ConnectionString *string `json:"connectionString,omitempty" tf:"connection_string,omitempty"`
 
 	// (Updatable) The connection type.
@@ -505,7 +1049,7 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	DBSystemIDSelector *v1.Selector `json:"dbSystemIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=MONGODB | ORACLE) (Updatable) The OCID of the Oracle Autonomous Json Database.
+	// (Updatable) The OCID of the database being referenced.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/database/v1alpha1.Database
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	DatabaseID *string `json:"databaseId,omitempty" tf:"database_id,omitempty"`
@@ -534,7 +1078,7 @@ type ConnectionInitParameters struct {
 	// +mapType=granular
 	DefinedTags map[string]*string `json:"definedTags,omitempty" tf:"defined_tags,omitempty"`
 
-	// (Applicable when connection_type=GOLDENGATE) (Updatable) The OCID of the deployment being referenced.
+	// (Updatable) The OCID of the deployment being referenced.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/goldengate/v1alpha1.Deployment
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	DeploymentID *string `json:"deploymentId,omitempty" tf:"deployment_id,omitempty"`
@@ -612,7 +1156,7 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	KeyIDSelector *v1.Selector `json:"keyIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable)
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Secret OCID containing the key store password. For SPARK, it is required when key_store_secret_id is supplied. When provided, key_store_password must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	KeyStorePasswordSecretID *string `json:"keyStorePasswordSecretId,omitempty" tf:"key_store_password_secret_id,omitempty"`
@@ -625,10 +1169,10 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	KeyStorePasswordSecretIDSelector *v1.Selector `json:"keyStorePasswordSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The KeyStore password. Deprecated: This field is deprecated and replaced by "keyStorePasswordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Password for key_store. For SPARK, it is required when a client key store is supplied.
 	KeyStorePasswordSecretRef *v1.SecretKeySelector `json:"keyStorePasswordSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The OCID of the Secret where the content of the KeyStore file is stored. Note: When provided, 'keyStore' field must not be provided.
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Secret OCID containing the key store content. For SPARK, it applies when security_protocol is TLS. When provided, key_store must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	KeyStoreSecretID *string `json:"keyStoreSecretId,omitempty" tf:"key_store_secret_id,omitempty"`
@@ -641,8 +1185,11 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	KeyStoreSecretIDSelector *v1.Selector `json:"keyStoreSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The base64 encoded content of the KeyStore file. Deprecated: This field is deprecated and replaced by "keyStoreSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Base64-encoded key store content.
 	KeyStoreSecretRef *v1.SecretKeySelector `json:"keyStoreSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) Client key store format used for mutual TLS. Applicable when securityProtocol is TLS and a client key store is provided. Defaults to JKS when not provided. Provide this only when a client key store is provided.
+	KeyStoreType *string `json:"keyStoreType,omitempty" tf:"key_store_type,omitempty"`
 
 	// Locks associated with this resource.
 	Locks []LocksInitParameters `json:"locks,omitempty" tf:"locks,omitempty"`
@@ -657,7 +1204,7 @@ type ConnectionInitParameters struct {
 	// +listType=set
 	NsgIds []*string `json:"nsgIds,omitempty" tf:"nsg_ids,omitempty"`
 
-	// (Applicable when connection_type=AMAZON_REDSHIFT | AZURE_SYNAPSE_ANALYTICS | DATABRICKS | DB2 | ELASTICSEARCH | GOLDENGATE | JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | MICROSOFT_SQLSERVER | MONGODB | MYSQL | ORACLE | POSTGRESQL | REDIS | SNOWFLAKE) (Updatable) The OCID of the Secret where the password is stored. The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. If secretId is used plaintext field must not be provided. Note: When provided, 'password' field must not be provided.
+	// (Applicable when catalog_config_type=DB_CREDENTIALS) (Updatable) The OCID of the Secret where the password is stored. The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. If secretId is used plaintext field must not be provided. Note: When provided, 'password' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	PasswordSecretID *string `json:"passwordSecretId,omitempty" tf:"password_secret_id,omitempty"`
@@ -670,13 +1217,13 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	PasswordSecretIDSelector *v1.Selector `json:"passwordSecretIdSelector,omitempty" tf:"-"`
 
-	// managed encryption keys to encrypt the stored data.
+	// (Applicable when catalog_config_type=DB_CREDENTIALS) (Updatable) The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. Deprecated: This field is deprecated and replaced by "passwordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	PasswordSecretRef *v1.SecretKeySelector `json:"passwordSecretRef,omitempty" tf:"-"`
 
 	// (Applicable when connection_type=KAFKA) (Updatable) The port of an endpoint usually specified for a connection.
 	Port *float64 `json:"port,omitempty" tf:"port,omitempty"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL | SNOWFLAKE) (Updatable) The OCID of the Secret that stores the content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Note: When provided, 'privateKeyFile' field must not be provided.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Secret that stores the content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Note: When provided, 'privateKeyFile' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	PrivateKeyFileSecretID *string `json:"privateKeyFileSecretId,omitempty" tf:"private_key_file_secret_id,omitempty"`
@@ -689,10 +1236,10 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	PrivateKeyFileSecretIDSelector *v1.Selector `json:"privateKeyFileSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL | SNOWFLAKE) (Updatable) The base64 encoded content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Deprecated: This field is deprecated and replaced by "privateKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The base64 encoded content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Deprecated: This field is deprecated and replaced by "privateKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	PrivateKeyFileSecretRef *v1.SecretKeySelector `json:"privateKeyFileSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL | SNOWFLAKE) (Updatable) The OCID of the Secret that stores the password for the private key file. Note: When provided, 'privateKeyPassphrase' field must not be provided.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Secret that stores the passphrase of the private key. Note: When provided, 'privateKeyPassphrase' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	PrivateKeyPassphraseSecretID *string `json:"privateKeyPassphraseSecretId,omitempty" tf:"private_key_passphrase_secret_id,omitempty"`
@@ -705,17 +1252,23 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	PrivateKeyPassphraseSecretIDSelector *v1.Selector `json:"privateKeyPassphraseSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL | SNOWFLAKE) (Updatable) Password if the private key file is encrypted. Deprecated: This field is deprecated and replaced by "privateKeyPassphraseSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The passphrase of the private key. Deprecated: This field is deprecated and replaced by "privateKeyPassphraseSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	PrivateKeyPassphraseSecretRef *v1.SecretKeySelector `json:"privateKeyPassphraseSecretRef,omitempty" tf:"-"`
 
 	// (Applicable when connection_type=KAFKA) (Updatable) The base64 encoded content of the producer.properties file.
 	ProducerProperties *string `json:"producerProperties,omitempty" tf:"producer_properties,omitempty"`
 
+	// (Applicable when connection_type=AI_MODEL) Optional identifier of the AI Provider Connection backing this AI Model Connection. When provided, it must reference an existing Active connection of type AI_PROVIDER. When providerId is set, providerType and authDetails must not be provided on the AI Model Connection, because provider metadata is resolved from the referenced AI Provider Connection. When providerId is not set, the AI Model Connection must provide inline provider metadata using providerType and authDetails.
+	ProviderID *string `json:"providerId,omitempty" tf:"provider_id,omitempty"`
+
 	// (Applicable when connection_type=AI_MODEL) AI Provider type used by the AI Model Connection.
 	ProviderType *string `json:"providerType,omitempty" tf:"provider_type,omitempty"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL) (Updatable) The fingerprint of the API Key of the user specified by the userId. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
+	// (Updatable) The fingerprint of the API Key of the user specified by the userId. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
 	PublicKeyFingerprint *string `json:"publicKeyFingerprint,omitempty" tf:"public_key_fingerprint,omitempty"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) Cipher transform used for Spark RPC encryption. Applicable when securityProtocol is AES_RPC. Defaults to AES_CTR_NOPADDING when not provided.
+	RPCCipher *string `json:"rpcCipher,omitempty" tf:"rpc_cipher,omitempty"`
 
 	// (Applicable when connection_type=REDIS) (Updatable) The OCID of the Redis cluster.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/redis/v1alpha1.RedisCluster
@@ -730,8 +1283,27 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	RedisClusterIDSelector *v1.Selector `json:"redisClusterIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) The OCID of the Secret that stores the REST submission signing key. Applicable only when submitMode is REST and the cluster enforces REST request signing. This setting is independent of authenticationType. Note: When provided, 'restAuthSecretKey' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	RestAuthSecretKeySecretID *string `json:"restAuthSecretKeySecretId,omitempty" tf:"rest_auth_secret_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate restAuthSecretKeySecretId.
+	// +kubebuilder:validation:Optional
+	RestAuthSecretKeySecretIDRef *v1.Reference `json:"restAuthSecretKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate restAuthSecretKeySecretId.
+	// +kubebuilder:validation:Optional
+	RestAuthSecretKeySecretIDSelector *v1.Selector `json:"restAuthSecretKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) The BASE64URL-encoded HMAC secret key used to sign REST submission requests when the Spark master's REST endpoint is protected by the JWS filter. Applicable only when submitMode is REST and the cluster enforces REST request signing. This setting is independent of authenticationType.
+	RestAuthSecretKeySecretRef *v1.SecretKeySelector `json:"restAuthSecretKeySecretRef,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) Spark standalone REST submission base URL. e.g.: 'https://spark-master.example.com:6066' Applicable only and required when submitMode is REST.
+	RestEndpoint *string `json:"restEndpoint,omitempty" tf:"rest_endpoint,omitempty"`
 
 	// (Updatable) Controls the network traffic direction to the target: SHARED_DEPLOYMENT_ENDPOINT: Network traffic flows from the assigned deployment's private endpoint through the deployment's subnet. DEDICATED_ENDPOINT: A dedicated private endpoint is created in the target VCN subnet for the connection. The subnetId is required when DEDICATED_ENDPOINT networking is selected. SHARED_SERVICE_ENDPOINT: Traffic flows through the Goldengate Service's network to public hosts. Cannot be used for private targets.
 	RoutingMethod *string `json:"routingMethod,omitempty" tf:"routing_method,omitempty"`
@@ -774,10 +1346,10 @@ type ConnectionInitParameters struct {
 	// (Applicable when connection_type=DB2) (Updatable) The base64 encoded keystore file created at the client containing the server certificate / CA root certificate. This property is not supported for IBM Db2 for i, as client TLS mode is not available.
 	SSLClientKeystoredbSecretRef *v1.SecretKeySelector `json:"sslClientKeystoredbSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable)
+	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable) The base64 encoded list of certificates revoked by the trusted certificate authorities (Trusted CA). Note: This is an optional property and only applicable if TLS/MTLS option is selected. It is not included in GET responses if the view=COMPACT query parameter is specified.
 	SSLCrl *string `json:"sslCrl,omitempty" tf:"ssl_crl,omitempty"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY) (Updatable)
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | SPARK) (Updatable) Secret OCID containing the certificate private-key password inside the client key store.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SSLKeyPasswordSecretID *string `json:"sslKeyPasswordSecretId,omitempty" tf:"ssl_key_password_secret_id,omitempty"`
@@ -790,10 +1362,10 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	SSLKeyPasswordSecretIDSelector *v1.Selector `json:"sslKeyPasswordSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY) (Updatable) The password for the cert inside of the KeyStore. In case it differs from the KeyStore password, it should be provided. Deprecated: This field is deprecated and replaced by "sslKeyPasswordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | SPARK) (Updatable) Password for the certificate private key inside the client key store.
 	SSLKeyPasswordSecretRef *v1.SecretKeySelector `json:"sslKeyPasswordSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable)
+	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable) The OCID of the Secret that stores the Client Key
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SSLKeySecretID *string `json:"sslKeySecretId,omitempty" tf:"ssl_key_secret_id,omitempty"`
@@ -806,10 +1378,10 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	SSLKeySecretIDSelector *v1.Selector `json:"sslKeySecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable)
+	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable) Client Key - The base64 encoded content of a .pem or .crt file containing the client private key (for 2-way SSL). Deprecated: This field is deprecated and replaced by "sslKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	SSLKeySecretRef *v1.SecretKeySelector `json:"sslKeySecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable)
+	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable) SSL modes for PostgreSQL.
 	SSLMode *string `json:"sslMode,omitempty" tf:"ssl_mode,omitempty"`
 
 	// (Applicable when connection_type=DB2) (Updatable) The base64 encoded file which contains the self-signed server certificate / Certificate Authority (CA) certificate. It is not included in GET responses if the view=COMPACT query parameter is specified.
@@ -831,7 +1403,7 @@ type ConnectionInitParameters struct {
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Credential that uses a shared access signature (SAS) to authenticate to an Azure Service. This property is required when 'authenticationType' is set to 'SHARED_ACCESS_SIGNATURE'. e.g.: ?sv=2020-06-08&ss=bfqt&srt=sco&sp=rwdlacupyx&se=2020-09-10T20:27:28Z&st=2022-08-05T12:27:28Z&spr=https&sig=C1IgHsiLBmTSStYkXXGLTP8it0xBrArcgCqOsZbXwIQ%3D Deprecated: This field is deprecated and replaced by "sasTokenSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	SasTokenSecretRef *v1.SecretKeySelector `json:"sasTokenSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=AMAZON_KINESIS | AMAZON_S3) (Updatable)
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) The OCID of the Secret that stores the secret access key. Note: When provided, secretAccessKey must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
@@ -844,20 +1416,20 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	SecretAccessKeySecretIDSelector *v1.Selector `json:"secretAccessKeySecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=AMAZON_KINESIS | AMAZON_S3) (Updatable)
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) Secret access key used for Oracle Cloud Infrastructure Object Storage secret-key authentication. Deprecated: This field is deprecated and replaced by "secretAccessKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	SecretAccessKeySecretRef *v1.SecretKeySelector `json:"secretAccessKeySecretRef,omitempty" tf:"-"`
 
 	// (Updatable) Security attributes for this resource. Each key is predefined and scoped to a namespace. For more information, see Resource Tags.  Example: {"Oracle-ZPR": {"MaxEgressCount": {"value": "42", "mode": "enforce"}}}
 	// +mapType=granular
 	SecurityAttributes map[string]*string `json:"securityAttributes,omitempty" tf:"security_attributes,omitempty"`
 
-	// (Updatable)
+	// is TLS.
 	SecurityProtocol *string `json:"securityProtocol,omitempty" tf:"security_protocol,omitempty"`
 
-	// (Updatable)
+	// (Updatable) Comma separated list of Elasticsearch server addresses, specified as host:port entries, where :port is optional.  If port is not specified, it defaults to 9200. Used for establishing the initial connection to the Elasticsearch cluster. Example: "server1.example.com:4000,server2.example.com:4000"
 	Servers *string `json:"servers,omitempty" tf:"servers,omitempty"`
 
-	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable)
+	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable) The OCID of the Secret where the content of the service account key file is stored, which contains the credentials required to use Google Cloud Storage. Note: When provided, 'serviceAccountKeyFile' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	ServiceAccountKeyFileSecretID *string `json:"serviceAccountKeyFileSecretId,omitempty" tf:"service_account_key_file_secret_id,omitempty"`
@@ -870,7 +1442,7 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	ServiceAccountKeyFileSecretIDSelector *v1.Selector `json:"serviceAccountKeyFileSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable)
+	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable) The base64 encoded content of the service account key file containing the credentials required to use Google Cloud Storage. Deprecated: This field is deprecated and replaced by "serviceAccountKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	ServiceAccountKeyFileSecretRef *v1.SecretKeySelector `json:"serviceAccountKeyFileSecretRef,omitempty" tf:"-"`
 
 	// (Applicable when connection_type=ORACLE) (Updatable) Specifies the session mode for the database connection. Use REDIRECT only for RAC databases with SCAN listeners that return IP addresses. For RAC databases with SCAN listeners that return FQDNs, and for all other Oracle database technologies, use DIRECT. In RAC deployments, SCAN listeners redirects a connection to a specific database node, identified by either IP address or FQDN. It is recommended to configure RAC with FQDN-based SCAN listeners.
@@ -903,6 +1475,9 @@ type ConnectionInitParameters struct {
 	// Selector for a StreamPool in streaming to populate streamPoolId.
 	// +kubebuilder:validation:Optional
 	StreamPoolIDSelector *v1.Selector `json:"streamPoolIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Selects the submission channel. SUBMIT uses the Spark master RPC endpoint. REST uses the Spark standalone REST submission gateway.
+	SubmitMode *string `json:"submitMode,omitempty" tf:"submit_mode,omitempty"`
 
 	// (Updatable) The OCID of the target subnet of the dedicated connection.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
@@ -945,10 +1520,13 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	TLSCertificateKeyFileSecretIDSelector *v1.Selector `json:"tlsCertificateKeyFileSecretIdSelector,omitempty" tf:"-"`
 
-	// The technology type.
+	// (Applicable when connection_type=SPARK) (Updatable) TLS protocol negotiated by the Spark client. Applicable when securityProtocol is TLS. Defaults to TLS_V1_3 when not provided. Must be supported by the target cluster.
+	TLSProtocol *string `json:"tlsProtocol,omitempty" tf:"tls_protocol,omitempty"`
+
+	// Technology type selected for the connection.
 	TechnologyType *string `json:"technologyType,omitempty" tf:"technology_type,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) Oracle Cloud Infrastructure Generative AI tenancy OCID. If this value is not provided, or is updated to an empty value, it defaults to the tenancy OCID of the user who is executing the operation.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the related Oracle Cloud Infrastructure tenancy.
 	TenancyID *string `json:"tenancyId,omitempty" tf:"tenancy_id,omitempty"`
 
 	// (Updatable) Azure tenant ID of the application. e.g.: 14593954-d337-4a61-a364-9f758c64f97f
@@ -956,7 +1534,7 @@ type ConnectionInitParameters struct {
 
 	TriggerRefresh *bool `json:"triggerRefresh,omitempty" tf:"trigger_refresh,omitempty"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable)
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Secret OCID containing the trust store password. For SPARK, it is required when trust_store_secret_id is supplied. When provided, trust_store_password must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	TrustStorePasswordSecretID *string `json:"trustStorePasswordSecretId,omitempty" tf:"trust_store_password_secret_id,omitempty"`
@@ -969,10 +1547,10 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	TrustStorePasswordSecretIDSelector *v1.Selector `json:"trustStorePasswordSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The TrustStore password. Deprecated: This field is deprecated and replaced by "trustStorePasswordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Password for trust_store. For SPARK, it is required when a trust store is supplied.
 	TrustStorePasswordSecretRef *v1.SecretKeySelector `json:"trustStorePasswordSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The OCID of the Secret where the content of the TrustStore file is stored. Note: When provided, 'trustStore' field must not be provided.
+	// (Applicable when storage_type=ZFS) (Updatable) The OCID of the Secret that stores the ZFS storage trust store. Note: When provided, 'trustStore' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	TrustStoreSecretID *string `json:"trustStoreSecretId,omitempty" tf:"trust_store_secret_id,omitempty"`
@@ -985,13 +1563,16 @@ type ConnectionInitParameters struct {
 	// +kubebuilder:validation:Optional
 	TrustStoreSecretIDSelector *v1.Selector `json:"trustStoreSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The base64 encoded content of the TrustStore file. Deprecated: This field is deprecated and replaced by "trustStoreSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when storage_type=ZFS) (Updatable) The base64 encoded content of the ZFS storage TrustStore file. Deprecated: This field is deprecated and replaced by "trustStoreSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	TrustStoreSecretRef *v1.SecretKeySelector `json:"trustStoreSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) Trust store format used by the Spark client. Applicable when securityProtocol is TLS and a trust store is provided. Defaults to JKS when not provided. Provide this only when a trust store is provided.
+	TrustStoreType *string `json:"trustStoreType,omitempty" tf:"trust_store_type,omitempty"`
 
 	// (Updatable) Kafka Schema Registry URL. e.g.: 'https://server1.us.oracle.com:8081'
 	URL *string `json:"url,omitempty" tf:"url,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) Oracle Cloud Infrastructure Generative AI user OCID. If this value is not provided, or is updated to an empty value, it defaults to the OCID of the user who is executing the operation.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Oracle Cloud Infrastructure user whose API key is used to access the artifact location. If not provided it will default to the current user.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/identity/v1alpha1.User
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	UserID *string `json:"userId,omitempty" tf:"user_id,omitempty"`
@@ -1035,11 +1616,20 @@ type ConnectionInitParameters struct {
 
 	// (Applicable when connection_type=ORACLE) (Updatable) The wallet contents Oracle GoldenGate uses to make connections to a database. This attribute is expected to be base64 encoded. Deprecated: This field is deprecated and replaced by "walletSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	WalletSecretRef *v1.SecretKeySelector `json:"walletSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) The name of the warehouse configured in the Oracle AI Data Catalog deployment. This value corresponds to the target bucket or container name.
+	WarehouseName *string `json:"warehouseName,omitempty" tf:"warehouse_name,omitempty"`
+
+	// (Updatable) The information about a new warehouse storage of given type used in an Oracle AI Data Catalog Storage connection.
+	WarehouseStorage []WarehouseStorageInitParameters `json:"warehouseStorage,omitempty" tf:"warehouse_storage,omitempty"`
+
+	// (Updatable)
+	WorkspaceURL *string `json:"workspaceUrl,omitempty" tf:"workspace_url,omitempty"`
 }
 
 type ConnectionObservation struct {
 
-	// (Updatable) Access key ID for Amazon connection types.
+	// (Updatable)
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
 
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
@@ -1051,13 +1641,22 @@ type ConnectionObservation struct {
 	// (Applicable when connection_type=DB2 | MICROSOFT_SQLSERVER | MYSQL | POSTGRESQL) (Updatable) An array of name-value pair attribute entries. Used as additional parameters in connection string.
 	AdditionalAttributes []AdditionalAttributesObservation `json:"additionalAttributes,omitempty" tf:"additional_attributes,omitempty"`
 
-	// (Applicable when connection_type=AI_MODEL) (Updatable) The information about new authentication details for an AI Model connection.
+	// (Updatable) Location used to share engine application artifacts.
+	ArtifactLocation []ArtifactLocationObservation `json:"artifactLocation,omitempty" tf:"artifact_location,omitempty"`
+
+	// (Updatable) Authentication details for an AI Model or AI Provider connection.
 	AuthDetails []AuthDetailsObservation `json:"authDetails,omitempty" tf:"auth_details,omitempty"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) The OCID of the Secret that stores the Spark authentication shared secret. Applicable when authenticationType is SHARED_SECRET. Note: When provided, 'authSecret' field must not be provided.
+	AuthSecretSecretID *string `json:"authSecretSecretId,omitempty" tf:"auth_secret_secret_id,omitempty"`
+
+	// (Applicable when connection_type=DATABRICKS_ENGINE) (Updatable) The OCID of the Secret where the personal access token is stored. Only applicable for authenticationType == PERSONAL_ACCESS_TOKEN. Note: When provided, 'authToken' field must not be provided.
+	AuthTokenSecretID *string `json:"authTokenSecretId,omitempty" tf:"auth_token_secret_id,omitempty"`
 
 	// (Applicable when connection_type=ORACLE) (Updatable) Authentication mode. It can be provided at creation of Oracle Autonomous Database Serverless connections, when a databaseId is provided. The default value is MTLS.
 	AuthenticationMode *string `json:"authenticationMode,omitempty" tf:"authentication_mode,omitempty"`
 
-	// (Updatable) Used authentication mechanism to be provided for the following connection types:
+	// (Updatable) Authentication method used to access Oracle Cloud Infrastructure Object Storage.
 	AuthenticationType *string `json:"authenticationType,omitempty" tf:"authentication_type,omitempty"`
 
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The endpoint used for authentication with Microsoft Entra ID (formerly Azure Active Directory). Default value: https://login.microsoftonline.com When connecting to a non-public Azure Cloud, the endpoint must be provided, eg:
@@ -1078,6 +1677,9 @@ type ConnectionObservation struct {
 	// (Applicable when catalog_type=POLARIS) (Updatable) The OCID of the Secret that stores the password Oracle GoldenGate uses to connect to Polaris.
 	ClientSecretSecretID *string `json:"clientSecretSecretId,omitempty" tf:"client_secret_secret_id,omitempty"`
 
+	// (Updatable) Spark master URL used for job submission. Required for both submitMode SUBMIT and REST. e.g.: 'spark://spark-master.example.com:7077' High availability can be configured with a comma-separated list, for example: 'spark://h1.example.com:7077,h2.example.com:7077'
+	ClusterEndpoint *string `json:"clusterEndpoint,omitempty" tf:"cluster_endpoint,omitempty"`
+
 	// (Applicable when connection_type=KAFKA) (Updatable) The OCID of the Kafka cluster being referenced from Oracle Cloud Infrastructure Streaming with Apache Kafka.
 	ClusterID *string `json:"clusterId,omitempty" tf:"cluster_id,omitempty"`
 
@@ -1090,7 +1692,7 @@ type ConnectionObservation struct {
 	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE) (Updatable) The of Java class implementing javax.jms.ConnectionFactory interface supplied by the Java Message Service provider. e.g.: 'com.stc.jmsjca.core.JConnectionFactoryXA'
 	ConnectionFactory *string `json:"connectionFactory,omitempty" tf:"connection_factory,omitempty"`
 
-	// (Updatable)
+	// (Updatable) JDBC connection string. e.g.: 'jdbc:sqlserver://.sql.azuresynapse.net:1433;database=;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.sql.azuresynapse.net;loginTimeout=300;'
 	ConnectionString *string `json:"connectionString,omitempty" tf:"connection_string,omitempty"`
 
 	// (Updatable) The connection type.
@@ -1108,7 +1710,7 @@ type ConnectionObservation struct {
 	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable) The OCID of the database system being referenced.
 	DBSystemID *string `json:"dbSystemId,omitempty" tf:"db_system_id,omitempty"`
 
-	// (Applicable when connection_type=MONGODB | ORACLE) (Updatable) The OCID of the Oracle Autonomous Json Database.
+	// (Updatable) The OCID of the database being referenced.
 	DatabaseID *string `json:"databaseId,omitempty" tf:"database_id,omitempty"`
 
 	// (Updatable) The name of the database.
@@ -1118,7 +1720,7 @@ type ConnectionObservation struct {
 	// +mapType=granular
 	DefinedTags map[string]*string `json:"definedTags,omitempty" tf:"defined_tags,omitempty"`
 
-	// (Applicable when connection_type=GOLDENGATE) (Updatable) The OCID of the deployment being referenced.
+	// (Updatable) The OCID of the deployment being referenced.
 	DeploymentID *string `json:"deploymentId,omitempty" tf:"deployment_id,omitempty"`
 
 	// (Updatable) Metadata about this specific object.
@@ -1169,11 +1771,14 @@ type ConnectionObservation struct {
 	// (Updatable) References the Oracle Cloud Infrastructure Vault key in the Oracle Cloud Infrastructure Vault identified by vaultId.
 	KeyID *string `json:"keyId,omitempty" tf:"key_id,omitempty"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable)
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Secret OCID containing the key store password. For SPARK, it is required when key_store_secret_id is supplied. When provided, key_store_password must not be provided.
 	KeyStorePasswordSecretID *string `json:"keyStorePasswordSecretId,omitempty" tf:"key_store_password_secret_id,omitempty"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The OCID of the Secret where the content of the KeyStore file is stored. Note: When provided, 'keyStore' field must not be provided.
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Secret OCID containing the key store content. For SPARK, it applies when security_protocol is TLS. When provided, key_store must not be provided.
 	KeyStoreSecretID *string `json:"keyStoreSecretId,omitempty" tf:"key_store_secret_id,omitempty"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) Client key store format used for mutual TLS. Applicable when securityProtocol is TLS and a client key store is provided. Defaults to JKS when not provided. Provide this only when a client key store is provided.
+	KeyStoreType *string `json:"keyStoreType,omitempty" tf:"key_store_type,omitempty"`
 
 	// Describes the object's current state in detail. For example, it can be used to provide actionable information for a resource in a Failed state.
 	LifecycleDetails *string `json:"lifecycleDetails,omitempty" tf:"lifecycle_details,omitempty"`
@@ -1191,7 +1796,7 @@ type ConnectionObservation struct {
 	// +listType=set
 	NsgIds []*string `json:"nsgIds,omitempty" tf:"nsg_ids,omitempty"`
 
-	// (Applicable when connection_type=AMAZON_REDSHIFT | AZURE_SYNAPSE_ANALYTICS | DATABRICKS | DB2 | ELASTICSEARCH | GOLDENGATE | JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | MICROSOFT_SQLSERVER | MONGODB | MYSQL | ORACLE | POSTGRESQL | REDIS | SNOWFLAKE) (Updatable) The OCID of the Secret where the password is stored. The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. If secretId is used plaintext field must not be provided. Note: When provided, 'password' field must not be provided.
+	// (Applicable when catalog_config_type=DB_CREDENTIALS) (Updatable) The OCID of the Secret where the password is stored. The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. If secretId is used plaintext field must not be provided. Note: When provided, 'password' field must not be provided.
 	PasswordSecretID *string `json:"passwordSecretId,omitempty" tf:"password_secret_id,omitempty"`
 
 	// (Applicable when connection_type=KAFKA) (Updatable) The port of an endpoint usually specified for a connection.
@@ -1200,26 +1805,38 @@ type ConnectionObservation struct {
 	// This property is not available when creating connections. For existing deprecated connections having this value set, the value cannot be updated; set it to empty.
 	PrivateIP *string `json:"privateIp,omitempty" tf:"private_ip,omitempty"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL | SNOWFLAKE) (Updatable) The OCID of the Secret that stores the content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Note: When provided, 'privateKeyFile' field must not be provided.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Secret that stores the content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Note: When provided, 'privateKeyFile' field must not be provided.
 	PrivateKeyFileSecretID *string `json:"privateKeyFileSecretId,omitempty" tf:"private_key_file_secret_id,omitempty"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL | SNOWFLAKE) (Updatable) The OCID of the Secret that stores the password for the private key file. Note: When provided, 'privateKeyPassphrase' field must not be provided.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Secret that stores the passphrase of the private key. Note: When provided, 'privateKeyPassphrase' field must not be provided.
 	PrivateKeyPassphraseSecretID *string `json:"privateKeyPassphraseSecretId,omitempty" tf:"private_key_passphrase_secret_id,omitempty"`
 
 	// (Applicable when connection_type=KAFKA) (Updatable) The base64 encoded content of the producer.properties file.
 	ProducerProperties *string `json:"producerProperties,omitempty" tf:"producer_properties,omitempty"`
 
+	// (Applicable when connection_type=AI_MODEL) Optional identifier of the AI Provider Connection backing this AI Model Connection. When provided, it must reference an existing Active connection of type AI_PROVIDER. When providerId is set, providerType and authDetails must not be provided on the AI Model Connection, because provider metadata is resolved from the referenced AI Provider Connection. When providerId is not set, the AI Model Connection must provide inline provider metadata using providerType and authDetails.
+	ProviderID *string `json:"providerId,omitempty" tf:"provider_id,omitempty"`
+
 	// (Applicable when connection_type=AI_MODEL) AI Provider type used by the AI Model Connection.
 	ProviderType *string `json:"providerType,omitempty" tf:"provider_type,omitempty"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL) (Updatable) The fingerprint of the API Key of the user specified by the userId. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
+	// (Updatable) The fingerprint of the API Key of the user specified by the userId. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
 	PublicKeyFingerprint *string `json:"publicKeyFingerprint,omitempty" tf:"public_key_fingerprint,omitempty"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) Cipher transform used for Spark RPC encryption. Applicable when securityProtocol is AES_RPC. Defaults to AES_CTR_NOPADDING when not provided.
+	RPCCipher *string `json:"rpcCipher,omitempty" tf:"rpc_cipher,omitempty"`
 
 	// (Applicable when connection_type=REDIS) (Updatable) The OCID of the Redis cluster.
 	RedisClusterID *string `json:"redisClusterId,omitempty" tf:"redis_cluster_id,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) The OCID of the Secret that stores the REST submission signing key. Applicable only when submitMode is REST and the cluster enforces REST request signing. This setting is independent of authenticationType. Note: When provided, 'restAuthSecretKey' field must not be provided.
+	RestAuthSecretKeySecretID *string `json:"restAuthSecretKeySecretId,omitempty" tf:"rest_auth_secret_key_secret_id,omitempty"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) Spark standalone REST submission base URL. e.g.: 'https://spark-master.example.com:6066' Applicable only and required when submitMode is REST.
+	RestEndpoint *string `json:"restEndpoint,omitempty" tf:"rest_endpoint,omitempty"`
 
 	// (Updatable) Controls the network traffic direction to the target: SHARED_DEPLOYMENT_ENDPOINT: Network traffic flows from the assigned deployment's private endpoint through the deployment's subnet. DEDICATED_ENDPOINT: A dedicated private endpoint is created in the target VCN subnet for the connection. The subnetId is required when DEDICATED_ENDPOINT networking is selected. SHARED_SERVICE_ENDPOINT: Traffic flows through the Goldengate Service's network to public hosts. Cannot be used for private targets.
 	RoutingMethod *string `json:"routingMethod,omitempty" tf:"routing_method,omitempty"`
@@ -1236,16 +1853,16 @@ type ConnectionObservation struct {
 	// (Applicable when connection_type=DB2) (Updatable) The OCID of the Secret where the keystore file stored,  which created at the client containing the server certificate / CA root certificate. This property is not supported for IBM Db2 for i, as client TLS mode is not available.
 	SSLClientKeystoredbSecretID *string `json:"sslClientKeystoredbSecretId,omitempty" tf:"ssl_client_keystoredb_secret_id,omitempty"`
 
-	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable)
+	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable) The base64 encoded list of certificates revoked by the trusted certificate authorities (Trusted CA). Note: This is an optional property and only applicable if TLS/MTLS option is selected. It is not included in GET responses if the view=COMPACT query parameter is specified.
 	SSLCrl *string `json:"sslCrl,omitempty" tf:"ssl_crl,omitempty"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY) (Updatable)
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | SPARK) (Updatable) Secret OCID containing the certificate private-key password inside the client key store.
 	SSLKeyPasswordSecretID *string `json:"sslKeyPasswordSecretId,omitempty" tf:"ssl_key_password_secret_id,omitempty"`
 
-	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable)
+	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable) The OCID of the Secret that stores the Client Key
 	SSLKeySecretID *string `json:"sslKeySecretId,omitempty" tf:"ssl_key_secret_id,omitempty"`
 
-	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable)
+	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable) SSL modes for PostgreSQL.
 	SSLMode *string `json:"sslMode,omitempty" tf:"ssl_mode,omitempty"`
 
 	// (Applicable when connection_type=DB2) (Updatable) The base64 encoded file which contains the self-signed server certificate / Certificate Authority (CA) certificate. It is not included in GET responses if the view=COMPACT query parameter is specified.
@@ -1254,20 +1871,20 @@ type ConnectionObservation struct {
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the sas token is stored. Note: When provided, 'sasToken' field must not be provided.
 	SasTokenSecretID *string `json:"sasTokenSecretId,omitempty" tf:"sas_token_secret_id,omitempty"`
 
-	// (Applicable when connection_type=AMAZON_KINESIS | AMAZON_S3) (Updatable)
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) The OCID of the Secret that stores the secret access key. Note: When provided, secretAccessKey must not be provided.
 	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
 
 	// (Updatable) Security attributes for this resource. Each key is predefined and scoped to a namespace. For more information, see Resource Tags.  Example: {"Oracle-ZPR": {"MaxEgressCount": {"value": "42", "mode": "enforce"}}}
 	// +mapType=granular
 	SecurityAttributes map[string]*string `json:"securityAttributes,omitempty" tf:"security_attributes,omitempty"`
 
-	// (Updatable)
+	// is TLS.
 	SecurityProtocol *string `json:"securityProtocol,omitempty" tf:"security_protocol,omitempty"`
 
-	// (Updatable)
+	// (Updatable) Comma separated list of Elasticsearch server addresses, specified as host:port entries, where :port is optional.  If port is not specified, it defaults to 9200. Used for establishing the initial connection to the Elasticsearch cluster. Example: "server1.example.com:4000,server2.example.com:4000"
 	Servers *string `json:"servers,omitempty" tf:"servers,omitempty"`
 
-	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable)
+	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable) The OCID of the Secret where the content of the service account key file is stored, which contains the credentials required to use Google Cloud Storage. Note: When provided, 'serviceAccountKeyFile' field must not be provided.
 	ServiceAccountKeyFileSecretID *string `json:"serviceAccountKeyFileSecretId,omitempty" tf:"service_account_key_file_secret_id,omitempty"`
 
 	// (Applicable when connection_type=ORACLE) (Updatable) Specifies the session mode for the database connection. Use REDIRECT only for RAC databases with SCAN listeners that return IP addresses. For RAC databases with SCAN listeners that return FQDNs, and for all other Oracle database technologies, use DIRECT. In RAC deployments, SCAN listeners redirects a connection to a specific database node, identified by either IP address or FQDN. It is recommended to configure RAC with FQDN-based SCAN listeners.
@@ -1294,6 +1911,9 @@ type ConnectionObservation struct {
 	// (Applicable when connection_type=KAFKA) (Updatable) The OCID of the stream pool being referenced.
 	StreamPoolID *string `json:"streamPoolId,omitempty" tf:"stream_pool_id,omitempty"`
 
+	// (Updatable) Selects the submission channel. SUBMIT uses the Spark master RPC endpoint. REST uses the Spark standalone REST submission gateway.
+	SubmitMode *string `json:"submitMode,omitempty" tf:"submit_mode,omitempty"`
+
 	// (Updatable) The OCID of the target subnet of the dedicated connection.
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
 
@@ -1313,10 +1933,13 @@ type ConnectionObservation struct {
 	// (Applicable when connection_type=MONGODB) (Updatable) The OCID of the Secret that stores the certificate key file of the mtls connection.
 	TLSCertificateKeyFileSecretID *string `json:"tlsCertificateKeyFileSecretId,omitempty" tf:"tls_certificate_key_file_secret_id,omitempty"`
 
-	// The technology type.
+	// (Applicable when connection_type=SPARK) (Updatable) TLS protocol negotiated by the Spark client. Applicable when securityProtocol is TLS. Defaults to TLS_V1_3 when not provided. Must be supported by the target cluster.
+	TLSProtocol *string `json:"tlsProtocol,omitempty" tf:"tls_protocol,omitempty"`
+
+	// Technology type selected for the connection.
 	TechnologyType *string `json:"technologyType,omitempty" tf:"technology_type,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) Oracle Cloud Infrastructure Generative AI tenancy OCID. If this value is not provided, or is updated to an empty value, it defaults to the tenancy OCID of the user who is executing the operation.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the related Oracle Cloud Infrastructure tenancy.
 	TenancyID *string `json:"tenancyId,omitempty" tf:"tenancy_id,omitempty"`
 
 	// (Updatable) Azure tenant ID of the application. e.g.: 14593954-d337-4a61-a364-9f758c64f97f
@@ -1330,16 +1953,19 @@ type ConnectionObservation struct {
 
 	TriggerRefresh *bool `json:"triggerRefresh,omitempty" tf:"trigger_refresh,omitempty"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable)
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Secret OCID containing the trust store password. For SPARK, it is required when trust_store_secret_id is supplied. When provided, trust_store_password must not be provided.
 	TrustStorePasswordSecretID *string `json:"trustStorePasswordSecretId,omitempty" tf:"trust_store_password_secret_id,omitempty"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The OCID of the Secret where the content of the TrustStore file is stored. Note: When provided, 'trustStore' field must not be provided.
+	// (Applicable when storage_type=ZFS) (Updatable) The OCID of the Secret that stores the ZFS storage trust store. Note: When provided, 'trustStore' field must not be provided.
 	TrustStoreSecretID *string `json:"trustStoreSecretId,omitempty" tf:"trust_store_secret_id,omitempty"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) Trust store format used by the Spark client. Applicable when securityProtocol is TLS and a trust store is provided. Defaults to JKS when not provided. Provide this only when a trust store is provided.
+	TrustStoreType *string `json:"trustStoreType,omitempty" tf:"trust_store_type,omitempty"`
 
 	// (Updatable) Kafka Schema Registry URL. e.g.: 'https://server1.us.oracle.com:8081'
 	URL *string `json:"url,omitempty" tf:"url,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) Oracle Cloud Infrastructure Generative AI user OCID. If this value is not provided, or is updated to an empty value, it defaults to the OCID of the user who is executing the operation.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Oracle Cloud Infrastructure user whose API key is used to access the artifact location. If not provided it will default to the current user.
 	UserID *string `json:"userId,omitempty" tf:"user_id,omitempty"`
 
 	// (Updatable) The username Oracle GoldenGate uses to connect the associated system of the given technology. This username must already exist and be available by the system/application to be connected to and must conform to the case sensitivty requirments defined in it.
@@ -1350,11 +1976,20 @@ type ConnectionObservation struct {
 
 	// (Applicable when connection_type=ORACLE) (Updatable) The OCID of the Secret where the wallet file is stored.  The wallet contents Oracle GoldenGate uses to make connections to a database. Note: When provided, 'wallet' field must not be provided.
 	WalletSecretID *string `json:"walletSecretId,omitempty" tf:"wallet_secret_id,omitempty"`
+
+	// (Updatable) The name of the warehouse configured in the Oracle AI Data Catalog deployment. This value corresponds to the target bucket or container name.
+	WarehouseName *string `json:"warehouseName,omitempty" tf:"warehouse_name,omitempty"`
+
+	// (Updatable) The information about a new warehouse storage of given type used in an Oracle AI Data Catalog Storage connection.
+	WarehouseStorage []WarehouseStorageObservation `json:"warehouseStorage,omitempty" tf:"warehouse_storage,omitempty"`
+
+	// (Updatable)
+	WorkspaceURL *string `json:"workspaceUrl,omitempty" tf:"workspace_url,omitempty"`
 }
 
 type ConnectionParameters struct {
 
-	// (Updatable) Access key ID for Amazon connection types.
+	// (Updatable)
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/kms/v1alpha1.Key
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1394,15 +2029,55 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	AdditionalAttributes []AdditionalAttributesParameters `json:"additionalAttributes,omitempty" tf:"additional_attributes,omitempty"`
 
-	// (Applicable when connection_type=AI_MODEL) (Updatable) The information about new authentication details for an AI Model connection.
+	// (Updatable) Location used to share engine application artifacts.
+	// +kubebuilder:validation:Optional
+	ArtifactLocation []ArtifactLocationParameters `json:"artifactLocation,omitempty" tf:"artifact_location,omitempty"`
+
+	// (Updatable) Authentication details for an AI Model or AI Provider connection.
 	// +kubebuilder:validation:Optional
 	AuthDetails []AuthDetailsParameters `json:"authDetails,omitempty" tf:"auth_details,omitempty"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) The OCID of the Secret that stores the Spark authentication shared secret. Applicable when authenticationType is SHARED_SECRET. Note: When provided, 'authSecret' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	AuthSecretSecretID *string `json:"authSecretSecretId,omitempty" tf:"auth_secret_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate authSecretSecretId.
+	// +kubebuilder:validation:Optional
+	AuthSecretSecretIDRef *v1.Reference `json:"authSecretSecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate authSecretSecretId.
+	// +kubebuilder:validation:Optional
+	AuthSecretSecretIDSelector *v1.Selector `json:"authSecretSecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) The shared secret used for Spark authentication. Applicable when authenticationType is SHARED_SECRET.
+	// +kubebuilder:validation:Optional
+	AuthSecretSecretRef *v1.SecretKeySelector `json:"authSecretSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=DATABRICKS_ENGINE) (Updatable) The OCID of the Secret where the personal access token is stored. Only applicable for authenticationType == PERSONAL_ACCESS_TOKEN. Note: When provided, 'authToken' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	AuthTokenSecretID *string `json:"authTokenSecretId,omitempty" tf:"auth_token_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate authTokenSecretId.
+	// +kubebuilder:validation:Optional
+	AuthTokenSecretIDRef *v1.Reference `json:"authTokenSecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate authTokenSecretId.
+	// +kubebuilder:validation:Optional
+	AuthTokenSecretIDSelector *v1.Selector `json:"authTokenSecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=DATABRICKS_ENGINE) (Updatable) Personal access token used to connect to the Databricks Engine REST API. Only applicable for authenticationType == PERSONAL_ACCESS_TOKEN. Deprecated: This field is deprecated and replaced by "authTokenSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// +kubebuilder:validation:Optional
+	AuthTokenSecretRef *v1.SecretKeySelector `json:"authTokenSecretRef,omitempty" tf:"-"`
 
 	// (Applicable when connection_type=ORACLE) (Updatable) Authentication mode. It can be provided at creation of Oracle Autonomous Database Serverless connections, when a databaseId is provided. The default value is MTLS.
 	// +kubebuilder:validation:Optional
 	AuthenticationMode *string `json:"authenticationMode,omitempty" tf:"authentication_mode,omitempty"`
 
-	// (Updatable) Used authentication mechanism to be provided for the following connection types:
+	// (Updatable) Authentication method used to access Oracle Cloud Infrastructure Object Storage.
 	// +kubebuilder:validation:Optional
 	AuthenticationType *string `json:"authenticationType,omitempty" tf:"authentication_type,omitempty"`
 
@@ -1443,6 +2118,10 @@ type ConnectionParameters struct {
 	// (Applicable when catalog_type=POLARIS) (Updatable) Client secret required to connect to Polaris.
 	// +kubebuilder:validation:Optional
 	ClientSecretSecretRef *v1.SecretKeySelector `json:"clientSecretSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) Spark master URL used for job submission. Required for both submitMode SUBMIT and REST. e.g.: 'spark://spark-master.example.com:7077' High availability can be configured with a comma-separated list, for example: 'spark://h1.example.com:7077,h2.example.com:7077'
+	// +kubebuilder:validation:Optional
+	ClusterEndpoint *string `json:"clusterEndpoint,omitempty" tf:"cluster_endpoint,omitempty"`
 
 	// (Applicable when connection_type=KAFKA) (Updatable) The OCID of the Kafka cluster being referenced from Oracle Cloud Infrastructure Streaming with Apache Kafka.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/containerengine/v1alpha1.Cluster
@@ -1489,7 +2168,7 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	ConnectionFactory *string `json:"connectionFactory,omitempty" tf:"connection_factory,omitempty"`
 
-	// (Updatable)
+	// (Updatable) JDBC connection string. e.g.: 'jdbc:sqlserver://.sql.azuresynapse.net:1433;database=;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.sql.azuresynapse.net;loginTimeout=300;'
 	// +kubebuilder:validation:Optional
 	ConnectionString *string `json:"connectionString,omitempty" tf:"connection_string,omitempty"`
 
@@ -1523,7 +2202,7 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	DBSystemIDSelector *v1.Selector `json:"dbSystemIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=MONGODB | ORACLE) (Updatable) The OCID of the Oracle Autonomous Json Database.
+	// (Updatable) The OCID of the database being referenced.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/database/v1alpha1.Database
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1555,7 +2234,7 @@ type ConnectionParameters struct {
 	// +mapType=granular
 	DefinedTags map[string]*string `json:"definedTags,omitempty" tf:"defined_tags,omitempty"`
 
-	// (Applicable when connection_type=GOLDENGATE) (Updatable) The OCID of the deployment being referenced.
+	// (Updatable) The OCID of the deployment being referenced.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/goldengate/v1alpha1.Deployment
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1649,7 +2328,7 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	KeyIDSelector *v1.Selector `json:"keyIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable)
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Secret OCID containing the key store password. For SPARK, it is required when key_store_secret_id is supplied. When provided, key_store_password must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1663,11 +2342,11 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	KeyStorePasswordSecretIDSelector *v1.Selector `json:"keyStorePasswordSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The KeyStore password. Deprecated: This field is deprecated and replaced by "keyStorePasswordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Password for key_store. For SPARK, it is required when a client key store is supplied.
 	// +kubebuilder:validation:Optional
 	KeyStorePasswordSecretRef *v1.SecretKeySelector `json:"keyStorePasswordSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The OCID of the Secret where the content of the KeyStore file is stored. Note: When provided, 'keyStore' field must not be provided.
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Secret OCID containing the key store content. For SPARK, it applies when security_protocol is TLS. When provided, key_store must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1681,9 +2360,13 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	KeyStoreSecretIDSelector *v1.Selector `json:"keyStoreSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The base64 encoded content of the KeyStore file. Deprecated: This field is deprecated and replaced by "keyStoreSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Base64-encoded key store content.
 	// +kubebuilder:validation:Optional
 	KeyStoreSecretRef *v1.SecretKeySelector `json:"keyStoreSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) Client key store format used for mutual TLS. Applicable when securityProtocol is TLS and a client key store is provided. Defaults to JKS when not provided. Provide this only when a client key store is provided.
+	// +kubebuilder:validation:Optional
+	KeyStoreType *string `json:"keyStoreType,omitempty" tf:"key_store_type,omitempty"`
 
 	// Locks associated with this resource.
 	// +kubebuilder:validation:Optional
@@ -1702,7 +2385,7 @@ type ConnectionParameters struct {
 	// +listType=set
 	NsgIds []*string `json:"nsgIds,omitempty" tf:"nsg_ids,omitempty"`
 
-	// (Applicable when connection_type=AMAZON_REDSHIFT | AZURE_SYNAPSE_ANALYTICS | DATABRICKS | DB2 | ELASTICSEARCH | GOLDENGATE | JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | MICROSOFT_SQLSERVER | MONGODB | MYSQL | ORACLE | POSTGRESQL | REDIS | SNOWFLAKE) (Updatable) The OCID of the Secret where the password is stored. The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. If secretId is used plaintext field must not be provided. Note: When provided, 'password' field must not be provided.
+	// (Applicable when catalog_config_type=DB_CREDENTIALS) (Updatable) The OCID of the Secret where the password is stored. The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. If secretId is used plaintext field must not be provided. Note: When provided, 'password' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1716,7 +2399,7 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	PasswordSecretIDSelector *v1.Selector `json:"passwordSecretIdSelector,omitempty" tf:"-"`
 
-	// managed encryption keys to encrypt the stored data.
+	// (Applicable when catalog_config_type=DB_CREDENTIALS) (Updatable) The password Oracle GoldenGate uses to connect the associated system of the given technology. It must conform to the specific security requirements including length, case sensitivity, and so on. Deprecated: This field is deprecated and replaced by "passwordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +kubebuilder:validation:Optional
 	PasswordSecretRef *v1.SecretKeySelector `json:"passwordSecretRef,omitempty" tf:"-"`
 
@@ -1724,7 +2407,7 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	Port *float64 `json:"port,omitempty" tf:"port,omitempty"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL | SNOWFLAKE) (Updatable) The OCID of the Secret that stores the content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Note: When provided, 'privateKeyFile' field must not be provided.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Secret that stores the content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Note: When provided, 'privateKeyFile' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1738,11 +2421,11 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	PrivateKeyFileSecretIDSelector *v1.Selector `json:"privateKeyFileSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL | SNOWFLAKE) (Updatable) The base64 encoded content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Deprecated: This field is deprecated and replaced by "privateKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The base64 encoded content of the private key file (PEM file) corresponding to the API key of the fingerprint. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm Deprecated: This field is deprecated and replaced by "privateKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +kubebuilder:validation:Optional
 	PrivateKeyFileSecretRef *v1.SecretKeySelector `json:"privateKeyFileSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL | SNOWFLAKE) (Updatable) The OCID of the Secret that stores the password for the private key file. Note: When provided, 'privateKeyPassphrase' field must not be provided.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Secret that stores the passphrase of the private key. Note: When provided, 'privateKeyPassphrase' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1756,7 +2439,7 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	PrivateKeyPassphraseSecretIDSelector *v1.Selector `json:"privateKeyPassphraseSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL | SNOWFLAKE) (Updatable) Password if the private key file is encrypted. Deprecated: This field is deprecated and replaced by "privateKeyPassphraseSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The passphrase of the private key. Deprecated: This field is deprecated and replaced by "privateKeyPassphraseSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +kubebuilder:validation:Optional
 	PrivateKeyPassphraseSecretRef *v1.SecretKeySelector `json:"privateKeyPassphraseSecretRef,omitempty" tf:"-"`
 
@@ -1764,13 +2447,21 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	ProducerProperties *string `json:"producerProperties,omitempty" tf:"producer_properties,omitempty"`
 
+	// (Applicable when connection_type=AI_MODEL) Optional identifier of the AI Provider Connection backing this AI Model Connection. When provided, it must reference an existing Active connection of type AI_PROVIDER. When providerId is set, providerType and authDetails must not be provided on the AI Model Connection, because provider metadata is resolved from the referenced AI Provider Connection. When providerId is not set, the AI Model Connection must provide inline provider metadata using providerType and authDetails.
+	// +kubebuilder:validation:Optional
+	ProviderID *string `json:"providerId,omitempty" tf:"provider_id,omitempty"`
+
 	// (Applicable when connection_type=AI_MODEL) AI Provider type used by the AI Model Connection.
 	// +kubebuilder:validation:Optional
 	ProviderType *string `json:"providerType,omitempty" tf:"provider_type,omitempty"`
 
-	// (Applicable when connection_type=OCI_OBJECT_STORAGE | ORACLE_AI_DATA_PLATFORM | ORACLE_NOSQL) (Updatable) The fingerprint of the API Key of the user specified by the userId. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
+	// (Updatable) The fingerprint of the API Key of the user specified by the userId. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
 	// +kubebuilder:validation:Optional
 	PublicKeyFingerprint *string `json:"publicKeyFingerprint,omitempty" tf:"public_key_fingerprint,omitempty"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) Cipher transform used for Spark RPC encryption. Applicable when securityProtocol is AES_RPC. Defaults to AES_CTR_NOPADDING when not provided.
+	// +kubebuilder:validation:Optional
+	RPCCipher *string `json:"rpcCipher,omitempty" tf:"rpc_cipher,omitempty"`
 
 	// (Applicable when connection_type=REDIS) (Updatable) The OCID of the Redis cluster.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/redis/v1alpha1.RedisCluster
@@ -1786,9 +2477,31 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	RedisClusterIDSelector *v1.Selector `json:"redisClusterIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
 	// +kubebuilder:validation:Optional
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) The OCID of the Secret that stores the REST submission signing key. Applicable only when submitMode is REST and the cluster enforces REST request signing. This setting is independent of authenticationType. Note: When provided, 'restAuthSecretKey' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	RestAuthSecretKeySecretID *string `json:"restAuthSecretKeySecretId,omitempty" tf:"rest_auth_secret_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate restAuthSecretKeySecretId.
+	// +kubebuilder:validation:Optional
+	RestAuthSecretKeySecretIDRef *v1.Reference `json:"restAuthSecretKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate restAuthSecretKeySecretId.
+	// +kubebuilder:validation:Optional
+	RestAuthSecretKeySecretIDSelector *v1.Selector `json:"restAuthSecretKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) The BASE64URL-encoded HMAC secret key used to sign REST submission requests when the Spark master's REST endpoint is protected by the JWS filter. Applicable only when submitMode is REST and the cluster enforces REST request signing. This setting is independent of authenticationType.
+	// +kubebuilder:validation:Optional
+	RestAuthSecretKeySecretRef *v1.SecretKeySelector `json:"restAuthSecretKeySecretRef,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) Spark standalone REST submission base URL. e.g.: 'https://spark-master.example.com:6066' Applicable only and required when submitMode is REST.
+	// +kubebuilder:validation:Optional
+	RestEndpoint *string `json:"restEndpoint,omitempty" tf:"rest_endpoint,omitempty"`
 
 	// (Updatable) Controls the network traffic direction to the target: SHARED_DEPLOYMENT_ENDPOINT: Network traffic flows from the assigned deployment's private endpoint through the deployment's subnet. DEDICATED_ENDPOINT: A dedicated private endpoint is created in the target VCN subnet for the connection. The subnetId is required when DEDICATED_ENDPOINT networking is selected. SHARED_SERVICE_ENDPOINT: Traffic flows through the Goldengate Service's network to public hosts. Cannot be used for private targets.
 	// +kubebuilder:validation:Optional
@@ -1838,11 +2551,11 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	SSLClientKeystoredbSecretRef *v1.SecretKeySelector `json:"sslClientKeystoredbSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable)
+	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable) The base64 encoded list of certificates revoked by the trusted certificate authorities (Trusted CA). Note: This is an optional property and only applicable if TLS/MTLS option is selected. It is not included in GET responses if the view=COMPACT query parameter is specified.
 	// +kubebuilder:validation:Optional
 	SSLCrl *string `json:"sslCrl,omitempty" tf:"ssl_crl,omitempty"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY) (Updatable)
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | SPARK) (Updatable) Secret OCID containing the certificate private-key password inside the client key store.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1856,11 +2569,11 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	SSLKeyPasswordSecretIDSelector *v1.Selector `json:"sslKeyPasswordSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY) (Updatable) The password for the cert inside of the KeyStore. In case it differs from the KeyStore password, it should be provided. Deprecated: This field is deprecated and replaced by "sslKeyPasswordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | SPARK) (Updatable) Password for the certificate private key inside the client key store.
 	// +kubebuilder:validation:Optional
 	SSLKeyPasswordSecretRef *v1.SecretKeySelector `json:"sslKeyPasswordSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable)
+	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable) The OCID of the Secret that stores the Client Key
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1874,11 +2587,11 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	SSLKeySecretIDSelector *v1.Selector `json:"sslKeySecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable)
+	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable) Client Key - The base64 encoded content of a .pem or .crt file containing the client private key (for 2-way SSL). Deprecated: This field is deprecated and replaced by "sslKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +kubebuilder:validation:Optional
 	SSLKeySecretRef *v1.SecretKeySelector `json:"sslKeySecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable)
+	// (Applicable when connection_type=MYSQL | POSTGRESQL) (Updatable) SSL modes for PostgreSQL.
 	// +kubebuilder:validation:Optional
 	SSLMode *string `json:"sslMode,omitempty" tf:"ssl_mode,omitempty"`
 
@@ -1904,7 +2617,7 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	SasTokenSecretRef *v1.SecretKeySelector `json:"sasTokenSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=AMAZON_KINESIS | AMAZON_S3) (Updatable)
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) The OCID of the Secret that stores the secret access key. Note: When provided, secretAccessKey must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1918,7 +2631,7 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	SecretAccessKeySecretIDSelector *v1.Selector `json:"secretAccessKeySecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=AMAZON_KINESIS | AMAZON_S3) (Updatable)
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) Secret access key used for Oracle Cloud Infrastructure Object Storage secret-key authentication. Deprecated: This field is deprecated and replaced by "secretAccessKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +kubebuilder:validation:Optional
 	SecretAccessKeySecretRef *v1.SecretKeySelector `json:"secretAccessKeySecretRef,omitempty" tf:"-"`
 
@@ -1927,15 +2640,15 @@ type ConnectionParameters struct {
 	// +mapType=granular
 	SecurityAttributes map[string]*string `json:"securityAttributes,omitempty" tf:"security_attributes,omitempty"`
 
-	// (Updatable)
+	// is TLS.
 	// +kubebuilder:validation:Optional
 	SecurityProtocol *string `json:"securityProtocol,omitempty" tf:"security_protocol,omitempty"`
 
-	// (Updatable)
+	// (Updatable) Comma separated list of Elasticsearch server addresses, specified as host:port entries, where :port is optional.  If port is not specified, it defaults to 9200. Used for establishing the initial connection to the Elasticsearch cluster. Example: "server1.example.com:4000,server2.example.com:4000"
 	// +kubebuilder:validation:Optional
 	Servers *string `json:"servers,omitempty" tf:"servers,omitempty"`
 
-	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable)
+	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable) The OCID of the Secret where the content of the service account key file is stored, which contains the credentials required to use Google Cloud Storage. Note: When provided, 'serviceAccountKeyFile' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1949,7 +2662,7 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	ServiceAccountKeyFileSecretIDSelector *v1.Selector `json:"serviceAccountKeyFileSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable)
+	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable) The base64 encoded content of the service account key file containing the credentials required to use Google Cloud Storage. Deprecated: This field is deprecated and replaced by "serviceAccountKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +kubebuilder:validation:Optional
 	ServiceAccountKeyFileSecretRef *v1.SecretKeySelector `json:"serviceAccountKeyFileSecretRef,omitempty" tf:"-"`
 
@@ -1990,6 +2703,10 @@ type ConnectionParameters struct {
 	// Selector for a StreamPool in streaming to populate streamPoolId.
 	// +kubebuilder:validation:Optional
 	StreamPoolIDSelector *v1.Selector `json:"streamPoolIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Selects the submission channel. SUBMIT uses the Spark master RPC endpoint. REST uses the Spark standalone REST submission gateway.
+	// +kubebuilder:validation:Optional
+	SubmitMode *string `json:"submitMode,omitempty" tf:"submit_mode,omitempty"`
 
 	// (Updatable) The OCID of the target subnet of the dedicated connection.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
@@ -2039,11 +2756,15 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	TLSCertificateKeyFileSecretIDSelector *v1.Selector `json:"tlsCertificateKeyFileSecretIdSelector,omitempty" tf:"-"`
 
-	// The technology type.
+	// (Applicable when connection_type=SPARK) (Updatable) TLS protocol negotiated by the Spark client. Applicable when securityProtocol is TLS. Defaults to TLS_V1_3 when not provided. Must be supported by the target cluster.
+	// +kubebuilder:validation:Optional
+	TLSProtocol *string `json:"tlsProtocol,omitempty" tf:"tls_protocol,omitempty"`
+
+	// Technology type selected for the connection.
 	// +kubebuilder:validation:Optional
 	TechnologyType *string `json:"technologyType,omitempty" tf:"technology_type,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) Oracle Cloud Infrastructure Generative AI tenancy OCID. If this value is not provided, or is updated to an empty value, it defaults to the tenancy OCID of the user who is executing the operation.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the related Oracle Cloud Infrastructure tenancy.
 	// +kubebuilder:validation:Optional
 	TenancyID *string `json:"tenancyId,omitempty" tf:"tenancy_id,omitempty"`
 
@@ -2054,7 +2775,7 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	TriggerRefresh *bool `json:"triggerRefresh,omitempty" tf:"trigger_refresh,omitempty"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable)
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Secret OCID containing the trust store password. For SPARK, it is required when trust_store_secret_id is supplied. When provided, trust_store_password must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -2068,11 +2789,11 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	TrustStorePasswordSecretIDSelector *v1.Selector `json:"trustStorePasswordSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The TrustStore password. Deprecated: This field is deprecated and replaced by "trustStorePasswordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS | SPARK) (Updatable) Password for trust_store. For SPARK, it is required when a trust store is supplied.
 	// +kubebuilder:validation:Optional
 	TrustStorePasswordSecretRef *v1.SecretKeySelector `json:"trustStorePasswordSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The OCID of the Secret where the content of the TrustStore file is stored. Note: When provided, 'trustStore' field must not be provided.
+	// (Applicable when storage_type=ZFS) (Updatable) The OCID of the Secret that stores the ZFS storage trust store. Note: When provided, 'trustStore' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -2086,15 +2807,19 @@ type ConnectionParameters struct {
 	// +kubebuilder:validation:Optional
 	TrustStoreSecretIDSelector *v1.Selector `json:"trustStoreSecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=JAVA_MESSAGE_SERVICE | KAFKA | KAFKA_SCHEMA_REGISTRY | REDIS) (Updatable) The base64 encoded content of the TrustStore file. Deprecated: This field is deprecated and replaced by "trustStoreSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// (Applicable when storage_type=ZFS) (Updatable) The base64 encoded content of the ZFS storage TrustStore file. Deprecated: This field is deprecated and replaced by "trustStoreSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +kubebuilder:validation:Optional
 	TrustStoreSecretRef *v1.SecretKeySelector `json:"trustStoreSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=SPARK) (Updatable) Trust store format used by the Spark client. Applicable when securityProtocol is TLS and a trust store is provided. Defaults to JKS when not provided. Provide this only when a trust store is provided.
+	// +kubebuilder:validation:Optional
+	TrustStoreType *string `json:"trustStoreType,omitempty" tf:"trust_store_type,omitempty"`
 
 	// (Updatable) Kafka Schema Registry URL. e.g.: 'https://server1.us.oracle.com:8081'
 	// +kubebuilder:validation:Optional
 	URL *string `json:"url,omitempty" tf:"url,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) Oracle Cloud Infrastructure Generative AI user OCID. If this value is not provided, or is updated to an empty value, it defaults to the OCID of the user who is executing the operation.
+	// (Applicable when authentication_type=USER_PRINCIPAL) (Updatable) The OCID of the Oracle Cloud Infrastructure user whose API key is used to access the artifact location. If not provided it will default to the current user.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/identity/v1alpha1.User
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -2143,6 +2868,18 @@ type ConnectionParameters struct {
 	// (Applicable when connection_type=ORACLE) (Updatable) The wallet contents Oracle GoldenGate uses to make connections to a database. This attribute is expected to be base64 encoded. Deprecated: This field is deprecated and replaced by "walletSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +kubebuilder:validation:Optional
 	WalletSecretRef *v1.SecretKeySelector `json:"walletSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) The name of the warehouse configured in the Oracle AI Data Catalog deployment. This value corresponds to the target bucket or container name.
+	// +kubebuilder:validation:Optional
+	WarehouseName *string `json:"warehouseName,omitempty" tf:"warehouse_name,omitempty"`
+
+	// (Updatable) The information about a new warehouse storage of given type used in an Oracle AI Data Catalog Storage connection.
+	// +kubebuilder:validation:Optional
+	WarehouseStorage []WarehouseStorageParameters `json:"warehouseStorage,omitempty" tf:"warehouse_storage,omitempty"`
+
+	// (Updatable)
+	// +kubebuilder:validation:Optional
+	WorkspaceURL *string `json:"workspaceUrl,omitempty" tf:"workspace_url,omitempty"`
 }
 
 type IngressIpsInitParameters struct {
@@ -2194,7 +2931,7 @@ type LocksParameters struct {
 
 type StorageInitParameters struct {
 
-	// (Updatable) Access key ID for Amazon connection types.
+	// (Updatable)
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/kms/v1alpha1.Key
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
@@ -2226,7 +2963,7 @@ type StorageInitParameters struct {
 	// (Updatable) Sets the Azure storage account name.
 	AccountName *string `json:"accountName,omitempty" tf:"account_name,omitempty"`
 
-	// (Updatable)
+	// (Updatable) Oracle Cloud Infrastructure Object Storage bucket containing application artifacts.
 	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
 
 	// (Updatable) The Azure Blob Storage container where Iceberg tables are stored.
@@ -2248,16 +2985,22 @@ type StorageInitParameters struct {
 	// +kubebuilder:validation:Optional
 	ProjectIDSelector *v1.Selector `json:"projectIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	// (Applicable when catalog_type=REST) (Updatable) The OCID of the Secret that stores the content of the configuration file containing additional properties for the REST catalog. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
+	PropertiesSecretID *string `json:"propertiesSecretId,omitempty" tf:"properties_secret_id,omitempty"`
+
+	// (Applicable when catalog_type=REST) (Updatable) The base64 encoded content of the configuration file containing additional properties for the REST catalog.
+	PropertiesSecretRef *v1.SecretKeySelector `json:"propertiesSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
 	// (Updatable) The scheme of the storage.
 	SchemeType *string `json:"schemeType,omitempty" tf:"scheme_type,omitempty"`
 
-	// (Applicable when connection_type=AMAZON_KINESIS | AMAZON_S3) (Updatable)
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) Secret access key used for Oracle Cloud Infrastructure Object Storage secret-key authentication. Deprecated: This field is deprecated and replaced by "secretAccessKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	SecretAccessKey *string `json:"secretAccessKey,omitempty" tf:"secret_access_key,omitempty"`
 
-	// (Applicable when connection_type=AMAZON_KINESIS | AMAZON_S3) (Updatable)
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) The OCID of the Secret that stores the secret access key. Note: When provided, secretAccessKey must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
@@ -2270,10 +3013,10 @@ type StorageInitParameters struct {
 	// +kubebuilder:validation:Optional
 	SecretAccessKeySecretIDSelector *v1.Selector `json:"secretAccessKeySecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable)
+	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable) The base64 encoded content of the service account key file containing the credentials required to use Google Cloud Storage. Deprecated: This field is deprecated and replaced by "serviceAccountKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	ServiceAccountKeyFile *string `json:"serviceAccountKeyFile,omitempty" tf:"service_account_key_file,omitempty"`
 
-	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable)
+	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable) The OCID of the Secret where the content of the service account key file is stored, which contains the credentials required to use Google Cloud Storage. Note: When provided, 'serviceAccountKeyFile' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	ServiceAccountKeyFileSecretID *string `json:"serviceAccountKeyFileSecretId,omitempty" tf:"service_account_key_file_secret_id,omitempty"`
@@ -2286,13 +3029,19 @@ type StorageInitParameters struct {
 	// +kubebuilder:validation:Optional
 	ServiceAccountKeyFileSecretIDSelector *v1.Selector `json:"serviceAccountKeyFileSecretIdSelector,omitempty" tf:"-"`
 
-	// (Updatable) The storage type used in the Iceberg connection.
+	// (Updatable) The storage type used in the Iceberg connection. Supported storage types by catalog type:
 	StorageType *string `json:"storageType,omitempty" tf:"storage_type,omitempty"`
+
+	// (Applicable when storage_type=ZFS) (Updatable) The base64 encoded content of the ZFS storage TrustStore file. Deprecated: This field is deprecated and replaced by "trustStoreSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	TrustStore *string `json:"trustStore,omitempty" tf:"trust_store,omitempty"`
+
+	// (Applicable when storage_type=ZFS) (Updatable) The OCID of the Secret that stores the ZFS storage trust store. Note: When provided, 'trustStore' field must not be provided.
+	TrustStoreSecretID *string `json:"trustStoreSecretId,omitempty" tf:"trust_store_secret_id,omitempty"`
 }
 
 type StorageObservation struct {
 
-	// (Updatable) Access key ID for Amazon connection types.
+	// (Updatable)
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
 
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Azure storage account key. This property is required when 'authenticationType' is set to 'SHARED_KEY'. e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ== Deprecated: This field is deprecated and replaced by "accountKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
@@ -2304,7 +3053,7 @@ type StorageObservation struct {
 	// (Updatable) Sets the Azure storage account name.
 	AccountName *string `json:"accountName,omitempty" tf:"account_name,omitempty"`
 
-	// (Updatable)
+	// (Updatable) Oracle Cloud Infrastructure Object Storage bucket containing application artifacts.
 	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
 
 	// (Updatable) The Azure Blob Storage container where Iceberg tables are stored.
@@ -2316,31 +3065,40 @@ type StorageObservation struct {
 	// (Updatable) The Google Cloud Project where the bucket exists.
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	// (Applicable when catalog_type=REST) (Updatable) The OCID of the Secret that stores the content of the configuration file containing additional properties for the REST catalog. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
+	PropertiesSecretID *string `json:"propertiesSecretId,omitempty" tf:"properties_secret_id,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
 	// (Updatable) The scheme of the storage.
 	SchemeType *string `json:"schemeType,omitempty" tf:"scheme_type,omitempty"`
 
-	// (Applicable when connection_type=AMAZON_KINESIS | AMAZON_S3) (Updatable)
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) Secret access key used for Oracle Cloud Infrastructure Object Storage secret-key authentication. Deprecated: This field is deprecated and replaced by "secretAccessKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	SecretAccessKey *string `json:"secretAccessKey,omitempty" tf:"secret_access_key,omitempty"`
 
-	// (Applicable when connection_type=AMAZON_KINESIS | AMAZON_S3) (Updatable)
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) The OCID of the Secret that stores the secret access key. Note: When provided, secretAccessKey must not be provided.
 	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
 
-	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable)
+	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable) The base64 encoded content of the service account key file containing the credentials required to use Google Cloud Storage. Deprecated: This field is deprecated and replaced by "serviceAccountKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	ServiceAccountKeyFile *string `json:"serviceAccountKeyFile,omitempty" tf:"service_account_key_file,omitempty"`
 
-	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable)
+	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable) The OCID of the Secret where the content of the service account key file is stored, which contains the credentials required to use Google Cloud Storage. Note: When provided, 'serviceAccountKeyFile' field must not be provided.
 	ServiceAccountKeyFileSecretID *string `json:"serviceAccountKeyFileSecretId,omitempty" tf:"service_account_key_file_secret_id,omitempty"`
 
-	// (Updatable) The storage type used in the Iceberg connection.
+	// (Updatable) The storage type used in the Iceberg connection. Supported storage types by catalog type:
 	StorageType *string `json:"storageType,omitempty" tf:"storage_type,omitempty"`
+
+	// (Applicable when storage_type=ZFS) (Updatable) The base64 encoded content of the ZFS storage TrustStore file. Deprecated: This field is deprecated and replaced by "trustStoreSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	TrustStore *string `json:"trustStore,omitempty" tf:"trust_store,omitempty"`
+
+	// (Applicable when storage_type=ZFS) (Updatable) The OCID of the Secret that stores the ZFS storage trust store. Note: When provided, 'trustStore' field must not be provided.
+	TrustStoreSecretID *string `json:"trustStoreSecretId,omitempty" tf:"trust_store_secret_id,omitempty"`
 }
 
 type StorageParameters struct {
 
-	// (Updatable) Access key ID for Amazon connection types.
+	// (Updatable)
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/kms/v1alpha1.Key
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -2376,7 +3134,7 @@ type StorageParameters struct {
 	// +kubebuilder:validation:Optional
 	AccountName *string `json:"accountName,omitempty" tf:"account_name,omitempty"`
 
-	// (Updatable)
+	// (Updatable) Oracle Cloud Infrastructure Object Storage bucket containing application artifacts.
 	// +kubebuilder:validation:Optional
 	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
 
@@ -2402,7 +3160,15 @@ type StorageParameters struct {
 	// +kubebuilder:validation:Optional
 	ProjectIDSelector *v1.Selector `json:"projectIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when auth_type=OCI_GEN_AI) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	// (Applicable when catalog_type=REST) (Updatable) The OCID of the Secret that stores the content of the configuration file containing additional properties for the REST catalog. See documentation: https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingcredentials.htm
+	// +kubebuilder:validation:Optional
+	PropertiesSecretID *string `json:"propertiesSecretId,omitempty" tf:"properties_secret_id,omitempty"`
+
+	// (Applicable when catalog_type=REST) (Updatable) The base64 encoded content of the configuration file containing additional properties for the REST catalog.
+	// +kubebuilder:validation:Optional
+	PropertiesSecretRef *v1.SecretKeySelector `json:"propertiesSecretRef,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
 	// +kubebuilder:validation:Optional
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
@@ -2410,11 +3176,11 @@ type StorageParameters struct {
 	// +kubebuilder:validation:Optional
 	SchemeType *string `json:"schemeType,omitempty" tf:"scheme_type,omitempty"`
 
-	// (Applicable when connection_type=AMAZON_KINESIS | AMAZON_S3) (Updatable)
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) Secret access key used for Oracle Cloud Infrastructure Object Storage secret-key authentication. Deprecated: This field is deprecated and replaced by "secretAccessKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +kubebuilder:validation:Optional
 	SecretAccessKey *string `json:"secretAccessKey,omitempty" tf:"secret_access_key,omitempty"`
 
-	// (Applicable when connection_type=AMAZON_KINESIS | AMAZON_S3) (Updatable)
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) The OCID of the Secret that stores the secret access key. Note: When provided, secretAccessKey must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -2428,11 +3194,11 @@ type StorageParameters struct {
 	// +kubebuilder:validation:Optional
 	SecretAccessKeySecretIDSelector *v1.Selector `json:"secretAccessKeySecretIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable)
+	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable) The base64 encoded content of the service account key file containing the credentials required to use Google Cloud Storage. Deprecated: This field is deprecated and replaced by "serviceAccountKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +kubebuilder:validation:Optional
 	ServiceAccountKeyFile *string `json:"serviceAccountKeyFile,omitempty" tf:"service_account_key_file,omitempty"`
 
-	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable)
+	// (Applicable when connection_type=GOOGLE_BIGQUERY | GOOGLE_CLOUD_STORAGE | GOOGLE_PUBSUB) (Updatable) The OCID of the Secret where the content of the service account key file is stored, which contains the credentials required to use Google Cloud Storage. Note: When provided, 'serviceAccountKeyFile' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -2446,9 +3212,220 @@ type StorageParameters struct {
 	// +kubebuilder:validation:Optional
 	ServiceAccountKeyFileSecretIDSelector *v1.Selector `json:"serviceAccountKeyFileSecretIdSelector,omitempty" tf:"-"`
 
-	// (Updatable) The storage type used in the Iceberg connection.
+	// (Updatable) The storage type used in the Iceberg connection. Supported storage types by catalog type:
 	// +kubebuilder:validation:Optional
 	StorageType *string `json:"storageType" tf:"storage_type,omitempty"`
+
+	// (Applicable when storage_type=ZFS) (Updatable) The base64 encoded content of the ZFS storage TrustStore file. Deprecated: This field is deprecated and replaced by "trustStoreSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// +kubebuilder:validation:Optional
+	TrustStore *string `json:"trustStore,omitempty" tf:"trust_store,omitempty"`
+
+	// (Applicable when storage_type=ZFS) (Updatable) The OCID of the Secret that stores the ZFS storage trust store. Note: When provided, 'trustStore' field must not be provided.
+	// +kubebuilder:validation:Optional
+	TrustStoreSecretID *string `json:"trustStoreSecretId,omitempty" tf:"trust_store_secret_id,omitempty"`
+}
+
+type WarehouseStorageInitParameters struct {
+
+	// (Updatable)
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/kms/v1alpha1.Key
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
+
+	// Reference to a Key in kms to populate accessKeyId.
+	// +kubebuilder:validation:Optional
+	AccessKeyIDRef *v1.Reference `json:"accessKeyIdRef,omitempty" tf:"-"`
+
+	// Selector for a Key in kms to populate accessKeyId.
+	// +kubebuilder:validation:Optional
+	AccessKeyIDSelector *v1.Selector `json:"accessKeyIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	AccountKeySecretID *string `json:"accountKeySecretId,omitempty" tf:"account_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate accountKeySecretId.
+	// +kubebuilder:validation:Optional
+	AccountKeySecretIDRef *v1.Reference `json:"accountKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate accountKeySecretId.
+	// +kubebuilder:validation:Optional
+	AccountKeySecretIDSelector *v1.Selector `json:"accountKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Azure storage account key. This property is required when 'authenticationType' is set to 'SHARED_KEY'. e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ== Deprecated: This field is deprecated and replaced by "accountKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	AccountKeySecretRef *v1.SecretKeySelector `json:"accountKeySecretRef,omitempty" tf:"-"`
+
+	// (Updatable) Sets the Azure storage account name.
+	AccountName *string `json:"accountName,omitempty" tf:"account_name,omitempty"`
+
+	// (Updatable) The endpoint URL of the ZFS storage service.
+	EndpointURL *string `json:"endpointUrl,omitempty" tf:"endpoint_url,omitempty"`
+
+	// (Updatable) The Oracle Cloud Infrastructure Object Storage namespace containing the bucket. Example: "mynamespace"
+	Namespace *string `json:"namespace,omitempty" tf:"namespace,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	Region *string `json:"region,omitempty" tf:"region,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) The OCID of the Secret that stores the secret access key. Note: When provided, secretAccessKey must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate secretAccessKeySecretId.
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretIDRef *v1.Reference `json:"secretAccessKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate secretAccessKeySecretId.
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretIDSelector *v1.Selector `json:"secretAccessKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) Secret access key used for Oracle Cloud Infrastructure Object Storage secret-key authentication. Deprecated: This field is deprecated and replaced by "secretAccessKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	SecretAccessKeySecretRef *v1.SecretKeySelector `json:"secretAccessKeySecretRef,omitempty" tf:"-"`
+
+	// (Updatable) The storage type used in the Iceberg connection. Supported storage types by catalog type:
+	StorageType *string `json:"storageType,omitempty" tf:"storage_type,omitempty"`
+
+	// (Applicable when storage_type=ZFS) (Updatable) The base64 encoded content of the ZFS storage TrustStore file. Deprecated: This field is deprecated and replaced by "trustStoreSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	TrustStore *string `json:"trustStore,omitempty" tf:"trust_store,omitempty"`
+
+	// (Applicable when storage_type=ZFS) (Updatable) The OCID of the Secret that stores the ZFS storage trust store. Note: When provided, 'trustStore' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	TrustStoreSecretID *string `json:"trustStoreSecretId,omitempty" tf:"trust_store_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate trustStoreSecretId.
+	// +kubebuilder:validation:Optional
+	TrustStoreSecretIDRef *v1.Reference `json:"trustStoreSecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate trustStoreSecretId.
+	// +kubebuilder:validation:Optional
+	TrustStoreSecretIDSelector *v1.Selector `json:"trustStoreSecretIdSelector,omitempty" tf:"-"`
+}
+
+type WarehouseStorageObservation struct {
+
+	// (Updatable)
+	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
+	AccountKeySecretID *string `json:"accountKeySecretId,omitempty" tf:"account_key_secret_id,omitempty"`
+
+	// (Updatable) Sets the Azure storage account name.
+	AccountName *string `json:"accountName,omitempty" tf:"account_name,omitempty"`
+
+	// (Updatable) The endpoint URL of the ZFS storage service.
+	EndpointURL *string `json:"endpointUrl,omitempty" tf:"endpoint_url,omitempty"`
+
+	// (Updatable) The Oracle Cloud Infrastructure Object Storage namespace containing the bucket. Example: "mynamespace"
+	Namespace *string `json:"namespace,omitempty" tf:"namespace,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	Region *string `json:"region,omitempty" tf:"region,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) The OCID of the Secret that stores the secret access key. Note: When provided, secretAccessKey must not be provided.
+	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
+
+	// (Updatable) The storage type used in the Iceberg connection. Supported storage types by catalog type:
+	StorageType *string `json:"storageType,omitempty" tf:"storage_type,omitempty"`
+
+	// (Applicable when storage_type=ZFS) (Updatable) The base64 encoded content of the ZFS storage TrustStore file. Deprecated: This field is deprecated and replaced by "trustStoreSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	TrustStore *string `json:"trustStore,omitempty" tf:"trust_store,omitempty"`
+
+	// (Applicable when storage_type=ZFS) (Updatable) The OCID of the Secret that stores the ZFS storage trust store. Note: When provided, 'trustStore' field must not be provided.
+	TrustStoreSecretID *string `json:"trustStoreSecretId,omitempty" tf:"trust_store_secret_id,omitempty"`
+}
+
+type WarehouseStorageParameters struct {
+
+	// (Updatable)
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/kms/v1alpha1.Key
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
+
+	// Reference to a Key in kms to populate accessKeyId.
+	// +kubebuilder:validation:Optional
+	AccessKeyIDRef *v1.Reference `json:"accessKeyIdRef,omitempty" tf:"-"`
+
+	// Selector for a Key in kms to populate accessKeyId.
+	// +kubebuilder:validation:Optional
+	AccessKeyIDSelector *v1.Selector `json:"accessKeyIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	AccountKeySecretID *string `json:"accountKeySecretId,omitempty" tf:"account_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate accountKeySecretId.
+	// +kubebuilder:validation:Optional
+	AccountKeySecretIDRef *v1.Reference `json:"accountKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate accountKeySecretId.
+	// +kubebuilder:validation:Optional
+	AccountKeySecretIDSelector *v1.Selector `json:"accountKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Azure storage account key. This property is required when 'authenticationType' is set to 'SHARED_KEY'. e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ== Deprecated: This field is deprecated and replaced by "accountKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// +kubebuilder:validation:Optional
+	AccountKeySecretRef *v1.SecretKeySelector `json:"accountKeySecretRef,omitempty" tf:"-"`
+
+	// (Updatable) Sets the Azure storage account name.
+	// +kubebuilder:validation:Optional
+	AccountName *string `json:"accountName,omitempty" tf:"account_name,omitempty"`
+
+	// (Updatable) The endpoint URL of the ZFS storage service.
+	// +kubebuilder:validation:Optional
+	EndpointURL *string `json:"endpointUrl,omitempty" tf:"endpoint_url,omitempty"`
+
+	// (Updatable) The Oracle Cloud Infrastructure Object Storage namespace containing the bucket. Example: "mynamespace"
+	// +kubebuilder:validation:Optional
+	Namespace *string `json:"namespace,omitempty" tf:"namespace,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY | RESOURCE_PRINCIPAL | USER_PRINCIPAL) (Updatable) The name of the region. e.g.: us-ashburn-1 If the region is not provided, backend will default to the default region.
+	// +kubebuilder:validation:Optional
+	Region *string `json:"region,omitempty" tf:"region,omitempty"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) The OCID of the Secret that stores the secret access key. Note: When provided, secretAccessKey must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretID *string `json:"secretAccessKeySecretId,omitempty" tf:"secret_access_key_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate secretAccessKeySecretId.
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretIDRef *v1.Reference `json:"secretAccessKeySecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate secretAccessKeySecretId.
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretIDSelector *v1.Selector `json:"secretAccessKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when authentication_type=CUSTOMER_SECRET_KEY) (Updatable) Secret access key used for Oracle Cloud Infrastructure Object Storage secret-key authentication. Deprecated: This field is deprecated and replaced by "secretAccessKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// +kubebuilder:validation:Optional
+	SecretAccessKeySecretRef *v1.SecretKeySelector `json:"secretAccessKeySecretRef,omitempty" tf:"-"`
+
+	// (Updatable) The storage type used in the Iceberg connection. Supported storage types by catalog type:
+	// +kubebuilder:validation:Optional
+	StorageType *string `json:"storageType" tf:"storage_type,omitempty"`
+
+	// (Applicable when storage_type=ZFS) (Updatable) The base64 encoded content of the ZFS storage TrustStore file. Deprecated: This field is deprecated and replaced by "trustStoreSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// +kubebuilder:validation:Optional
+	TrustStore *string `json:"trustStore,omitempty" tf:"trust_store,omitempty"`
+
+	// (Applicable when storage_type=ZFS) (Updatable) The OCID of the Secret that stores the ZFS storage trust store. Note: When provided, 'trustStore' field must not be provided.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	TrustStoreSecretID *string `json:"trustStoreSecretId,omitempty" tf:"trust_store_secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate trustStoreSecretId.
+	// +kubebuilder:validation:Optional
+	TrustStoreSecretIDRef *v1.Reference `json:"trustStoreSecretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate trustStoreSecretId.
+	// +kubebuilder:validation:Optional
+	TrustStoreSecretIDSelector *v1.Selector `json:"trustStoreSecretIdSelector,omitempty" tf:"-"`
 }
 
 // ConnectionSpec defines the desired state of Connection

@@ -74,9 +74,9 @@ spec:
             testing.upbound.io/example-name: test_opensearch_cluster
     remoteReindexTrustConfig:
     - remoteSources:
-      - certificateIdSelector:
+      - caBundleIdSelector:
           matchLabels:
-            testing.upbound.io/example-name: test_certificate
+            testing.upbound.io/example-name: test_ca_bundle
         endpoint: ${var.opensearch_cluster_remote_reindex_trust_config_remote_sources_endpoint}
         endpointResolutionIp: ${var.opensearch_cluster_remote_reindex_trust_config_remote_sources_endpoint_resolution_ip}
     reverseConnectionEndpointCustomerIps: ${var.opensearch_cluster_reverse_connection_endpoint_customer_ips}

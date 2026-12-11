@@ -101,6 +101,9 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 		ujconfig.WithMainTemplate(hack.MainTemplate),
 	)
 
+	if useTerraformJSONGenerationSchema {
+		removeStaleExampleFields(pc)
+	}
 	register(pc)
 	configureSDKv2ScalarMapServerSideApplyMergeStrategies(pc)
 	pc.ConfigureResources()

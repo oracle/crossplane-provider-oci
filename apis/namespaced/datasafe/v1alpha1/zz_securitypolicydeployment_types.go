@@ -45,6 +45,9 @@ type SecurityPolicyDeploymentInitParameters struct {
 	// +mapType=granular
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
 
+	// (Updatable) Specifies the policy conditions that can be overridden on the target during deployment.
+	OverridePolicyConditions []*string `json:"overridePolicyConditions,omitempty" tf:"override_policy_conditions,omitempty"`
+
 	// (Updatable) An optional property when incremented triggers Refresh. Could be set to any integer value.
 	RefreshTrigger *float64 `json:"refreshTrigger,omitempty" tf:"refresh_trigger,omitempty"`
 
@@ -105,6 +108,9 @@ type SecurityPolicyDeploymentObservation struct {
 
 	// Details about the current state of the security policy deployment in Data Safe.
 	LifecycleDetails *string `json:"lifecycleDetails,omitempty" tf:"lifecycle_details,omitempty"`
+
+	// (Updatable) Specifies the policy conditions that can be overridden on the target during deployment.
+	OverridePolicyConditions []*string `json:"overridePolicyConditions,omitempty" tf:"override_policy_conditions,omitempty"`
 
 	// (Updatable) An optional property when incremented triggers Refresh. Could be set to any integer value.
 	RefreshTrigger *float64 `json:"refreshTrigger,omitempty" tf:"refresh_trigger,omitempty"`
@@ -171,6 +177,10 @@ type SecurityPolicyDeploymentParameters struct {
 	// +kubebuilder:validation:Optional
 	// +mapType=granular
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
+
+	// (Updatable) Specifies the policy conditions that can be overridden on the target during deployment.
+	// +kubebuilder:validation:Optional
+	OverridePolicyConditions []*string `json:"overridePolicyConditions,omitempty" tf:"override_policy_conditions,omitempty"`
 
 	// (Updatable) An optional property when incremented triggers Refresh. Could be set to any integer value.
 	// +kubebuilder:validation:Optional

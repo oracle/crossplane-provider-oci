@@ -189,6 +189,10 @@ type ClusterObservation struct {
 	// The state of the cluster masters.
 	State *string `json:"state,omitempty" tf:"state,omitempty"`
 
+	// Usage of system tag keys. These predefined keys are scoped to namespaces. Example: {"orcl-cloud.free-tier-retained": "true"}
+	// +mapType=granular
+	SystemTags map[string]*string `json:"systemTags,omitempty" tf:"system_tags,omitempty"`
+
 	// (Updatable) Type of cluster
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 

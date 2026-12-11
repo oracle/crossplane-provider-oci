@@ -21,6 +21,10 @@ spec:
         testing.upbound.io/example-name: test_instance_configuration
     instanceDisplayNameFormatter: ${var.instance_pool_instance_display_name_formatter}
     instanceHostnameFormatter: ${var.instance_pool_instance_hostname_formatter}
+    instanceMaintenancePolicy:
+    - launchBeforeTerminating:
+      - isFullRefresh: ${var.instance_pool_instance_maintenance_policy_launch_before_terminating_is_full_refresh}
+        maxHealthyPercent: ${var.instance_pool_instance_maintenance_policy_launch_before_terminating_max_healthy_percent}
     lifecycleManagement:
     - lifecycleActions:
       - preTermination:
@@ -38,6 +42,24 @@ spec:
           testing.upbound.io/example-name: test_load_balancer
       port: ${var.instance_pool_load_balancers_port}
       vnicSelection: ${var.instance_pool_load_balancers_vnic_selection}
+    overridePolicy:
+    - overrideStatements:
+      - name: ${var.instance_pool_override_policy_override_statements_name}
+        overrideOptions:
+        - name: ${var.instance_pool_override_policy_override_statements_override_options_name}
+          override:
+          - capacityReservationId: ${oci_core_capacity_reservation.test_capacity_reservation.id}
+            shape: ${var.instance_pool_override_policy_override_statements_override_options_override_shape}
+            shapeConfigDetails:
+            - baselineOcpuUtilization: ${var.instance_pool_override_policy_override_statements_override_options_override_shape_config_details_baseline_ocpu_utilization}
+              localVolumeSizeInGbs: ${var.instance_pool_override_policy_override_statements_override_options_override_shape_config_details_local_volume_size_in_gbs}
+              memoryInGbs: ${var.instance_pool_override_policy_override_statements_override_options_override_shape_config_details_memory_in_gbs}
+              nvmes: ${var.instance_pool_override_policy_override_statements_override_options_override_shape_config_details_nvmes}
+              ocpus: ${var.instance_pool_override_policy_override_statements_override_options_override_shape_config_details_ocpus}
+              resourceManagement: ${var.instance_pool_override_policy_override_statements_override_options_override_shape_config_details_resource_management}
+              vcpus: ${var.instance_pool_override_policy_override_statements_override_options_override_shape_config_details_vcpus}
+        selector:
+        - availabilityDomain: ${var.instance_pool_override_policy_override_statements_selector_availability_domain}
     placementConfigurations:
     - availabilityDomain: ${var.instance_pool_placement_configurations_availability_domain}
       computeClusterIdSelector:

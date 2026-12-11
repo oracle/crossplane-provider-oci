@@ -627,9 +627,6 @@ type DbHomeDatabaseObservation struct {
 	// (Applicable when source=NONE | VM_CLUSTER_NEW) The national character set for the database.  The default is AL16UTF16. Allowed values are: AL16UTF16 or UTF8.
 	NcharacterSet *string `json:"ncharacterSet,omitempty" tf:"ncharacter_set,omitempty"`
 
-	// List of one-off patches for Database Homes.
-	OneOffPatches []*string `json:"oneOffPatches,omitempty" tf:"one_off_patches,omitempty"`
-
 	// (Applicable when source=NONE | VM_CLUSTER_NEW) The name of the pluggable database. The name must begin with an alphabetic character and can contain a maximum of thirty alphanumeric characters. Special characters are not permitted. Pluggable database should not be same as database name.
 	PdbName *string `json:"pdbName,omitempty" tf:"pdb_name,omitempty"`
 
@@ -923,6 +920,9 @@ type DbHomeInitParameters struct {
 	// If true, the customer acknowledges that the specified Oracle Database software is an older release that is not currently supported by OCI.
 	IsDesupportedVersion *bool `json:"isDesupportedVersion,omitempty" tf:"is_desupported_version,omitempty"`
 
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible db version for the db Home. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
+
 	// Indicates whether unified autiding is enabled or not. Set to True to enable unified auditing on respective DBHome.
 	IsUnifiedAuditingEnabled *bool `json:"isUnifiedAuditingEnabled,omitempty" tf:"is_unified_auditing_enabled,omitempty"`
 
@@ -1011,6 +1011,9 @@ type DbHomeObservation struct {
 	// If true, the customer acknowledges that the specified Oracle Database software is an older release that is not currently supported by OCI.
 	IsDesupportedVersion *bool `json:"isDesupportedVersion,omitempty" tf:"is_desupported_version,omitempty"`
 
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible db version for the db Home. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
+
 	// Indicates whether unified autiding is enabled or not. Set to True to enable unified auditing on respective DBHome.
 	IsUnifiedAuditingEnabled *bool `json:"isUnifiedAuditingEnabled,omitempty" tf:"is_unified_auditing_enabled,omitempty"`
 
@@ -1025,6 +1028,9 @@ type DbHomeObservation struct {
 
 	// Additional information about the current lifecycle state.
 	LifecycleDetails *string `json:"lifecycleDetails,omitempty" tf:"lifecycle_details,omitempty"`
+
+	// List of one-off patches for Database Homes.
+	OneOffPatches []*string `json:"oneOffPatches,omitempty" tf:"one_off_patches,omitempty"`
 
 	// The update should be applied on the database for the selected version scheme.
 	Source *string `json:"source,omitempty" tf:"source,omitempty"`
@@ -1105,6 +1111,10 @@ type DbHomeParameters struct {
 	// If true, the customer acknowledges that the specified Oracle Database software is an older release that is not currently supported by OCI.
 	// +kubebuilder:validation:Optional
 	IsDesupportedVersion *bool `json:"isDesupportedVersion,omitempty" tf:"is_desupported_version,omitempty"`
+
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible db version for the db Home. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	// +kubebuilder:validation:Optional
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
 
 	// Indicates whether unified autiding is enabled or not. Set to True to enable unified auditing on respective DBHome.
 	// +kubebuilder:validation:Optional

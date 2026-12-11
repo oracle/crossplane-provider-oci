@@ -21,9 +21,91 @@ import (
 	"reflect"
 	"testing"
 
+	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/crossplane/upjet/v2/pkg/registry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
+
+func TestRemoveStaleExampleField(t *testing.T) {
+	const field = "initial_fault_domain_host_distribution"
+	metadata, err := registry.NewProviderMetadataFromFile([]byte(`
+resources:
+  oci_ocvp_cluster:
+    examples:
+      - name: test_cluster
+        manifest: '{"initial_fault_domain_host_distribution":"UNIFORM","display_name":"test"}'
+        references:
+          initial_fault_domain_host_distribution: var.distribution
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resource := &ujconfig.Resource{
+		TerraformResource: &schema.Resource{Schema: map[string]*schema.Schema{field: {Type: schema.TypeString}}},
+		MetaResource:      metadata.Resources["oci_ocvp_cluster"],
+	}
+	example := &resource.MetaResource.Examples[0]
+	removeStaleExampleField(resource, field)
+	if _, ok := example.Paved.UnstructuredContent()[field]; !ok {
+		t.Fatal("supported example field was removed")
+	}
+
+	delete(resource.TerraformResource.Schema, field)
+	removeStaleExampleField(resource, field)
+	if _, ok := example.Paved.UnstructuredContent()[field]; ok {
+		t.Fatal("stale example field was retained")
+	}
+	if _, ok := example.References[field]; ok {
+		t.Fatal("stale example reference was retained")
+	}
+	if example.Manifest != `{"display_name":"test"}` {
+		t.Fatalf("manifest = %s, want only the display name", example.Manifest)
+	}
+}
+
+func TestGenerationPreservesExistingReferencesAndSecretSelector(t *testing.T) {
+	const extractID = "github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()"
+	const passwordSecretID = "tls_certificate_key_file_password_secret_id"
+	references := []struct{ resource, field, target string }{
+		{"oci_dns_resolver", "resolver_id", "oci_dns_resolver"},
+		{"oci_dns_resolver_endpoint", "resolver_id", "oci_dns_resolver"},
+		{"oci_dns_rrset", "view_id", "oci_dns_view"},
+		{"oci_opensearch_opensearch_cluster", "remote_reindex_trust_config.remote_sources.certificate_id", "oci_apigateway_certificate"},
+	}
+	for _, scope := range []struct {
+		name     string
+		provider func() *ujconfig.Provider
+	}{
+		{"cluster", GetProviderForGeneration},
+		{"namespaced", GetProviderNamespacedForGeneration},
+	} {
+		t.Run(scope.name, func(t *testing.T) {
+			resources := scope.provider().Resources
+			for _, want := range references {
+				resource := resources[want.resource]
+				if resource == nil {
+					t.Errorf("generation is missing %s", want.resource)
+					continue
+				}
+				got := resource.References[want.field]
+				if got.TerraformName != want.target || got.Extractor != extractID {
+					t.Errorf("%s.%s target/extractor = %q/%q, want %q/%q",
+						want.resource, want.field, got.TerraformName, got.Extractor, want.target, extractID)
+				}
+			}
+
+			connection := resources["oci_golden_gate_connection"]
+			if connection == nil {
+				t.Fatal("generation is missing oci_golden_gate_connection")
+			}
+			field := connection.TerraformResource.Schema[passwordSecretID]
+			if field == nil || !field.Sensitive {
+				t.Errorf("generation must treat %s as sensitive to preserve its Secret selector", passwordSecretID)
+			}
+		})
+	}
+}
 
 func TestApplyTerraformJSONGenerationSchemasPreservesCompleteShape(t *testing.T) {
 	const resourceName = "test_resource"

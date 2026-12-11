@@ -2364,6 +2364,14 @@ spec:
                   state:
                     description: The state of the cluster masters.
                     type: string
+                  systemTags:
+                    additionalProperties:
+                      type: string
+                    description: 'Usage of system tag keys. These predefined keys
+                      are scoped to namespaces. Example: {"orcl-cloud.free-tier-retained":
+                      "true"}'
+                    type: object
+                    x-kubernetes-map-type: granular
                   type:
                     description: (Updatable) Type of cluster
                     type: string

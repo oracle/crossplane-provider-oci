@@ -80,6 +80,8 @@ spec:
       subnetIdSelector:
         matchLabels:
           testing.upbound.io/example-name: test_subnet
+    moveInstancesIntoCapacityReservationTrigger: 0
+    moveInstancesOutOfCapacityReservationTrigger: 0
     networkConfig:
     - cidrBlock: ${var.bds_instance_network_config_cidr_block}
       isNatGatewayRequired: ${var.bds_instance_network_config_is_nat_gateway_required}

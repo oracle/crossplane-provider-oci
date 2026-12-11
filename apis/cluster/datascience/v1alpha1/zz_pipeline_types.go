@@ -413,6 +413,9 @@ type PipelineInitParameters struct {
 	// +mapType=granular
 	Parameters map[string]*string `json:"parameters,omitempty" tf:"parameters,omitempty"`
 
+	// Retention period in days for pipeline runs.
+	PipelineRunRetentionPeriodInDays *float64 `json:"pipelineRunRetentionPeriodInDays,omitempty" tf:"pipeline_run_retention_period_in_days,omitempty"`
+
 	// The OCID of the project to associate the pipeline with.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/datascience/v1alpha1.Project
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
@@ -477,6 +480,9 @@ type PipelineObservation struct {
 	// (Updatable) Parameters used in the pipeline.
 	// +mapType=granular
 	Parameters map[string]*string `json:"parameters,omitempty" tf:"parameters,omitempty"`
+
+	// Retention period in days for pipeline runs.
+	PipelineRunRetentionPeriodInDays *float64 `json:"pipelineRunRetentionPeriodInDays,omitempty" tf:"pipeline_run_retention_period_in_days,omitempty"`
 
 	// The OCID of the project to associate the pipeline with.
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
@@ -555,6 +561,10 @@ type PipelineParameters struct {
 	// +kubebuilder:validation:Optional
 	// +mapType=granular
 	Parameters map[string]*string `json:"parameters,omitempty" tf:"parameters,omitempty"`
+
+	// Retention period in days for pipeline runs.
+	// +kubebuilder:validation:Optional
+	PipelineRunRetentionPeriodInDays *float64 `json:"pipelineRunRetentionPeriodInDays,omitempty" tf:"pipeline_run_retention_period_in_days,omitempty"`
 
 	// The OCID of the project to associate the pipeline with.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/datascience/v1alpha1.Project

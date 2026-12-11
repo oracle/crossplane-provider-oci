@@ -1113,29 +1113,42 @@ type PasswordDetailsParameters struct {
 
 type RemoteReindexTrustConfigInitParameters struct {
 
-	// (Updatable) Remote cluster sources to trust for reindexing.
+	// (Updatable) Remote sources trusted for reindexing. When creating a cluster with this configuration, provide at least one source. When updating a cluster, this list replaces the existing sources. Specify an empty list to remove all remote-reindex trust configuration. Each source must specify exactly one non-empty ca_bundle_id or certificate_id, not both.
 	RemoteSources []RemoteSourcesInitParameters `json:"remoteSources,omitempty" tf:"remote_sources,omitempty"`
 }
 
 type RemoteReindexTrustConfigObservation struct {
 
-	// (Updatable) Remote cluster sources to trust for reindexing.
+	// (Updatable) Remote sources trusted for reindexing. When creating a cluster with this configuration, provide at least one source. When updating a cluster, this list replaces the existing sources. Specify an empty list to remove all remote-reindex trust configuration. Each source must specify exactly one non-empty ca_bundle_id or certificate_id, not both.
 	RemoteSources []RemoteSourcesObservation `json:"remoteSources,omitempty" tf:"remote_sources,omitempty"`
 }
 
 type RemoteReindexTrustConfigParameters struct {
 
-	// (Updatable) Remote cluster sources to trust for reindexing.
+	// (Updatable) Remote sources trusted for reindexing. When creating a cluster with this configuration, provide at least one source. When updating a cluster, this list replaces the existing sources. Specify an empty list to remove all remote-reindex trust configuration. Each source must specify exactly one non-empty ca_bundle_id or certificate_id, not both.
 	// +kubebuilder:validation:Optional
 	RemoteSources []RemoteSourcesParameters `json:"remoteSources" tf:"remote_sources,omitempty"`
 }
 
 type RemoteSourcesInitParameters struct {
 
-	// (Updatable) OCID of the certificate or CA chain used to verify the remote cluster's HTTPS certificate.
+	// (Updatable) OCID of the Oracle Cloud Infrastructure Certificates service CA bundle containing the trusted CA certificates used to verify the remote cluster's HTTPS certificate. Required when certificate_id is not specified.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/certificatesmanagement/v1alpha1.CaBundle
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	CABundleID *string `json:"caBundleId,omitempty" tf:"ca_bundle_id"`
+
+	// Reference to a CaBundle in certificatesmanagement to populate caBundleId.
+	// +kubebuilder:validation:Optional
+	CABundleIDRef *v1.Reference `json:"caBundleIdRef,omitempty" tf:"-"`
+
+	// Selector for a CaBundle in certificatesmanagement to populate caBundleId.
+	// +kubebuilder:validation:Optional
+	CABundleIDSelector *v1.Selector `json:"caBundleIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Deprecated Alias for ca_bundle_id; use ca_bundle_id instead. The value must be an OCI Certificates service CA bundle OCID, not a certificate OCID. Existing configurations remain supported during the deprecation period; removal requires a major provider release.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/apigateway/v1alpha1.Certificate
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
-	CertificateID *string `json:"certificateId,omitempty" tf:"certificate_id,omitempty"`
+	CertificateID *string `json:"certificateId,omitempty" tf:"certificate_id"`
 
 	// Reference to a Certificate in apigateway to populate certificateId.
 	// +kubebuilder:validation:Optional
@@ -1146,15 +1159,18 @@ type RemoteSourcesInitParameters struct {
 	CertificateIDSelector *v1.Selector `json:"certificateIdSelector,omitempty" tf:"-"`
 
 	// (Updatable) HTTPS endpoint of the remote Elasticsearch or OpenSearch cluster. The hostname and port are used to allow remote reindexing. Use a DNS hostname, rather than an IP address, when endpointResolutionIp is specified.
-	Endpoint *string `json:"endpoint,omitempty" tf:"endpoint,omitempty"`
+	Endpoint *string `json:"endpoint,omitempty" tf:"endpoint"`
 
 	// (Updatable) Optional IP address to which the endpoint hostname is resolved from within the OpenSearch cluster. The original hostname remains in the connection URL and is used for TLS verification.
-	EndpointResolutionIP *string `json:"endpointResolutionIp,omitempty" tf:"endpoint_resolution_ip,omitempty"`
+	EndpointResolutionIP *string `json:"endpointResolutionIp,omitempty" tf:"endpoint_resolution_ip"`
 }
 
 type RemoteSourcesObservation struct {
 
-	// (Updatable) OCID of the certificate or CA chain used to verify the remote cluster's HTTPS certificate.
+	// (Updatable) OCID of the Oracle Cloud Infrastructure Certificates service CA bundle containing the trusted CA certificates used to verify the remote cluster's HTTPS certificate. Required when certificate_id is not specified.
+	CABundleID *string `json:"caBundleId,omitempty" tf:"ca_bundle_id,omitempty"`
+
+	// (Updatable) Deprecated Alias for ca_bundle_id; use ca_bundle_id instead. The value must be an OCI Certificates service CA bundle OCID, not a certificate OCID. Existing configurations remain supported during the deprecation period; removal requires a major provider release.
 	CertificateID *string `json:"certificateId,omitempty" tf:"certificate_id,omitempty"`
 
 	// (Updatable) HTTPS endpoint of the remote Elasticsearch or OpenSearch cluster. The hostname and port are used to allow remote reindexing. Use a DNS hostname, rather than an IP address, when endpointResolutionIp is specified.
@@ -1166,11 +1182,25 @@ type RemoteSourcesObservation struct {
 
 type RemoteSourcesParameters struct {
 
-	// (Updatable) OCID of the certificate or CA chain used to verify the remote cluster's HTTPS certificate.
+	// (Updatable) OCID of the Oracle Cloud Infrastructure Certificates service CA bundle containing the trusted CA certificates used to verify the remote cluster's HTTPS certificate. Required when certificate_id is not specified.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/certificatesmanagement/v1alpha1.CaBundle
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	CABundleID *string `json:"caBundleId,omitempty" tf:"ca_bundle_id"`
+
+	// Reference to a CaBundle in certificatesmanagement to populate caBundleId.
+	// +kubebuilder:validation:Optional
+	CABundleIDRef *v1.Reference `json:"caBundleIdRef,omitempty" tf:"-"`
+
+	// Selector for a CaBundle in certificatesmanagement to populate caBundleId.
+	// +kubebuilder:validation:Optional
+	CABundleIDSelector *v1.Selector `json:"caBundleIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Deprecated Alias for ca_bundle_id; use ca_bundle_id instead. The value must be an OCI Certificates service CA bundle OCID, not a certificate OCID. Existing configurations remain supported during the deprecation period; removal requires a major provider release.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/apigateway/v1alpha1.Certificate
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
-	CertificateID *string `json:"certificateId,omitempty" tf:"certificate_id,omitempty"`
+	CertificateID *string `json:"certificateId,omitempty" tf:"certificate_id"`
 
 	// Reference to a Certificate in apigateway to populate certificateId.
 	// +kubebuilder:validation:Optional
@@ -1182,11 +1212,11 @@ type RemoteSourcesParameters struct {
 
 	// (Updatable) HTTPS endpoint of the remote Elasticsearch or OpenSearch cluster. The hostname and port are used to allow remote reindexing. Use a DNS hostname, rather than an IP address, when endpointResolutionIp is specified.
 	// +kubebuilder:validation:Optional
-	Endpoint *string `json:"endpoint" tf:"endpoint,omitempty"`
+	Endpoint *string `json:"endpoint" tf:"endpoint"`
 
 	// (Updatable) Optional IP address to which the endpoint hostname is resolved from within the OpenSearch cluster. The original hostname remains in the connection URL and is used for TLS verification.
 	// +kubebuilder:validation:Optional
-	EndpointResolutionIP *string `json:"endpointResolutionIp,omitempty" tf:"endpoint_resolution_ip,omitempty"`
+	EndpointResolutionIP *string `json:"endpointResolutionIp" tf:"endpoint_resolution_ip"`
 }
 
 type ReverseConnectionEndpointsInitParameters struct {

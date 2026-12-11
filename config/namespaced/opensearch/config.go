@@ -22,6 +22,10 @@ import (
 
 func Configure(p *config.Provider) {
 	p.AddResourceConfigurator("oci_opensearch_opensearch_cluster", func(r *config.Resource) {
+		r.References["remote_reindex_trust_config.remote_sources.certificate_id"] = config.Reference{
+			TerraformName: "oci_apigateway_certificate",
+			Extractor:     "github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()",
+		}
 		samlConfig, ok := r.TerraformResource.Schema["security_saml_config"]
 		if !ok {
 			return

@@ -756,6 +756,17 @@ spec:
                                   configuration.
                                 items:
                                   properties:
+                                    capacityReservationIds:
+                                      description: (Updatable) This specifies the
+                                        list of OCID of the customer-managed capacity
+                                        reservation to be used for launching model
+                                        deployment instances. Capacity reservations
+                                        are supported only for GPU shapes and are
+                                        subject to service access restrictions. Specify
+                                        at most one reservation OCID.
+                                      items:
+                                        type: string
+                                      type: array
                                     instanceShapeName:
                                       description: (Updatable) The shape used to launch
                                         the model deployment instances.  When using
@@ -823,14 +834,15 @@ spec:
                                   for the model deployment.
                                 type: number
                               modelDeploymentResourceConfiguration:
-                                description: Resource configuration details for model
-                                  deploy on managed compute cluster type compute target.
+                                description: (Updatable) Resource configuration details
+                                  for model deploy on managed compute cluster type
+                                  compute target.
                                 items:
                                   properties:
                                     resourceLimitConfiguration:
-                                      description: Resource limit configuration details
-                                        for workload on managed compute cluster type
-                                        compute target.
+                                      description: (Updatable) Resource limit configuration
+                                        details for workload on managed compute cluster
+                                        type compute target
                                       items:
                                         properties:
                                           memoryInGbs:
@@ -855,14 +867,15 @@ spec:
                                         type: object
                                       type: array
                                     resourceRequestConfiguration:
-                                      description: Resource request configuration
+                                      description: (Updatable) Resource request configuration
                                         to run workload on managed compute cluster
                                         type compute target compute target.
                                       items:
                                         properties:
                                           gpus:
-                                            description: The total number of gpus
-                                              required to be allocated to the workload.
+                                            description: (Updatable) The total number
+                                              of gpus required to be allocated to
+                                              the workload.
                                             type: number
                                           memoryInGbs:
                                             description: (Updatable) A model-deployment
@@ -887,9 +900,30 @@ spec:
                                       type: array
                                   type: object
                                 type: array
+                              networkConfiguration:
+                                description: (Updatable) The network configuration
+                                  details for model deploy on managed compute cluster
+                                  type compute target.
+                                items:
+                                  properties:
+                                    networkType:
+                                      description: (Updatable) The network type. Valid
+                                        values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+                                      type: string
+                                    subnetId:
+                                      description: (Updatable) A model deployment
+                                        instance is provided with a VNIC for network
+                                        access.  This specifies the OCID of the subnet
+                                        to create a VNIC in.  The subnet should be
+                                        in a VCN with a NAT/SGW gateway for egress.
+                                      type: string
+                                  type: object
+                                type: array
                               scalingPolicy:
-                                description: (Updatable) The scaling policy to apply
-                                  to each model of the deployment.
+                                description: (Applicable when infrastructure_type=INSTANCE_POOL
+                                  | MANAGED_COMPUTE_CLUSTER) (Updatable) The scaling
+                                  policy to apply to workloads on managed compute
+                                  cluster type compute target.
                                 items:
                                   properties:
                                     autoScalingPolicies:
@@ -1275,6 +1309,17 @@ spec:
                                   configuration.
                                 items:
                                   properties:
+                                    capacityReservationIds:
+                                      description: (Updatable) This specifies the
+                                        list of OCID of the customer-managed capacity
+                                        reservation to be used for launching model
+                                        deployment instances. Capacity reservations
+                                        are supported only for GPU shapes and are
+                                        subject to service access restrictions. Specify
+                                        at most one reservation OCID.
+                                      items:
+                                        type: string
+                                      type: array
                                     instanceShapeName:
                                       description: (Updatable) The shape used to launch
                                         the model deployment instances.  When using
@@ -1341,6 +1386,11 @@ spec:
                                 description: (Updatable) The maximum network bandwidth
                                   for the model deployment.
                                 type: number
+                              modelArtifactSignatureId:
+                                description: (Applicable when deployment_type=SINGLE_MODEL
+                                  | SINGLE_MODEL_FLEX) (Updatable) The OCID of a model
+                                  artifact signature.
+                                type: string
                               modelId:
                                 description: (Updatable) The OCID of the model you
                                   want to deploy.
@@ -1428,8 +1478,10 @@ spec:
                                     type: object
                                 type: object
                               scalingPolicy:
-                                description: (Updatable) The scaling policy to apply
-                                  to each model of the deployment.
+                                description: (Applicable when infrastructure_type=INSTANCE_POOL
+                                  | MANAGED_COMPUTE_CLUSTER) (Updatable) The scaling
+                                  policy to apply to workloads on managed compute
+                                  cluster type compute target.
                                 items:
                                   properties:
                                     autoScalingPolicies:
@@ -2476,6 +2528,17 @@ spec:
                                   configuration.
                                 items:
                                   properties:
+                                    capacityReservationIds:
+                                      description: (Updatable) This specifies the
+                                        list of OCID of the customer-managed capacity
+                                        reservation to be used for launching model
+                                        deployment instances. Capacity reservations
+                                        are supported only for GPU shapes and are
+                                        subject to service access restrictions. Specify
+                                        at most one reservation OCID.
+                                      items:
+                                        type: string
+                                      type: array
                                     instanceShapeName:
                                       description: (Updatable) The shape used to launch
                                         the model deployment instances.  When using
@@ -2543,14 +2606,15 @@ spec:
                                   for the model deployment.
                                 type: number
                               modelDeploymentResourceConfiguration:
-                                description: Resource configuration details for model
-                                  deploy on managed compute cluster type compute target.
+                                description: (Updatable) Resource configuration details
+                                  for model deploy on managed compute cluster type
+                                  compute target.
                                 items:
                                   properties:
                                     resourceLimitConfiguration:
-                                      description: Resource limit configuration details
-                                        for workload on managed compute cluster type
-                                        compute target.
+                                      description: (Updatable) Resource limit configuration
+                                        details for workload on managed compute cluster
+                                        type compute target
                                       items:
                                         properties:
                                           memoryInGbs:
@@ -2575,14 +2639,15 @@ spec:
                                         type: object
                                       type: array
                                     resourceRequestConfiguration:
-                                      description: Resource request configuration
+                                      description: (Updatable) Resource request configuration
                                         to run workload on managed compute cluster
                                         type compute target compute target.
                                       items:
                                         properties:
                                           gpus:
-                                            description: The total number of gpus
-                                              required to be allocated to the workload.
+                                            description: (Updatable) The total number
+                                              of gpus required to be allocated to
+                                              the workload.
                                             type: number
                                           memoryInGbs:
                                             description: (Updatable) A model-deployment
@@ -2607,9 +2672,30 @@ spec:
                                       type: array
                                   type: object
                                 type: array
+                              networkConfiguration:
+                                description: (Updatable) The network configuration
+                                  details for model deploy on managed compute cluster
+                                  type compute target.
+                                items:
+                                  properties:
+                                    networkType:
+                                      description: (Updatable) The network type. Valid
+                                        values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+                                      type: string
+                                    subnetId:
+                                      description: (Updatable) A model deployment
+                                        instance is provided with a VNIC for network
+                                        access.  This specifies the OCID of the subnet
+                                        to create a VNIC in.  The subnet should be
+                                        in a VCN with a NAT/SGW gateway for egress.
+                                      type: string
+                                  type: object
+                                type: array
                               scalingPolicy:
-                                description: (Updatable) The scaling policy to apply
-                                  to each model of the deployment.
+                                description: (Applicable when infrastructure_type=INSTANCE_POOL
+                                  | MANAGED_COMPUTE_CLUSTER) (Updatable) The scaling
+                                  policy to apply to workloads on managed compute
+                                  cluster type compute target.
                                 items:
                                   properties:
                                     autoScalingPolicies:
@@ -2995,6 +3081,17 @@ spec:
                                   configuration.
                                 items:
                                   properties:
+                                    capacityReservationIds:
+                                      description: (Updatable) This specifies the
+                                        list of OCID of the customer-managed capacity
+                                        reservation to be used for launching model
+                                        deployment instances. Capacity reservations
+                                        are supported only for GPU shapes and are
+                                        subject to service access restrictions. Specify
+                                        at most one reservation OCID.
+                                      items:
+                                        type: string
+                                      type: array
                                     instanceShapeName:
                                       description: (Updatable) The shape used to launch
                                         the model deployment instances.  When using
@@ -3061,6 +3158,11 @@ spec:
                                 description: (Updatable) The maximum network bandwidth
                                   for the model deployment.
                                 type: number
+                              modelArtifactSignatureId:
+                                description: (Applicable when deployment_type=SINGLE_MODEL
+                                  | SINGLE_MODEL_FLEX) (Updatable) The OCID of a model
+                                  artifact signature.
+                                type: string
                               modelId:
                                 description: (Updatable) The OCID of the model you
                                   want to deploy.
@@ -3148,8 +3250,10 @@ spec:
                                     type: object
                                 type: object
                               scalingPolicy:
-                                description: (Updatable) The scaling policy to apply
-                                  to each model of the deployment.
+                                description: (Applicable when infrastructure_type=INSTANCE_POOL
+                                  | MANAGED_COMPUTE_CLUSTER) (Updatable) The scaling
+                                  policy to apply to workloads on managed compute
+                                  cluster type compute target.
                                 items:
                                   properties:
                                     autoScalingPolicies:
@@ -3771,6 +3875,17 @@ spec:
                                   configuration.
                                 items:
                                   properties:
+                                    capacityReservationIds:
+                                      description: (Updatable) This specifies the
+                                        list of OCID of the customer-managed capacity
+                                        reservation to be used for launching model
+                                        deployment instances. Capacity reservations
+                                        are supported only for GPU shapes and are
+                                        subject to service access restrictions. Specify
+                                        at most one reservation OCID.
+                                      items:
+                                        type: string
+                                      type: array
                                     instanceShapeName:
                                       description: (Updatable) The shape used to launch
                                         the model deployment instances.  When using
@@ -3838,14 +3953,15 @@ spec:
                                   for the model deployment.
                                 type: number
                               modelDeploymentResourceConfiguration:
-                                description: Resource configuration details for model
-                                  deploy on managed compute cluster type compute target.
+                                description: (Updatable) Resource configuration details
+                                  for model deploy on managed compute cluster type
+                                  compute target.
                                 items:
                                   properties:
                                     resourceLimitConfiguration:
-                                      description: Resource limit configuration details
-                                        for workload on managed compute cluster type
-                                        compute target.
+                                      description: (Updatable) Resource limit configuration
+                                        details for workload on managed compute cluster
+                                        type compute target
                                       items:
                                         properties:
                                           memoryInGbs:
@@ -3870,14 +3986,15 @@ spec:
                                         type: object
                                       type: array
                                     resourceRequestConfiguration:
-                                      description: Resource request configuration
+                                      description: (Updatable) Resource request configuration
                                         to run workload on managed compute cluster
                                         type compute target compute target.
                                       items:
                                         properties:
                                           gpus:
-                                            description: The total number of gpus
-                                              required to be allocated to the workload.
+                                            description: (Updatable) The total number
+                                              of gpus required to be allocated to
+                                              the workload.
                                             type: number
                                           memoryInGbs:
                                             description: (Updatable) A model-deployment
@@ -3902,9 +4019,30 @@ spec:
                                       type: array
                                   type: object
                                 type: array
+                              networkConfiguration:
+                                description: (Updatable) The network configuration
+                                  details for model deploy on managed compute cluster
+                                  type compute target.
+                                items:
+                                  properties:
+                                    networkType:
+                                      description: (Updatable) The network type. Valid
+                                        values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+                                      type: string
+                                    subnetId:
+                                      description: (Updatable) A model deployment
+                                        instance is provided with a VNIC for network
+                                        access.  This specifies the OCID of the subnet
+                                        to create a VNIC in.  The subnet should be
+                                        in a VCN with a NAT/SGW gateway for egress.
+                                      type: string
+                                  type: object
+                                type: array
                               scalingPolicy:
-                                description: (Updatable) The scaling policy to apply
-                                  to each model of the deployment.
+                                description: (Applicable when infrastructure_type=INSTANCE_POOL
+                                  | MANAGED_COMPUTE_CLUSTER) (Updatable) The scaling
+                                  policy to apply to workloads on managed compute
+                                  cluster type compute target.
                                 items:
                                   properties:
                                     autoScalingPolicies:
@@ -4290,6 +4428,17 @@ spec:
                                   configuration.
                                 items:
                                   properties:
+                                    capacityReservationIds:
+                                      description: (Updatable) This specifies the
+                                        list of OCID of the customer-managed capacity
+                                        reservation to be used for launching model
+                                        deployment instances. Capacity reservations
+                                        are supported only for GPU shapes and are
+                                        subject to service access restrictions. Specify
+                                        at most one reservation OCID.
+                                      items:
+                                        type: string
+                                      type: array
                                     instanceShapeName:
                                       description: (Updatable) The shape used to launch
                                         the model deployment instances.  When using
@@ -4356,13 +4505,20 @@ spec:
                                 description: (Updatable) The maximum network bandwidth
                                   for the model deployment.
                                 type: number
+                              modelArtifactSignatureId:
+                                description: (Applicable when deployment_type=SINGLE_MODEL
+                                  | SINGLE_MODEL_FLEX) (Updatable) The OCID of a model
+                                  artifact signature.
+                                type: string
                               modelId:
                                 description: (Updatable) The OCID of the model you
                                   want to deploy.
                                 type: string
                               scalingPolicy:
-                                description: (Updatable) The scaling policy to apply
-                                  to each model of the deployment.
+                                description: (Applicable when infrastructure_type=INSTANCE_POOL
+                                  | MANAGED_COMPUTE_CLUSTER) (Updatable) The scaling
+                                  policy to apply to workloads on managed compute
+                                  cluster type compute target.
                                 items:
                                   properties:
                                     autoScalingPolicies:

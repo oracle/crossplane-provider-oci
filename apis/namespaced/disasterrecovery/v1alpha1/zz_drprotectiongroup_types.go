@@ -267,7 +267,7 @@ type BackupConfigInitParameters struct {
 	// (Applicable when member_type=OKE_CLUSTER) (Updatable) A list of namespaces to be included in the backup.  The default value is null. If a list of namespaces to include is not provided, all namespaces will be backed up. Specify either the namespaces or the excludeNamespaces parameter, but not both. This property applies to the OKE cluster member in primary region.  Example: ["default", "pv-nginx"]
 	Namespaces []*string `json:"namespaces,omitempty" tf:"namespaces,omitempty"`
 
-	// (Applicable when member_type=OKE_CLUSTER) (Updatable) Controls the behaviour of image replication across regions. Image replication is enabled by default for DR Protection Groups with a primary role. This property applies to the OKE cluster member in primary region.
+	// (Applicable when member_type=OKE_CLUSTER) (Updatable) Controls the behavior of image replication across regions.  Image replication is enabled by default for DR Protection Groups.  This setting applies to the OKE cluster member in the primary region, and to the standby region  only if the image replication secret is stored in a vault instead of using the default secret.
 	ReplicateImages *string `json:"replicateImages,omitempty" tf:"replicate_images,omitempty"`
 }
 
@@ -288,7 +288,7 @@ type BackupConfigObservation struct {
 	// (Applicable when member_type=OKE_CLUSTER) (Updatable) A list of namespaces to be included in the backup.  The default value is null. If a list of namespaces to include is not provided, all namespaces will be backed up. Specify either the namespaces or the excludeNamespaces parameter, but not both. This property applies to the OKE cluster member in primary region.  Example: ["default", "pv-nginx"]
 	Namespaces []*string `json:"namespaces,omitempty" tf:"namespaces,omitempty"`
 
-	// (Applicable when member_type=OKE_CLUSTER) (Updatable) Controls the behaviour of image replication across regions. Image replication is enabled by default for DR Protection Groups with a primary role. This property applies to the OKE cluster member in primary region.
+	// (Applicable when member_type=OKE_CLUSTER) (Updatable) Controls the behavior of image replication across regions.  Image replication is enabled by default for DR Protection Groups.  This setting applies to the OKE cluster member in the primary region, and to the standby region  only if the image replication secret is stored in a vault instead of using the default secret.
 	ReplicateImages *string `json:"replicateImages,omitempty" tf:"replicate_images,omitempty"`
 }
 
@@ -324,7 +324,7 @@ type BackupConfigParameters struct {
 	// +kubebuilder:validation:Optional
 	Namespaces []*string `json:"namespaces,omitempty" tf:"namespaces,omitempty"`
 
-	// (Applicable when member_type=OKE_CLUSTER) (Updatable) Controls the behaviour of image replication across regions. Image replication is enabled by default for DR Protection Groups with a primary role. This property applies to the OKE cluster member in primary region.
+	// (Applicable when member_type=OKE_CLUSTER) (Updatable) Controls the behavior of image replication across regions.  Image replication is enabled by default for DR Protection Groups.  This setting applies to the OKE cluster member in the primary region, and to the standby region  only if the image replication secret is stored in a vault instead of using the default secret.
 	// +kubebuilder:validation:Optional
 	ReplicateImages *string `json:"replicateImages,omitempty" tf:"replicate_images,omitempty"`
 }
@@ -639,6 +639,25 @@ type DestinationEncryptionKeyParameters struct {
 	VaultIDSelector *v1.NamespacedSelector `json:"vaultIdSelector,omitempty" tf:"-"`
 }
 
+type DrDrillPropertiesInitParameters struct {
+
+	// (Updatable) A list of compute instance VNIC mappings to use for DR drills.
+	VnicMappings []VnicMappingsInitParameters `json:"vnicMappings,omitempty" tf:"vnic_mappings,omitempty"`
+}
+
+type DrDrillPropertiesObservation struct {
+
+	// (Updatable) A list of compute instance VNIC mappings to use for DR drills.
+	VnicMappings []VnicMappingsObservation `json:"vnicMappings,omitempty" tf:"vnic_mappings,omitempty"`
+}
+
+type DrDrillPropertiesParameters struct {
+
+	// (Updatable) A list of compute instance VNIC mappings to use for DR drills.
+	// +kubebuilder:validation:Optional
+	VnicMappings []VnicMappingsParameters `json:"vnicMappings,omitempty" tf:"vnic_mappings,omitempty"`
+}
+
 type DrProtectionGroupInitParameters struct {
 
 	// The details for associating a DR protection group with a peer DR protection group.
@@ -831,6 +850,9 @@ type DrProtectionGroupMembersInitParameters struct {
 	// +kubebuilder:validation:Optional
 	DestinationSnapshotPolicyIDSelector *v1.NamespacedSelector `json:"destinationSnapshotPolicyIdSelector,omitempty" tf:"-"`
 
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Create properties for DR drill-specific settings. Use these when the properties for DR drills differ from the properties used for DR operations such as switchover and failover.
+	DrDrillProperties []DrDrillPropertiesInitParameters `json:"drDrillProperties,omitempty" tf:"dr_drill_properties,omitempty"`
+
 	// (Applicable when member_type=FILE_SYSTEM) (Updatable) A list of mappings between file system exports in the primary region and mount targets in the standby region.
 	ExportMappings []ExportMappingsInitParameters `json:"exportMappings,omitempty" tf:"export_mappings,omitempty"`
 
@@ -889,7 +911,7 @@ type DrProtectionGroupMembersInitParameters struct {
 	// +kubebuilder:validation:Optional
 	PeerClusterIDSelector *v1.NamespacedSelector `json:"peerClusterIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when member_type=MYSQL_DB_SYSTEM) (Updatable) The OCID of the peer HeatWave MySQL DB System from the peer region.  Example: ocid1.mysqldbsystem.oc1..uniqueID
+	// (Applicable when member_type=MYSQL_DB_SYSTEM | POSTGRESQL_DB_SYSTEM) (Updatable) The OCID of the peer HeatWave MySQL DB System or Oracle Cloud Infrastructure Database with PostgreSQL from the peer region.  Example: ocid1.mysqldbsystem.oc1..uniqueID or ocid1.postgresqldbsystem.oc1..uniqueID
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/database/v1alpha1.DbSystem
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	PeerDBSystemID *string `json:"peerDbSystemId,omitempty" tf:"peer_db_system_id,omitempty"`
@@ -917,8 +939,8 @@ type DrProtectionGroupMembersInitParameters struct {
 	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) A list of compute instance VNIC mappings.
 	VnicMapping []VnicMappingInitParameters `json:"vnicMapping,omitempty" tf:"vnic_mapping,omitempty"`
 
-	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) A list of compute instance VNIC mappings.
-	VnicMappings []VnicMappingsInitParameters `json:"vnicMappings,omitempty" tf:"vnic_mappings,omitempty"`
+	// (Updatable) A list of compute instance VNIC mappings to use for DR drills.
+	VnicMappings []MembersVnicMappingsInitParameters `json:"vnicMappings,omitempty" tf:"vnic_mappings,omitempty"`
 }
 
 type DrProtectionGroupMembersObservation struct {
@@ -983,6 +1005,9 @@ type DrProtectionGroupMembersObservation struct {
 	// (Applicable when member_type=FILE_SYSTEM) (Updatable) The OCID of the snapshot policy to use in the destination region. This policy will be attached to the file system after it moves to the destination region.  Example: ocid1.filesystemsnapshotpolicy.oc1..uniqueID
 	DestinationSnapshotPolicyID *string `json:"destinationSnapshotPolicyId,omitempty" tf:"destination_snapshot_policy_id,omitempty"`
 
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Create properties for DR drill-specific settings. Use these when the properties for DR drills differ from the properties used for DR operations such as switchover and failover.
+	DrDrillProperties []DrDrillPropertiesObservation `json:"drDrillProperties,omitempty" tf:"dr_drill_properties,omitempty"`
+
 	// (Applicable when member_type=FILE_SYSTEM) (Updatable) A list of mappings between file system exports in the primary region and mount targets in the standby region.
 	ExportMappings []ExportMappingsObservation `json:"exportMappings,omitempty" tf:"export_mappings,omitempty"`
 
@@ -1028,7 +1053,7 @@ type DrProtectionGroupMembersObservation struct {
 	// (Applicable when member_type=OKE_CLUSTER) (Updatable) The OCID of the peer OKE cluster. This property applies to the OKE cluster member in both the primary and standby region.   Example: ocid1.cluster.oc1..uniqueID
 	PeerClusterID *string `json:"peerClusterId,omitempty" tf:"peer_cluster_id,omitempty"`
 
-	// (Applicable when member_type=MYSQL_DB_SYSTEM) (Updatable) The OCID of the peer HeatWave MySQL DB System from the peer region.  Example: ocid1.mysqldbsystem.oc1..uniqueID
+	// (Applicable when member_type=MYSQL_DB_SYSTEM | POSTGRESQL_DB_SYSTEM) (Updatable) The OCID of the peer HeatWave MySQL DB System or Oracle Cloud Infrastructure Database with PostgreSQL from the peer region.  Example: ocid1.mysqldbsystem.oc1..uniqueID or ocid1.postgresqldbsystem.oc1..uniqueID
 	PeerDBSystemID *string `json:"peerDbSystemId,omitempty" tf:"peer_db_system_id,omitempty"`
 
 	// (Applicable when member_type=OKE_CLUSTER) (Updatable) The list of config maps along with their corresponding namespaces. This property applies to the OKE cluster member in primary region.
@@ -1046,8 +1071,8 @@ type DrProtectionGroupMembersObservation struct {
 	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) A list of compute instance VNIC mappings.
 	VnicMapping []VnicMappingObservation `json:"vnicMapping,omitempty" tf:"vnic_mapping,omitempty"`
 
-	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) A list of compute instance VNIC mappings.
-	VnicMappings []VnicMappingsObservation `json:"vnicMappings,omitempty" tf:"vnic_mappings,omitempty"`
+	// (Updatable) A list of compute instance VNIC mappings to use for DR drills.
+	VnicMappings []MembersVnicMappingsObservation `json:"vnicMappings,omitempty" tf:"vnic_mappings,omitempty"`
 }
 
 type DrProtectionGroupMembersParameters struct {
@@ -1192,6 +1217,10 @@ type DrProtectionGroupMembersParameters struct {
 	// +kubebuilder:validation:Optional
 	DestinationSnapshotPolicyIDSelector *v1.NamespacedSelector `json:"destinationSnapshotPolicyIdSelector,omitempty" tf:"-"`
 
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Create properties for DR drill-specific settings. Use these when the properties for DR drills differ from the properties used for DR operations such as switchover and failover.
+	// +kubebuilder:validation:Optional
+	DrDrillProperties []DrDrillPropertiesParameters `json:"drDrillProperties,omitempty" tf:"dr_drill_properties,omitempty"`
+
 	// (Applicable when member_type=FILE_SYSTEM) (Updatable) A list of mappings between file system exports in the primary region and mount targets in the standby region.
 	// +kubebuilder:validation:Optional
 	ExportMappings []ExportMappingsParameters `json:"exportMappings,omitempty" tf:"export_mappings,omitempty"`
@@ -1266,7 +1295,7 @@ type DrProtectionGroupMembersParameters struct {
 	// +kubebuilder:validation:Optional
 	PeerClusterIDSelector *v1.NamespacedSelector `json:"peerClusterIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when member_type=MYSQL_DB_SYSTEM) (Updatable) The OCID of the peer HeatWave MySQL DB System from the peer region.  Example: ocid1.mysqldbsystem.oc1..uniqueID
+	// (Applicable when member_type=MYSQL_DB_SYSTEM | POSTGRESQL_DB_SYSTEM) (Updatable) The OCID of the peer HeatWave MySQL DB System or Oracle Cloud Infrastructure Database with PostgreSQL from the peer region.  Example: ocid1.mysqldbsystem.oc1..uniqueID or ocid1.postgresqldbsystem.oc1..uniqueID
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/database/v1alpha1.DbSystem
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1300,9 +1329,9 @@ type DrProtectionGroupMembersParameters struct {
 	// +kubebuilder:validation:Optional
 	VnicMapping []VnicMappingParameters `json:"vnicMapping,omitempty" tf:"vnic_mapping,omitempty"`
 
-	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) A list of compute instance VNIC mappings.
+	// (Updatable) A list of compute instance VNIC mappings to use for DR drills.
 	// +kubebuilder:validation:Optional
-	VnicMappings []VnicMappingsParameters `json:"vnicMappings,omitempty" tf:"vnic_mappings,omitempty"`
+	VnicMappings []MembersVnicMappingsParameters `json:"vnicMappings,omitempty" tf:"vnic_mappings,omitempty"`
 }
 
 type DrProtectionGroupObservation struct {
@@ -1706,6 +1735,145 @@ type ManagedNodePoolConfigsParameters struct {
 	Minimum *float64 `json:"minimum,omitempty" tf:"minimum,omitempty"`
 }
 
+type MembersVnicMappingsInitParameters struct {
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
+	DestinationNsgIDList []*string `json:"destinationNsgIdList,omitempty" tf:"destination_nsg_id_list,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Deprecated. Use the 'destinationReservedPrimaryPrivateIpId' attribute instead of this. The private IP address to be assigned as the VNIC's primary IP address in the destination subnet. This must be a valid IP address in the destination subnet and the IP address must be available.  Example: 10.0.3.3
+	DestinationPrimaryPrivateIPAddress *string `json:"destinationPrimaryPrivateIpAddress,omitempty" tf:"destination_primary_private_ip_address,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Deprecated. Use the 'destinationReservedPrimaryPrivateIpId' attribute instead of this. The hostname label to be assigned in the destination subnet for the primary private IP of the source VNIC. This label is the hostname portion of the private IP's fully qualified domain name (FQDN)  (for example, 'myhost1' in the FQDN 'myhost1.subnet123.vcn1.oraclevcn.com').  Example: myhost1
+	DestinationPrimaryPrivateIPHostnameLabel *string `json:"destinationPrimaryPrivateIpHostnameLabel,omitempty" tf:"destination_primary_private_ip_hostname_label,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) The OCID of the reserved private IP (IPv4) to be assigned to the compute instance in the destination region. Do not specify this attribute together with destinationPrimaryPrivateIpAddress, destinationPrimaryPrivateIpHostnameLabel, or the FsdrDestinationReservedPrimaryPrivateIpId freeform tag on the source VNIC.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.PrivateIp
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	DestinationReservedPrimaryPrivateIPID *string `json:"destinationReservedPrimaryPrivateIpId,omitempty" tf:"destination_reserved_primary_private_ip_id,omitempty"`
+
+	// Reference to a PrivateIp in networking to populate destinationReservedPrimaryPrivateIpId.
+	// +kubebuilder:validation:Optional
+	DestinationReservedPrimaryPrivateIPIDRef *v1.NamespacedReference `json:"destinationReservedPrimaryPrivateIpIdRef,omitempty" tf:"-"`
+
+	// Selector for a PrivateIp in networking to populate destinationReservedPrimaryPrivateIpId.
+	// +kubebuilder:validation:Optional
+	DestinationReservedPrimaryPrivateIPIDSelector *v1.NamespacedSelector `json:"destinationReservedPrimaryPrivateIpIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) The OCID of the reserved public IP address to be assigned to the compute instance in the destination region.  Example: ocid1.publicip.oc1..uniqueID
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.PublicIp
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	DestinationReservedPublicIPID *string `json:"destinationReservedPublicIpId,omitempty" tf:"destination_reserved_public_ip_id,omitempty"`
+
+	// Reference to a PublicIp in networking to populate destinationReservedPublicIpId.
+	// +kubebuilder:validation:Optional
+	DestinationReservedPublicIPIDRef *v1.NamespacedReference `json:"destinationReservedPublicIpIdRef,omitempty" tf:"-"`
+
+	// Selector for a PublicIp in networking to populate destinationReservedPublicIpId.
+	// +kubebuilder:validation:Optional
+	DestinationReservedPublicIPIDSelector *v1.NamespacedSelector `json:"destinationReservedPublicIpIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) The OCID of the destination subnet to which the source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	DestinationSubnetID *string `json:"destinationSubnetId,omitempty" tf:"destination_subnet_id,omitempty"`
+
+	// Reference to a Subnet in networking to populate destinationSubnetId.
+	// +kubebuilder:validation:Optional
+	DestinationSubnetIDRef *v1.NamespacedReference `json:"destinationSubnetIdRef,omitempty" tf:"-"`
+
+	// Selector for a Subnet in networking to populate destinationSubnetId.
+	// +kubebuilder:validation:Optional
+	DestinationSubnetIDSelector *v1.NamespacedSelector `json:"destinationSubnetIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) The OCID of the source VNIC.  Example: ocid1.vnic.oc1..uniqueID
+	SourceVnicID *string `json:"sourceVnicId,omitempty" tf:"source_vnic_id,omitempty"`
+}
+
+type MembersVnicMappingsObservation struct {
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
+	DestinationNsgIDList []*string `json:"destinationNsgIdList,omitempty" tf:"destination_nsg_id_list,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Deprecated. Use the 'destinationReservedPrimaryPrivateIpId' attribute instead of this. The private IP address to be assigned as the VNIC's primary IP address in the destination subnet. This must be a valid IP address in the destination subnet and the IP address must be available.  Example: 10.0.3.3
+	DestinationPrimaryPrivateIPAddress *string `json:"destinationPrimaryPrivateIpAddress,omitempty" tf:"destination_primary_private_ip_address,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Deprecated. Use the 'destinationReservedPrimaryPrivateIpId' attribute instead of this. The hostname label to be assigned in the destination subnet for the primary private IP of the source VNIC. This label is the hostname portion of the private IP's fully qualified domain name (FQDN)  (for example, 'myhost1' in the FQDN 'myhost1.subnet123.vcn1.oraclevcn.com').  Example: myhost1
+	DestinationPrimaryPrivateIPHostnameLabel *string `json:"destinationPrimaryPrivateIpHostnameLabel,omitempty" tf:"destination_primary_private_ip_hostname_label,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) The OCID of the reserved private IP (IPv4) to be assigned to the compute instance in the destination region. Do not specify this attribute together with destinationPrimaryPrivateIpAddress, destinationPrimaryPrivateIpHostnameLabel, or the FsdrDestinationReservedPrimaryPrivateIpId freeform tag on the source VNIC.
+	DestinationReservedPrimaryPrivateIPID *string `json:"destinationReservedPrimaryPrivateIpId,omitempty" tf:"destination_reserved_primary_private_ip_id,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) The OCID of the reserved public IP address to be assigned to the compute instance in the destination region.  Example: ocid1.publicip.oc1..uniqueID
+	DestinationReservedPublicIPID *string `json:"destinationReservedPublicIpId,omitempty" tf:"destination_reserved_public_ip_id,omitempty"`
+
+	// (Updatable) The OCID of the destination subnet to which the source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
+	DestinationSubnetID *string `json:"destinationSubnetId,omitempty" tf:"destination_subnet_id,omitempty"`
+
+	// (Updatable) The OCID of the source VNIC.  Example: ocid1.vnic.oc1..uniqueID
+	SourceVnicID *string `json:"sourceVnicId,omitempty" tf:"source_vnic_id,omitempty"`
+}
+
+type MembersVnicMappingsParameters struct {
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
+	// +kubebuilder:validation:Optional
+	DestinationNsgIDList []*string `json:"destinationNsgIdList,omitempty" tf:"destination_nsg_id_list,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Deprecated. Use the 'destinationReservedPrimaryPrivateIpId' attribute instead of this. The private IP address to be assigned as the VNIC's primary IP address in the destination subnet. This must be a valid IP address in the destination subnet and the IP address must be available.  Example: 10.0.3.3
+	// +kubebuilder:validation:Optional
+	DestinationPrimaryPrivateIPAddress *string `json:"destinationPrimaryPrivateIpAddress,omitempty" tf:"destination_primary_private_ip_address,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Deprecated. Use the 'destinationReservedPrimaryPrivateIpId' attribute instead of this. The hostname label to be assigned in the destination subnet for the primary private IP of the source VNIC. This label is the hostname portion of the private IP's fully qualified domain name (FQDN)  (for example, 'myhost1' in the FQDN 'myhost1.subnet123.vcn1.oraclevcn.com').  Example: myhost1
+	// +kubebuilder:validation:Optional
+	DestinationPrimaryPrivateIPHostnameLabel *string `json:"destinationPrimaryPrivateIpHostnameLabel,omitempty" tf:"destination_primary_private_ip_hostname_label,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) The OCID of the reserved private IP (IPv4) to be assigned to the compute instance in the destination region. Do not specify this attribute together with destinationPrimaryPrivateIpAddress, destinationPrimaryPrivateIpHostnameLabel, or the FsdrDestinationReservedPrimaryPrivateIpId freeform tag on the source VNIC.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.PrivateIp
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	DestinationReservedPrimaryPrivateIPID *string `json:"destinationReservedPrimaryPrivateIpId,omitempty" tf:"destination_reserved_primary_private_ip_id,omitempty"`
+
+	// Reference to a PrivateIp in networking to populate destinationReservedPrimaryPrivateIpId.
+	// +kubebuilder:validation:Optional
+	DestinationReservedPrimaryPrivateIPIDRef *v1.NamespacedReference `json:"destinationReservedPrimaryPrivateIpIdRef,omitempty" tf:"-"`
+
+	// Selector for a PrivateIp in networking to populate destinationReservedPrimaryPrivateIpId.
+	// +kubebuilder:validation:Optional
+	DestinationReservedPrimaryPrivateIPIDSelector *v1.NamespacedSelector `json:"destinationReservedPrimaryPrivateIpIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) The OCID of the reserved public IP address to be assigned to the compute instance in the destination region.  Example: ocid1.publicip.oc1..uniqueID
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.PublicIp
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	DestinationReservedPublicIPID *string `json:"destinationReservedPublicIpId,omitempty" tf:"destination_reserved_public_ip_id,omitempty"`
+
+	// Reference to a PublicIp in networking to populate destinationReservedPublicIpId.
+	// +kubebuilder:validation:Optional
+	DestinationReservedPublicIPIDRef *v1.NamespacedReference `json:"destinationReservedPublicIpIdRef,omitempty" tf:"-"`
+
+	// Selector for a PublicIp in networking to populate destinationReservedPublicIpId.
+	// +kubebuilder:validation:Optional
+	DestinationReservedPublicIPIDSelector *v1.NamespacedSelector `json:"destinationReservedPublicIpIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) The OCID of the destination subnet to which the source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	DestinationSubnetID *string `json:"destinationSubnetId,omitempty" tf:"destination_subnet_id,omitempty"`
+
+	// Reference to a Subnet in networking to populate destinationSubnetId.
+	// +kubebuilder:validation:Optional
+	DestinationSubnetIDRef *v1.NamespacedReference `json:"destinationSubnetIdRef,omitempty" tf:"-"`
+
+	// Selector for a Subnet in networking to populate destinationSubnetId.
+	// +kubebuilder:validation:Optional
+	DestinationSubnetIDSelector *v1.NamespacedSelector `json:"destinationSubnetIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) The OCID of the source VNIC.  Example: ocid1.vnic.oc1..uniqueID
+	// +kubebuilder:validation:Optional
+	SourceVnicID *string `json:"sourceVnicId,omitempty" tf:"source_vnic_id,omitempty"`
+}
+
 type MountDetailsInitParameters struct {
 
 	// (Updatable) The physical mount point where the file system is mounted on the block volume.  Example: /mnt/yourmountpoint
@@ -1815,7 +1983,7 @@ type NetworkLoadBalancerMappingsParameters struct {
 
 type ResourceModifierMappingsInitParameters struct {
 
-	// (Updatable) The name of the config map containing resource modification details. Example: resource-modifier
+	// (Updatable) The name of the config map containing resource modification details.  Example: resource-modifier
 	ConfigMap *string `json:"configMap,omitempty" tf:"config_map,omitempty"`
 
 	// (Updatable) The namespace in object storage (Note - this is usually the tenancy name).  Example: myocitenancy
@@ -1824,7 +1992,7 @@ type ResourceModifierMappingsInitParameters struct {
 
 type ResourceModifierMappingsObservation struct {
 
-	// (Updatable) The name of the config map containing resource modification details. Example: resource-modifier
+	// (Updatable) The name of the config map containing resource modification details.  Example: resource-modifier
 	ConfigMap *string `json:"configMap,omitempty" tf:"config_map,omitempty"`
 
 	// (Updatable) The namespace in object storage (Note - this is usually the tenancy name).  Example: myocitenancy
@@ -1833,7 +2001,7 @@ type ResourceModifierMappingsObservation struct {
 
 type ResourceModifierMappingsParameters struct {
 
-	// (Updatable) The name of the config map containing resource modification details. Example: resource-modifier
+	// (Updatable) The name of the config map containing resource modification details.  Example: resource-modifier
 	// +kubebuilder:validation:Optional
 	ConfigMap *string `json:"configMap,omitempty" tf:"config_map,omitempty"`
 
@@ -2109,10 +2277,10 @@ type VirtualNodePoolConfigsParameters struct {
 
 type VnicMappingInitParameters struct {
 
-	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
 	DestinationNsgIDList []*string `json:"destinationNsgIdList,omitempty" tf:"destination_nsg_id_list,omitempty"`
 
-	// (Updatable) The OCID of the destination subnet to which this source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
+	// (Updatable) The OCID of the destination subnet to which the source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	DestinationSubnetID *string `json:"destinationSubnetId,omitempty" tf:"destination_subnet_id,omitempty"`
@@ -2125,29 +2293,29 @@ type VnicMappingInitParameters struct {
 	// +kubebuilder:validation:Optional
 	DestinationSubnetIDSelector *v1.NamespacedSelector `json:"destinationSubnetIdSelector,omitempty" tf:"-"`
 
-	// (Updatable) The OCID of the VNIC.  Example: ocid1.vnic.oc1..uniqueID
+	// (Updatable) The OCID of the source VNIC.  Example: ocid1.vnic.oc1..uniqueID
 	SourceVnicID *string `json:"sourceVnicId,omitempty" tf:"source_vnic_id,omitempty"`
 }
 
 type VnicMappingObservation struct {
 
-	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
 	DestinationNsgIDList []*string `json:"destinationNsgIdList,omitempty" tf:"destination_nsg_id_list,omitempty"`
 
-	// (Updatable) The OCID of the destination subnet to which this source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
+	// (Updatable) The OCID of the destination subnet to which the source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
 	DestinationSubnetID *string `json:"destinationSubnetId,omitempty" tf:"destination_subnet_id,omitempty"`
 
-	// (Updatable) The OCID of the VNIC.  Example: ocid1.vnic.oc1..uniqueID
+	// (Updatable) The OCID of the source VNIC.  Example: ocid1.vnic.oc1..uniqueID
 	SourceVnicID *string `json:"sourceVnicId,omitempty" tf:"source_vnic_id,omitempty"`
 }
 
 type VnicMappingParameters struct {
 
-	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
 	// +kubebuilder:validation:Optional
 	DestinationNsgIDList []*string `json:"destinationNsgIdList,omitempty" tf:"destination_nsg_id_list,omitempty"`
 
-	// (Updatable) The OCID of the destination subnet to which this source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
+	// (Updatable) The OCID of the destination subnet to which the source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -2161,21 +2329,34 @@ type VnicMappingParameters struct {
 	// +kubebuilder:validation:Optional
 	DestinationSubnetIDSelector *v1.NamespacedSelector `json:"destinationSubnetIdSelector,omitempty" tf:"-"`
 
-	// (Updatable) The OCID of the VNIC.  Example: ocid1.vnic.oc1..uniqueID
+	// (Updatable) The OCID of the source VNIC.  Example: ocid1.vnic.oc1..uniqueID
 	// +kubebuilder:validation:Optional
 	SourceVnicID *string `json:"sourceVnicId,omitempty" tf:"source_vnic_id,omitempty"`
 }
 
 type VnicMappingsInitParameters struct {
 
-	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
 	DestinationNsgIDList []*string `json:"destinationNsgIdList,omitempty" tf:"destination_nsg_id_list,omitempty"`
 
-	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) The primary private IP address to be assigned to the VNIC in the destination region.  This address must belong to the destination subnet.  Example: 10.0.3.3
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Deprecated. Use the 'destinationReservedPrimaryPrivateIpId' attribute instead of this. The private IP address to be assigned as the VNIC's primary IP address in the destination subnet. This must be a valid IP address in the destination subnet and the IP address must be available.  Example: 10.0.3.3
 	DestinationPrimaryPrivateIPAddress *string `json:"destinationPrimaryPrivateIpAddress,omitempty" tf:"destination_primary_private_ip_address,omitempty"`
 
-	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) The hostname label to be assigned in the destination subnet for the primary private IP of the source VNIC. This label is the hostname portion of the private IP's fully qualified domain name (FQDN)  (for example, 'myhost1' in the FQDN 'myhost1.subnet123.vcn1.oraclevcn.com').  Example: myhost1
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Deprecated. Use the 'destinationReservedPrimaryPrivateIpId' attribute instead of this. The hostname label to be assigned in the destination subnet for the primary private IP of the source VNIC. This label is the hostname portion of the private IP's fully qualified domain name (FQDN)  (for example, 'myhost1' in the FQDN 'myhost1.subnet123.vcn1.oraclevcn.com').  Example: myhost1
 	DestinationPrimaryPrivateIPHostnameLabel *string `json:"destinationPrimaryPrivateIpHostnameLabel,omitempty" tf:"destination_primary_private_ip_hostname_label,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) The OCID of the reserved private IP (IPv4) to be assigned to the compute instance in the destination region. Do not specify this attribute together with destinationPrimaryPrivateIpAddress, destinationPrimaryPrivateIpHostnameLabel, or the FsdrDestinationReservedPrimaryPrivateIpId freeform tag on the source VNIC.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.PrivateIp
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	DestinationReservedPrimaryPrivateIPID *string `json:"destinationReservedPrimaryPrivateIpId,omitempty" tf:"destination_reserved_primary_private_ip_id,omitempty"`
+
+	// Reference to a PrivateIp in networking to populate destinationReservedPrimaryPrivateIpId.
+	// +kubebuilder:validation:Optional
+	DestinationReservedPrimaryPrivateIPIDRef *v1.NamespacedReference `json:"destinationReservedPrimaryPrivateIpIdRef,omitempty" tf:"-"`
+
+	// Selector for a PrivateIp in networking to populate destinationReservedPrimaryPrivateIpId.
+	// +kubebuilder:validation:Optional
+	DestinationReservedPrimaryPrivateIPIDSelector *v1.NamespacedSelector `json:"destinationReservedPrimaryPrivateIpIdSelector,omitempty" tf:"-"`
 
 	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) The OCID of the reserved public IP address to be assigned to the compute instance in the destination region.  Example: ocid1.publicip.oc1..uniqueID
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.PublicIp
@@ -2190,7 +2371,7 @@ type VnicMappingsInitParameters struct {
 	// +kubebuilder:validation:Optional
 	DestinationReservedPublicIPIDSelector *v1.NamespacedSelector `json:"destinationReservedPublicIpIdSelector,omitempty" tf:"-"`
 
-	// (Updatable) The OCID of the destination subnet to which this source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
+	// (Updatable) The OCID of the destination subnet to which the source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	DestinationSubnetID *string `json:"destinationSubnetId,omitempty" tf:"destination_subnet_id,omitempty"`
@@ -2203,44 +2384,61 @@ type VnicMappingsInitParameters struct {
 	// +kubebuilder:validation:Optional
 	DestinationSubnetIDSelector *v1.NamespacedSelector `json:"destinationSubnetIdSelector,omitempty" tf:"-"`
 
-	// (Updatable) The OCID of the VNIC.  Example: ocid1.vnic.oc1..uniqueID
+	// (Updatable) The OCID of the source VNIC.  Example: ocid1.vnic.oc1..uniqueID
 	SourceVnicID *string `json:"sourceVnicId,omitempty" tf:"source_vnic_id,omitempty"`
 }
 
 type VnicMappingsObservation struct {
 
-	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
 	DestinationNsgIDList []*string `json:"destinationNsgIdList,omitempty" tf:"destination_nsg_id_list,omitempty"`
 
-	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) The primary private IP address to be assigned to the VNIC in the destination region.  This address must belong to the destination subnet.  Example: 10.0.3.3
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Deprecated. Use the 'destinationReservedPrimaryPrivateIpId' attribute instead of this. The private IP address to be assigned as the VNIC's primary IP address in the destination subnet. This must be a valid IP address in the destination subnet and the IP address must be available.  Example: 10.0.3.3
 	DestinationPrimaryPrivateIPAddress *string `json:"destinationPrimaryPrivateIpAddress,omitempty" tf:"destination_primary_private_ip_address,omitempty"`
 
-	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) The hostname label to be assigned in the destination subnet for the primary private IP of the source VNIC. This label is the hostname portion of the private IP's fully qualified domain name (FQDN)  (for example, 'myhost1' in the FQDN 'myhost1.subnet123.vcn1.oraclevcn.com').  Example: myhost1
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Deprecated. Use the 'destinationReservedPrimaryPrivateIpId' attribute instead of this. The hostname label to be assigned in the destination subnet for the primary private IP of the source VNIC. This label is the hostname portion of the private IP's fully qualified domain name (FQDN)  (for example, 'myhost1' in the FQDN 'myhost1.subnet123.vcn1.oraclevcn.com').  Example: myhost1
 	DestinationPrimaryPrivateIPHostnameLabel *string `json:"destinationPrimaryPrivateIpHostnameLabel,omitempty" tf:"destination_primary_private_ip_hostname_label,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) The OCID of the reserved private IP (IPv4) to be assigned to the compute instance in the destination region. Do not specify this attribute together with destinationPrimaryPrivateIpAddress, destinationPrimaryPrivateIpHostnameLabel, or the FsdrDestinationReservedPrimaryPrivateIpId freeform tag on the source VNIC.
+	DestinationReservedPrimaryPrivateIPID *string `json:"destinationReservedPrimaryPrivateIpId,omitempty" tf:"destination_reserved_primary_private_ip_id,omitempty"`
 
 	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) The OCID of the reserved public IP address to be assigned to the compute instance in the destination region.  Example: ocid1.publicip.oc1..uniqueID
 	DestinationReservedPublicIPID *string `json:"destinationReservedPublicIpId,omitempty" tf:"destination_reserved_public_ip_id,omitempty"`
 
-	// (Updatable) The OCID of the destination subnet to which this source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
+	// (Updatable) The OCID of the destination subnet to which the source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
 	DestinationSubnetID *string `json:"destinationSubnetId,omitempty" tf:"destination_subnet_id,omitempty"`
 
-	// (Updatable) The OCID of the VNIC.  Example: ocid1.vnic.oc1..uniqueID
+	// (Updatable) The OCID of the source VNIC.  Example: ocid1.vnic.oc1..uniqueID
 	SourceVnicID *string `json:"sourceVnicId,omitempty" tf:"source_vnic_id,omitempty"`
 }
 
 type VnicMappingsParameters struct {
 
-	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) A list of OCIDs of network security groups (NSG) in the destination region which should be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID, ocid1.networksecuritygroup.oc1..uniqueID ]
 	// +kubebuilder:validation:Optional
 	DestinationNsgIDList []*string `json:"destinationNsgIdList,omitempty" tf:"destination_nsg_id_list,omitempty"`
 
-	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) The primary private IP address to be assigned to the VNIC in the destination region.  This address must belong to the destination subnet.  Example: 10.0.3.3
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Deprecated. Use the 'destinationReservedPrimaryPrivateIpId' attribute instead of this. The private IP address to be assigned as the VNIC's primary IP address in the destination subnet. This must be a valid IP address in the destination subnet and the IP address must be available.  Example: 10.0.3.3
 	// +kubebuilder:validation:Optional
 	DestinationPrimaryPrivateIPAddress *string `json:"destinationPrimaryPrivateIpAddress,omitempty" tf:"destination_primary_private_ip_address,omitempty"`
 
-	// (Applicable when member_type=COMPUTE_INSTANCE) (Updatable) The hostname label to be assigned in the destination subnet for the primary private IP of the source VNIC. This label is the hostname portion of the private IP's fully qualified domain name (FQDN)  (for example, 'myhost1' in the FQDN 'myhost1.subnet123.vcn1.oraclevcn.com').  Example: myhost1
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) Deprecated. Use the 'destinationReservedPrimaryPrivateIpId' attribute instead of this. The hostname label to be assigned in the destination subnet for the primary private IP of the source VNIC. This label is the hostname portion of the private IP's fully qualified domain name (FQDN)  (for example, 'myhost1' in the FQDN 'myhost1.subnet123.vcn1.oraclevcn.com').  Example: myhost1
 	// +kubebuilder:validation:Optional
 	DestinationPrimaryPrivateIPHostnameLabel *string `json:"destinationPrimaryPrivateIpHostnameLabel,omitempty" tf:"destination_primary_private_ip_hostname_label,omitempty"`
+
+	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) The OCID of the reserved private IP (IPv4) to be assigned to the compute instance in the destination region. Do not specify this attribute together with destinationPrimaryPrivateIpAddress, destinationPrimaryPrivateIpHostnameLabel, or the FsdrDestinationReservedPrimaryPrivateIpId freeform tag on the source VNIC.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.PrivateIp
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	DestinationReservedPrimaryPrivateIPID *string `json:"destinationReservedPrimaryPrivateIpId,omitempty" tf:"destination_reserved_primary_private_ip_id,omitempty"`
+
+	// Reference to a PrivateIp in networking to populate destinationReservedPrimaryPrivateIpId.
+	// +kubebuilder:validation:Optional
+	DestinationReservedPrimaryPrivateIPIDRef *v1.NamespacedReference `json:"destinationReservedPrimaryPrivateIpIdRef,omitempty" tf:"-"`
+
+	// Selector for a PrivateIp in networking to populate destinationReservedPrimaryPrivateIpId.
+	// +kubebuilder:validation:Optional
+	DestinationReservedPrimaryPrivateIPIDSelector *v1.NamespacedSelector `json:"destinationReservedPrimaryPrivateIpIdSelector,omitempty" tf:"-"`
 
 	// (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE) (Updatable) The OCID of the reserved public IP address to be assigned to the compute instance in the destination region.  Example: ocid1.publicip.oc1..uniqueID
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.PublicIp
@@ -2256,7 +2454,7 @@ type VnicMappingsParameters struct {
 	// +kubebuilder:validation:Optional
 	DestinationReservedPublicIPIDSelector *v1.NamespacedSelector `json:"destinationReservedPublicIpIdSelector,omitempty" tf:"-"`
 
-	// (Updatable) The OCID of the destination subnet to which this source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
+	// (Updatable) The OCID of the destination subnet to which the source VNIC should connect.  Example: ocid1.subnet.oc1..uniqueID
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -2270,7 +2468,7 @@ type VnicMappingsParameters struct {
 	// +kubebuilder:validation:Optional
 	DestinationSubnetIDSelector *v1.NamespacedSelector `json:"destinationSubnetIdSelector,omitempty" tf:"-"`
 
-	// (Updatable) The OCID of the VNIC.  Example: ocid1.vnic.oc1..uniqueID
+	// (Updatable) The OCID of the source VNIC.  Example: ocid1.vnic.oc1..uniqueID
 	// +kubebuilder:validation:Optional
 	SourceVnicID *string `json:"sourceVnicId,omitempty" tf:"source_vnic_id,omitempty"`
 }

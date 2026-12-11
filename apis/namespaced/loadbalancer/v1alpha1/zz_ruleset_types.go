@@ -115,7 +115,7 @@ type ItemsInitParameters struct {
 	// (Applicable when action=EXTEND_HTTP_REQUEST_HEADER_VALUE | EXTEND_HTTP_RESPONSE_HEADER_VALUE) (Updatable) A string to prepend to the header value. The resulting header value must still conform to RFC 7230. With the following exceptions:
 	Prefix *string `json:"prefix,omitempty" tf:"prefix,omitempty"`
 
-	// (Applicable when action=REDIRECT) (Updatable) An object that defines the redirect URI applied to the original request. The object property values compose the redirect URI.
+	// (Updatable) An object that defines the redirect URI applied to the original request. The object property values compose the redirect URI.
 	RedirectURI []RedirectURIInitParameters `json:"redirectUri,omitempty" tf:"redirect_uri,omitempty"`
 
 	// (Applicable when action=REDIRECT) (Updatable) The HTTP status code to return when the incoming request is redirected.
@@ -164,7 +164,7 @@ type ItemsObservation struct {
 	// (Applicable when action=EXTEND_HTTP_REQUEST_HEADER_VALUE | EXTEND_HTTP_RESPONSE_HEADER_VALUE) (Updatable) A string to prepend to the header value. The resulting header value must still conform to RFC 7230. With the following exceptions:
 	Prefix *string `json:"prefix,omitempty" tf:"prefix,omitempty"`
 
-	// (Applicable when action=REDIRECT) (Updatable) An object that defines the redirect URI applied to the original request. The object property values compose the redirect URI.
+	// (Updatable) An object that defines the redirect URI applied to the original request. The object property values compose the redirect URI.
 	RedirectURI []RedirectURIObservation `json:"redirectUri,omitempty" tf:"redirect_uri,omitempty"`
 
 	// (Applicable when action=REDIRECT) (Updatable) The HTTP status code to return when the incoming request is redirected.
@@ -223,7 +223,7 @@ type ItemsParameters struct {
 	// +kubebuilder:validation:Optional
 	Prefix *string `json:"prefix,omitempty" tf:"prefix,omitempty"`
 
-	// (Applicable when action=REDIRECT) (Updatable) An object that defines the redirect URI applied to the original request. The object property values compose the redirect URI.
+	// (Updatable) An object that defines the redirect URI applied to the original request. The object property values compose the redirect URI.
 	// +kubebuilder:validation:Optional
 	RedirectURI []RedirectURIParameters `json:"redirectUri,omitempty" tf:"redirect_uri,omitempty"`
 

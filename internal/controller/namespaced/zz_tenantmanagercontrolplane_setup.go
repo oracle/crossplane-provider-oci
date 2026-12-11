@@ -9,6 +9,7 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
+	childtenancy "github.com/oracle/provider-oci/internal/controller/namespaced/tenantmanagercontrolplane/childtenancy"
 	subscriptionmapping "github.com/oracle/provider-oci/internal/controller/namespaced/tenantmanagercontrolplane/subscriptionmapping"
 )
 
@@ -16,6 +17,7 @@ import (
 // the supplied manager.
 func Setup_tenantmanagercontrolplane(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
+		childtenancy.Setup,
 		subscriptionmapping.Setup,
 	} {
 		if err := setup(mgr, o); err != nil {
@@ -29,6 +31,7 @@ func Setup_tenantmanagercontrolplane(mgr ctrl.Manager, o controller.Options) err
 // the supplied manager gated.
 func SetupGated_tenantmanagercontrolplane(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
+		childtenancy.SetupGated,
 		subscriptionmapping.SetupGated,
 	} {
 		if err := setup(mgr, o); err != nil {

@@ -73,6 +73,7 @@ type AutonomousDatabaseEncryptionKeyLocationDetailsObservation struct {
 	// The OCID of the Autonomous AI Database.
 	AzureEncryptionKeyID *string `json:"azureEncryptionKeyId,omitempty" tf:"azure_encryption_key_id,omitempty"`
 
+	// The password for the vector user. It must be 12–30 characters long and include at least one uppercase letter, lowercase letter, and number. It cannot contain a double quote (") or the username admin in any casing. Do not set this with secret_id or secret_version_number.
 	HSMPassword *string `json:"hsmPassword,omitempty" tf:"hsm_password,omitempty"`
 
 	// Use 'AWS' for creating a new database.
@@ -460,6 +461,9 @@ type AutonomousDatabaseInitParameters struct {
 	// Selector for a Vault in kms to populate vaultId.
 	// +kubebuilder:validation:Optional
 	VaultIDSelector *v1.NamespacedSelector `json:"vaultIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when source = "NONE" and db_workload = "VEC") Details for the Autonomous AI Vector Database user. username and exactly one of password or secret_id are required.
+	VectorUserConfig []VectorUserConfigInitParameters `json:"vectorUserConfig,omitempty" tf:"vector_user_config,omitempty"`
 
 	// (Updatable) The client IP access control list (ACL). This feature is available for [Autonomous AI Database Serverless] (https://docs.oracle.com/en/cloud/paas/autonomous-database/index.html) and on Exadata Cloud@Customer. Only clients connecting from an IP address included in the ACL may access the Autonomous AI Database instance. If arePrimaryWhitelistedIpsUsed is 'TRUE' then Autonomous AI Database uses this primary's IP access control list (ACL) for the disaster recovery peer called standbywhitelistedips.
 	// +listType=set
@@ -1058,6 +1062,9 @@ type AutonomousDatabaseObservation struct {
 	// (Updatable) The OCID of the Oracle Cloud Infrastructure vault. This parameter and secretId are required for Customer Managed Keys.
 	VaultID *string `json:"vaultId,omitempty" tf:"vault_id,omitempty"`
 
+	// (Applicable when source = "NONE" and db_workload = "VEC") Details for the Autonomous AI Vector Database user. username and exactly one of password or secret_id are required.
+	VectorUserConfig []VectorUserConfigObservation `json:"vectorUserConfig,omitempty" tf:"vector_user_config,omitempty"`
+
 	// (Updatable) The client IP access control list (ACL). This feature is available for [Autonomous AI Database Serverless] (https://docs.oracle.com/en/cloud/paas/autonomous-database/index.html) and on Exadata Cloud@Customer. Only clients connecting from an IP address included in the ACL may access the Autonomous AI Database instance. If arePrimaryWhitelistedIpsUsed is 'TRUE' then Autonomous AI Database uses this primary's IP access control list (ACL) for the disaster recovery peer called standbywhitelistedips.
 	// +listType=set
 	WhitelistedIps []*string `json:"whitelistedIps,omitempty" tf:"whitelisted_ips,omitempty"`
@@ -1542,6 +1549,10 @@ type AutonomousDatabaseParameters struct {
 	// +kubebuilder:validation:Optional
 	VaultIDSelector *v1.NamespacedSelector `json:"vaultIdSelector,omitempty" tf:"-"`
 
+	// (Applicable when source = "NONE" and db_workload = "VEC") Details for the Autonomous AI Vector Database user. username and exactly one of password or secret_id are required.
+	// +kubebuilder:validation:Optional
+	VectorUserConfig []VectorUserConfigParameters `json:"vectorUserConfig,omitempty" tf:"vector_user_config,omitempty"`
+
 	// (Updatable) The client IP access control list (ACL). This feature is available for [Autonomous AI Database Serverless] (https://docs.oracle.com/en/cloud/paas/autonomous-database/index.html) and on Exadata Cloud@Customer. Only clients connecting from an IP address included in the ACL may access the Autonomous AI Database instance. If arePrimaryWhitelistedIpsUsed is 'TRUE' then Autonomous AI Database uses this primary's IP access control list (ACL) for the disaster recovery peer called standbywhitelistedips.
 	// +kubebuilder:validation:Optional
 	// +listType=set
@@ -1581,6 +1592,9 @@ type ConnectionUrlsInitParameters struct {
 
 type ConnectionUrlsObservation struct {
 
+	// The URL of the Agent-to-Agent (A2A) server for the Autonomous AI Database. Applicable to Autonomous AI Database Serverless only.
+	A2AURL *string `json:"a2aUrl,omitempty" tf:"a2a_url,omitempty"`
+
 	// Oracle Application Express (APEX) URL.
 	ApexURL *string `json:"apexUrl,omitempty" tf:"apex_url,omitempty"`
 
@@ -1598,6 +1612,9 @@ type ConnectionUrlsObservation struct {
 
 	// Oracle Machine Learning user management URL.
 	MachineLearningUserManagementURL *string `json:"machineLearningUserManagementUrl,omitempty" tf:"machine_learning_user_management_url,omitempty"`
+
+	// The URL of the Model Context Protocol (MCP) server for the Autonomous AI Database. Applicable to Autonomous AI Database Serverless only.
+	McpURL *string `json:"mcpUrl,omitempty" tf:"mcp_url,omitempty"`
 
 	// The URL of the MongoDB API for the Autonomous AI Database.
 	MongoDBURL *string `json:"mongoDbUrl,omitempty" tf:"mongo_db_url,omitempty"`
@@ -1620,6 +1637,9 @@ type DBToolsDetailsInitParameters struct {
 	// (Updatable) The compute amount (CPUs) available to the database. Minimum and maximum values depend on the compute model and whether the database is an Autonomous AI Database Serverless instance or an Autonomous AI Database on Dedicated Exadata Infrastructure. The 'ECPU' compute model requires a minimum value of one, for databases in the elastic resource pool and minimum value of two, otherwise. Required when using the computeModel parameter. When using cpuCoreCount parameter, it is an error to specify computeCount to a non-null value. Providing computeModel and computeCount is the preferred method for both OCPU and ECPU.
 	ComputeCount *float64 `json:"computeCount,omitempty" tf:"compute_count,omitempty"`
 
+	// (Updatable) Specifies the estimated number of concurrent user sessions (range 1–64 for Graph, 1–256 for OML, default 1). applies only to OML and Graph tools—not applicable to DLA, Data Transforms, or Spatial.
+	EstimatedConcurrentSessions *float64 `json:"estimatedConcurrentSessions,omitempty" tf:"estimated_concurrent_sessions,omitempty"`
+
 	// (Updatable) Indicates whether tool is enabled.
 	IsEnabled *bool `json:"isEnabled,omitempty" tf:"is_enabled,omitempty"`
 
@@ -1634,6 +1654,9 @@ type DBToolsDetailsObservation struct {
 
 	// (Updatable) The compute amount (CPUs) available to the database. Minimum and maximum values depend on the compute model and whether the database is an Autonomous AI Database Serverless instance or an Autonomous AI Database on Dedicated Exadata Infrastructure. The 'ECPU' compute model requires a minimum value of one, for databases in the elastic resource pool and minimum value of two, otherwise. Required when using the computeModel parameter. When using cpuCoreCount parameter, it is an error to specify computeCount to a non-null value. Providing computeModel and computeCount is the preferred method for both OCPU and ECPU.
 	ComputeCount *float64 `json:"computeCount,omitempty" tf:"compute_count,omitempty"`
+
+	// (Updatable) Specifies the estimated number of concurrent user sessions (range 1–64 for Graph, 1–256 for OML, default 1). applies only to OML and Graph tools—not applicable to DLA, Data Transforms, or Spatial.
+	EstimatedConcurrentSessions *float64 `json:"estimatedConcurrentSessions,omitempty" tf:"estimated_concurrent_sessions,omitempty"`
 
 	// (Updatable) Indicates whether tool is enabled.
 	IsEnabled *bool `json:"isEnabled,omitempty" tf:"is_enabled,omitempty"`
@@ -1650,6 +1673,10 @@ type DBToolsDetailsParameters struct {
 	// (Updatable) The compute amount (CPUs) available to the database. Minimum and maximum values depend on the compute model and whether the database is an Autonomous AI Database Serverless instance or an Autonomous AI Database on Dedicated Exadata Infrastructure. The 'ECPU' compute model requires a minimum value of one, for databases in the elastic resource pool and minimum value of two, otherwise. Required when using the computeModel parameter. When using cpuCoreCount parameter, it is an error to specify computeCount to a non-null value. Providing computeModel and computeCount is the preferred method for both OCPU and ECPU.
 	// +kubebuilder:validation:Optional
 	ComputeCount *float64 `json:"computeCount,omitempty" tf:"compute_count,omitempty"`
+
+	// (Updatable) Specifies the estimated number of concurrent user sessions (range 1–64 for Graph, 1–256 for OML, default 1). applies only to OML and Graph tools—not applicable to DLA, Data Transforms, or Spatial.
+	// +kubebuilder:validation:Optional
+	EstimatedConcurrentSessions *float64 `json:"estimatedConcurrentSessions,omitempty" tf:"estimated_concurrent_sessions,omitempty"`
 
 	// (Updatable) Indicates whether tool is enabled.
 	// +kubebuilder:validation:Optional
@@ -2157,6 +2184,9 @@ type PublicConnectionUrlsInitParameters struct {
 
 type PublicConnectionUrlsObservation struct {
 
+	// The URL of the Agent-to-Agent (A2A) server for the Autonomous AI Database. Applicable to Autonomous AI Database Serverless only.
+	A2AURL *string `json:"a2aUrl,omitempty" tf:"a2a_url,omitempty"`
+
 	// Oracle Application Express (APEX) URL.
 	ApexURL *string `json:"apexUrl,omitempty" tf:"apex_url,omitempty"`
 
@@ -2174,6 +2204,9 @@ type PublicConnectionUrlsObservation struct {
 
 	// Oracle Machine Learning user management URL.
 	MachineLearningUserManagementURL *string `json:"machineLearningUserManagementUrl,omitempty" tf:"machine_learning_user_management_url,omitempty"`
+
+	// The URL of the Model Context Protocol (MCP) server for the Autonomous AI Database. Applicable to Autonomous AI Database Serverless only.
+	McpURL *string `json:"mcpUrl,omitempty" tf:"mcp_url,omitempty"`
 
 	// The URL of the MongoDB API for the Autonomous AI Database.
 	MongoDBURL *string `json:"mongoDbUrl,omitempty" tf:"mongo_db_url,omitempty"`
@@ -2466,6 +2499,9 @@ type VanityConnectionUrlsInitParameters struct {
 
 type VanityConnectionUrlsObservation struct {
 
+	// The URL of the Agent-to-Agent (A2A) server for the Autonomous AI Database. Applicable to Autonomous AI Database Serverless only.
+	A2AURL *string `json:"a2aUrl,omitempty" tf:"a2a_url,omitempty"`
+
 	// Oracle Application Express (APEX) URL.
 	ApexURL *string `json:"apexUrl,omitempty" tf:"apex_url,omitempty"`
 
@@ -2484,6 +2520,9 @@ type VanityConnectionUrlsObservation struct {
 	// Oracle Machine Learning user management URL.
 	MachineLearningUserManagementURL *string `json:"machineLearningUserManagementUrl,omitempty" tf:"machine_learning_user_management_url,omitempty"`
 
+	// The URL of the Model Context Protocol (MCP) server for the Autonomous AI Database. Applicable to Autonomous AI Database Serverless only.
+	McpURL *string `json:"mcpUrl,omitempty" tf:"mcp_url,omitempty"`
+
 	// The URL of the MongoDB API for the Autonomous AI Database.
 	MongoDBURL *string `json:"mongoDbUrl,omitempty" tf:"mongo_db_url,omitempty"`
 
@@ -2492,6 +2531,9 @@ type VanityConnectionUrlsObservation struct {
 
 	// Oracle SQL Developer Web URL.
 	SQLDevWebURL *string `json:"sqlDevWebUrl,omitempty" tf:"sql_dev_web_url,omitempty"`
+
+	// The URL of the Spatial Studio for the Autonomous AI Database.
+	SpatialStudioURL *string `json:"spatialStudioUrl,omitempty" tf:"spatial_studio_url,omitempty"`
 }
 
 type VanityConnectionUrlsParameters struct {
@@ -2534,6 +2576,72 @@ type VanityURLDetailsParameters struct {
 	// Custom URL prefix provided by the customer to access dbTools.
 	// +kubebuilder:validation:Optional
 	VanityURLHostName *string `json:"vanityUrlHostName,omitempty" tf:"vanity_url_host_name,omitempty"`
+}
+
+type VectorUserConfigInitParameters struct {
+
+	// The password for the vector user. It must be 12–30 characters long and include at least one uppercase letter, lowercase letter, and number. It cannot contain a double quote (") or the username admin in any casing. Do not set this with secret_id or secret_version_number.
+	PasswordSecretRef *v1.LocalSecretKeySelector `json:"passwordSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) The Oracle Cloud Infrastructure vault secret [/Content/General/Concepts/identifiers.htm]OCID.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	SecretID *string `json:"secretId,omitempty" tf:"secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate secretId.
+	// +kubebuilder:validation:Optional
+	SecretIDRef *v1.NamespacedReference `json:"secretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate secretId.
+	// +kubebuilder:validation:Optional
+	SecretIDSelector *v1.NamespacedSelector `json:"secretIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) The version of the vault secret. If no version is specified, the latest version will be used.
+	SecretVersionNumber *float64 `json:"secretVersionNumber,omitempty" tf:"secret_version_number,omitempty"`
+
+	// The vector-user name.
+	Username *string `json:"username,omitempty" tf:"username,omitempty"`
+}
+
+type VectorUserConfigObservation struct {
+
+	// (Updatable) The Oracle Cloud Infrastructure vault secret [/Content/General/Concepts/identifiers.htm]OCID.
+	SecretID *string `json:"secretId,omitempty" tf:"secret_id,omitempty"`
+
+	// (Updatable) The version of the vault secret. If no version is specified, the latest version will be used.
+	SecretVersionNumber *float64 `json:"secretVersionNumber,omitempty" tf:"secret_version_number,omitempty"`
+
+	// The vector-user name.
+	Username *string `json:"username,omitempty" tf:"username,omitempty"`
+}
+
+type VectorUserConfigParameters struct {
+
+	// The password for the vector user. It must be 12–30 characters long and include at least one uppercase letter, lowercase letter, and number. It cannot contain a double quote (") or the username admin in any casing. Do not set this with secret_id or secret_version_number.
+	// +kubebuilder:validation:Optional
+	PasswordSecretRef *v1.LocalSecretKeySelector `json:"passwordSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) The Oracle Cloud Infrastructure vault secret [/Content/General/Concepts/identifiers.htm]OCID.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/vault/v1alpha1.Secret
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	SecretID *string `json:"secretId,omitempty" tf:"secret_id,omitempty"`
+
+	// Reference to a Secret in vault to populate secretId.
+	// +kubebuilder:validation:Optional
+	SecretIDRef *v1.NamespacedReference `json:"secretIdRef,omitempty" tf:"-"`
+
+	// Selector for a Secret in vault to populate secretId.
+	// +kubebuilder:validation:Optional
+	SecretIDSelector *v1.NamespacedSelector `json:"secretIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) The version of the vault secret. If no version is specified, the latest version will be used.
+	// +kubebuilder:validation:Optional
+	SecretVersionNumber *float64 `json:"secretVersionNumber,omitempty" tf:"secret_version_number,omitempty"`
+
+	// The vector-user name.
+	// +kubebuilder:validation:Optional
+	Username *string `json:"username,omitempty" tf:"username,omitempty"`
 }
 
 // AutonomousDatabaseSpec defines the desired state of AutonomousDatabase

@@ -19,6 +19,9 @@ spec:
         instanceShapeDetails:
         - memoryInGbs: ${var.compute_target_compute_configuration_details_instance_configuration_instance_shape_details_memory_in_gbs}
           ocpus: ${var.compute_target_compute_configuration_details_instance_configuration_instance_shape_details_ocpus}
+        networkConfigurationDetails:
+        - networkType: ${var.compute_target_compute_configuration_details_instance_configuration_network_configuration_details_network_type}
+          subnetIds: ${var.compute_target_compute_configuration_details_instance_configuration_network_configuration_details_subnet_ids}
       scalingPolicy:
       - autoScalingPolicies:
         - autoScalingPolicyType: ${var.compute_target_compute_configuration_details_scaling_policy_auto_scaling_policies_auto_scaling_policy_type}

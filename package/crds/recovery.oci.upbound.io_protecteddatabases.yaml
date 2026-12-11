@@ -259,9 +259,10 @@ spec:
                   freeformTags:
                     additionalProperties:
                       type: string
-                    description: '(Updatable) Simple key-value pair that is applied
-                      without any predefined name, type or scope. Exists for cross-compatibility
-                      only. Example: {"bar-key": "value"}'
+                    description: '(Updatable) Free-form tags for this resource. Each
+                      tag is a simple key-value pair with no predefined name, type,
+                      or namespace. For more information, see Resource Tags. Example:
+                      {"Department": "Finance"}'
                     type: object
                     x-kubernetes-map-type: granular
                   isRedoLogsShipped:
@@ -665,9 +666,10 @@ spec:
                   freeformTags:
                     additionalProperties:
                       type: string
-                    description: '(Updatable) Simple key-value pair that is applied
-                      without any predefined name, type or scope. Exists for cross-compatibility
-                      only. Example: {"bar-key": "value"}'
+                    description: '(Updatable) Free-form tags for this resource. Each
+                      tag is a simple key-value pair with no predefined name, type,
+                      or namespace. For more information, see Resource Tags. Example:
+                      {"Department": "Finance"}'
                     type: object
                     x-kubernetes-map-type: granular
                   isRedoLogsShipped:
@@ -1019,9 +1021,10 @@ spec:
                   freeformTags:
                     additionalProperties:
                       type: string
-                    description: '(Updatable) Simple key-value pair that is applied
-                      without any predefined name, type or scope. Exists for cross-compatibility
-                      only. Example: {"bar-key": "value"}'
+                    description: '(Updatable) Free-form tags for this resource. Each
+                      tag is a simple key-value pair with no predefined name, type,
+                      or namespace. For more information, see Resource Tags. Example:
+                      {"Department": "Finance"}'
                     type: object
                     x-kubernetes-map-type: granular
                   health:

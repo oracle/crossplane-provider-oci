@@ -159,8 +159,8 @@ spec:
                     type: string
                   items:
                     description: |-
-                      (Updatable)
-                      NOTE Omitting items at time of create will delete any existing records in the RRSet
+                      is omitted. Import an existing
+                      RRSet before managing it.
                     items:
                       properties:
                         domain:
@@ -447,8 +447,8 @@ spec:
                     type: string
                   items:
                     description: |-
-                      (Updatable)
-                      NOTE Omitting items at time of create will delete any existing records in the RRSet
+                      is omitted. Import an existing
+                      RRSet before managing it.
                     items:
                       properties:
                         domain:
@@ -750,8 +750,8 @@ spec:
                     type: string
                   items:
                     description: |-
-                      (Updatable)
-                      NOTE Omitting items at time of create will delete any existing records in the RRSet
+                      is omitted. Import an existing
+                      RRSet before managing it.
                     items:
                       properties:
                         domain:

@@ -65,6 +65,124 @@ func (mg *Connection) ResolveReferences( // ResolveReferences of this Connection
 	mg.Spec.ForProvider.AccountKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.AccountKeySecretIDRef = rsp.ResolvedReference
 
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.ArtifactLocation); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ArtifactLocation[i3].AccountKeySecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.ArtifactLocation[i3].AccountKeySecretIDRef,
+				Selector:     mg.Spec.ForProvider.ArtifactLocation[i3].AccountKeySecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.ArtifactLocation[i3].AccountKeySecretID")
+		}
+		mg.Spec.ForProvider.ArtifactLocation[i3].AccountKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.ArtifactLocation[i3].AccountKeySecretIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.ArtifactLocation); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.ArtifactLocation[i3].Configuration); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("kms.oci.m.upbound.io", "v1alpha1", "Key", "KeyList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].AccessKeyID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].AccessKeyIDRef,
+					Selector:     mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].AccessKeyIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].AccessKeyID")
+			}
+			mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].AccessKeyID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].AccessKeyIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.ArtifactLocation); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.ArtifactLocation[i3].Configuration); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].ParURLSecretID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].ParURLSecretIDRef,
+					Selector:     mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].ParURLSecretIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].ParURLSecretID")
+			}
+			mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].ParURLSecretID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].ParURLSecretIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.ArtifactLocation); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.ArtifactLocation[i3].Configuration); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].SecretAccessKeySecretID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].SecretAccessKeySecretIDRef,
+					Selector:     mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].SecretAccessKeySecretIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].SecretAccessKeySecretID")
+			}
+			mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].SecretAccessKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].SecretAccessKeySecretIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.ArtifactLocation); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.ArtifactLocation[i3].Configuration); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("identity.oci.m.upbound.io", "v1alpha1", "User", "UserList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].UserID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].UserIDRef,
+					Selector:     mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].UserIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].UserID")
+			}
+			mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].UserID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.ArtifactLocation[i3].Configuration[i4].UserIDRef = rsp.ResolvedReference
+
+		}
+	}
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.AuthDetails); i3++ {
 		{
 			m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
@@ -108,6 +226,118 @@ func (mg *Connection) ResolveReferences( // ResolveReferences of this Connection
 		mg.Spec.ForProvider.AuthDetails[i3].UserID = reference.ToPtrValue(rsp.ResolvedValue)
 		mg.Spec.ForProvider.AuthDetails[i3].UserIDRef = rsp.ResolvedReference
 
+	}
+	{
+		m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.AuthSecretSecretID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.AuthSecretSecretIDRef,
+			Selector:     mg.Spec.ForProvider.AuthSecretSecretIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.AuthSecretSecretID")
+	}
+	mg.Spec.ForProvider.AuthSecretSecretID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.AuthSecretSecretIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.AuthTokenSecretID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.AuthTokenSecretIDRef,
+			Selector:     mg.Spec.ForProvider.AuthTokenSecretIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.AuthTokenSecretID")
+	}
+	mg.Spec.ForProvider.AuthTokenSecretID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.AuthTokenSecretIDRef = rsp.ResolvedReference
+
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Catalog); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.Catalog[i3].CatalogConfig); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("database.oci.m.upbound.io", "v1alpha1", "Database", "DatabaseList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].DatabaseID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].DatabaseIDRef,
+					Selector:     mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].DatabaseIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].DatabaseID")
+			}
+			mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].DatabaseID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].DatabaseIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Catalog); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.Catalog[i3].CatalogConfig); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("goldengate.oci.m.upbound.io", "v1alpha1", "Deployment", "DeploymentList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].DeploymentID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].DeploymentIDRef,
+					Selector:     mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].DeploymentIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].DeploymentID")
+			}
+			mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].DeploymentID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].DeploymentIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Catalog); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.Catalog[i3].CatalogConfig); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].PasswordSecretID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].PasswordSecretIDRef,
+					Selector:     mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].PasswordSecretIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].PasswordSecretID")
+			}
+			mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].PasswordSecretID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.Catalog[i3].CatalogConfig[i4].PasswordSecretIDRef = rsp.ResolvedReference
+
+		}
 	}
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.Catalog); i3++ {
 		{
@@ -472,6 +702,26 @@ func (mg *Connection) ResolveReferences( // ResolveReferences of this Connection
 	}
 	mg.Spec.ForProvider.RedisClusterID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.RedisClusterIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.RestAuthSecretKeySecretID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.ForProvider.RestAuthSecretKeySecretIDRef,
+			Selector:     mg.Spec.ForProvider.RestAuthSecretKeySecretIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.RestAuthSecretKeySecretID")
+	}
+	mg.Spec.ForProvider.RestAuthSecretKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.RestAuthSecretKeySecretIDRef = rsp.ResolvedReference
 	{
 		m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
 		if err != nil {
@@ -882,12 +1132,100 @@ func (mg *Connection) ResolveReferences( // ResolveReferences of this Connection
 	}
 	mg.Spec.ForProvider.WalletSecretID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.WalletSecretIDRef = rsp.ResolvedReference
+
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.WarehouseStorage); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("kms.oci.m.upbound.io", "v1alpha1", "Key", "KeyList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.WarehouseStorage[i3].AccessKeyID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.WarehouseStorage[i3].AccessKeyIDRef,
+				Selector:     mg.Spec.ForProvider.WarehouseStorage[i3].AccessKeyIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.WarehouseStorage[i3].AccessKeyID")
+		}
+		mg.Spec.ForProvider.WarehouseStorage[i3].AccessKeyID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.WarehouseStorage[i3].AccessKeyIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.WarehouseStorage); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.WarehouseStorage[i3].AccountKeySecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.WarehouseStorage[i3].AccountKeySecretIDRef,
+				Selector:     mg.Spec.ForProvider.WarehouseStorage[i3].AccountKeySecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.WarehouseStorage[i3].AccountKeySecretID")
+		}
+		mg.Spec.ForProvider.WarehouseStorage[i3].AccountKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.WarehouseStorage[i3].AccountKeySecretIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.WarehouseStorage); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.WarehouseStorage[i3].SecretAccessKeySecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.WarehouseStorage[i3].SecretAccessKeySecretIDRef,
+				Selector:     mg.Spec.ForProvider.WarehouseStorage[i3].SecretAccessKeySecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.WarehouseStorage[i3].SecretAccessKeySecretID")
+		}
+		mg.Spec.ForProvider.WarehouseStorage[i3].SecretAccessKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.WarehouseStorage[i3].SecretAccessKeySecretIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.WarehouseStorage); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.WarehouseStorage[i3].TrustStoreSecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.WarehouseStorage[i3].TrustStoreSecretIDRef,
+				Selector:     mg.Spec.ForProvider.WarehouseStorage[i3].TrustStoreSecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.WarehouseStorage[i3].TrustStoreSecretID")
+		}
+		mg.Spec.ForProvider.WarehouseStorage[i3].TrustStoreSecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.WarehouseStorage[i3].TrustStoreSecretIDRef = rsp.ResolvedReference
+
+	}
 	{
 		m, l, err = apisresolver.GetManagedResource("kms.oci.m.upbound.io", "v1alpha1", "Key", "KeyList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-
 		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
 			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.AccessKeyID),
 			Extract:      resource.ExtractResourceID(),
@@ -923,6 +1261,124 @@ func (mg *Connection) ResolveReferences( // ResolveReferences of this Connection
 	mg.Spec.InitProvider.AccountKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.AccountKeySecretIDRef = rsp.ResolvedReference
 
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.ArtifactLocation); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ArtifactLocation[i3].AccountKeySecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.ArtifactLocation[i3].AccountKeySecretIDRef,
+				Selector:     mg.Spec.InitProvider.ArtifactLocation[i3].AccountKeySecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.ArtifactLocation[i3].AccountKeySecretID")
+		}
+		mg.Spec.InitProvider.ArtifactLocation[i3].AccountKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.ArtifactLocation[i3].AccountKeySecretIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.ArtifactLocation); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.ArtifactLocation[i3].Configuration); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("kms.oci.m.upbound.io", "v1alpha1", "Key", "KeyList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].AccessKeyID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].AccessKeyIDRef,
+					Selector:     mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].AccessKeyIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].AccessKeyID")
+			}
+			mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].AccessKeyID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].AccessKeyIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.ArtifactLocation); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.ArtifactLocation[i3].Configuration); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].ParURLSecretID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].ParURLSecretIDRef,
+					Selector:     mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].ParURLSecretIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].ParURLSecretID")
+			}
+			mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].ParURLSecretID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].ParURLSecretIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.ArtifactLocation); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.ArtifactLocation[i3].Configuration); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].SecretAccessKeySecretID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].SecretAccessKeySecretIDRef,
+					Selector:     mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].SecretAccessKeySecretIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].SecretAccessKeySecretID")
+			}
+			mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].SecretAccessKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].SecretAccessKeySecretIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.ArtifactLocation); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.ArtifactLocation[i3].Configuration); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("identity.oci.m.upbound.io", "v1alpha1", "User", "UserList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].UserID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].UserIDRef,
+					Selector:     mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].UserIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].UserID")
+			}
+			mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].UserID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.ArtifactLocation[i3].Configuration[i4].UserIDRef = rsp.ResolvedReference
+
+		}
+	}
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.AuthDetails); i3++ {
 		{
 			m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
@@ -966,6 +1422,118 @@ func (mg *Connection) ResolveReferences( // ResolveReferences of this Connection
 		mg.Spec.InitProvider.AuthDetails[i3].UserID = reference.ToPtrValue(rsp.ResolvedValue)
 		mg.Spec.InitProvider.AuthDetails[i3].UserIDRef = rsp.ResolvedReference
 
+	}
+	{
+		m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.AuthSecretSecretID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.AuthSecretSecretIDRef,
+			Selector:     mg.Spec.InitProvider.AuthSecretSecretIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.AuthSecretSecretID")
+	}
+	mg.Spec.InitProvider.AuthSecretSecretID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.AuthSecretSecretIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.AuthTokenSecretID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.AuthTokenSecretIDRef,
+			Selector:     mg.Spec.InitProvider.AuthTokenSecretIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.AuthTokenSecretID")
+	}
+	mg.Spec.InitProvider.AuthTokenSecretID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.AuthTokenSecretIDRef = rsp.ResolvedReference
+
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Catalog); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.Catalog[i3].CatalogConfig); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("database.oci.m.upbound.io", "v1alpha1", "Database", "DatabaseList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].DatabaseID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].DatabaseIDRef,
+					Selector:     mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].DatabaseIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].DatabaseID")
+			}
+			mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].DatabaseID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].DatabaseIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Catalog); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.Catalog[i3].CatalogConfig); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("goldengate.oci.m.upbound.io", "v1alpha1", "Deployment", "DeploymentList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].DeploymentID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].DeploymentIDRef,
+					Selector:     mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].DeploymentIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].DeploymentID")
+			}
+			mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].DeploymentID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].DeploymentIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Catalog); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.Catalog[i3].CatalogConfig); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].PasswordSecretID),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].PasswordSecretIDRef,
+					Selector:     mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].PasswordSecretIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].PasswordSecretID")
+			}
+			mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].PasswordSecretID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.Catalog[i3].CatalogConfig[i4].PasswordSecretIDRef = rsp.ResolvedReference
+
+		}
 	}
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.Catalog); i3++ {
 		{
@@ -1330,6 +1898,26 @@ func (mg *Connection) ResolveReferences( // ResolveReferences of this Connection
 	}
 	mg.Spec.InitProvider.RedisClusterID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.RedisClusterIDRef = rsp.ResolvedReference
+	{
+		m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.RestAuthSecretKeySecretID),
+			Extract:      resource.ExtractResourceID(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.RestAuthSecretKeySecretIDRef,
+			Selector:     mg.Spec.InitProvider.RestAuthSecretKeySecretIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.RestAuthSecretKeySecretID")
+	}
+	mg.Spec.InitProvider.RestAuthSecretKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.RestAuthSecretKeySecretIDRef = rsp.ResolvedReference
 	{
 		m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
 		if err != nil {
@@ -1740,6 +2328,95 @@ func (mg *Connection) ResolveReferences( // ResolveReferences of this Connection
 	}
 	mg.Spec.InitProvider.WalletSecretID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.WalletSecretIDRef = rsp.ResolvedReference
+
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.WarehouseStorage); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("kms.oci.m.upbound.io", "v1alpha1", "Key", "KeyList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.WarehouseStorage[i3].AccessKeyID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.WarehouseStorage[i3].AccessKeyIDRef,
+				Selector:     mg.Spec.InitProvider.WarehouseStorage[i3].AccessKeyIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.WarehouseStorage[i3].AccessKeyID")
+		}
+		mg.Spec.InitProvider.WarehouseStorage[i3].AccessKeyID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.WarehouseStorage[i3].AccessKeyIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.WarehouseStorage); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.WarehouseStorage[i3].AccountKeySecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.WarehouseStorage[i3].AccountKeySecretIDRef,
+				Selector:     mg.Spec.InitProvider.WarehouseStorage[i3].AccountKeySecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.WarehouseStorage[i3].AccountKeySecretID")
+		}
+		mg.Spec.InitProvider.WarehouseStorage[i3].AccountKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.WarehouseStorage[i3].AccountKeySecretIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.WarehouseStorage); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.WarehouseStorage[i3].SecretAccessKeySecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.WarehouseStorage[i3].SecretAccessKeySecretIDRef,
+				Selector:     mg.Spec.InitProvider.WarehouseStorage[i3].SecretAccessKeySecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.WarehouseStorage[i3].SecretAccessKeySecretID")
+		}
+		mg.Spec.InitProvider.WarehouseStorage[i3].SecretAccessKeySecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.WarehouseStorage[i3].SecretAccessKeySecretIDRef = rsp.ResolvedReference
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.WarehouseStorage); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("vault.oci.m.upbound.io", "v1alpha1", "Secret", "SecretList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.WarehouseStorage[i3].TrustStoreSecretID),
+				Extract:      resource.ExtractResourceID(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.InitProvider.WarehouseStorage[i3].TrustStoreSecretIDRef,
+				Selector:     mg.Spec.InitProvider.WarehouseStorage[i3].TrustStoreSecretIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.WarehouseStorage[i3].TrustStoreSecretID")
+		}
+		mg.Spec.InitProvider.WarehouseStorage[i3].TrustStoreSecretID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.InitProvider.WarehouseStorage[i3].TrustStoreSecretIDRef = rsp.ResolvedReference
+
+	}
 
 	return nil
 }

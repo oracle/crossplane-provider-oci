@@ -74,6 +74,9 @@ spec:
                 type: string
               forProvider:
                 properties:
+                  capacityReservationId:
+                    description: The OCID of the capacity reservation.
+                    type: string
                   compartmentId:
                     description: (Updatable) The compartment OCID to create the dedicated
                       AI cluster in.
@@ -206,6 +209,9 @@ spec:
                   for example because of an external controller is managing them, like an
                   autoscaler.
                 properties:
+                  capacityReservationId:
+                    description: The OCID of the capacity reservation.
+                    type: string
                   compartmentId:
                     description: (Updatable) The compartment OCID to create the dedicated
                       AI cluster in.
@@ -448,6 +454,9 @@ spec:
                           type: number
                       type: object
                     type: array
+                  capacityReservationId:
+                    description: The OCID of the capacity reservation.
+                    type: string
                   compartmentId:
                     description: (Updatable) The compartment OCID to create the dedicated
                       AI cluster in.

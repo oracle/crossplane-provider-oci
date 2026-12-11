@@ -388,6 +388,9 @@ type AutonomousVmClusterObservation struct {
 	// (Updatable) Enable mutual TLS(mTLS) authentication for database while provisioning a VMCluster. Default is TLS.
 	IsMtlsEnabled *bool `json:"isMtlsEnabled,omitempty" tf:"is_mtls_enabled,omitempty"`
 
+	// Autonomous VM Cluster Key Management System details.
+	KeyManagementSystemDetails []KeyManagementSystemDetailsObservation `json:"keyManagementSystemDetails,omitempty" tf:"key_management_system_details,omitempty"`
+
 	// The OCID of the last maintenance run.
 	LastMaintenanceRunID *string `json:"lastMaintenanceRunId,omitempty" tf:"last_maintenance_run_id,omitempty"`
 
@@ -595,6 +598,27 @@ type AutonomousVmClusterParameters struct {
 	// Selector for a VmClusterNetwork in database to populate vmClusterNetworkId.
 	// +kubebuilder:validation:Optional
 	VMClusterNetworkIDSelector *v1.Selector `json:"vmClusterNetworkIdSelector,omitempty" tf:"-"`
+}
+
+type KeyManagementSystemDetailsInitParameters struct {
+}
+
+type KeyManagementSystemDetailsObservation struct {
+
+	// If true, ACDs within this Cluster cannot use a different key management system than what is configured in AVM Cluster.
+	IsExclusive *bool `json:"isExclusive,omitempty" tf:"is_exclusive,omitempty"`
+
+	// The type of key management system used.
+	KeyManagementSystem *string `json:"keyManagementSystem,omitempty" tf:"key_management_system,omitempty"`
+
+	// The OCID of the key store of Oracle Vault.
+	KeyStoreID *string `json:"keyStoreId,omitempty" tf:"key_store_id,omitempty"`
+
+	// Thales HSM Port. Default is 9000.
+	ThalesHSMPort *float64 `json:"thalesHsmPort,omitempty" tf:"thales_hsm_port,omitempty"`
+}
+
+type KeyManagementSystemDetailsParameters struct {
 }
 
 // AutonomousVmClusterSpec defines the desired state of AutonomousVmCluster

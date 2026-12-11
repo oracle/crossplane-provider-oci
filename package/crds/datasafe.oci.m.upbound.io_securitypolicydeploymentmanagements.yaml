@@ -175,6 +175,12 @@ spec:
                       {"Department": "Finance"}'
                     type: object
                     x-kubernetes-map-type: granular
+                  overridePolicyConditions:
+                    description: (Updatable) Specifies the policy conditions that
+                      can be overridden on the target during deployment.
+                    items:
+                      type: string
+                    type: array
                   refreshTrigger:
                     description: (Updatable) An optional property when incremented
                       triggers Refresh. Could be set to any integer value.
@@ -481,6 +487,12 @@ spec:
                       {"Department": "Finance"}'
                     type: object
                     x-kubernetes-map-type: granular
+                  overridePolicyConditions:
+                    description: (Updatable) Specifies the policy conditions that
+                      can be overridden on the target during deployment.
+                    items:
+                      type: string
+                    type: array
                   refreshTrigger:
                     description: (Updatable) An optional property when incremented
                       triggers Refresh. Could be set to any integer value.
@@ -770,6 +782,12 @@ spec:
                     description: Details about the current state of the security policy
                       deployment in Data Safe.
                     type: string
+                  overridePolicyConditions:
+                    description: (Updatable) Specifies the policy conditions that
+                      can be overridden on the target during deployment.
+                    items:
+                      type: string
+                    type: array
                   refreshTrigger:
                     description: (Updatable) An optional property when incremented
                       triggers Refresh. Could be set to any integer value.

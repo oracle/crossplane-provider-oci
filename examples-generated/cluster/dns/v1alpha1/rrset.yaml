@@ -4,21 +4,17 @@ metadata:
   annotations:
     meta.upbound.io/example-id: dns/v1alpha1/rrset
   labels:
-    testing.upbound.io/example-name: test_rrset
-  name: test-rrset
+    testing.upbound.io/example-name: single_record
+  name: single-record
 spec:
   forProvider:
-    domain: ${var.rrset_domain}
+    domain: ${var.zone_name}
     items:
-    - domain: ${var.rrset_items_domain}
-      rdata: ${var.rrset_items_rdata}
-      rtype: ${var.rrset_items_rtype}
-      ttl: ${var.rrset_items_ttl}
-    rtype: ${var.rrset_rtype}
-    scope: ${var.rrset_scope}
-    viewIdSelector:
-      matchLabels:
-        testing.upbound.io/example-name: test_view
+    - domain: ${var.zone_name}
+      rdata: 192.0.2.10
+      rtype: A
+      ttl: 300
+    rtype: A
     zoneNameOrIdSelector:
       matchLabels:
-        testing.upbound.io/example-name: test_zone
+        testing.upbound.io/example-name: example

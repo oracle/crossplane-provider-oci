@@ -157,22 +157,31 @@ spec:
                     - name
                     type: object
                   isDryRun:
+                    description: Perform dry run for the patch and stop without actually
+                      patching the cluster.
                     type: boolean
                   osPatchVersion:
                     description: The version of the OS patch to be installed.
                     type: string
                   patchingConfigs:
                     description: Detailed configurations for defining the behavior
-                      when installing ODH patches. If not provided, nodes will be
-                      patched with down time.
+                      when installing OS patches. If not provided, nodes will be patched
+                      with down time.
                     items:
                       properties:
                         batchSize:
                           description: How many nodes to be patched in each iteration.
                           type: number
+                        nodeIds:
+                          description: A list containing exactly one node's Compute
+                            instance OCID. This field is only supported with NODE_BASED.
+                          items:
+                            type: string
+                          type: array
                         patchingConfigStrategy:
                           description: Type of strategy used for detailed patching
-                            configuration
+                            configuration. Supported values are DOWNTIME_BASED, BATCHING_BASED,
+                            DOMAIN_BASED, and NODE_BASED.
                           type: string
                         toleranceThresholdPerBatch:
                           description: Acceptable number of failed-to-be-patched nodes
@@ -302,22 +311,31 @@ spec:
                     - name
                     type: object
                   isDryRun:
+                    description: Perform dry run for the patch and stop without actually
+                      patching the cluster.
                     type: boolean
                   osPatchVersion:
                     description: The version of the OS patch to be installed.
                     type: string
                   patchingConfigs:
                     description: Detailed configurations for defining the behavior
-                      when installing ODH patches. If not provided, nodes will be
-                      patched with down time.
+                      when installing OS patches. If not provided, nodes will be patched
+                      with down time.
                     items:
                       properties:
                         batchSize:
                           description: How many nodes to be patched in each iteration.
                           type: number
+                        nodeIds:
+                          description: A list containing exactly one node's Compute
+                            instance OCID. This field is only supported with NODE_BASED.
+                          items:
+                            type: string
+                          type: array
                         patchingConfigStrategy:
                           description: Type of strategy used for detailed patching
-                            configuration
+                            configuration. Supported values are DOWNTIME_BASED, BATCHING_BASED,
+                            DOMAIN_BASED, and NODE_BASED.
                           type: string
                         toleranceThresholdPerBatch:
                           description: Acceptable number of failed-to-be-patched nodes
@@ -421,22 +439,31 @@ spec:
                   id:
                     type: string
                   isDryRun:
+                    description: Perform dry run for the patch and stop without actually
+                      patching the cluster.
                     type: boolean
                   osPatchVersion:
                     description: The version of the OS patch to be installed.
                     type: string
                   patchingConfigs:
                     description: Detailed configurations for defining the behavior
-                      when installing ODH patches. If not provided, nodes will be
-                      patched with down time.
+                      when installing OS patches. If not provided, nodes will be patched
+                      with down time.
                     items:
                       properties:
                         batchSize:
                           description: How many nodes to be patched in each iteration.
                           type: number
+                        nodeIds:
+                          description: A list containing exactly one node's Compute
+                            instance OCID. This field is only supported with NODE_BASED.
+                          items:
+                            type: string
+                          type: array
                         patchingConfigStrategy:
                           description: Type of strategy used for detailed patching
-                            configuration
+                            configuration. Supported values are DOWNTIME_BASED, BATCHING_BASED,
+                            DOMAIN_BASED, and NODE_BASED.
                           type: string
                         toleranceThresholdPerBatch:
                           description: Acceptable number of failed-to-be-patched nodes

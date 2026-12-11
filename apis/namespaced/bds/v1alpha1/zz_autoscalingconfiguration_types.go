@@ -59,6 +59,9 @@ type AutoScalingConfigurationInitParameters struct {
 	// Selector for a Secret in vault to populate secretId.
 	// +kubebuilder:validation:Optional
 	SecretIDSelector *v1.NamespacedSelector `json:"secretIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Shape to use for autoscaling. Supports service-compatible generic shapes, such as VM.Standard.Generic, and DEFAULT. This is the top-level configuration shape, distinct from a scheduled policy's target_shape; it does not replace the policy_details definition. The service validates shape compatibility with the cluster and node type.
+	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
 }
 
 type AutoScalingConfigurationObservation struct {
@@ -86,6 +89,9 @@ type AutoScalingConfigurationObservation struct {
 
 	// (Updatable) The secretId for the clusterAdminPassword.
 	SecretID *string `json:"secretId,omitempty" tf:"secret_id,omitempty"`
+
+	// (Updatable) Shape to use for autoscaling. Supports service-compatible generic shapes, such as VM.Standard.Generic, and DEFAULT. This is the top-level configuration shape, distinct from a scheduled policy's target_shape; it does not replace the policy_details definition. The service validates shape compatibility with the cluster and node type.
+	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
 
 	// The state of the autoscale configuration.
 	State *string `json:"state,omitempty" tf:"state,omitempty"`
@@ -150,6 +156,10 @@ type AutoScalingConfigurationParameters struct {
 	// Selector for a Secret in vault to populate secretId.
 	// +kubebuilder:validation:Optional
 	SecretIDSelector *v1.NamespacedSelector `json:"secretIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Shape to use for autoscaling. Supports service-compatible generic shapes, such as VM.Standard.Generic, and DEFAULT. This is the top-level configuration shape, distinct from a scheduled policy's target_shape; it does not replace the policy_details definition. The service validates shape compatibility with the cluster and node type.
+	// +kubebuilder:validation:Optional
+	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
 }
 
 type MetricInitParameters struct {

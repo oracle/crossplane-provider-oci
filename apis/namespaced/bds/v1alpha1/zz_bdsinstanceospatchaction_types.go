@@ -32,12 +32,13 @@ type BdsInstanceOsPatchActionInitParameters struct {
 	// Base-64 encoded password for the cluster admin user.
 	ClusterAdminPasswordSecretRef v1.LocalSecretKeySelector `json:"clusterAdminPasswordSecretRef" tf:"-"`
 
+	// Perform dry run for the patch and stop without actually patching the cluster.
 	IsDryRun *bool `json:"isDryRun,omitempty" tf:"is_dry_run,omitempty"`
 
 	// The version of the OS patch to be installed.
 	OsPatchVersion *string `json:"osPatchVersion,omitempty" tf:"os_patch_version,omitempty"`
 
-	// Detailed configurations for defining the behavior when installing ODH patches. If not provided, nodes will be patched with down time.
+	// Detailed configurations for defining the behavior when installing OS patches. If not provided, nodes will be patched with down time.
 	PatchingConfigs []PatchingConfigsInitParameters `json:"patchingConfigs,omitempty" tf:"patching_configs,omitempty"`
 }
 
@@ -48,12 +49,13 @@ type BdsInstanceOsPatchActionObservation struct {
 
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
+	// Perform dry run for the patch and stop without actually patching the cluster.
 	IsDryRun *bool `json:"isDryRun,omitempty" tf:"is_dry_run,omitempty"`
 
 	// The version of the OS patch to be installed.
 	OsPatchVersion *string `json:"osPatchVersion,omitempty" tf:"os_patch_version,omitempty"`
 
-	// Detailed configurations for defining the behavior when installing ODH patches. If not provided, nodes will be patched with down time.
+	// Detailed configurations for defining the behavior when installing OS patches. If not provided, nodes will be patched with down time.
 	PatchingConfigs []PatchingConfigsObservation `json:"patchingConfigs,omitempty" tf:"patching_configs,omitempty"`
 }
 
@@ -77,6 +79,7 @@ type BdsInstanceOsPatchActionParameters struct {
 	// +kubebuilder:validation:Optional
 	ClusterAdminPasswordSecretRef v1.LocalSecretKeySelector `json:"clusterAdminPasswordSecretRef" tf:"-"`
 
+	// Perform dry run for the patch and stop without actually patching the cluster.
 	// +kubebuilder:validation:Optional
 	IsDryRun *bool `json:"isDryRun,omitempty" tf:"is_dry_run,omitempty"`
 
@@ -84,7 +87,7 @@ type BdsInstanceOsPatchActionParameters struct {
 	// +kubebuilder:validation:Optional
 	OsPatchVersion *string `json:"osPatchVersion,omitempty" tf:"os_patch_version,omitempty"`
 
-	// Detailed configurations for defining the behavior when installing ODH patches. If not provided, nodes will be patched with down time.
+	// Detailed configurations for defining the behavior when installing OS patches. If not provided, nodes will be patched with down time.
 	// +kubebuilder:validation:Optional
 	PatchingConfigs []PatchingConfigsParameters `json:"patchingConfigs,omitempty" tf:"patching_configs,omitempty"`
 }
@@ -94,7 +97,10 @@ type PatchingConfigsInitParameters struct {
 	// How many nodes to be patched in each iteration.
 	BatchSize *float64 `json:"batchSize,omitempty" tf:"batch_size,omitempty"`
 
-	// Type of strategy used for detailed patching configuration
+	// A list containing exactly one node's Compute instance OCID. This field is only supported with NODE_BASED.
+	NodeIds []*string `json:"nodeIds,omitempty" tf:"node_ids,omitempty"`
+
+	// Type of strategy used for detailed patching configuration. Supported values are DOWNTIME_BASED, BATCHING_BASED, DOMAIN_BASED, and NODE_BASED.
 	PatchingConfigStrategy *string `json:"patchingConfigStrategy,omitempty" tf:"patching_config_strategy,omitempty"`
 
 	// Acceptable number of failed-to-be-patched nodes in each batch. The maximum number of failed-to-patch nodes cannot exceed 20% of the number of nodes.
@@ -115,7 +121,10 @@ type PatchingConfigsObservation struct {
 	// How many nodes to be patched in each iteration.
 	BatchSize *float64 `json:"batchSize,omitempty" tf:"batch_size,omitempty"`
 
-	// Type of strategy used for detailed patching configuration
+	// A list containing exactly one node's Compute instance OCID. This field is only supported with NODE_BASED.
+	NodeIds []*string `json:"nodeIds,omitempty" tf:"node_ids,omitempty"`
+
+	// Type of strategy used for detailed patching configuration. Supported values are DOWNTIME_BASED, BATCHING_BASED, DOMAIN_BASED, and NODE_BASED.
 	PatchingConfigStrategy *string `json:"patchingConfigStrategy,omitempty" tf:"patching_config_strategy,omitempty"`
 
 	// Acceptable number of failed-to-be-patched nodes in each batch. The maximum number of failed-to-patch nodes cannot exceed 20% of the number of nodes.
@@ -137,7 +146,11 @@ type PatchingConfigsParameters struct {
 	// +kubebuilder:validation:Optional
 	BatchSize *float64 `json:"batchSize,omitempty" tf:"batch_size,omitempty"`
 
-	// Type of strategy used for detailed patching configuration
+	// A list containing exactly one node's Compute instance OCID. This field is only supported with NODE_BASED.
+	// +kubebuilder:validation:Optional
+	NodeIds []*string `json:"nodeIds,omitempty" tf:"node_ids,omitempty"`
+
+	// Type of strategy used for detailed patching configuration. Supported values are DOWNTIME_BASED, BATCHING_BASED, DOMAIN_BASED, and NODE_BASED.
 	// +kubebuilder:validation:Optional
 	PatchingConfigStrategy *string `json:"patchingConfigStrategy" tf:"patching_config_strategy,omitempty"`
 

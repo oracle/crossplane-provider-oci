@@ -36,7 +36,7 @@ spec:
       openAPIV3Schema:
         description: PluggableDatabase is the Schema for the PluggableDatabases API.
           Provides the Pluggable Database resource in Oracle Cloud Infrastructure
-          Database service
+          Database service.
         properties:
           apiVersion:
             description: |-
@@ -553,6 +553,28 @@ spec:
                     - key
                     - name
                     type: object
+                  workloadIdentityConfig:
+                    description: (Updatable) The Workload Identity Configuration details
+                      to enable on the DB layer.
+                    items:
+                      properties:
+                        providerConfigs:
+                          description: (Updatable) Zero or more cloud provider workload
+                            identity configurations for this PDB.
+                          items:
+                            properties:
+                              desiredState:
+                                description: (Updatable) Whether workload identity
+                                  configuration must be enabled or not.
+                                type: string
+                              pluggableDatabaseProvider:
+                                description: (Updatable) Cloud provider for the workload
+                                  identity configuration.
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
                 type: object
               initProvider:
                 description: |-
@@ -1060,6 +1082,28 @@ spec:
                     - key
                     - name
                     type: object
+                  workloadIdentityConfig:
+                    description: (Updatable) The Workload Identity Configuration details
+                      to enable on the DB layer.
+                    items:
+                      properties:
+                        providerConfigs:
+                          description: (Updatable) Zero or more cloud provider workload
+                            identity configurations for this PDB.
+                          items:
+                            properties:
+                              desiredState:
+                                description: (Updatable) Whether workload identity
+                                  configuration must be enabled or not.
+                                type: string
+                              pluggableDatabaseProvider:
+                                description: (Updatable) Cloud provider for the workload
+                                  identity configuration.
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
                 type: object
               managementPolicies:
                 default:
@@ -1332,6 +1376,28 @@ spec:
                   timeCreated:
                     description: The date and time the pluggable database was created.
                     type: string
+                  workloadIdentityConfig:
+                    description: (Updatable) The Workload Identity Configuration details
+                      to enable on the DB layer.
+                    items:
+                      properties:
+                        providerConfigs:
+                          description: (Updatable) Zero or more cloud provider workload
+                            identity configurations for this PDB.
+                          items:
+                            properties:
+                              desiredState:
+                                description: (Updatable) Whether workload identity
+                                  configuration must be enabled or not.
+                                type: string
+                              pluggableDatabaseProvider:
+                                description: (Updatable) Cloud provider for the workload
+                                  identity configuration.
+                                type: string
+                            type: object
+                          type: array
+                      type: object
+                    type: array
                 type: object
               conditions:
                 description: Conditions of the resource.

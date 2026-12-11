@@ -17,11 +17,13 @@ spec:
     freeformTags: ${var.resolver_freeform_tags}
     resolverIdSelector:
       matchLabels:
-        testing.upbound.io/example-name: test_resolver
+        testing.upbound.io/example-name: oci_core_vcn_dns_resolver_association
     rules:
     - action: ${var.resolver_rules_action}
       clientAddressConditions: ${var.resolver_rules_client_address_conditions}
       destinationAddresses: ${var.resolver_rules_destination_addresses}
       qnameCoverConditions: ${var.resolver_rules_qname_cover_conditions}
-      sourceEndpointName: ${oci_data_connectivity_endpoint.test_endpoint.name}
+      sourceEndpointNameSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_resolver_endpoint
     scope: PRIVATE

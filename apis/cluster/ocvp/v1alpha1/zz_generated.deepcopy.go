@@ -1221,11 +1221,6 @@ func (in *ClusterInitParameters) DeepCopyInto(out *ClusterInitParameters) {
 		*out = new(string)
 		**out = **in
 	}
-	if in.InitialFaultDomainHostDistribution != nil {
-		in, out := &in.InitialFaultDomainHostDistribution, &out.InitialFaultDomainHostDistribution
-		*out = new(string)
-		**out = **in
-	}
 	if in.InitialHostOcpuCount != nil {
 		in, out := &in.InitialHostOcpuCount, &out.InitialHostOcpuCount
 		*out = new(float64)
@@ -1464,11 +1459,6 @@ func (in *ClusterObservation) DeepCopyInto(out *ClusterObservation) {
 		*out = new(string)
 		**out = **in
 	}
-	if in.InitialFaultDomainHostDistribution != nil {
-		in, out := &in.InitialFaultDomainHostDistribution, &out.InitialFaultDomainHostDistribution
-		*out = new(string)
-		**out = **in
-	}
 	if in.InitialHostOcpuCount != nil {
 		in, out := &in.InitialHostOcpuCount, &out.InitialHostOcpuCount
 		*out = new(float64)
@@ -1687,11 +1677,6 @@ func (in *ClusterParameters) DeepCopyInto(out *ClusterParameters) {
 	}
 	if in.InitialCommitment != nil {
 		in, out := &in.InitialCommitment, &out.InitialCommitment
-		*out = new(string)
-		**out = **in
-	}
-	if in.InitialFaultDomainHostDistribution != nil {
-		in, out := &in.InitialFaultDomainHostDistribution, &out.InitialFaultDomainHostDistribution
 		*out = new(string)
 		**out = **in
 	}
