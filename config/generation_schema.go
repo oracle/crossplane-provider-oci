@@ -25,11 +25,22 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-// The v9.16.0 Terraform docs still show this field in the Cluster example
-// after removing it from the schema.
-func removeStaleOCVPClusterExampleField(resource *ujconfig.Resource) {
-	const field = "initial_fault_domain_host_distribution"
-	if resource == nil || resource.MetaResource == nil || resource.TerraformResource.Schema[field] != nil {
+// removeStaleExampleFields filters attributes that the Terraform v9.16.0 docs
+// still show even though the resource schema omits them.
+func removeStaleExampleFields(pc *ujconfig.Provider) {
+	for name, field := range map[string]string{
+		"oci_ocvp_cluster": "initial_fault_domain_host_distribution",
+		"oci_distributed_database_distributed_database":                  "distributed_database_id",
+		"oci_distributed_database_distributed_autonomous_database":       "distributed_autonomous_database_id",
+		"oci_distributed_database_distributed_database_private_endpoint": "distributed_database_private_endpoint_id",
+	} {
+		removeStaleExampleField(pc.Resources[name], field)
+	}
+}
+
+func removeStaleExampleField(resource *ujconfig.Resource, field string) {
+	if resource == nil || resource.MetaResource == nil || resource.TerraformResource == nil ||
+		resource.TerraformResource.Schema[field] != nil {
 		return
 	}
 	for i := range resource.MetaResource.Examples {
@@ -38,7 +49,7 @@ func removeStaleOCVPClusterExampleField(resource *ujconfig.Resource) {
 		delete(example.References, field)
 		manifest, err := example.Paved.MarshalJSON()
 		if err != nil {
-			panic(fmt.Errorf("cannot encode OCVP Cluster example %q: %w", example.Name, err))
+			panic(fmt.Errorf("cannot encode example %q for %s: %w", example.Name, resource.Name, err))
 		}
 		example.Manifest = string(manifest)
 	}

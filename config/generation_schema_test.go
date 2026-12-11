@@ -27,7 +27,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
-func TestRemoveStaleOCVPClusterExampleField(t *testing.T) {
+func TestRemoveStaleExampleField(t *testing.T) {
 	const field = "initial_fault_domain_host_distribution"
 	metadata, err := registry.NewProviderMetadataFromFile([]byte(`
 resources:
@@ -46,13 +46,13 @@ resources:
 		MetaResource:      metadata.Resources["oci_ocvp_cluster"],
 	}
 	example := &resource.MetaResource.Examples[0]
-	removeStaleOCVPClusterExampleField(resource)
+	removeStaleExampleField(resource, field)
 	if _, ok := example.Paved.UnstructuredContent()[field]; !ok {
 		t.Fatal("supported example field was removed")
 	}
 
 	delete(resource.TerraformResource.Schema, field)
-	removeStaleOCVPClusterExampleField(resource)
+	removeStaleExampleField(resource, field)
 	if _, ok := example.Paved.UnstructuredContent()[field]; ok {
 		t.Fatal("stale example field was retained")
 	}

@@ -222,7 +222,6 @@ spec:
     definedTags:
       foo-namespace.bar-key: value
     displayName: ${var.distributed_autonomous_database_display_name}
-    distributed_autonomous_database_id: ${var.distributed_autonomous_database_distributed_autonomous_database_id}
     freeformTags:
       bar-key: value
     listenerPort: ${var.distributed_autonomous_database_listener_port}

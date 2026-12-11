@@ -102,7 +102,7 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 	)
 
 	if useTerraformJSONGenerationSchema {
-		removeStaleOCVPClusterExampleField(pc.Resources["oci_ocvp_cluster"])
+		removeStaleExampleFields(pc)
 	}
 	register(pc)
 	configureSDKv2ScalarMapServerSideApplyMergeStrategies(pc)

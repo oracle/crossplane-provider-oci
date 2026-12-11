@@ -196,6 +196,9 @@ pull-docs:
   		mkdir -p "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" && \
 		git clone -c advice.detachedHead=false --depth 1 --filter=blob:none --branch "v$(TERRAFORM_PROVIDER_VERSION)" --sparse "$(TERRAFORM_PROVIDER_REPO)" "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)"; \
 	fi
+	@git -C "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" rev-parse --verify --quiet "refs/tags/v$(TERRAFORM_PROVIDER_VERSION)^{commit}" >/dev/null || \
+		git -C "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" fetch --depth 1 --filter=blob:none --no-tags "$(TERRAFORM_PROVIDER_REPO)" "refs/tags/v$(TERRAFORM_PROVIDER_VERSION):refs/tags/v$(TERRAFORM_PROVIDER_VERSION)"
+	@git -C "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" checkout --quiet --detach "refs/tags/v$(TERRAFORM_PROVIDER_VERSION)"
 	@git -C "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" sparse-checkout set "$(TERRAFORM_DOCS_PATH)"
 
 # Go resolves every package and snapshots its source file list before executing

@@ -16,7 +16,6 @@ spec:
       foo-namespace.bar-key: value
     description: ${var.distributed_database_private_endpoint_description}
     displayName: ${var.distributed_database_private_endpoint_display_name}
-    distributed_database_private_endpoint_id: ${var.distributed_database_private_endpoint_distributed_database_private_endpoint_id}
     freeformTags:
       bar-key: value
     patchOperations:
