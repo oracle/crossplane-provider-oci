@@ -842,6 +842,9 @@ type PsqlDbSystemObservation struct {
 	// (Updatable) For adding and removing from read replica database instances. Please remove the patch_operations after it is applied. Update the instance_count arrodrandly. Cannot be specified when creating the resource.
 	PatchOperations []PatchOperationsObservation `json:"patchOperations,omitempty" tf:"patch_operations,omitempty"`
 
+	// The ID of the primary database instance. Only select a replica for removal when this ID is non-empty.
+	PrimaryDBInstanceID *string `json:"primaryDbInstanceId,omitempty" tf:"primary_db_instance_id,omitempty"`
+
 	// (Updatable) Details of the replication configuration that is applicable when database system gets the  PRIMARY_DB_SYSTEM role.
 	ReplicationConfig []ReplicationConfigObservation `json:"replicationConfig,omitempty" tf:"replication_config,omitempty"`
 
