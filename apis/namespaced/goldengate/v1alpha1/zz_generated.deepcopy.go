@@ -2732,20 +2732,10 @@ func (in *ConnectionInitParameters) DeepCopyInto(out *ConnectionInitParameters) 
 		*out = new(string)
 		**out = **in
 	}
-	if in.TLSCertificateKeyFilePasswordSecretID != nil {
-		in, out := &in.TLSCertificateKeyFilePasswordSecretID, &out.TLSCertificateKeyFilePasswordSecretID
-		*out = new(string)
+	if in.TLSCertificateKeyFilePasswordSecretIDSecretRef != nil {
+		in, out := &in.TLSCertificateKeyFilePasswordSecretIDSecretRef, &out.TLSCertificateKeyFilePasswordSecretIDSecretRef
+		*out = new(v1.LocalSecretKeySelector)
 		**out = **in
-	}
-	if in.TLSCertificateKeyFilePasswordSecretIDRef != nil {
-		in, out := &in.TLSCertificateKeyFilePasswordSecretIDRef, &out.TLSCertificateKeyFilePasswordSecretIDRef
-		*out = new(v1.NamespacedReference)
-		(*in).DeepCopyInto(*out)
-	}
-	if in.TLSCertificateKeyFilePasswordSecretIDSelector != nil {
-		in, out := &in.TLSCertificateKeyFilePasswordSecretIDSelector, &out.TLSCertificateKeyFilePasswordSecretIDSelector
-		*out = new(v1.NamespacedSelector)
-		(*in).DeepCopyInto(*out)
 	}
 	if in.TLSCertificateKeyFilePasswordSecretRef != nil {
 		in, out := &in.TLSCertificateKeyFilePasswordSecretRef, &out.TLSCertificateKeyFilePasswordSecretRef
@@ -3519,11 +3509,6 @@ func (in *ConnectionObservation) DeepCopyInto(out *ConnectionObservation) {
 	}
 	if in.TLSCertificateKeyFile != nil {
 		in, out := &in.TLSCertificateKeyFile, &out.TLSCertificateKeyFile
-		*out = new(string)
-		**out = **in
-	}
-	if in.TLSCertificateKeyFilePasswordSecretID != nil {
-		in, out := &in.TLSCertificateKeyFilePasswordSecretID, &out.TLSCertificateKeyFilePasswordSecretID
 		*out = new(string)
 		**out = **in
 	}
@@ -4547,20 +4532,10 @@ func (in *ConnectionParameters) DeepCopyInto(out *ConnectionParameters) {
 		*out = new(string)
 		**out = **in
 	}
-	if in.TLSCertificateKeyFilePasswordSecretID != nil {
-		in, out := &in.TLSCertificateKeyFilePasswordSecretID, &out.TLSCertificateKeyFilePasswordSecretID
-		*out = new(string)
+	if in.TLSCertificateKeyFilePasswordSecretIDSecretRef != nil {
+		in, out := &in.TLSCertificateKeyFilePasswordSecretIDSecretRef, &out.TLSCertificateKeyFilePasswordSecretIDSecretRef
+		*out = new(v1.LocalSecretKeySelector)
 		**out = **in
-	}
-	if in.TLSCertificateKeyFilePasswordSecretIDRef != nil {
-		in, out := &in.TLSCertificateKeyFilePasswordSecretIDRef, &out.TLSCertificateKeyFilePasswordSecretIDRef
-		*out = new(v1.NamespacedReference)
-		(*in).DeepCopyInto(*out)
-	}
-	if in.TLSCertificateKeyFilePasswordSecretIDSelector != nil {
-		in, out := &in.TLSCertificateKeyFilePasswordSecretIDSelector, &out.TLSCertificateKeyFilePasswordSecretIDSelector
-		*out = new(v1.NamespacedSelector)
-		(*in).DeepCopyInto(*out)
 	}
 	if in.TLSCertificateKeyFilePasswordSecretRef != nil {
 		in, out := &in.TLSCertificateKeyFilePasswordSecretRef, &out.TLSCertificateKeyFilePasswordSecretRef

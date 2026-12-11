@@ -100,7 +100,17 @@ type RrsetInitParameters struct {
 	Scope *string `json:"scope,omitempty" tf:"scope,omitempty"`
 
 	// The OCID of the view the zone is associated with. Required when accessing a private zone by name.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.View
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	ViewID *string `json:"viewId,omitempty" tf:"view_id,omitempty"`
+
+	// Reference to a View in dns to populate viewId.
+	// +kubebuilder:validation:Optional
+	ViewIDRef *v1.NamespacedReference `json:"viewIdRef,omitempty" tf:"-"`
+
+	// Selector for a View in dns to populate viewId.
+	// +kubebuilder:validation:Optional
+	ViewIDSelector *v1.NamespacedSelector `json:"viewIdSelector,omitempty" tf:"-"`
 
 	// The name or OCID of the target zone.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.Zone
@@ -176,8 +186,18 @@ type RrsetParameters struct {
 	Scope *string `json:"scope,omitempty" tf:"scope,omitempty"`
 
 	// The OCID of the view the zone is associated with. Required when accessing a private zone by name.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.View
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	ViewID *string `json:"viewId,omitempty" tf:"view_id,omitempty"`
+
+	// Reference to a View in dns to populate viewId.
+	// +kubebuilder:validation:Optional
+	ViewIDRef *v1.NamespacedReference `json:"viewIdRef,omitempty" tf:"-"`
+
+	// Selector for a View in dns to populate viewId.
+	// +kubebuilder:validation:Optional
+	ViewIDSelector *v1.NamespacedSelector `json:"viewIdSelector,omitempty" tf:"-"`
 
 	// The name or OCID of the target zone.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.Zone

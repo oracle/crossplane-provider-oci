@@ -1502,17 +1502,7 @@ type ConnectionInitParameters struct {
 	TLSCertificateKeyFile *string `json:"tlsCertificateKeyFile,omitempty" tf:"tls_certificate_key_file,omitempty"`
 
 	// (Applicable when connection_type=MONGODB) (Updatable) The OCID of the Secret that stores the password of the tls certificate key file. Note: When provided, 'tlsCertificateKeyFilePassword' field must not be provided.
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
-	TLSCertificateKeyFilePasswordSecretID *string `json:"tlsCertificateKeyFilePasswordSecretId,omitempty" tf:"tls_certificate_key_file_password_secret_id,omitempty"`
-
-	// Reference to a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
-	// +kubebuilder:validation:Optional
-	TLSCertificateKeyFilePasswordSecretIDRef *v1.Reference `json:"tlsCertificateKeyFilePasswordSecretIdRef,omitempty" tf:"-"`
-
-	// Selector for a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
-	// +kubebuilder:validation:Optional
-	TLSCertificateKeyFilePasswordSecretIDSelector *v1.Selector `json:"tlsCertificateKeyFilePasswordSecretIdSelector,omitempty" tf:"-"`
+	TLSCertificateKeyFilePasswordSecretIDSecretRef *v1.SecretKeySelector `json:"tlsCertificateKeyFilePasswordSecretIdSecretRef,omitempty" tf:"-"`
 
 	// (Applicable when connection_type=MONGODB) (Updatable) Client Certificate key file password. Deprecated: This field is deprecated and replaced by "tlsCertificateKeyFilePasswordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	TLSCertificateKeyFilePasswordSecretRef *v1.SecretKeySelector `json:"tlsCertificateKeyFilePasswordSecretRef,omitempty" tf:"-"`
@@ -1939,9 +1929,6 @@ type ConnectionObservation struct {
 
 	// (Applicable when connection_type=MONGODB) (Updatable) Client Certificate - The base64 encoded content of a .pem file, containing the client public key (for 2-way SSL). Deprecated: This field is deprecated and replaced by "tlsCertificateKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	TLSCertificateKeyFile *string `json:"tlsCertificateKeyFile,omitempty" tf:"tls_certificate_key_file,omitempty"`
-
-	// (Applicable when connection_type=MONGODB) (Updatable) The OCID of the Secret that stores the password of the tls certificate key file. Note: When provided, 'tlsCertificateKeyFilePassword' field must not be provided.
-	TLSCertificateKeyFilePasswordSecretID *string `json:"tlsCertificateKeyFilePasswordSecretId,omitempty" tf:"tls_certificate_key_file_password_secret_id,omitempty"`
 
 	// (Applicable when connection_type=MONGODB) (Updatable) The OCID of the Secret that stores the certificate key file of the mtls connection.
 	TLSCertificateKeyFileSecretID *string `json:"tlsCertificateKeyFileSecretId,omitempty" tf:"tls_certificate_key_file_secret_id,omitempty"`
@@ -2748,18 +2735,8 @@ type ConnectionParameters struct {
 	TLSCertificateKeyFile *string `json:"tlsCertificateKeyFile,omitempty" tf:"tls_certificate_key_file,omitempty"`
 
 	// (Applicable when connection_type=MONGODB) (Updatable) The OCID of the Secret that stores the password of the tls certificate key file. Note: When provided, 'tlsCertificateKeyFilePassword' field must not be provided.
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/vault/v1alpha1.Secret
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
-	TLSCertificateKeyFilePasswordSecretID *string `json:"tlsCertificateKeyFilePasswordSecretId,omitempty" tf:"tls_certificate_key_file_password_secret_id,omitempty"`
-
-	// Reference to a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
-	// +kubebuilder:validation:Optional
-	TLSCertificateKeyFilePasswordSecretIDRef *v1.Reference `json:"tlsCertificateKeyFilePasswordSecretIdRef,omitempty" tf:"-"`
-
-	// Selector for a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
-	// +kubebuilder:validation:Optional
-	TLSCertificateKeyFilePasswordSecretIDSelector *v1.Selector `json:"tlsCertificateKeyFilePasswordSecretIdSelector,omitempty" tf:"-"`
+	TLSCertificateKeyFilePasswordSecretIDSecretRef *v1.SecretKeySelector `json:"tlsCertificateKeyFilePasswordSecretIdSecretRef,omitempty" tf:"-"`
 
 	// (Applicable when connection_type=MONGODB) (Updatable) Client Certificate key file password. Deprecated: This field is deprecated and replaced by "tlsCertificateKeyFilePasswordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +kubebuilder:validation:Optional

@@ -5185,91 +5185,20 @@ spec:
                       This change follows the GoldenGate "Plain Text Fields in Connections"
                       deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate'
                     type: string
-                  tlsCertificateKeyFilePasswordSecretId:
+                  tlsCertificateKeyFilePasswordSecretIdSecretRef:
                     description: '(Applicable when connection_type=MONGODB) (Updatable)
                       The OCID of the Secret that stores the password of the tls certificate
                       key file. Note: When provided, ''tlsCertificateKeyFilePassword''
                       field must not be provided.'
-                    type: string
-                  tlsCertificateKeyFilePasswordSecretIdRef:
-                    description: Reference to a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
                     properties:
+                      key:
+                        type: string
                       name:
-                        description: Name of the referenced object.
+                        description: Name of the secret.
                         type: string
-                      namespace:
-                        description: Namespace of the referenced object
-                        type: string
-                      policy:
-                        description: Policies for referencing.
-                        properties:
-                          resolution:
-                            default: Required
-                            description: |-
-                              Resolution specifies whether resolution of this reference is required.
-                              The default is 'Required', which means the reconcile will fail if the
-                              reference cannot be resolved. 'Optional' means this reference will be
-                              a no-op if it cannot be resolved.
-                            enum:
-                            - Required
-                            - Optional
-                            type: string
-                          resolve:
-                            description: |-
-                              Resolve specifies when this reference should be resolved. The default
-                              is 'IfNotPresent', which will attempt to resolve the reference only when
-                              the corresponding field is not present. Use 'Always' to resolve the
-                              reference on every reconcile.
-                            enum:
-                            - Always
-                            - IfNotPresent
-                            type: string
-                        type: object
                     required:
+                    - key
                     - name
-                    type: object
-                  tlsCertificateKeyFilePasswordSecretIdSelector:
-                    description: Selector for a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
-                    properties:
-                      matchControllerRef:
-                        description: |-
-                          MatchControllerRef ensures an object with the same controller reference
-                          as the selecting object is selected.
-                        type: boolean
-                      matchLabels:
-                        additionalProperties:
-                          type: string
-                        description: MatchLabels ensures an object with matching labels
-                          is selected.
-                        type: object
-                      namespace:
-                        description: Namespace for the selector
-                        type: string
-                      policy:
-                        description: Policies for selection.
-                        properties:
-                          resolution:
-                            default: Required
-                            description: |-
-                              Resolution specifies whether resolution of this reference is required.
-                              The default is 'Required', which means the reconcile will fail if the
-                              reference cannot be resolved. 'Optional' means this reference will be
-                              a no-op if it cannot be resolved.
-                            enum:
-                            - Required
-                            - Optional
-                            type: string
-                          resolve:
-                            description: |-
-                              Resolve specifies when this reference should be resolved. The default
-                              is 'IfNotPresent', which will attempt to resolve the reference only when
-                              the corresponding field is not present. Use 'Always' to resolve the
-                              reference on every reconcile.
-                            enum:
-                            - Always
-                            - IfNotPresent
-                            type: string
-                        type: object
                     type: object
                   tlsCertificateKeyFilePasswordSecretRef:
                     description: '(Applicable when connection_type=MONGODB) (Updatable)
@@ -11443,91 +11372,20 @@ spec:
                       This change follows the GoldenGate "Plain Text Fields in Connections"
                       deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate'
                     type: string
-                  tlsCertificateKeyFilePasswordSecretId:
+                  tlsCertificateKeyFilePasswordSecretIdSecretRef:
                     description: '(Applicable when connection_type=MONGODB) (Updatable)
                       The OCID of the Secret that stores the password of the tls certificate
                       key file. Note: When provided, ''tlsCertificateKeyFilePassword''
                       field must not be provided.'
-                    type: string
-                  tlsCertificateKeyFilePasswordSecretIdRef:
-                    description: Reference to a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
                     properties:
+                      key:
+                        type: string
                       name:
-                        description: Name of the referenced object.
+                        description: Name of the secret.
                         type: string
-                      namespace:
-                        description: Namespace of the referenced object
-                        type: string
-                      policy:
-                        description: Policies for referencing.
-                        properties:
-                          resolution:
-                            default: Required
-                            description: |-
-                              Resolution specifies whether resolution of this reference is required.
-                              The default is 'Required', which means the reconcile will fail if the
-                              reference cannot be resolved. 'Optional' means this reference will be
-                              a no-op if it cannot be resolved.
-                            enum:
-                            - Required
-                            - Optional
-                            type: string
-                          resolve:
-                            description: |-
-                              Resolve specifies when this reference should be resolved. The default
-                              is 'IfNotPresent', which will attempt to resolve the reference only when
-                              the corresponding field is not present. Use 'Always' to resolve the
-                              reference on every reconcile.
-                            enum:
-                            - Always
-                            - IfNotPresent
-                            type: string
-                        type: object
                     required:
+                    - key
                     - name
-                    type: object
-                  tlsCertificateKeyFilePasswordSecretIdSelector:
-                    description: Selector for a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
-                    properties:
-                      matchControllerRef:
-                        description: |-
-                          MatchControllerRef ensures an object with the same controller reference
-                          as the selecting object is selected.
-                        type: boolean
-                      matchLabels:
-                        additionalProperties:
-                          type: string
-                        description: MatchLabels ensures an object with matching labels
-                          is selected.
-                        type: object
-                      namespace:
-                        description: Namespace for the selector
-                        type: string
-                      policy:
-                        description: Policies for selection.
-                        properties:
-                          resolution:
-                            default: Required
-                            description: |-
-                              Resolution specifies whether resolution of this reference is required.
-                              The default is 'Required', which means the reconcile will fail if the
-                              reference cannot be resolved. 'Optional' means this reference will be
-                              a no-op if it cannot be resolved.
-                            enum:
-                            - Required
-                            - Optional
-                            type: string
-                          resolve:
-                            description: |-
-                              Resolve specifies when this reference should be resolved. The default
-                              is 'IfNotPresent', which will attempt to resolve the reference only when
-                              the corresponding field is not present. Use 'Always' to resolve the
-                              reference on every reconcile.
-                            enum:
-                            - Always
-                            - IfNotPresent
-                            type: string
-                        type: object
                     type: object
                   tlsCertificateKeyFilePasswordSecretRef:
                     description: '(Applicable when connection_type=MONGODB) (Updatable)
@@ -13578,12 +13436,6 @@ spec:
                       This field is deprecated and replaced by "tlsCertificateKeyFileSecretId".
                       This change follows the GoldenGate "Plain Text Fields in Connections"
                       deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate'
-                    type: string
-                  tlsCertificateKeyFilePasswordSecretId:
-                    description: '(Applicable when connection_type=MONGODB) (Updatable)
-                      The OCID of the Secret that stores the password of the tls certificate
-                      key file. Note: When provided, ''tlsCertificateKeyFilePassword''
-                      field must not be provided.'
                     type: string
                   tlsCertificateKeyFileSecretId:
                     description: (Applicable when connection_type=MONGODB) (Updatable)

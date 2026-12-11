@@ -1019,26 +1019,6 @@ func (mg *Connection) ResolveReferences( // ResolveReferences of this Connection
 		}
 
 		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.TLSCertificateKeyFilePasswordSecretID),
-			Extract:      resource.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.ForProvider.TLSCertificateKeyFilePasswordSecretIDRef,
-			Selector:     mg.Spec.ForProvider.TLSCertificateKeyFilePasswordSecretIDSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.ForProvider.TLSCertificateKeyFilePasswordSecretID")
-	}
-	mg.Spec.ForProvider.TLSCertificateKeyFilePasswordSecretID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.ForProvider.TLSCertificateKeyFilePasswordSecretIDRef = rsp.ResolvedReference
-	{
-		m, l, err = apisresolver.GetManagedResource("vault.oci.upbound.io", "v1alpha1", "Secret", "SecretList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-
-		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
 			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.TLSCertificateKeyFileSecretID),
 			Extract:      resource.ExtractResourceID(),
 			Namespace:    mg.GetNamespace(),
@@ -2228,26 +2208,6 @@ func (mg *Connection) ResolveReferences( // ResolveReferences of this Connection
 	}
 	mg.Spec.InitProvider.SubnetID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.SubnetIDRef = rsp.ResolvedReference
-	{
-		m, l, err = apisresolver.GetManagedResource("vault.oci.upbound.io", "v1alpha1", "Secret", "SecretList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-
-		rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.TLSCertificateKeyFilePasswordSecretID),
-			Extract:      resource.ExtractResourceID(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.InitProvider.TLSCertificateKeyFilePasswordSecretIDRef,
-			Selector:     mg.Spec.InitProvider.TLSCertificateKeyFilePasswordSecretIDSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.InitProvider.TLSCertificateKeyFilePasswordSecretID")
-	}
-	mg.Spec.InitProvider.TLSCertificateKeyFilePasswordSecretID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.InitProvider.TLSCertificateKeyFilePasswordSecretIDRef = rsp.ResolvedReference
 	{
 		m, l, err = apisresolver.GetManagedResource("vault.oci.upbound.io", "v1alpha1", "Secret", "SecretList")
 		if err != nil {

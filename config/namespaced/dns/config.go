@@ -22,10 +22,18 @@ import (
 
 // Configure configures individual resources by adding custom ResourceConfigurators.
 func Configure(p *config.Provider) {
-	p.AddResourceConfigurator("oci_dns_resolver_endpoint", func(r *config.Resource) {
+	const extractID = "github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()"
 
+	p.AddResourceConfigurator("oci_dns_resolver", func(r *config.Resource) {
+		r.References["resolver_id"] = config.Reference{TerraformName: "oci_dns_resolver", Extractor: extractID}
+	})
+	p.AddResourceConfigurator("oci_dns_resolver_endpoint", func(r *config.Resource) {
+		r.References["resolver_id"] = config.Reference{TerraformName: "oci_dns_resolver", Extractor: extractID}
 		r.References["nsg_ids"] = config.Reference{
 			TerraformName: "oci_core_network_security_group",
 		}
+	})
+	p.AddResourceConfigurator("oci_dns_rrset", func(r *config.Resource) {
+		r.References["view_id"] = config.Reference{TerraformName: "oci_dns_view", Extractor: extractID}
 	})
 }

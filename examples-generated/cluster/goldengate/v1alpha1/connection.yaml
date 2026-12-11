@@ -369,9 +369,10 @@ spec:
     tenantId: ${oci_golden_gate_tenant.test_tenant.id}
     tlsCaFile: ${var.connection_tls_ca_file}
     tlsCertificateKeyFile: ${var.connection_tls_certificate_key_file}
-    tlsCertificateKeyFilePasswordSecretIdSelector:
-      matchLabels:
-        testing.upbound.io/example-name: test_secret
+    tlsCertificateKeyFilePasswordSecretIdSecretRef:
+      key: attribute.id
+      name: example-vault-secret
+      namespace: upbound-system
     tlsCertificateKeyFilePasswordSecretRef:
       key: example-key
       name: example-secret

@@ -64,6 +64,49 @@ resources:
 	}
 }
 
+func TestGenerationPreservesExistingReferencesAndSecretSelector(t *testing.T) {
+	const extractID = "github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()"
+	const passwordSecretID = "tls_certificate_key_file_password_secret_id"
+	references := []struct{ resource, field, target string }{
+		{"oci_dns_resolver", "resolver_id", "oci_dns_resolver"},
+		{"oci_dns_resolver_endpoint", "resolver_id", "oci_dns_resolver"},
+		{"oci_dns_rrset", "view_id", "oci_dns_view"},
+		{"oci_opensearch_opensearch_cluster", "remote_reindex_trust_config.remote_sources.certificate_id", "oci_apigateway_certificate"},
+	}
+	for _, scope := range []struct {
+		name     string
+		provider func() *ujconfig.Provider
+	}{
+		{"cluster", GetProviderForGeneration},
+		{"namespaced", GetProviderNamespacedForGeneration},
+	} {
+		t.Run(scope.name, func(t *testing.T) {
+			resources := scope.provider().Resources
+			for _, want := range references {
+				resource := resources[want.resource]
+				if resource == nil {
+					t.Errorf("generation is missing %s", want.resource)
+					continue
+				}
+				got := resource.References[want.field]
+				if got.TerraformName != want.target || got.Extractor != extractID {
+					t.Errorf("%s.%s target/extractor = %q/%q, want %q/%q",
+						want.resource, want.field, got.TerraformName, got.Extractor, want.target, extractID)
+				}
+			}
+
+			connection := resources["oci_golden_gate_connection"]
+			if connection == nil {
+				t.Fatal("generation is missing oci_golden_gate_connection")
+			}
+			field := connection.TerraformResource.Schema[passwordSecretID]
+			if field == nil || !field.Sensitive {
+				t.Errorf("generation must treat %s as sensitive to preserve its Secret selector", passwordSecretID)
+			}
+		})
+	}
+}
+
 func TestApplyTerraformJSONGenerationSchemasPreservesCompleteShape(t *testing.T) {
 	const resourceName = "test_resource"
 	baseline := &schema.Resource{Schema: map[string]*schema.Schema{

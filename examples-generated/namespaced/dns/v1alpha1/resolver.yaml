@@ -16,7 +16,9 @@ spec:
     definedTags: ${var.resolver_defined_tags}
     displayName: ${var.resolver_display_name}
     freeformTags: ${var.resolver_freeform_tags}
-    resolverId: ${data.oci_core_vcn_dns_resolver_association.test_vcn_dns_resolver_association.dns_resolver_id}
+    resolverIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: oci_core_vcn_dns_resolver_association
     rules:
     - action: ${var.resolver_rules_action}
       clientAddressConditions: ${var.resolver_rules_client_address_conditions}
