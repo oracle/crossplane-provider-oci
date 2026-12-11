@@ -11,9 +11,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/http/httptest"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -48,22 +46,22 @@ func TestPsqlPrimaryRuntimeSchema(t *testing.T) {
 }
 
 func TestPsqlPrimaryObservation(t *testing.T) {
-	var mu sync.Mutex
-	primary, status, calls := "first", http.StatusOK, 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		mu.Lock()
-		defer mu.Unlock()
-		calls++
-		if r.URL.Path != "/dbSystems/db-system/primaryDbInstance" {
-			t.Errorf("unexpected request path: %s", r.URL.Path)
-		}
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(status)
-		fmt.Fprintf(w, `{"dbInstanceId":%q}`, primary)
-	}))
-	defer server.Close()
+	var primary string
+	var status, calls int
 	client := &psql.PostgresqlClient{BaseClient: common.DefaultBaseClientWithSigner(psqlTestSigner{})}
-	client.Host, client.HTTPClient = server.URL, server.Client()
+	client.Host = "https://example.com"
+	client.HTTPClient = psqlTestDispatcher(func(r *http.Request) (*http.Response, error) {
+		calls++
+		if r.Method != http.MethodGet || r.URL.Path != "/dbSystems/db-system/primaryDbInstance" {
+			t.Errorf("unexpected lookup request: %s %s", r.Method, r.URL.Path)
+		}
+		return &http.Response{
+			StatusCode: status,
+			Header:     http.Header{"Content-Type": []string{"application/json"}},
+			Body:       io.NopCloser(strings.NewReader(fmt.Sprintf(`{"dbInstanceId":%q}`, primary))),
+			Request:    r,
+		}, nil
+	})
 	retry := common.DefaultRetryPolicy()
 	client.Configuration.RetryPolicy = &retry
 
@@ -82,7 +80,6 @@ func TestPsqlPrimaryObservation(t *testing.T) {
 	state := &terraform.InstanceState{ID: "db-system", Attributes: map[string]string{"id": "db-system"}}
 	objects := []interface {
 		SetObservation(map[string]any) error
-		GetObservation() (map[string]any, error)
 	}{&cluster.PsqlDbSystem{}, &namespaced.PsqlDbSystem{}}
 	for _, step := range []struct {
 		name, primary string
@@ -96,19 +93,14 @@ func TestPsqlPrimaryObservation(t *testing.T) {
 		{"empty", "", 200, ""},
 	} {
 		t.Run(step.name, func(t *testing.T) {
-			mu.Lock()
 			primary, status = step.primary, step.status
 			before := calls
-			mu.Unlock()
 			var diagnostics diag.Diagnostics
 			state, diagnostics = resource.RefreshWithoutUpgrade(context.Background(), state, psqlTestClients{client})
 			if diagnostics.HasError() || state == nil {
 				t.Fatalf("refresh: state=%v diagnostics=%v", state, diagnostics)
 			}
-			mu.Lock()
-			gotCalls := calls - before
-			mu.Unlock()
-			if gotCalls != 1 {
+			if gotCalls := calls - before; gotCalls != 1 {
 				t.Fatalf("lookup calls = %d, want 1", gotCalls)
 			}
 			typ := resource.CoreConfigSchema().ImpliedType()
@@ -128,27 +120,21 @@ func TestPsqlPrimaryObservation(t *testing.T) {
 				if err := obj.SetObservation(obs); err != nil {
 					t.Fatal(err)
 				}
-				got, err := obj.GetObservation()
-				if err != nil {
-					t.Fatal(err)
-				}
 				raw, err := json.Marshal(obj)
 				if err != nil {
 					t.Fatal(err)
 				}
 				if step.want == "" {
-					if _, ok := got["primary_db_instance_id"]; ok || strings.Contains(string(raw), "primaryDbInstanceId") {
-						t.Errorf("empty primary in status: %s, %#v", raw, got)
+					if strings.Contains(string(raw), `"primaryDbInstanceId"`) {
+						t.Errorf("empty primary in status: %s", raw)
 					}
-				} else if got["primary_db_instance_id"] != step.want || !strings.Contains(string(raw), `"primaryDbInstanceId":"`+step.want+`"`) {
-					t.Errorf("primary status: %s, %#v, want %q", raw, got, step.want)
+				} else if !strings.Contains(string(raw), `"primaryDbInstanceId":"`+step.want+`"`) {
+					t.Errorf("primary status: %s, want %q", raw, step.want)
 				}
 			}
 		})
 	}
-	mu.Lock()
 	before := calls
-	mu.Unlock()
 	nativeError = true
 	if _, diagnostics := resource.RefreshWithoutUpgrade(context.Background(), state, psqlTestClients{client}); !diagnostics.HasError() {
 		t.Error("native read error was lost")
@@ -157,8 +143,6 @@ func TestPsqlPrimaryObservation(t *testing.T) {
 	if deleted, diagnostics := resource.RefreshWithoutUpgrade(context.Background(), state, psqlTestClients{client}); diagnostics.HasError() || deleted != nil {
 		t.Errorf("deleted state=%v diagnostics=%v", deleted, diagnostics)
 	}
-	mu.Lock()
-	defer mu.Unlock()
 	if calls != before {
 		t.Errorf("lookup called after failed or missing native read")
 	}

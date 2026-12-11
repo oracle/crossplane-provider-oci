@@ -54,44 +54,44 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 		if diagnostics.HasError() || data.Id() == "" {
 			return diagnostics
 		}
-		if err := data.Set("primary_db_instance_id", ""); err != nil {
-			return append(diagnostics, diag.FromErr(err)...)
-		}
-		clients, ok := meta.(interface{ PostgresqlClient() *psql.PostgresqlClient })
-		if !ok {
-			return diagnostics
-		}
-		client := clients.PostgresqlClient()
-		if client == nil {
-			return diagnostics
-		}
-		// An optional lookup must not affect native reads through the shared breaker.
-		lookupClient := *client
-		lookupClient.Configuration.CircuitBreaker = nil
-		lookupCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-		defer cancel()
-		id := data.Id()
-		request := psql.GetPrimaryDbInstanceRequest{DbSystemId: &id}
-		httpRequest, err := request.HTTPRequest(http.MethodGet, "/dbSystems/{dbSystemId}/primaryDbInstance", nil, nil)
-		if err != nil {
-			return diagnostics
-		}
-		// The SDK retry wrapper races when cancellation overlaps request completion.
-		httpResponse, err := lookupClient.CallWithServiceAndOperationName(lookupCtx, &httpRequest, "postgresql", "GetPrimaryDbInstance")
-		defer common.CloseBodyIfValid(httpResponse)
-		if err != nil {
-			return diagnostics
-		}
-		response := psql.GetPrimaryDbInstanceResponse{RawResponse: httpResponse}
-		err = common.UnmarshalResponse(httpResponse, &response)
-		if err != nil || response.DbInstanceId == nil || *response.DbInstanceId == "" {
-			return diagnostics
-		}
-		if err := data.Set("primary_db_instance_id", *response.DbInstanceId); err != nil {
+		primaryID := lookupPsqlPrimaryDbInstanceID(ctx, data.Id(), meta)
+		if err := data.Set("primary_db_instance_id", primaryID); err != nil {
 			return append(diagnostics, diag.FromErr(err)...)
 		}
 		return diagnostics
 	}
+}
+
+func lookupPsqlPrimaryDbInstanceID(ctx context.Context, dbSystemID string, meta any) string {
+	clients, ok := meta.(interface{ PostgresqlClient() *psql.PostgresqlClient })
+	if !ok {
+		return ""
+	}
+	client := clients.PostgresqlClient()
+	if client == nil {
+		return ""
+	}
+	// An optional lookup must not affect native reads through the shared breaker.
+	lookupClient := *client
+	lookupClient.Configuration.CircuitBreaker = nil
+	lookupCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	request := psql.GetPrimaryDbInstanceRequest{DbSystemId: &dbSystemID}
+	httpRequest, err := request.HTTPRequest(http.MethodGet, "/dbSystems/{dbSystemId}/primaryDbInstance", nil, nil)
+	if err != nil {
+		return ""
+	}
+	// The SDK retry wrapper races when cancellation overlaps request completion.
+	httpResponse, err := lookupClient.CallWithServiceAndOperationName(lookupCtx, &httpRequest, "postgresql", "GetPrimaryDbInstance")
+	defer common.CloseBodyIfValid(httpResponse)
+	if err != nil {
+		return ""
+	}
+	response := psql.GetPrimaryDbInstanceResponse{RawResponse: httpResponse}
+	if err := common.UnmarshalResponse(httpResponse, &response); err != nil || response.DbInstanceId == nil {
+		return ""
+	}
+	return *response.DbInstanceId
 }
 
 type psqlPrimaryIDConversion struct{}
