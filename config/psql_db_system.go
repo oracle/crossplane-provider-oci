@@ -7,6 +7,9 @@ package config
 
 import (
 	"context"
+	"errors"
+	"io"
+	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -46,7 +49,7 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 	}
 	resource.Schema["primary_db_instance_id"] = &schema.Schema{
 		Type: schema.TypeString, Computed: true,
-		Description: "The ID of the primary database instance.",
+		Description: "The ID of the primary database instance. Only select a replica for removal when this ID is non-empty.",
 	}
 	read := resource.ReadContext
 	resource.ReadContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -54,6 +57,8 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 		if diagnostics.HasError() || data.Id() == "" {
 			return diagnostics
 		}
+		// A stale ID beside a fresh instance list could make a controller select
+		// the new primary for removal. Clear the ID if the lookup fails.
 		primaryID := lookupPsqlPrimaryDbInstanceID(ctx, data.Id(), meta)
 		if err := data.Set("primary_db_instance_id", primaryID); err != nil {
 			return append(diagnostics, diag.FromErr(err)...)
@@ -76,22 +81,49 @@ func lookupPsqlPrimaryDbInstanceID(ctx context.Context, dbSystemID string, meta 
 	lookupClient.Configuration.CircuitBreaker = nil
 	lookupCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
+
+	primaryID, retry := requestPsqlPrimaryDbInstanceID(lookupCtx, &lookupClient, dbSystemID)
+	if !retry {
+		return primaryID
+	}
+	timer := time.NewTimer(250 * time.Millisecond)
+	defer timer.Stop()
+	select {
+	case <-lookupCtx.Done():
+		return ""
+	case <-timer.C:
+	}
+	if lookupCtx.Err() != nil {
+		return ""
+	}
+	primaryID, _ = requestPsqlPrimaryDbInstanceID(lookupCtx, &lookupClient, dbSystemID)
+	return primaryID
+}
+
+func requestPsqlPrimaryDbInstanceID(ctx context.Context, client *psql.PostgresqlClient, dbSystemID string) (id string, retry bool) {
 	request := psql.GetPrimaryDbInstanceRequest{DbSystemId: &dbSystemID}
 	httpRequest, err := request.HTTPRequest(http.MethodGet, "/dbSystems/{dbSystemId}/primaryDbInstance", nil, nil)
 	if err != nil {
-		return ""
+		return "", false
 	}
 	// The SDK retry wrapper races when cancellation overlaps request completion.
-	httpResponse, err := lookupClient.CallWithServiceAndOperationName(lookupCtx, &httpRequest, "postgresql", "GetPrimaryDbInstance")
+	httpResponse, err := client.CallWithServiceAndOperationName(ctx, &httpRequest, "postgresql", "GetPrimaryDbInstance")
 	defer common.CloseBodyIfValid(httpResponse)
-	if err != nil {
-		return ""
+	if httpResponse != nil {
+		status := httpResponse.StatusCode
+		if status == http.StatusTooManyRequests || (status >= 500 && status < 600) {
+			return "", true
+		}
 	}
-	response := psql.GetPrimaryDbInstanceResponse{RawResponse: httpResponse}
-	if err := common.UnmarshalResponse(httpResponse, &response); err != nil || response.DbInstanceId == nil {
-		return ""
+	if err == nil {
+		response := psql.GetPrimaryDbInstanceResponse{RawResponse: httpResponse}
+		err = common.UnmarshalResponse(httpResponse, &response)
+		if err == nil && response.DbInstanceId != nil {
+			return *response.DbInstanceId, false
+		}
 	}
-	return *response.DbInstanceId
+	var netErr net.Error
+	return "", errors.As(err, &netErr) || errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF)
 }
 
 type psqlPrimaryIDConversion struct{}

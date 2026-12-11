@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"strings"
 	"testing"
@@ -39,6 +40,9 @@ func (c psqlTestClients) PostgresqlClient() *psql.PostgresqlClient { return c.cl
 
 func TestPsqlPrimaryRuntimeSchema(t *testing.T) {
 	r := GetProviderForRuntime("psql").Resources["oci_psql_db_system"].TerraformResource
+	if r.Read != nil || r.ReadWithoutTimeout != nil || r.ReadContext == nil {
+		t.Fatal("the Terraform resource must dispatch reads through ReadContext")
+	}
 	f := r.Schema["primary_db_instance_id"]
 	if f == nil || f.Type != schema.TypeString || !f.Computed || f.Optional || f.Required {
 		t.Fatalf("unexpected primary instance schema: %#v", f)
@@ -46,8 +50,13 @@ func TestPsqlPrimaryRuntimeSchema(t *testing.T) {
 }
 
 func TestPsqlPrimaryObservation(t *testing.T) {
+	type reply struct {
+		status int
+		err    error
+	}
+	var replies []reply
 	var primary string
-	var status, calls int
+	var calls int
 	client := &psql.PostgresqlClient{BaseClient: common.DefaultBaseClientWithSigner(psqlTestSigner{})}
 	client.Host = "https://example.com"
 	client.HTTPClient = psqlTestDispatcher(func(r *http.Request) (*http.Response, error) {
@@ -55,8 +64,16 @@ func TestPsqlPrimaryObservation(t *testing.T) {
 		if r.Method != http.MethodGet || r.URL.Path != "/dbSystems/db-system/primaryDbInstance" {
 			t.Errorf("unexpected lookup request: %s %s", r.Method, r.URL.Path)
 		}
+		if len(replies) == 0 {
+			return nil, fmt.Errorf("unexpected primary lookup")
+		}
+		reply := replies[0]
+		replies = replies[1:]
+		if reply.err != nil {
+			return nil, reply.err
+		}
 		return &http.Response{
-			StatusCode: status,
+			StatusCode: reply.status,
 			Header:     http.Header{"Content-Type": []string{"application/json"}},
 			Body:       io.NopCloser(strings.NewReader(fmt.Sprintf(`{"dbInstanceId":%q}`, primary))),
 			Request:    r,
@@ -82,26 +99,29 @@ func TestPsqlPrimaryObservation(t *testing.T) {
 		SetObservation(map[string]any) error
 	}{&cluster.PsqlDbSystem{}, &namespaced.PsqlDbSystem{}}
 	for _, step := range []struct {
-		name, primary string
-		status        int
-		want          string
+		name, primary, want string
+		replies             []reply
 	}{
-		{"initial", "first", 200, "first"},
-		{"failover", "second", 200, "second"},
-		{"failure", "", 500, ""},
-		{"recovery", "third", 200, "third"},
-		{"empty", "", 200, ""},
+		{"initial", "first", "first", []reply{{status: 200}}},
+		{"failover", "second", "second", []reply{{status: 200}}},
+		{"retry after throttling", "third", "third", []reply{{status: 429}, {status: 200}}},
+		{"retry after service failure", "fourth", "fourth", []reply{{status: 503}, {status: 200}}},
+		{"retry after network error", "fifth", "fifth", []reply{{err: &net.OpError{Op: "read", Err: io.ErrUnexpectedEOF}}, {status: 200}}},
+		{"both attempts fail", "", "", []reply{{status: 500}, {status: 503}}},
+		{"recovery", "sixth", "sixth", []reply{{status: 200}}},
+		{"forbidden does not retry", "", "", []reply{{status: 403}}},
+		{"empty", "", "", []reply{{status: 200}}},
 	} {
 		t.Run(step.name, func(t *testing.T) {
-			primary, status = step.primary, step.status
+			primary, replies = step.primary, step.replies
 			before := calls
 			var diagnostics diag.Diagnostics
 			state, diagnostics = resource.RefreshWithoutUpgrade(context.Background(), state, psqlTestClients{client})
 			if diagnostics.HasError() || state == nil {
 				t.Fatalf("refresh: state=%v diagnostics=%v", state, diagnostics)
 			}
-			if gotCalls := calls - before; gotCalls != 1 {
-				t.Fatalf("lookup calls = %d, want 1", gotCalls)
+			if gotCalls, wantCalls := calls-before, len(step.replies); gotCalls != wantCalls {
+				t.Fatalf("lookup calls = %d, want %d", gotCalls, wantCalls)
 			}
 			typ := resource.CoreConfigSchema().ImpliedType()
 			value, err := state.AttrsAsObjectValue(typ)
@@ -181,6 +201,7 @@ func TestPsqlPrimaryLookupIsolation(t *testing.T) {
 	client.Configuration.CircuitBreaker = breaker
 	type contextKey struct{}
 	var deadline time.Time
+	var firstAttemptDeadline time.Time
 	var parentDeadline time.Time
 	var lookupCalls, nativeCalls int
 	client.HTTPClient = psqlTestDispatcher(func(r *http.Request) (*http.Response, error) {
@@ -191,6 +212,11 @@ func TestPsqlPrimaryLookupIsolation(t *testing.T) {
 			deadline, ok = r.Context().Deadline()
 			if !ok || r.Context().Value(contextKey{}) != "parent" {
 				t.Error("lookup request lost deadline or parent context")
+			}
+			if lookupCalls%2 == 1 {
+				firstAttemptDeadline = deadline
+			} else if !deadline.Equal(firstAttemptDeadline) {
+				t.Errorf("retry deadline = %v, want %v", deadline, firstAttemptDeadline)
 			}
 			if !parentDeadline.IsZero() && !deadline.Equal(parentDeadline) {
 				t.Errorf("lookup deadline = %v, want parent deadline %v", deadline, parentDeadline)
@@ -223,8 +249,8 @@ func TestPsqlPrimaryLookupIsolation(t *testing.T) {
 	if _, diagnostics := resource.RefreshWithoutUpgrade(parent, state, psqlTestClients{client}); diagnostics.HasError() {
 		t.Fatalf("refresh with parent deadline: %v", diagnostics)
 	}
-	if lookupCalls != 11 {
-		t.Errorf("lookup calls = %d, want 11", lookupCalls)
+	if lookupCalls != 22 {
+		t.Errorf("lookup calls = %d, want 22", lookupCalls)
 	}
 	if counts := breaker.Cb.Counts(); counts.Requests != 0 || counts.TotalFailures != 0 {
 		t.Errorf("optional requests changed shared breaker counts: %+v", counts)
@@ -245,7 +271,7 @@ func TestPsqlPrimaryLookupParentCancellation(t *testing.T) {
 	client.HTTPClient = psqlTestDispatcher(func(r *http.Request) (*http.Response, error) {
 		close(reached)
 		<-r.Context().Done()
-		return nil, r.Context().Err()
+		return nil, &net.OpError{Op: "read", Err: r.Context().Err()}
 	})
 	nativeCalls := 0
 	resource := &schema.Resource{Schema: map[string]*schema.Schema{}, ReadContext: func(context.Context, *schema.ResourceData, interface{}) diag.Diagnostics {

@@ -2736,7 +2736,8 @@ spec:
                       type: object
                     type: array
                   primaryDbInstanceId:
-                    description: The ID of the primary database instance.
+                    description: The ID of the primary database instance. Only select
+                      a replica for removal when this ID is non-empty.
                     type: string
                   replicationConfig:
                     description: (Updatable) Details of the replication configuration
