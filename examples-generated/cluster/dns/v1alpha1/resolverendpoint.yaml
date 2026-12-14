@@ -19,9 +19,7 @@ spec:
     nsgIdsSelector:
       matchLabels:
         testing.upbound.io/example-name: example
-    resolverIdSelector:
-      matchLabels:
-        testing.upbound.io/example-name: test_resolver
+    resolverId: ${data.oci_core_vcn_dns_resolver_association.test_vcn_dns_resolver_association.dns_resolver_id}
     scope: PRIVATE
     securityAttributes: ${var.resolver_endpoint_security_attributes}
     subnetIdSelector:

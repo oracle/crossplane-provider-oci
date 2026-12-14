@@ -162,10 +162,9 @@ spec:
                             must still conform to RFC 7230. With the following exceptions:'
                           type: string
                         redirectUri:
-                          description: (Applicable when action=REDIRECT) (Updatable)
-                            An object that defines the redirect URI applied to the
-                            original request. The object property values compose the
-                            redirect URI.
+                          description: (Updatable) An object that defines the redirect
+                            URI applied to the original request. The object property
+                            values compose the redirect URI.
                           items:
                             properties:
                               host:
@@ -423,10 +422,9 @@ spec:
                             must still conform to RFC 7230. With the following exceptions:'
                           type: string
                         redirectUri:
-                          description: (Applicable when action=REDIRECT) (Updatable)
-                            An object that defines the redirect URI applied to the
-                            original request. The object property values compose the
-                            redirect URI.
+                          description: (Updatable) An object that defines the redirect
+                            URI applied to the original request. The object property
+                            values compose the redirect URI.
                           items:
                             properties:
                               host:
@@ -747,10 +745,9 @@ spec:
                             must still conform to RFC 7230. With the following exceptions:'
                           type: string
                         redirectUri:
-                          description: (Applicable when action=REDIRECT) (Updatable)
-                            An object that defines the redirect URI applied to the
-                            original request. The object property values compose the
-                            redirect URI.
+                          description: (Updatable) An object that defines the redirect
+                            URI applied to the original request. The object property
+                            values compose the redirect URI.
                           items:
                             properties:
                               host:

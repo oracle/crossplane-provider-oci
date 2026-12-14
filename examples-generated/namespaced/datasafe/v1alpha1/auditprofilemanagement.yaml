@@ -19,6 +19,7 @@ spec:
     displayName: ${var.audit_profile_display_name}
     freeformTags:
       Department: Finance
+    isAuditTrailCollectionContinuedAfterMemberRemoval: ${var.audit_profile_management_is_audit_trail_collection_continued_after_member_removal}
     isOverrideGlobalPaidUsage: ${var.audit_profile_is_override_global_paid_usage}
     isOverrideGlobalRetentionSetting: true
     isPaidUsageEnabled: ${var.audit_profile_is_paid_usage_enabled}

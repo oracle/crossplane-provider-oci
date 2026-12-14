@@ -19,8 +19,6 @@ spec:
     osPatchVersion: ${var.bds_instance_os_patch_action_os_patch_version}
     patchingConfigs:
     - batchSize: ${var.bds_instance_os_patch_action_batch_size}
-      patchingConfigStrategy: ${var.bds_instance_os_patch_action_patching_config_strategy}
+      patchingConfigStrategy: BATCHING_BASED
       toleranceThresholdPerBatch: ${var.bds_instance_os_patch_action_tolerance_threshold_per_batch}
-      toleranceThresholdPerDomain: ${var.bds_instance_os_patch_action_tolerance_threshold_per_domain}
       waitTimeBetweenBatchInSeconds: ${var.bds_instance_os_patch_action_wait_time_between_batch_in_seconds}
-      waitTimeBetweenDomainInSeconds: ${var.bds_instance_os_patch_action_wait_time_between_domain_in_seconds}

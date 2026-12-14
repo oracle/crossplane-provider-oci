@@ -2927,6 +2927,11 @@ func (in *GoalVersionDetailsInitParameters) DeepCopyInto(out *GoalVersionDetails
 		*out = new(string)
 		**out = **in
 	}
+	if in.IsOlderVersionAcknowledged != nil {
+		in, out := &in.IsOlderVersionAcknowledged, &out.IsOlderVersionAcknowledged
+		*out = new(bool)
+		**out = **in
+	}
 	if in.NewHomePrefix != nil {
 		in, out := &in.NewHomePrefix, &out.NewHomePrefix
 		*out = new(string)
@@ -2984,6 +2989,11 @@ func (in *GoalVersionDetailsObservation) DeepCopyInto(out *GoalVersionDetailsObs
 		*out = new(string)
 		**out = **in
 	}
+	if in.IsOlderVersionAcknowledged != nil {
+		in, out := &in.IsOlderVersionAcknowledged, &out.IsOlderVersionAcknowledged
+		*out = new(bool)
+		**out = **in
+	}
 	if in.NewHomePrefix != nil {
 		in, out := &in.NewHomePrefix, &out.NewHomePrefix
 		*out = new(string)
@@ -3029,6 +3039,11 @@ func (in *GoalVersionDetailsParameters) DeepCopyInto(out *GoalVersionDetailsPara
 	if in.HomePolicy != nil {
 		in, out := &in.HomePolicy, &out.HomePolicy
 		*out = new(string)
+		**out = **in
+	}
+	if in.IsOlderVersionAcknowledged != nil {
+		in, out := &in.IsOlderVersionAcknowledged, &out.IsOlderVersionAcknowledged
+		*out = new(bool)
 		**out = **in
 	}
 	if in.NewHomePrefix != nil {

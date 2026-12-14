@@ -938,6 +938,13 @@ spec:
                                 description: (Applicable when source=DATAGUARD) True
                                   if active Data Guard is enabled.
                                 type: boolean
+                              isOlderVersionAcknowledged:
+                                description: Indicates whether the customer acknowledged
+                                  the risk of selecting an older eligible database
+                                  version for the DB System. This value is used for
+                                  downstream Database service APIs that requires older-version
+                                  acknowledgement.
+                                type: boolean
                               keyStoreId:
                                 description: (Applicable when source=NONE) The OCID
                                   of the key store of Oracle Vault.
@@ -1508,6 +1515,12 @@ spec:
                       is 16 characters for bare metal and virtual machine DB systems,
                       and 12 characters for Exadata DB systems.
                     type: string
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database version for the DB System.
+                      This value is used for downstream Database service APIs that
+                      requires older-version acknowledgement.
+                    type: boolean
                   kmsKeyId:
                     description: (Applicable when source=NONE) The OCID of the key
                       container that is used as the master encryption key in database
@@ -2966,6 +2979,13 @@ spec:
                                 description: (Applicable when source=DATAGUARD) True
                                   if active Data Guard is enabled.
                                 type: boolean
+                              isOlderVersionAcknowledged:
+                                description: Indicates whether the customer acknowledged
+                                  the risk of selecting an older eligible database
+                                  version for the DB System. This value is used for
+                                  downstream Database service APIs that requires older-version
+                                  acknowledgement.
+                                type: boolean
                               keyStoreId:
                                 description: (Applicable when source=NONE) The OCID
                                   of the key store of Oracle Vault.
@@ -3538,6 +3558,12 @@ spec:
                       is 16 characters for bare metal and virtual machine DB systems,
                       and 12 characters for Exadata DB systems.
                     type: string
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database version for the DB System.
+                      This value is used for downstream Database service APIs that
+                      requires older-version acknowledgement.
+                    type: boolean
                   kmsKeyId:
                     description: (Applicable when source=NONE) The OCID of the key
                       container that is used as the master encryption key in database
@@ -4619,6 +4645,13 @@ spec:
                                 description: (Applicable when source=DATAGUARD) True
                                   if active Data Guard is enabled.
                                 type: boolean
+                              isOlderVersionAcknowledged:
+                                description: Indicates whether the customer acknowledged
+                                  the risk of selecting an older eligible database
+                                  version for the DB System. This value is used for
+                                  downstream Database service APIs that requires older-version
+                                  acknowledgement.
+                                type: boolean
                               keyStoreId:
                                 description: (Applicable when source=NONE) The OCID
                                   of the key store of Oracle Vault.
@@ -4866,6 +4899,12 @@ spec:
                           type: string
                       type: object
                     type: array
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database version for the DB System.
+                      This value is used for downstream Database service APIs that
+                      requires older-version acknowledgement.
+                    type: boolean
                   kmsKeyId:
                     description: (Applicable when source=NONE) The OCID of the key
                       container that is used as the master encryption key in database

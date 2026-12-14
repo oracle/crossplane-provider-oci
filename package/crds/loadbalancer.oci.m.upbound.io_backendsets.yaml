@@ -72,10 +72,20 @@ spec:
                       details.
                     items:
                       properties:
+                        defaultWeight:
+                          description: (Updatable) You can configure this fallback
+                            backend weight when dynamic backend weights are enabled
+                            and the backend's HTTP health check response does not
+                            include a valid X-Dynamic-Backend-Weight header value.
+                          type: number
                         intervalMs:
                           description: '(Updatable) The interval between health checks,
                             in milliseconds.  Example: 10000'
                           type: number
+                        isDynamicBackendWeightEnabled:
+                          description: (Updatable) You can enable dynamic backend
+                            weights for HTTP health checks.
+                          type: boolean
                         isForcePlainText:
                           description: (Updatable) Specifies if health checks should
                             always be done using plain text instead of depending on
@@ -442,10 +452,20 @@ spec:
                       details.
                     items:
                       properties:
+                        defaultWeight:
+                          description: (Updatable) You can configure this fallback
+                            backend weight when dynamic backend weights are enabled
+                            and the backend's HTTP health check response does not
+                            include a valid X-Dynamic-Backend-Weight header value.
+                          type: number
                         intervalMs:
                           description: '(Updatable) The interval between health checks,
                             in milliseconds.  Example: 10000'
                           type: number
+                        isDynamicBackendWeightEnabled:
+                          description: (Updatable) You can enable dynamic backend
+                            weights for HTTP health checks.
+                          type: boolean
                         isForcePlainText:
                           description: (Updatable) Specifies if health checks should
                             always be done using plain text instead of depending on
@@ -928,10 +948,20 @@ spec:
                       details.
                     items:
                       properties:
+                        defaultWeight:
+                          description: (Updatable) You can configure this fallback
+                            backend weight when dynamic backend weights are enabled
+                            and the backend's HTTP health check response does not
+                            include a valid X-Dynamic-Backend-Weight header value.
+                          type: number
                         intervalMs:
                           description: '(Updatable) The interval between health checks,
                             in milliseconds.  Example: 10000'
                           type: number
+                        isDynamicBackendWeightEnabled:
+                          description: (Updatable) You can enable dynamic backend
+                            weights for HTTP health checks.
+                          type: boolean
                         isForcePlainText:
                           description: (Updatable) Specifies if health checks should
                             always be done using plain text instead of depending on

@@ -16,6 +16,6 @@ spec:
       foo-namespace.bar-key: value
     displayName: ${var.protection_policy_display_name}
     freeformTags:
-      bar-key: value
+      Department: Finance
     mustEnforceCloudLocality: ${var.protection_policy_must_enforce_cloud_locality}
     policyLockedDateTime: ${var.protection_policy_policy_locked_date_time}

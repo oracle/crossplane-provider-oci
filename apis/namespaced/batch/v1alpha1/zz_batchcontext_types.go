@@ -184,10 +184,13 @@ type FleetsInitParameters struct {
 	// Name of the service managed fleet.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
+	// Reservation selection for initial provisioning of a fleet.
+	Reservation []ReservationInitParameters `json:"reservation,omitempty" tf:"reservation,omitempty"`
+
 	// Shape of the fleet. For SERVICE_MANAGED_FLEET, provide the CPU fleet shape fields. For SERVICE_MANAGED_GPU_FLEET, provide the GPU fleet shape fields.
 	Shape []ShapeInitParameters `json:"shape,omitempty" tf:"shape,omitempty"`
 
-	// Type of the GPU fleet shape. Required when fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as a discriminator for sub-entities.
+	// Type of reservation. Discriminator for reservation subtypes.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
@@ -202,13 +205,16 @@ type FleetsObservation struct {
 	// Name of the service managed fleet.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
+	// Reservation selection for initial provisioning of a fleet.
+	Reservation []ReservationObservation `json:"reservation,omitempty" tf:"reservation,omitempty"`
+
 	// Shape of the fleet. For SERVICE_MANAGED_FLEET, provide the CPU fleet shape fields. For SERVICE_MANAGED_GPU_FLEET, provide the GPU fleet shape fields.
 	Shape []ShapeObservation `json:"shape,omitempty" tf:"shape,omitempty"`
 
 	// (Updatable) The target state for the Batch Context. Could be set to ACTIVE or INACTIVE.
 	State *string `json:"state,omitempty" tf:"state,omitempty"`
 
-	// Type of the GPU fleet shape. Required when fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as a discriminator for sub-entities.
+	// Type of reservation. Discriminator for reservation subtypes.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
@@ -222,11 +228,15 @@ type FleetsParameters struct {
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name" tf:"name,omitempty"`
 
+	// Reservation selection for initial provisioning of a fleet.
+	// +kubebuilder:validation:Optional
+	Reservation []ReservationParameters `json:"reservation,omitempty" tf:"reservation,omitempty"`
+
 	// Shape of the fleet. For SERVICE_MANAGED_FLEET, provide the CPU fleet shape fields. For SERVICE_MANAGED_GPU_FLEET, provide the GPU fleet shape fields.
 	// +kubebuilder:validation:Optional
 	Shape []ShapeParameters `json:"shape" tf:"shape,omitempty"`
 
-	// Type of the GPU fleet shape. Required when fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as a discriminator for sub-entities.
+	// Type of reservation. Discriminator for reservation subtypes.
 	// +kubebuilder:validation:Optional
 	Type *string `json:"type" tf:"type,omitempty"`
 }
@@ -314,7 +324,7 @@ type LoggingConfigurationInitParameters struct {
 	// +kubebuilder:validation:Optional
 	LogIDSelector *v1.NamespacedSelector `json:"logIdSelector,omitempty" tf:"-"`
 
-	// Type of the GPU fleet shape. Required when fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as a discriminator for sub-entities.
+	// Type of reservation. Discriminator for reservation subtypes.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
@@ -329,7 +339,7 @@ type LoggingConfigurationObservation struct {
 	// The OCID of the log.
 	LogID *string `json:"logId,omitempty" tf:"log_id,omitempty"`
 
-	// Type of the GPU fleet shape. Required when fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as a discriminator for sub-entities.
+	// Type of reservation. Discriminator for reservation subtypes.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
@@ -367,7 +377,7 @@ type LoggingConfigurationParameters struct {
 	// +kubebuilder:validation:Optional
 	LogIDSelector *v1.NamespacedSelector `json:"logIdSelector,omitempty" tf:"-"`
 
-	// Type of the GPU fleet shape. Required when fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as a discriminator for sub-entities.
+	// Type of reservation. Discriminator for reservation subtypes.
 	// +kubebuilder:validation:Optional
 	Type *string `json:"type" tf:"type,omitempty"`
 }
@@ -427,6 +437,35 @@ type NetworkParameters struct {
 	SubnetIDSelector *v1.NamespacedSelector `json:"subnetIdSelector,omitempty" tf:"-"`
 }
 
+type ReservationInitParameters struct {
+
+	// Compute capacity reservation OCIDs used for initial fleet provisioning.
+	CapacityReservationIds []*string `json:"capacityReservationIds,omitempty" tf:"capacity_reservation_ids,omitempty"`
+
+	// Type of reservation. Discriminator for reservation subtypes.
+	Type *string `json:"type,omitempty" tf:"type,omitempty"`
+}
+
+type ReservationObservation struct {
+
+	// Compute capacity reservation OCIDs used for initial fleet provisioning.
+	CapacityReservationIds []*string `json:"capacityReservationIds,omitempty" tf:"capacity_reservation_ids,omitempty"`
+
+	// Type of reservation. Discriminator for reservation subtypes.
+	Type *string `json:"type,omitempty" tf:"type,omitempty"`
+}
+
+type ReservationParameters struct {
+
+	// Compute capacity reservation OCIDs used for initial fleet provisioning.
+	// +kubebuilder:validation:Optional
+	CapacityReservationIds []*string `json:"capacityReservationIds" tf:"capacity_reservation_ids,omitempty"`
+
+	// Type of reservation. Discriminator for reservation subtypes.
+	// +kubebuilder:validation:Optional
+	Type *string `json:"type" tf:"type,omitempty"`
+}
+
 type ShapeInitParameters struct {
 
 	// (Applicable when fleets.type=SERVICE_MANAGED_GPU_FLEET and type=FIXED_GPU_FLEET_SHAPE) Amount of disk space in GBs required for the shape.
@@ -441,7 +480,7 @@ type ShapeInitParameters struct {
 	// The name of the shape.
 	ShapeName *string `json:"shapeName,omitempty" tf:"shape_name,omitempty"`
 
-	// Type of the GPU fleet shape. Required when fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as a discriminator for sub-entities.
+	// Type of reservation. Discriminator for reservation subtypes.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
@@ -459,7 +498,7 @@ type ShapeObservation struct {
 	// The name of the shape.
 	ShapeName *string `json:"shapeName,omitempty" tf:"shape_name,omitempty"`
 
-	// Type of the GPU fleet shape. Required when fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as a discriminator for sub-entities.
+	// Type of reservation. Discriminator for reservation subtypes.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
@@ -481,7 +520,7 @@ type ShapeParameters struct {
 	// +kubebuilder:validation:Optional
 	ShapeName *string `json:"shapeName,omitempty" tf:"shape_name,omitempty"`
 
-	// Type of the GPU fleet shape. Required when fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as a discriminator for sub-entities.
+	// Type of reservation. Discriminator for reservation subtypes.
 	// +kubebuilder:validation:Optional
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }

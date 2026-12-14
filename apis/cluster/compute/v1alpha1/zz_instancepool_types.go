@@ -13,6 +13,25 @@ import (
 	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
 )
 
+type InstanceMaintenancePolicyInitParameters struct {
+
+	// (Updatable) Default launch-before-termination settings for instance pool refreshes.
+	LaunchBeforeTerminating []LaunchBeforeTerminatingInitParameters `json:"launchBeforeTerminating,omitempty" tf:"launch_before_terminating,omitempty"`
+}
+
+type InstanceMaintenancePolicyObservation struct {
+
+	// (Updatable) Default launch-before-termination settings for instance pool refreshes.
+	LaunchBeforeTerminating []LaunchBeforeTerminatingObservation `json:"launchBeforeTerminating,omitempty" tf:"launch_before_terminating,omitempty"`
+}
+
+type InstanceMaintenancePolicyParameters struct {
+
+	// (Updatable) Default launch-before-termination settings for instance pool refreshes.
+	// +kubebuilder:validation:Optional
+	LaunchBeforeTerminating []LaunchBeforeTerminatingParameters `json:"launchBeforeTerminating,omitempty" tf:"launch_before_terminating,omitempty"`
+}
+
 type InstancePoolInitParameters struct {
 
 	// (Updatable) The OCID of the compartment containing the instance pool.
@@ -56,11 +75,17 @@ type InstancePoolInitParameters struct {
 	// (Updatable) A user-friendly formatter for the instance pool's instances. Instance hostnames follow the format. The formatter does not retroactively change instance's hostnames, only instance hostnames in the future follow the format
 	InstanceHostnameFormatter *string `json:"instanceHostnameFormatter,omitempty" tf:"instance_hostname_formatter,omitempty"`
 
+	// (Updatable) Optional maintenance policy settings for an instance pool.
+	InstanceMaintenancePolicy []InstanceMaintenancePolicyInitParameters `json:"instanceMaintenancePolicy,omitempty" tf:"instance_maintenance_policy,omitempty"`
+
 	// (Updatable) The lifecycle management options for the instance pool.
 	LifecycleManagement []LifecycleManagementInitParameters `json:"lifecycleManagement,omitempty" tf:"lifecycle_management,omitempty"`
 
 	// The load balancers to attach to the instance pool. (Note: From 6.16.0 load_balancers field in oci_core_instance_pool is changed from TypeList to TypeSet - to support load balancer insert operation. Also, LB cant by accessed by index)
 	LoadBalancers []InstancePoolLoadBalancersInitParameters `json:"loadBalancers,omitempty" tf:"load_balancers,omitempty"`
+
+	// (Updatable) Optional pool-level launch override policy for future instance launches.
+	OverridePolicy []InstancePoolOverridePolicyInitParameters `json:"overridePolicy,omitempty" tf:"override_policy,omitempty"`
 
 	// (Updatable) The placement configurations for the instance pool. Provide one placement configuration for each availability domain.
 	PlacementConfigurations []InstancePoolPlacementConfigurationsInitParameters `json:"placementConfigurations,omitempty" tf:"placement_configurations,omitempty"`
@@ -204,11 +229,17 @@ type InstancePoolObservation struct {
 	// (Updatable) A user-friendly formatter for the instance pool's instances. Instance hostnames follow the format. The formatter does not retroactively change instance's hostnames, only instance hostnames in the future follow the format
 	InstanceHostnameFormatter *string `json:"instanceHostnameFormatter,omitempty" tf:"instance_hostname_formatter,omitempty"`
 
+	// (Updatable) Optional maintenance policy settings for an instance pool.
+	InstanceMaintenancePolicy []InstanceMaintenancePolicyObservation `json:"instanceMaintenancePolicy,omitempty" tf:"instance_maintenance_policy,omitempty"`
+
 	// (Updatable) The lifecycle management options for the instance pool.
 	LifecycleManagement []LifecycleManagementObservation `json:"lifecycleManagement,omitempty" tf:"lifecycle_management,omitempty"`
 
 	// The load balancers to attach to the instance pool. (Note: From 6.16.0 load_balancers field in oci_core_instance_pool is changed from TypeList to TypeSet - to support load balancer insert operation. Also, LB cant by accessed by index)
 	LoadBalancers []InstancePoolLoadBalancersObservation `json:"loadBalancers,omitempty" tf:"load_balancers,omitempty"`
+
+	// (Updatable) Optional pool-level launch override policy for future instance launches.
+	OverridePolicy []InstancePoolOverridePolicyObservation `json:"overridePolicy,omitempty" tf:"override_policy,omitempty"`
 
 	// (Updatable) The placement configurations for the instance pool. Provide one placement configuration for each availability domain.
 	PlacementConfigurations []InstancePoolPlacementConfigurationsObservation `json:"placementConfigurations,omitempty" tf:"placement_configurations,omitempty"`
@@ -224,6 +255,25 @@ type InstancePoolObservation struct {
 
 	// The date and time the instance pool was created, in the format defined by RFC3339. Example: 2016-08-25T21:10:29.600Z
 	TimeCreated *string `json:"timeCreated,omitempty" tf:"time_created,omitempty"`
+}
+
+type InstancePoolOverridePolicyInitParameters struct {
+
+	// (Updatable) The ordered set of availability domain-scoped override statements for this policy.
+	OverrideStatements []OverridePolicyOverrideStatementsInitParameters `json:"overrideStatements,omitempty" tf:"override_statements,omitempty"`
+}
+
+type InstancePoolOverridePolicyObservation struct {
+
+	// (Updatable) The ordered set of availability domain-scoped override statements for this policy.
+	OverrideStatements []OverridePolicyOverrideStatementsObservation `json:"overrideStatements,omitempty" tf:"override_statements,omitempty"`
+}
+
+type InstancePoolOverridePolicyParameters struct {
+
+	// (Updatable) The ordered set of availability domain-scoped override statements for this policy.
+	// +kubebuilder:validation:Optional
+	OverrideStatements []OverridePolicyOverrideStatementsParameters `json:"overrideStatements" tf:"override_statements,omitempty"`
 }
 
 type InstancePoolParameters struct {
@@ -276,6 +326,10 @@ type InstancePoolParameters struct {
 	// +kubebuilder:validation:Optional
 	InstanceHostnameFormatter *string `json:"instanceHostnameFormatter,omitempty" tf:"instance_hostname_formatter,omitempty"`
 
+	// (Updatable) Optional maintenance policy settings for an instance pool.
+	// +kubebuilder:validation:Optional
+	InstanceMaintenancePolicy []InstanceMaintenancePolicyParameters `json:"instanceMaintenancePolicy,omitempty" tf:"instance_maintenance_policy,omitempty"`
+
 	// (Updatable) The lifecycle management options for the instance pool.
 	// +kubebuilder:validation:Optional
 	LifecycleManagement []LifecycleManagementParameters `json:"lifecycleManagement,omitempty" tf:"lifecycle_management,omitempty"`
@@ -283,6 +337,10 @@ type InstancePoolParameters struct {
 	// The load balancers to attach to the instance pool. (Note: From 6.16.0 load_balancers field in oci_core_instance_pool is changed from TypeList to TypeSet - to support load balancer insert operation. Also, LB cant by accessed by index)
 	// +kubebuilder:validation:Optional
 	LoadBalancers []InstancePoolLoadBalancersParameters `json:"loadBalancers,omitempty" tf:"load_balancers,omitempty"`
+
+	// (Updatable) Optional pool-level launch override policy for future instance launches.
+	// +kubebuilder:validation:Optional
+	OverridePolicy []InstancePoolOverridePolicyParameters `json:"overridePolicy,omitempty" tf:"override_policy,omitempty"`
 
 	// (Updatable) The placement configurations for the instance pool. Provide one placement configuration for each availability domain.
 	// +kubebuilder:validation:Optional
@@ -299,7 +357,7 @@ type InstancePoolParameters struct {
 
 type InstancePoolPlacementConfigurationsInitParameters struct {
 
-	// (Updatable) The availability domain to place instances.  Example: Uocm:PHX-AD-1
+	// (Updatable) The availability domain that this statement applies to.
 	AvailabilityDomain *string `json:"availabilityDomain,omitempty" tf:"availability_domain,omitempty"`
 
 	// The OCID of the compute cluster that the instance will be created in.
@@ -340,7 +398,7 @@ type InstancePoolPlacementConfigurationsInitParameters struct {
 
 type InstancePoolPlacementConfigurationsObservation struct {
 
-	// (Updatable) The availability domain to place instances.  Example: Uocm:PHX-AD-1
+	// (Updatable) The availability domain that this statement applies to.
 	AvailabilityDomain *string `json:"availabilityDomain,omitempty" tf:"availability_domain,omitempty"`
 
 	// The OCID of the compute cluster that the instance will be created in.
@@ -361,7 +419,7 @@ type InstancePoolPlacementConfigurationsObservation struct {
 
 type InstancePoolPlacementConfigurationsParameters struct {
 
-	// (Updatable) The availability domain to place instances.  Example: Uocm:PHX-AD-1
+	// (Updatable) The availability domain that this statement applies to.
 	// +kubebuilder:validation:Optional
 	AvailabilityDomain *string `json:"availabilityDomain" tf:"availability_domain,omitempty"`
 
@@ -404,6 +462,35 @@ type InstancePoolPlacementConfigurationsParameters struct {
 	// (Updatable) The set of secondary VNIC data for instances in the pool.
 	// +kubebuilder:validation:Optional
 	SecondaryVnicSubnets []PlacementConfigurationsSecondaryVnicSubnetsParameters `json:"secondaryVnicSubnets,omitempty" tf:"secondary_vnic_subnets,omitempty"`
+}
+
+type LaunchBeforeTerminatingInitParameters struct {
+
+	// (Updatable) Whether to refresh eligible instances that already use the target instance configuration.
+	IsFullRefresh *bool `json:"isFullRefresh,omitempty" tf:"is_full_refresh,omitempty"`
+
+	// (Updatable) The maximum percentage of instances that can be in the pool during a refresh. The service uses this value to calculate launch-before-terminate surge capacity.
+	MaxHealthyPercent *float64 `json:"maxHealthyPercent,omitempty" tf:"max_healthy_percent,omitempty"`
+}
+
+type LaunchBeforeTerminatingObservation struct {
+
+	// (Updatable) Whether to refresh eligible instances that already use the target instance configuration.
+	IsFullRefresh *bool `json:"isFullRefresh,omitempty" tf:"is_full_refresh,omitempty"`
+
+	// (Updatable) The maximum percentage of instances that can be in the pool during a refresh. The service uses this value to calculate launch-before-terminate surge capacity.
+	MaxHealthyPercent *float64 `json:"maxHealthyPercent,omitempty" tf:"max_healthy_percent,omitempty"`
+}
+
+type LaunchBeforeTerminatingParameters struct {
+
+	// (Updatable) Whether to refresh eligible instances that already use the target instance configuration.
+	// +kubebuilder:validation:Optional
+	IsFullRefresh *bool `json:"isFullRefresh" tf:"is_full_refresh,omitempty"`
+
+	// (Updatable) The maximum percentage of instances that can be in the pool during a refresh. The service uses this value to calculate launch-before-terminate surge capacity.
+	// +kubebuilder:validation:Optional
+	MaxHealthyPercent *float64 `json:"maxHealthyPercent" tf:"max_healthy_percent,omitempty"`
 }
 
 type LifecycleActionsInitParameters struct {
@@ -471,6 +558,201 @@ type OnTimeoutParameters struct {
 	// (Updatable) Whether the boot volume should be preserved after termination.
 	// +kubebuilder:validation:Optional
 	PreserveBootVolumeMode *string `json:"preserveBootVolumeMode" tf:"preserve_boot_volume_mode,omitempty"`
+}
+
+type OverrideOptionsOverrideInitParameters struct {
+
+	// (Updatable) The OCID of the compute capacity reservation to use for the override option.
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
+
+	// , shapeConfigDetails, and capacityReservationId.
+	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
+
+	// (Updatable) The shape configuration requested for the override option.
+	ShapeConfigDetails []OverrideShapeConfigDetailsInitParameters `json:"shapeConfigDetails,omitempty" tf:"shape_config_details,omitempty"`
+}
+
+type OverrideOptionsOverrideObservation struct {
+
+	// (Updatable) The OCID of the compute capacity reservation to use for the override option.
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
+
+	// , shapeConfigDetails, and capacityReservationId.
+	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
+
+	// (Updatable) The shape configuration requested for the override option.
+	ShapeConfigDetails []OverrideShapeConfigDetailsObservation `json:"shapeConfigDetails,omitempty" tf:"shape_config_details,omitempty"`
+}
+
+type OverrideOptionsOverrideParameters struct {
+
+	// (Updatable) The OCID of the compute capacity reservation to use for the override option.
+	// +kubebuilder:validation:Optional
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
+
+	// , shapeConfigDetails, and capacityReservationId.
+	// +kubebuilder:validation:Optional
+	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
+
+	// (Updatable) The shape configuration requested for the override option.
+	// +kubebuilder:validation:Optional
+	ShapeConfigDetails []OverrideShapeConfigDetailsParameters `json:"shapeConfigDetails,omitempty" tf:"shape_config_details,omitempty"`
+}
+
+type OverridePolicyOverrideStatementsInitParameters struct {
+
+	// (Updatable) The ordered list of candidate override options for the matched availability domain.
+	OverrideOptions []OverrideStatementsOverrideOptionsInitParameters `json:"overrideOptions,omitempty" tf:"override_options,omitempty"`
+
+	// (Updatable) The selector for an override statement.
+	Selector []OverrideStatementsSelectorInitParameters `json:"selector,omitempty" tf:"selector,omitempty"`
+}
+
+type OverridePolicyOverrideStatementsObservation struct {
+
+	// (Updatable) The ordered list of candidate override options for the matched availability domain.
+	OverrideOptions []OverrideStatementsOverrideOptionsObservation `json:"overrideOptions,omitempty" tf:"override_options,omitempty"`
+
+	// (Updatable) The selector for an override statement.
+	Selector []OverrideStatementsSelectorObservation `json:"selector,omitempty" tf:"selector,omitempty"`
+}
+
+type OverridePolicyOverrideStatementsParameters struct {
+
+	// (Updatable) The ordered list of candidate override options for the matched availability domain.
+	// +kubebuilder:validation:Optional
+	OverrideOptions []OverrideStatementsOverrideOptionsParameters `json:"overrideOptions" tf:"override_options,omitempty"`
+
+	// (Updatable) The selector for an override statement.
+	// +kubebuilder:validation:Optional
+	Selector []OverrideStatementsSelectorParameters `json:"selector" tf:"selector,omitempty"`
+}
+
+type OverrideShapeConfigDetailsInitParameters struct {
+
+	// (Updatable) The baseline OCPU utilization for a subcore burstable VM instance. Leave this attribute blank for a non-burstable instance, or explicitly specify non-burstable with BASELINE_1_1.
+	BaselineOcpuUtilization *string `json:"baselineOcpuUtilization,omitempty" tf:"baseline_ocpu_utilization,omitempty"`
+
+	// (Updatable) The NVMe-backed local storage capacity, in GB, for flexible dense (DenseLV) VM shapes. If the selected shape  is DenseLV, the value must be greater than 0. For all other shapes, the value must be null (if specified);  any non-null value for a non-DenseLV shape results in an error.
+	LocalVolumeSizeInGbs *float64 `json:"localVolumeSizeInGbs,omitempty" tf:"local_volume_size_in_gbs,omitempty"`
+
+	// (Updatable) The total amount of memory available to the instance, in gigabytes.
+	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
+
+	// (Updatable) The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
+	Nvmes *float64 `json:"nvmes,omitempty" tf:"nvmes,omitempty"`
+
+	// (Updatable) The total number of OCPUs available to the instance.
+	Ocpus *float64 `json:"ocpus,omitempty" tf:"ocpus,omitempty"`
+
+	// (Updatable) This field is reserved for internal use.
+	ResourceManagement *string `json:"resourceManagement,omitempty" tf:"resource_management,omitempty"`
+
+	// (Updatable) The total number of VCPUs available to the instance. This can be used instead of OCPUs, in which case the actual number of OCPUs will be calculated based on this value and the actual hardware. This must be a multiple of 2.
+	Vcpus *float64 `json:"vcpus,omitempty" tf:"vcpus,omitempty"`
+}
+
+type OverrideShapeConfigDetailsObservation struct {
+
+	// (Updatable) The baseline OCPU utilization for a subcore burstable VM instance. Leave this attribute blank for a non-burstable instance, or explicitly specify non-burstable with BASELINE_1_1.
+	BaselineOcpuUtilization *string `json:"baselineOcpuUtilization,omitempty" tf:"baseline_ocpu_utilization,omitempty"`
+
+	// (Updatable) The NVMe-backed local storage capacity, in GB, for flexible dense (DenseLV) VM shapes. If the selected shape  is DenseLV, the value must be greater than 0. For all other shapes, the value must be null (if specified);  any non-null value for a non-DenseLV shape results in an error.
+	LocalVolumeSizeInGbs *float64 `json:"localVolumeSizeInGbs,omitempty" tf:"local_volume_size_in_gbs,omitempty"`
+
+	// (Updatable) The total amount of memory available to the instance, in gigabytes.
+	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
+
+	// (Updatable) The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
+	Nvmes *float64 `json:"nvmes,omitempty" tf:"nvmes,omitempty"`
+
+	// (Updatable) The total number of OCPUs available to the instance.
+	Ocpus *float64 `json:"ocpus,omitempty" tf:"ocpus,omitempty"`
+
+	// (Updatable) This field is reserved for internal use.
+	ResourceManagement *string `json:"resourceManagement,omitempty" tf:"resource_management,omitempty"`
+
+	// (Updatable) The total number of VCPUs available to the instance. This can be used instead of OCPUs, in which case the actual number of OCPUs will be calculated based on this value and the actual hardware. This must be a multiple of 2.
+	Vcpus *float64 `json:"vcpus,omitempty" tf:"vcpus,omitempty"`
+}
+
+type OverrideShapeConfigDetailsParameters struct {
+
+	// (Updatable) The baseline OCPU utilization for a subcore burstable VM instance. Leave this attribute blank for a non-burstable instance, or explicitly specify non-burstable with BASELINE_1_1.
+	// +kubebuilder:validation:Optional
+	BaselineOcpuUtilization *string `json:"baselineOcpuUtilization,omitempty" tf:"baseline_ocpu_utilization,omitempty"`
+
+	// (Updatable) The NVMe-backed local storage capacity, in GB, for flexible dense (DenseLV) VM shapes. If the selected shape  is DenseLV, the value must be greater than 0. For all other shapes, the value must be null (if specified);  any non-null value for a non-DenseLV shape results in an error.
+	// +kubebuilder:validation:Optional
+	LocalVolumeSizeInGbs *float64 `json:"localVolumeSizeInGbs,omitempty" tf:"local_volume_size_in_gbs,omitempty"`
+
+	// (Updatable) The total amount of memory available to the instance, in gigabytes.
+	// +kubebuilder:validation:Optional
+	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
+
+	// (Updatable) The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
+	// +kubebuilder:validation:Optional
+	Nvmes *float64 `json:"nvmes,omitempty" tf:"nvmes,omitempty"`
+
+	// (Updatable) The total number of OCPUs available to the instance.
+	// +kubebuilder:validation:Optional
+	Ocpus *float64 `json:"ocpus,omitempty" tf:"ocpus,omitempty"`
+
+	// (Updatable) This field is reserved for internal use.
+	// +kubebuilder:validation:Optional
+	ResourceManagement *string `json:"resourceManagement,omitempty" tf:"resource_management,omitempty"`
+
+	// (Updatable) The total number of VCPUs available to the instance. This can be used instead of OCPUs, in which case the actual number of OCPUs will be calculated based on this value and the actual hardware. This must be a multiple of 2.
+	// +kubebuilder:validation:Optional
+	Vcpus *float64 `json:"vcpus,omitempty" tf:"vcpus,omitempty"`
+}
+
+type OverrideStatementsOverrideOptionsInitParameters struct {
+
+	// (Updatable) A user-friendly name for the override statement.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// (Updatable) The concrete launch mutation payload for an override option.
+	Override []OverrideOptionsOverrideInitParameters `json:"override,omitempty" tf:"override,omitempty"`
+}
+
+type OverrideStatementsOverrideOptionsObservation struct {
+
+	// (Updatable) A user-friendly name for the override statement.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// (Updatable) The concrete launch mutation payload for an override option.
+	Override []OverrideOptionsOverrideObservation `json:"override,omitempty" tf:"override,omitempty"`
+}
+
+type OverrideStatementsOverrideOptionsParameters struct {
+
+	// (Updatable) A user-friendly name for the override statement.
+	// +kubebuilder:validation:Optional
+	Name *string `json:"name" tf:"name,omitempty"`
+
+	// (Updatable) The concrete launch mutation payload for an override option.
+	// +kubebuilder:validation:Optional
+	Override []OverrideOptionsOverrideParameters `json:"override" tf:"override,omitempty"`
+}
+
+type OverrideStatementsSelectorInitParameters struct {
+
+	// (Updatable) The availability domain that this statement applies to.
+	AvailabilityDomain *string `json:"availabilityDomain,omitempty" tf:"availability_domain,omitempty"`
+}
+
+type OverrideStatementsSelectorObservation struct {
+
+	// (Updatable) The availability domain that this statement applies to.
+	AvailabilityDomain *string `json:"availabilityDomain,omitempty" tf:"availability_domain,omitempty"`
+}
+
+type OverrideStatementsSelectorParameters struct {
+
+	// (Updatable) The availability domain that this statement applies to.
+	// +kubebuilder:validation:Optional
+	AvailabilityDomain *string `json:"availabilityDomain" tf:"availability_domain,omitempty"`
 }
 
 type PlacementConfigurationsPrimaryVnicSubnetsInitParameters struct {

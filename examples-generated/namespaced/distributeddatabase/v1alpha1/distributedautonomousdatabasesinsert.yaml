@@ -1,0 +1,19 @@
+apiVersion: distributeddatabase.oci.m.upbound.io/v1alpha1
+kind: DistributedAutonomousDatabasesInsert
+metadata:
+  annotations:
+    meta.upbound.io/example-id: distributeddatabase/v1alpha1/distributedautonomousdatabasesinsert
+  labels:
+    testing.upbound.io/example-name: insert
+  name: insert
+  namespace: upbound-system
+spec:
+  forProvider:
+    distributedAutonomousDatabaseIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    insert:
+    - selection: systemRaftClusters
+      valueSecretRef:
+        key: example-key
+        name: example-secret

@@ -267,6 +267,30 @@ spec:
                       formatter does not retroactively change instance's hostnames,
                       only instance hostnames in the future follow the format
                     type: string
+                  instanceMaintenancePolicy:
+                    description: (Updatable) Optional maintenance policy settings
+                      for an instance pool.
+                    items:
+                      properties:
+                        launchBeforeTerminating:
+                          description: (Updatable) Default launch-before-termination
+                            settings for instance pool refreshes.
+                          items:
+                            properties:
+                              isFullRefresh:
+                                description: (Updatable) Whether to refresh eligible
+                                  instances that already use the target instance configuration.
+                                type: boolean
+                              maxHealthyPercent:
+                                description: (Updatable) The maximum percentage of
+                                  instances that can be in the pool during a refresh.
+                                  The service uses this value to calculate launch-before-terminate
+                                  surge capacity.
+                                type: number
+                            type: object
+                          type: array
+                      type: object
+                    type: array
                   lifecycleManagement:
                     description: (Updatable) The lifecycle management options for
                       the instance pool.
@@ -492,6 +516,114 @@ spec:
                           type: string
                       type: object
                     type: array
+                  overridePolicy:
+                    description: (Updatable) Optional pool-level launch override policy
+                      for future instance launches.
+                    items:
+                      properties:
+                        overrideStatements:
+                          description: (Updatable) The ordered set of availability
+                            domain-scoped override statements for this policy.
+                          items:
+                            properties:
+                              overrideOptions:
+                                description: (Updatable) The ordered list of candidate
+                                  override options for the matched availability domain.
+                                items:
+                                  properties:
+                                    name:
+                                      description: (Updatable) A user-friendly name
+                                        for the override statement.
+                                      type: string
+                                    override:
+                                      description: (Updatable) The concrete launch
+                                        mutation payload for an override option.
+                                      items:
+                                        properties:
+                                          capacityReservationId:
+                                            description: (Updatable) The OCID of the
+                                              compute capacity reservation to use
+                                              for the override option.
+                                            type: string
+                                          shape:
+                                            description: ', shapeConfigDetails, and
+                                              capacityReservationId.'
+                                            type: string
+                                          shapeConfigDetails:
+                                            description: (Updatable) The shape configuration
+                                              requested for the override option.
+                                            items:
+                                              properties:
+                                                baselineOcpuUtilization:
+                                                  description: (Updatable) The baseline
+                                                    OCPU utilization for a subcore
+                                                    burstable VM instance. Leave this
+                                                    attribute blank for a non-burstable
+                                                    instance, or explicitly specify
+                                                    non-burstable with BASELINE_1_1.
+                                                  type: string
+                                                localVolumeSizeInGbs:
+                                                  description: (Updatable) The NVMe-backed
+                                                    local storage capacity, in GB,
+                                                    for flexible dense (DenseLV) VM
+                                                    shapes. If the selected shape  is
+                                                    DenseLV, the value must be greater
+                                                    than 0. For all other shapes,
+                                                    the value must be null (if specified);  any
+                                                    non-null value for a non-DenseLV
+                                                    shape results in an error.
+                                                  type: number
+                                                memoryInGbs:
+                                                  description: (Updatable) The total
+                                                    amount of memory available to
+                                                    the instance, in gigabytes.
+                                                  type: number
+                                                nvmes:
+                                                  description: (Updatable) The number
+                                                    of NVMe drives to be used for
+                                                    storage. A single drive has 6.8
+                                                    TB available.
+                                                  type: number
+                                                ocpus:
+                                                  description: (Updatable) The total
+                                                    number of OCPUs available to the
+                                                    instance.
+                                                  type: number
+                                                resourceManagement:
+                                                  description: (Updatable) This field
+                                                    is reserved for internal use.
+                                                  type: string
+                                                vcpus:
+                                                  description: (Updatable) The total
+                                                    number of VCPUs available to the
+                                                    instance. This can be used instead
+                                                    of OCPUs, in which case the actual
+                                                    number of OCPUs will be calculated
+                                                    based on this value and the actual
+                                                    hardware. This must be a multiple
+                                                    of 2.
+                                                  type: number
+                                              type: object
+                                            type: array
+                                        type: object
+                                      type: array
+                                  type: object
+                                type: array
+                              selector:
+                                description: (Updatable) The selector for an override
+                                  statement.
+                                items:
+                                  properties:
+                                    availabilityDomain:
+                                      description: (Updatable) The availability domain
+                                        that this statement applies to.
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                      type: object
+                    type: array
                   placementConfigurations:
                     description: (Updatable) The placement configurations for the
                       instance pool. Provide one placement configuration for each
@@ -499,8 +631,8 @@ spec:
                     items:
                       properties:
                         availabilityDomain:
-                          description: '(Updatable) The availability domain to place
-                            instances.  Example: Uocm:PHX-AD-1'
+                          description: (Updatable) The availability domain that this
+                            statement applies to.
                           type: string
                         computeClusterId:
                           description: The OCID of the compute cluster that the instance
@@ -1128,6 +1260,30 @@ spec:
                       formatter does not retroactively change instance's hostnames,
                       only instance hostnames in the future follow the format
                     type: string
+                  instanceMaintenancePolicy:
+                    description: (Updatable) Optional maintenance policy settings
+                      for an instance pool.
+                    items:
+                      properties:
+                        launchBeforeTerminating:
+                          description: (Updatable) Default launch-before-termination
+                            settings for instance pool refreshes.
+                          items:
+                            properties:
+                              isFullRefresh:
+                                description: (Updatable) Whether to refresh eligible
+                                  instances that already use the target instance configuration.
+                                type: boolean
+                              maxHealthyPercent:
+                                description: (Updatable) The maximum percentage of
+                                  instances that can be in the pool during a refresh.
+                                  The service uses this value to calculate launch-before-terminate
+                                  surge capacity.
+                                type: number
+                            type: object
+                          type: array
+                      type: object
+                    type: array
                   lifecycleManagement:
                     description: (Updatable) The lifecycle management options for
                       the instance pool.
@@ -1353,6 +1509,114 @@ spec:
                           type: string
                       type: object
                     type: array
+                  overridePolicy:
+                    description: (Updatable) Optional pool-level launch override policy
+                      for future instance launches.
+                    items:
+                      properties:
+                        overrideStatements:
+                          description: (Updatable) The ordered set of availability
+                            domain-scoped override statements for this policy.
+                          items:
+                            properties:
+                              overrideOptions:
+                                description: (Updatable) The ordered list of candidate
+                                  override options for the matched availability domain.
+                                items:
+                                  properties:
+                                    name:
+                                      description: (Updatable) A user-friendly name
+                                        for the override statement.
+                                      type: string
+                                    override:
+                                      description: (Updatable) The concrete launch
+                                        mutation payload for an override option.
+                                      items:
+                                        properties:
+                                          capacityReservationId:
+                                            description: (Updatable) The OCID of the
+                                              compute capacity reservation to use
+                                              for the override option.
+                                            type: string
+                                          shape:
+                                            description: ', shapeConfigDetails, and
+                                              capacityReservationId.'
+                                            type: string
+                                          shapeConfigDetails:
+                                            description: (Updatable) The shape configuration
+                                              requested for the override option.
+                                            items:
+                                              properties:
+                                                baselineOcpuUtilization:
+                                                  description: (Updatable) The baseline
+                                                    OCPU utilization for a subcore
+                                                    burstable VM instance. Leave this
+                                                    attribute blank for a non-burstable
+                                                    instance, or explicitly specify
+                                                    non-burstable with BASELINE_1_1.
+                                                  type: string
+                                                localVolumeSizeInGbs:
+                                                  description: (Updatable) The NVMe-backed
+                                                    local storage capacity, in GB,
+                                                    for flexible dense (DenseLV) VM
+                                                    shapes. If the selected shape  is
+                                                    DenseLV, the value must be greater
+                                                    than 0. For all other shapes,
+                                                    the value must be null (if specified);  any
+                                                    non-null value for a non-DenseLV
+                                                    shape results in an error.
+                                                  type: number
+                                                memoryInGbs:
+                                                  description: (Updatable) The total
+                                                    amount of memory available to
+                                                    the instance, in gigabytes.
+                                                  type: number
+                                                nvmes:
+                                                  description: (Updatable) The number
+                                                    of NVMe drives to be used for
+                                                    storage. A single drive has 6.8
+                                                    TB available.
+                                                  type: number
+                                                ocpus:
+                                                  description: (Updatable) The total
+                                                    number of OCPUs available to the
+                                                    instance.
+                                                  type: number
+                                                resourceManagement:
+                                                  description: (Updatable) This field
+                                                    is reserved for internal use.
+                                                  type: string
+                                                vcpus:
+                                                  description: (Updatable) The total
+                                                    number of VCPUs available to the
+                                                    instance. This can be used instead
+                                                    of OCPUs, in which case the actual
+                                                    number of OCPUs will be calculated
+                                                    based on this value and the actual
+                                                    hardware. This must be a multiple
+                                                    of 2.
+                                                  type: number
+                                              type: object
+                                            type: array
+                                        type: object
+                                      type: array
+                                  type: object
+                                type: array
+                              selector:
+                                description: (Updatable) The selector for an override
+                                  statement.
+                                items:
+                                  properties:
+                                    availabilityDomain:
+                                      description: (Updatable) The availability domain
+                                        that this statement applies to.
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                      type: object
+                    type: array
                   placementConfigurations:
                     description: (Updatable) The placement configurations for the
                       instance pool. Provide one placement configuration for each
@@ -1360,8 +1624,8 @@ spec:
                     items:
                       properties:
                         availabilityDomain:
-                          description: '(Updatable) The availability domain to place
-                            instances.  Example: Uocm:PHX-AD-1'
+                          description: (Updatable) The availability domain that this
+                            statement applies to.
                           type: string
                         computeClusterId:
                           description: The OCID of the compute cluster that the instance
@@ -1938,6 +2202,30 @@ spec:
                       formatter does not retroactively change instance's hostnames,
                       only instance hostnames in the future follow the format
                     type: string
+                  instanceMaintenancePolicy:
+                    description: (Updatable) Optional maintenance policy settings
+                      for an instance pool.
+                    items:
+                      properties:
+                        launchBeforeTerminating:
+                          description: (Updatable) Default launch-before-termination
+                            settings for instance pool refreshes.
+                          items:
+                            properties:
+                              isFullRefresh:
+                                description: (Updatable) Whether to refresh eligible
+                                  instances that already use the target instance configuration.
+                                type: boolean
+                              maxHealthyPercent:
+                                description: (Updatable) The maximum percentage of
+                                  instances that can be in the pool during a refresh.
+                                  The service uses this value to calculate launch-before-terminate
+                                  surge capacity.
+                                type: number
+                            type: object
+                          type: array
+                      type: object
+                    type: array
                   lifecycleManagement:
                     description: (Updatable) The lifecycle management options for
                       the instance pool.
@@ -2023,6 +2311,114 @@ spec:
                           type: string
                       type: object
                     type: array
+                  overridePolicy:
+                    description: (Updatable) Optional pool-level launch override policy
+                      for future instance launches.
+                    items:
+                      properties:
+                        overrideStatements:
+                          description: (Updatable) The ordered set of availability
+                            domain-scoped override statements for this policy.
+                          items:
+                            properties:
+                              overrideOptions:
+                                description: (Updatable) The ordered list of candidate
+                                  override options for the matched availability domain.
+                                items:
+                                  properties:
+                                    name:
+                                      description: (Updatable) A user-friendly name
+                                        for the override statement.
+                                      type: string
+                                    override:
+                                      description: (Updatable) The concrete launch
+                                        mutation payload for an override option.
+                                      items:
+                                        properties:
+                                          capacityReservationId:
+                                            description: (Updatable) The OCID of the
+                                              compute capacity reservation to use
+                                              for the override option.
+                                            type: string
+                                          shape:
+                                            description: ', shapeConfigDetails, and
+                                              capacityReservationId.'
+                                            type: string
+                                          shapeConfigDetails:
+                                            description: (Updatable) The shape configuration
+                                              requested for the override option.
+                                            items:
+                                              properties:
+                                                baselineOcpuUtilization:
+                                                  description: (Updatable) The baseline
+                                                    OCPU utilization for a subcore
+                                                    burstable VM instance. Leave this
+                                                    attribute blank for a non-burstable
+                                                    instance, or explicitly specify
+                                                    non-burstable with BASELINE_1_1.
+                                                  type: string
+                                                localVolumeSizeInGbs:
+                                                  description: (Updatable) The NVMe-backed
+                                                    local storage capacity, in GB,
+                                                    for flexible dense (DenseLV) VM
+                                                    shapes. If the selected shape  is
+                                                    DenseLV, the value must be greater
+                                                    than 0. For all other shapes,
+                                                    the value must be null (if specified);  any
+                                                    non-null value for a non-DenseLV
+                                                    shape results in an error.
+                                                  type: number
+                                                memoryInGbs:
+                                                  description: (Updatable) The total
+                                                    amount of memory available to
+                                                    the instance, in gigabytes.
+                                                  type: number
+                                                nvmes:
+                                                  description: (Updatable) The number
+                                                    of NVMe drives to be used for
+                                                    storage. A single drive has 6.8
+                                                    TB available.
+                                                  type: number
+                                                ocpus:
+                                                  description: (Updatable) The total
+                                                    number of OCPUs available to the
+                                                    instance.
+                                                  type: number
+                                                resourceManagement:
+                                                  description: (Updatable) This field
+                                                    is reserved for internal use.
+                                                  type: string
+                                                vcpus:
+                                                  description: (Updatable) The total
+                                                    number of VCPUs available to the
+                                                    instance. This can be used instead
+                                                    of OCPUs, in which case the actual
+                                                    number of OCPUs will be calculated
+                                                    based on this value and the actual
+                                                    hardware. This must be a multiple
+                                                    of 2.
+                                                  type: number
+                                              type: object
+                                            type: array
+                                        type: object
+                                      type: array
+                                  type: object
+                                type: array
+                              selector:
+                                description: (Updatable) The selector for an override
+                                  statement.
+                                items:
+                                  properties:
+                                    availabilityDomain:
+                                      description: (Updatable) The availability domain
+                                        that this statement applies to.
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                      type: object
+                    type: array
                   placementConfigurations:
                     description: (Updatable) The placement configurations for the
                       instance pool. Provide one placement configuration for each
@@ -2030,8 +2426,8 @@ spec:
                     items:
                       properties:
                         availabilityDomain:
-                          description: '(Updatable) The availability domain to place
-                            instances.  Example: Uocm:PHX-AD-1'
+                          description: (Updatable) The availability domain that this
+                            statement applies to.
                           type: string
                         computeClusterId:
                           description: The OCID of the compute cluster that the instance

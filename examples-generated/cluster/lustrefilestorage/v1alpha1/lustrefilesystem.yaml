@@ -41,3 +41,12 @@ spec:
     subnetIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_subnet
+    tieringConfiguration:
+    - isEnabled: ${var.lustre_file_system_tiering_configuration_is_enabled}
+      policyMode: ${var.lustre_file_system_tiering_configuration_policy_mode}
+      rules:
+      - action: ${var.lustre_file_system_tiering_configuration_rules_action}
+        archiveAfterDaysSinceLastAccess: ${var.lustre_file_system_tiering_configuration_rules_archive_after_days_since_last_access}
+        minSizeInBytes: ${var.lustre_file_system_tiering_configuration_rules_min_size_in_bytes}
+        pathPrefixes: ${var.lustre_file_system_tiering_configuration_rules_path_prefixes}
+        releaseAfterDaysSinceLastAccess: ${var.lustre_file_system_tiering_configuration_rules_release_after_days_since_last_access}

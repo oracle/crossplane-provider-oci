@@ -48,7 +48,7 @@ type BackupDestinationDetailsTdeWalletBackupDestinationInitParameters struct {
 
 type BackupDestinationDetailsTdeWalletBackupDestinationObservation struct {
 
-	// (Applicable when source=NONE) The OCID of the backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the backup destination.
 	BackupDestinationID *string `json:"backupDestinationId,omitempty" tf:"backup_destination_id,omitempty"`
 
 	// Destination where TDE Wallet backups are to be placed.
@@ -60,10 +60,10 @@ type BackupDestinationDetailsTdeWalletBackupDestinationParameters struct {
 
 type DBBackupConfigBackupDestinationDetailsInitParameters struct {
 
-	// (Applicable when source=NONE) Defines the automatic and manual backup retention policy for the Autonomous Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Defines the automatic and manual backup retention policy for the Autonomous AI Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
 	BackupRetentionPolicyOnTerminate *string `json:"backupRetentionPolicyOnTerminate,omitempty" tf:"backup_retention_policy_on_terminate,omitempty"`
 
-	// (Applicable when source=NONE) The OCID of the DBRS policy used for backup.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the DBRS policy used for backup.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/identity/v1alpha1.Policy
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	DbrsPolicyID *string `json:"dbrsPolicyId,omitempty" tf:"dbrs_policy_id,omitempty"`
@@ -76,22 +76,22 @@ type DBBackupConfigBackupDestinationDetailsInitParameters struct {
 	// +kubebuilder:validation:Optional
 	DbrsPolicyIDSelector *v1.NamespacedSelector `json:"dbrsPolicyIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when source=NONE) The OCID of the backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the backup destination.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// (Applicable when source=NONE) Indicates whether the backup destination is cross-region or local.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Indicates whether the backup destination is cross-region or local.
 	IsRemote *bool `json:"isRemote,omitempty" tf:"is_remote,omitempty"`
 
-	// (Applicable when source=NONE) Indicates if backup retention is locked for all the database backups in the Autonomous Container Database (ACD). The retention window cannot be decreased if the backup retention lock is enabled. Once applied on the Autonomous Container Database, the retention lock cannot be removed, or the retention period cannot be decreased after a 14-day period. If the backup is a Long Term Backup and retention lock is enabled, the backup cannot be deleted and must expire. The retention lock set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Indicates if backup retention is locked for all the database backups in the Autonomous Container Database (ACD). The retention window cannot be decreased if the backup retention lock is enabled. Once applied on the Autonomous Container Database, the retention lock cannot be removed, or the retention period cannot be decreased after a 14-day period. If the backup is a Long Term Backup and retention lock is enabled, the backup cannot be deleted and must expire. The retention lock set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination.
 	IsRetentionLockEnabled *bool `json:"isRetentionLockEnabled,omitempty" tf:"is_retention_lock_enabled,omitempty"`
 
-	// (Applicable when source=NONE) Indicates whether Zero Data Loss functionality is enabled for a Recovery Appliance backup destination in an Autonomous Container Database. When enabled, the database automatically ships all redo logs in real-time to the Recovery Appliance for a Zero Data Loss recovery setup (sub-second RPO). Defaults to TRUE if no value is given.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Indicates whether Zero Data Loss functionality is enabled for a Recovery Appliance backup destination in an Autonomous Container Database. When enabled, the database automatically ships all redo logs in real-time to the Recovery Appliance for a Zero Data Loss recovery setup (sub-second RPO). Defaults to TRUE if no value is given.
 	IsZeroDataLossEnabled *bool `json:"isZeroDataLossEnabled,omitempty" tf:"is_zero_data_loss_enabled,omitempty"`
 
-	// (Applicable when source=NONE) The name of the remote region where the remote automatic incremental backups will be stored.           For information about valid region names, see Regions and Availability Domains.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The name of the remote region where the remote automatic incremental backups will be stored.           For information about valid region names, see Regions and Availability Domains.
 	RemoteRegion *string `json:"remoteRegion,omitempty" tf:"remote_region,omitempty"`
 
-	// (Applicable when source=NONE) Backup destination for the TDE wallet backups.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Backup destination for the TDE wallet backups.
 	TdeWalletBackupDestination []TdeWalletBackupDestinationInitParameters `json:"tdeWalletBackupDestination,omitempty" tf:"tde_wallet_backup_destination,omitempty"`
 
 	// Type of the database backup destination.
@@ -104,28 +104,28 @@ type DBBackupConfigBackupDestinationDetailsInitParameters struct {
 
 type DBBackupConfigBackupDestinationDetailsObservation struct {
 
-	// (Applicable when source=NONE) Defines the automatic and manual backup retention policy for the Autonomous Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Defines the automatic and manual backup retention policy for the Autonomous AI Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
 	BackupRetentionPolicyOnTerminate *string `json:"backupRetentionPolicyOnTerminate,omitempty" tf:"backup_retention_policy_on_terminate,omitempty"`
 
-	// (Applicable when source=NONE) The OCID of the DBRS policy used for backup.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the DBRS policy used for backup.
 	DbrsPolicyID *string `json:"dbrsPolicyId,omitempty" tf:"dbrs_policy_id,omitempty"`
 
-	// (Applicable when source=NONE) The OCID of the backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the backup destination.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// (Applicable when source=NONE) Indicates whether the backup destination is cross-region or local.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Indicates whether the backup destination is cross-region or local.
 	IsRemote *bool `json:"isRemote,omitempty" tf:"is_remote,omitempty"`
 
-	// (Applicable when source=NONE) Indicates if backup retention is locked for all the database backups in the Autonomous Container Database (ACD). The retention window cannot be decreased if the backup retention lock is enabled. Once applied on the Autonomous Container Database, the retention lock cannot be removed, or the retention period cannot be decreased after a 14-day period. If the backup is a Long Term Backup and retention lock is enabled, the backup cannot be deleted and must expire. The retention lock set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Indicates if backup retention is locked for all the database backups in the Autonomous Container Database (ACD). The retention window cannot be decreased if the backup retention lock is enabled. Once applied on the Autonomous Container Database, the retention lock cannot be removed, or the retention period cannot be decreased after a 14-day period. If the backup is a Long Term Backup and retention lock is enabled, the backup cannot be deleted and must expire. The retention lock set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination.
 	IsRetentionLockEnabled *bool `json:"isRetentionLockEnabled,omitempty" tf:"is_retention_lock_enabled,omitempty"`
 
-	// (Applicable when source=NONE) Indicates whether Zero Data Loss functionality is enabled for a Recovery Appliance backup destination in an Autonomous Container Database. When enabled, the database automatically ships all redo logs in real-time to the Recovery Appliance for a Zero Data Loss recovery setup (sub-second RPO). Defaults to TRUE if no value is given.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Indicates whether Zero Data Loss functionality is enabled for a Recovery Appliance backup destination in an Autonomous Container Database. When enabled, the database automatically ships all redo logs in real-time to the Recovery Appliance for a Zero Data Loss recovery setup (sub-second RPO). Defaults to TRUE if no value is given.
 	IsZeroDataLossEnabled *bool `json:"isZeroDataLossEnabled,omitempty" tf:"is_zero_data_loss_enabled,omitempty"`
 
-	// (Applicable when source=NONE) The name of the remote region where the remote automatic incremental backups will be stored.           For information about valid region names, see Regions and Availability Domains.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The name of the remote region where the remote automatic incremental backups will be stored.           For information about valid region names, see Regions and Availability Domains.
 	RemoteRegion *string `json:"remoteRegion,omitempty" tf:"remote_region,omitempty"`
 
-	// (Applicable when source=NONE) Backup destination for the TDE wallet backups.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Backup destination for the TDE wallet backups.
 	TdeWalletBackupDestination []TdeWalletBackupDestinationObservation `json:"tdeWalletBackupDestination,omitempty" tf:"tde_wallet_backup_destination,omitempty"`
 
 	// Type of the database backup destination.
@@ -136,11 +136,11 @@ type DBBackupConfigBackupDestinationDetailsObservation struct {
 
 type DBBackupConfigBackupDestinationDetailsParameters struct {
 
-	// (Applicable when source=NONE) Defines the automatic and manual backup retention policy for the Autonomous Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Defines the automatic and manual backup retention policy for the Autonomous AI Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
 	// +kubebuilder:validation:Optional
 	BackupRetentionPolicyOnTerminate *string `json:"backupRetentionPolicyOnTerminate,omitempty" tf:"backup_retention_policy_on_terminate,omitempty"`
 
-	// (Applicable when source=NONE) The OCID of the DBRS policy used for backup.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the DBRS policy used for backup.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/identity/v1alpha1.Policy
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -154,27 +154,27 @@ type DBBackupConfigBackupDestinationDetailsParameters struct {
 	// +kubebuilder:validation:Optional
 	DbrsPolicyIDSelector *v1.NamespacedSelector `json:"dbrsPolicyIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when source=NONE) The OCID of the backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the backup destination.
 	// +kubebuilder:validation:Optional
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// (Applicable when source=NONE) Indicates whether the backup destination is cross-region or local.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Indicates whether the backup destination is cross-region or local.
 	// +kubebuilder:validation:Optional
 	IsRemote *bool `json:"isRemote,omitempty" tf:"is_remote,omitempty"`
 
-	// (Applicable when source=NONE) Indicates if backup retention is locked for all the database backups in the Autonomous Container Database (ACD). The retention window cannot be decreased if the backup retention lock is enabled. Once applied on the Autonomous Container Database, the retention lock cannot be removed, or the retention period cannot be decreased after a 14-day period. If the backup is a Long Term Backup and retention lock is enabled, the backup cannot be deleted and must expire. The retention lock set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Indicates if backup retention is locked for all the database backups in the Autonomous Container Database (ACD). The retention window cannot be decreased if the backup retention lock is enabled. Once applied on the Autonomous Container Database, the retention lock cannot be removed, or the retention period cannot be decreased after a 14-day period. If the backup is a Long Term Backup and retention lock is enabled, the backup cannot be deleted and must expire. The retention lock set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination.
 	// +kubebuilder:validation:Optional
 	IsRetentionLockEnabled *bool `json:"isRetentionLockEnabled,omitempty" tf:"is_retention_lock_enabled,omitempty"`
 
-	// (Applicable when source=NONE) Indicates whether Zero Data Loss functionality is enabled for a Recovery Appliance backup destination in an Autonomous Container Database. When enabled, the database automatically ships all redo logs in real-time to the Recovery Appliance for a Zero Data Loss recovery setup (sub-second RPO). Defaults to TRUE if no value is given.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Indicates whether Zero Data Loss functionality is enabled for a Recovery Appliance backup destination in an Autonomous Container Database. When enabled, the database automatically ships all redo logs in real-time to the Recovery Appliance for a Zero Data Loss recovery setup (sub-second RPO). Defaults to TRUE if no value is given.
 	// +kubebuilder:validation:Optional
 	IsZeroDataLossEnabled *bool `json:"isZeroDataLossEnabled,omitempty" tf:"is_zero_data_loss_enabled,omitempty"`
 
-	// (Applicable when source=NONE) The name of the remote region where the remote automatic incremental backups will be stored.           For information about valid region names, see Regions and Availability Domains.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The name of the remote region where the remote automatic incremental backups will be stored.           For information about valid region names, see Regions and Availability Domains.
 	// +kubebuilder:validation:Optional
 	RemoteRegion *string `json:"remoteRegion,omitempty" tf:"remote_region,omitempty"`
 
-	// (Applicable when source=NONE) Backup destination for the TDE wallet backups.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Backup destination for the TDE wallet backups.
 	// +kubebuilder:validation:Optional
 	TdeWalletBackupDestination []TdeWalletBackupDestinationParameters `json:"tdeWalletBackupDestination,omitempty" tf:"tde_wallet_backup_destination,omitempty"`
 
@@ -191,89 +191,89 @@ type DBBackupConfigBackupDestinationDetailsParameters struct {
 
 type DBBackupConfigInitParameters struct {
 
-	// (Applicable when source=NONE) (Updatable) If set to true, configures automatic backups. If you previously used RMAN or dbcli to configure backups and then you switch to using the Console or the API for backups, a new backup configuration is created and associated with your database. This means that you can no longer rely on your previously configured unmanaged backups to work.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) If set to true, configures automatic backups. If you previously used RMAN or dbcli to configure backups and then you switch to using the Console or the API for backups, a new backup configuration is created and associated with your database. This means that you can no longer rely on your previously configured unmanaged backups to work.
 	AutoBackupEnabled *bool `json:"autoBackupEnabled,omitempty" tf:"auto_backup_enabled,omitempty"`
 
-	// (Applicable when source=NONE) (Updatable) Time window selected for initiating automatic backup for the database system. There are twelve available two-hour time windows. If no option is selected, a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) Time window selected for initiating automatic backup for the database system. There are twelve available two-hour time windows. If no option is selected, a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
 	AutoBackupWindow *string `json:"autoBackupWindow,omitempty" tf:"auto_backup_window,omitempty"`
 
-	// (Applicable when source=NONE) Day of the week the full backup should be applied on the database system. If no option is selected, the value is null and we will default to Sunday.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Day of the week the full backup should be applied on the database system. If no option is selected, the value is null and we will default to Sunday.
 	AutoFullBackupDay *string `json:"autoFullBackupDay,omitempty" tf:"auto_full_backup_day,omitempty"`
 
-	// (Applicable when source=NONE) Time window selected for initiating full backup for the database system. There are twelve available two-hour time windows. If no option is selected, the value is null and a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Time window selected for initiating full backup for the database system. There are twelve available two-hour time windows. If no option is selected, the value is null and a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
 	AutoFullBackupWindow *string `json:"autoFullBackupWindow,omitempty" tf:"auto_full_backup_window,omitempty"`
 
-	// (Applicable when source=NONE) This defines when the backups will be deleted. - DELETE_IMMEDIATELY option keep the backup for predefined time i.e 72 hours and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD will keep the backups as per the policy defined for database backups.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) This defines when the backups will be deleted. - DELETE_IMMEDIATELY option keep the backup for predefined time i.e 72 hours and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD will keep the backups as per the policy defined for database backups.
 	BackupDeletionPolicy *string `json:"backupDeletionPolicy,omitempty" tf:"backup_deletion_policy,omitempty"`
 
-	// (Applicable when source=NONE) Backup destination details.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Backup destination details.
 	BackupDestinationDetails []DBBackupConfigBackupDestinationDetailsInitParameters `json:"backupDestinationDetails,omitempty" tf:"backup_destination_details,omitempty"`
 
-	// (Applicable when source=NONE) (Updatable) Number of days between the current and the earliest point of recoverability covered by automatic backups. This value applies to automatic backups only. After a new automatic backup has been created, Oracle removes old automatic backups that are created before the window. When the value is updated, it is applied to all existing automatic backups.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) Number of days between the current and the earliest point of recoverability covered by automatic backups. This value applies to automatic backups only. After a new automatic backup has been created, Oracle removes old automatic backups that are created before the window. When the value is updated, it is applied to all existing automatic backups.
 	RecoveryWindowInDays *float64 `json:"recoveryWindowInDays,omitempty" tf:"recovery_window_in_days,omitempty"`
 
-	// (Applicable when source=NONE) If set to true, configures automatic full backups in the local region (the region of the DB system) for the first backup run immediately.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) If set to true, configures automatic full backups in the local region (the region of the DB system) for the first backup run immediately.
 	RunImmediateFullBackup *bool `json:"runImmediateFullBackup,omitempty" tf:"run_immediate_full_backup,omitempty"`
 }
 
 type DBBackupConfigObservation struct {
 
-	// (Applicable when source=NONE) (Updatable) If set to true, configures automatic backups. If you previously used RMAN or dbcli to configure backups and then you switch to using the Console or the API for backups, a new backup configuration is created and associated with your database. This means that you can no longer rely on your previously configured unmanaged backups to work.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) If set to true, configures automatic backups. If you previously used RMAN or dbcli to configure backups and then you switch to using the Console or the API for backups, a new backup configuration is created and associated with your database. This means that you can no longer rely on your previously configured unmanaged backups to work.
 	AutoBackupEnabled *bool `json:"autoBackupEnabled,omitempty" tf:"auto_backup_enabled,omitempty"`
 
-	// (Applicable when source=NONE) (Updatable) Time window selected for initiating automatic backup for the database system. There are twelve available two-hour time windows. If no option is selected, a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) Time window selected for initiating automatic backup for the database system. There are twelve available two-hour time windows. If no option is selected, a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
 	AutoBackupWindow *string `json:"autoBackupWindow,omitempty" tf:"auto_backup_window,omitempty"`
 
-	// (Applicable when source=NONE) Day of the week the full backup should be applied on the database system. If no option is selected, the value is null and we will default to Sunday.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Day of the week the full backup should be applied on the database system. If no option is selected, the value is null and we will default to Sunday.
 	AutoFullBackupDay *string `json:"autoFullBackupDay,omitempty" tf:"auto_full_backup_day,omitempty"`
 
-	// (Applicable when source=NONE) Time window selected for initiating full backup for the database system. There are twelve available two-hour time windows. If no option is selected, the value is null and a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Time window selected for initiating full backup for the database system. There are twelve available two-hour time windows. If no option is selected, the value is null and a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
 	AutoFullBackupWindow *string `json:"autoFullBackupWindow,omitempty" tf:"auto_full_backup_window,omitempty"`
 
-	// (Applicable when source=NONE) This defines when the backups will be deleted. - DELETE_IMMEDIATELY option keep the backup for predefined time i.e 72 hours and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD will keep the backups as per the policy defined for database backups.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) This defines when the backups will be deleted. - DELETE_IMMEDIATELY option keep the backup for predefined time i.e 72 hours and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD will keep the backups as per the policy defined for database backups.
 	BackupDeletionPolicy *string `json:"backupDeletionPolicy,omitempty" tf:"backup_deletion_policy,omitempty"`
 
-	// (Applicable when source=NONE) Backup destination details.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Backup destination details.
 	BackupDestinationDetails []DBBackupConfigBackupDestinationDetailsObservation `json:"backupDestinationDetails,omitempty" tf:"backup_destination_details,omitempty"`
 
-	// (Applicable when source=NONE) (Updatable) Number of days between the current and the earliest point of recoverability covered by automatic backups. This value applies to automatic backups only. After a new automatic backup has been created, Oracle removes old automatic backups that are created before the window. When the value is updated, it is applied to all existing automatic backups.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) Number of days between the current and the earliest point of recoverability covered by automatic backups. This value applies to automatic backups only. After a new automatic backup has been created, Oracle removes old automatic backups that are created before the window. When the value is updated, it is applied to all existing automatic backups.
 	RecoveryWindowInDays *float64 `json:"recoveryWindowInDays,omitempty" tf:"recovery_window_in_days,omitempty"`
 
-	// (Applicable when source=NONE) If set to true, configures automatic full backups in the local region (the region of the DB system) for the first backup run immediately.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) If set to true, configures automatic full backups in the local region (the region of the DB system) for the first backup run immediately.
 	RunImmediateFullBackup *bool `json:"runImmediateFullBackup,omitempty" tf:"run_immediate_full_backup,omitempty"`
 }
 
 type DBBackupConfigParameters struct {
 
-	// (Applicable when source=NONE) (Updatable) If set to true, configures automatic backups. If you previously used RMAN or dbcli to configure backups and then you switch to using the Console or the API for backups, a new backup configuration is created and associated with your database. This means that you can no longer rely on your previously configured unmanaged backups to work.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) If set to true, configures automatic backups. If you previously used RMAN or dbcli to configure backups and then you switch to using the Console or the API for backups, a new backup configuration is created and associated with your database. This means that you can no longer rely on your previously configured unmanaged backups to work.
 	// +kubebuilder:validation:Optional
 	AutoBackupEnabled *bool `json:"autoBackupEnabled,omitempty" tf:"auto_backup_enabled,omitempty"`
 
-	// (Applicable when source=NONE) (Updatable) Time window selected for initiating automatic backup for the database system. There are twelve available two-hour time windows. If no option is selected, a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) Time window selected for initiating automatic backup for the database system. There are twelve available two-hour time windows. If no option is selected, a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
 	// +kubebuilder:validation:Optional
 	AutoBackupWindow *string `json:"autoBackupWindow,omitempty" tf:"auto_backup_window,omitempty"`
 
-	// (Applicable when source=NONE) Day of the week the full backup should be applied on the database system. If no option is selected, the value is null and we will default to Sunday.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Day of the week the full backup should be applied on the database system. If no option is selected, the value is null and we will default to Sunday.
 	// +kubebuilder:validation:Optional
 	AutoFullBackupDay *string `json:"autoFullBackupDay,omitempty" tf:"auto_full_backup_day,omitempty"`
 
-	// (Applicable when source=NONE) Time window selected for initiating full backup for the database system. There are twelve available two-hour time windows. If no option is selected, the value is null and a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Time window selected for initiating full backup for the database system. There are twelve available two-hour time windows. If no option is selected, the value is null and a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
 	// +kubebuilder:validation:Optional
 	AutoFullBackupWindow *string `json:"autoFullBackupWindow,omitempty" tf:"auto_full_backup_window,omitempty"`
 
-	// (Applicable when source=NONE) This defines when the backups will be deleted. - DELETE_IMMEDIATELY option keep the backup for predefined time i.e 72 hours and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD will keep the backups as per the policy defined for database backups.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) This defines when the backups will be deleted. - DELETE_IMMEDIATELY option keep the backup for predefined time i.e 72 hours and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD will keep the backups as per the policy defined for database backups.
 	// +kubebuilder:validation:Optional
 	BackupDeletionPolicy *string `json:"backupDeletionPolicy,omitempty" tf:"backup_deletion_policy,omitempty"`
 
-	// (Applicable when source=NONE) Backup destination details.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Backup destination details.
 	// +kubebuilder:validation:Optional
 	BackupDestinationDetails []DBBackupConfigBackupDestinationDetailsParameters `json:"backupDestinationDetails,omitempty" tf:"backup_destination_details,omitempty"`
 
-	// (Applicable when source=NONE) (Updatable) Number of days between the current and the earliest point of recoverability covered by automatic backups. This value applies to automatic backups only. After a new automatic backup has been created, Oracle removes old automatic backups that are created before the window. When the value is updated, it is applied to all existing automatic backups.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) Number of days between the current and the earliest point of recoverability covered by automatic backups. This value applies to automatic backups only. After a new automatic backup has been created, Oracle removes old automatic backups that are created before the window. When the value is updated, it is applied to all existing automatic backups.
 	// +kubebuilder:validation:Optional
 	RecoveryWindowInDays *float64 `json:"recoveryWindowInDays,omitempty" tf:"recovery_window_in_days,omitempty"`
 
-	// (Applicable when source=NONE) If set to true, configures automatic full backups in the local region (the region of the DB system) for the first backup run immediately.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) If set to true, configures automatic full backups in the local region (the region of the DB system) for the first backup run immediately.
 	// +kubebuilder:validation:Optional
 	RunImmediateFullBackup *bool `json:"runImmediateFullBackup,omitempty" tf:"run_immediate_full_backup,omitempty"`
 }
@@ -320,28 +320,28 @@ type DatabaseDBBackupConfigBackupDestinationDetailsInitParameters struct {
 
 type DatabaseDBBackupConfigBackupDestinationDetailsObservation struct {
 
-	// (Applicable when source=NONE) Defines the automatic and manual backup retention policy for the Autonomous Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Defines the automatic and manual backup retention policy for the Autonomous AI Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
 	BackupRetentionPolicyOnTerminate *string `json:"backupRetentionPolicyOnTerminate,omitempty" tf:"backup_retention_policy_on_terminate,omitempty"`
 
-	// (Applicable when source=NONE) The OCID of the DBRS policy used for backup.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the DBRS policy used for backup.
 	DbrsPolicyID *string `json:"dbrsPolicyId,omitempty" tf:"dbrs_policy_id,omitempty"`
 
-	// (Applicable when source=NONE) The OCID of the backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the backup destination.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// (Applicable when source=NONE) Indicates whether the backup destination is cross-region or local.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Indicates whether the backup destination is cross-region or local.
 	IsRemote *bool `json:"isRemote,omitempty" tf:"is_remote,omitempty"`
 
-	// (Applicable when source=NONE) Indicates if backup retention is locked for all the database backups in the Autonomous Container Database (ACD). The retention window cannot be decreased if the backup retention lock is enabled. Once applied on the Autonomous Container Database, the retention lock cannot be removed, or the retention period cannot be decreased after a 14-day period. If the backup is a Long Term Backup and retention lock is enabled, the backup cannot be deleted and must expire. The retention lock set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Indicates if backup retention is locked for all the database backups in the Autonomous Container Database (ACD). The retention window cannot be decreased if the backup retention lock is enabled. Once applied on the Autonomous Container Database, the retention lock cannot be removed, or the retention period cannot be decreased after a 14-day period. If the backup is a Long Term Backup and retention lock is enabled, the backup cannot be deleted and must expire. The retention lock set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination.
 	IsRetentionLockEnabled *bool `json:"isRetentionLockEnabled,omitempty" tf:"is_retention_lock_enabled,omitempty"`
 
-	// (Applicable when source=NONE) Indicates whether Zero Data Loss functionality is enabled for a Recovery Appliance backup destination in an Autonomous Container Database. When enabled, the database automatically ships all redo logs in real-time to the Recovery Appliance for a Zero Data Loss recovery setup (sub-second RPO). Defaults to TRUE if no value is given.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Indicates whether Zero Data Loss functionality is enabled for a Recovery Appliance backup destination in an Autonomous Container Database. When enabled, the database automatically ships all redo logs in real-time to the Recovery Appliance for a Zero Data Loss recovery setup (sub-second RPO). Defaults to TRUE if no value is given.
 	IsZeroDataLossEnabled *bool `json:"isZeroDataLossEnabled,omitempty" tf:"is_zero_data_loss_enabled,omitempty"`
 
-	// (Applicable when source=NONE) The name of the remote region where the remote automatic incremental backups will be stored.           For information about valid region names, see Regions and Availability Domains.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The name of the remote region where the remote automatic incremental backups will be stored.           For information about valid region names, see Regions and Availability Domains.
 	RemoteRegion *string `json:"remoteRegion,omitempty" tf:"remote_region,omitempty"`
 
-	// (Applicable when source=NONE) Backup destination for the TDE wallet backups.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Backup destination for the TDE wallet backups.
 	TdeWalletBackupDestination []BackupDestinationDetailsTdeWalletBackupDestinationObservation `json:"tdeWalletBackupDestination,omitempty" tf:"tde_wallet_backup_destination,omitempty"`
 
 	// Type of the database backup destination.
@@ -360,28 +360,28 @@ type DatabaseDBBackupConfigInitParameters struct {
 
 type DatabaseDBBackupConfigObservation struct {
 
-	// (Applicable when source=NONE) (Updatable) If set to true, configures automatic backups. If you previously used RMAN or dbcli to configure backups and then you switch to using the Console or the API for backups, a new backup configuration is created and associated with your database. This means that you can no longer rely on your previously configured unmanaged backups to work.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) If set to true, configures automatic backups. If you previously used RMAN or dbcli to configure backups and then you switch to using the Console or the API for backups, a new backup configuration is created and associated with your database. This means that you can no longer rely on your previously configured unmanaged backups to work.
 	AutoBackupEnabled *bool `json:"autoBackupEnabled,omitempty" tf:"auto_backup_enabled,omitempty"`
 
-	// (Applicable when source=NONE) (Updatable) Time window selected for initiating automatic backup for the database system. There are twelve available two-hour time windows. If no option is selected, a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) Time window selected for initiating automatic backup for the database system. There are twelve available two-hour time windows. If no option is selected, a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
 	AutoBackupWindow *string `json:"autoBackupWindow,omitempty" tf:"auto_backup_window,omitempty"`
 
-	// (Applicable when source=NONE) Day of the week the full backup should be applied on the database system. If no option is selected, the value is null and we will default to Sunday.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Day of the week the full backup should be applied on the database system. If no option is selected, the value is null and we will default to Sunday.
 	AutoFullBackupDay *string `json:"autoFullBackupDay,omitempty" tf:"auto_full_backup_day,omitempty"`
 
-	// (Applicable when source=NONE) Time window selected for initiating full backup for the database system. There are twelve available two-hour time windows. If no option is selected, the value is null and a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Time window selected for initiating full backup for the database system. There are twelve available two-hour time windows. If no option is selected, the value is null and a start time between 12:00 AM to 7:00 AM in the region of the database is automatically chosen. For example, if the user selects SLOT_TWO from the enum list, the automatic backup job will start in between 2:00 AM (inclusive) to 4:00 AM (exclusive).  Example: SLOT_TWO
 	AutoFullBackupWindow *string `json:"autoFullBackupWindow,omitempty" tf:"auto_full_backup_window,omitempty"`
 
-	// (Applicable when source=NONE) This defines when the backups will be deleted. - DELETE_IMMEDIATELY option keep the backup for predefined time i.e 72 hours and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD will keep the backups as per the policy defined for database backups.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) This defines when the backups will be deleted. - DELETE_IMMEDIATELY option keep the backup for predefined time i.e 72 hours and then delete permanently... - DELETE_AFTER_RETENTION_PERIOD will keep the backups as per the policy defined for database backups.
 	BackupDeletionPolicy *string `json:"backupDeletionPolicy,omitempty" tf:"backup_deletion_policy,omitempty"`
 
-	// (Applicable when source=NONE) Backup destination details.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Backup destination details.
 	BackupDestinationDetails []DatabaseDBBackupConfigBackupDestinationDetailsObservation `json:"backupDestinationDetails,omitempty" tf:"backup_destination_details,omitempty"`
 
-	// (Applicable when source=NONE) (Updatable) Number of days between the current and the earliest point of recoverability covered by automatic backups. This value applies to automatic backups only. After a new automatic backup has been created, Oracle removes old automatic backups that are created before the window. When the value is updated, it is applied to all existing automatic backups.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) Number of days between the current and the earliest point of recoverability covered by automatic backups. This value applies to automatic backups only. After a new automatic backup has been created, Oracle removes old automatic backups that are created before the window. When the value is updated, it is applied to all existing automatic backups.
 	RecoveryWindowInDays *float64 `json:"recoveryWindowInDays,omitempty" tf:"recovery_window_in_days,omitempty"`
 
-	// (Applicable when source=NONE) If set to true, configures automatic full backups in the local region (the region of the DB system) for the first backup run immediately.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) If set to true, configures automatic full backups in the local region (the region of the DB system) for the first backup run immediately.
 	RunImmediateFullBackup *bool `json:"runImmediateFullBackup,omitempty" tf:"run_immediate_full_backup,omitempty"`
 }
 
@@ -409,16 +409,16 @@ type DatabaseDatabaseInitParameters struct {
 	// +kubebuilder:validation:Optional
 	BackupIDSelector *v1.NamespacedSelector `json:"backupIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when source=DB_BACKUP) The password to open the TDE wallet.
+	// (Applicable when source=DATABASE | DB_BACKUP) The password to open the TDE wallet.
 	BackupTdePasswordSecretRef *v1.LocalSecretKeySelector `json:"backupTdePasswordSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when source=NONE) The character set for the database.  The default is AL32UTF8. Allowed values are:
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The character set for the database.  The default is AL32UTF8. Allowed values are:
 	CharacterSet *string `json:"characterSet,omitempty" tf:"character_set,omitempty"`
 
-	// (Applicable when source=NONE) (Updatable) Backup Options To use any of the API operations, you must be authorized in an IAM policy. If you're not authorized, talk to an administrator. If you're an administrator who needs to write policies to give users access, see Getting Started with Policies.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) Backup Options To use any of the API operations, you must be authorized in an IAM policy. If you're not authorized, talk to an administrator. If you're an administrator who needs to write policies to give users access, see Getting Started with Policies.
 	DBBackupConfig []DBBackupConfigInitParameters `json:"dbBackupConfig,omitempty" tf:"db_backup_config,omitempty"`
 
-	// The display name of the database to be created from the backup. It must begin with an alphabetic character and can contain a maximum of eight alphanumeric characters. Special characters are not permitted.
+	// The display name of the database to be created from the snapshot/database. It must begin with an alphabetic character and can contain a maximum of eight alphanumeric characters. Special characters are not permitted.
 	DBName *string `json:"dbName,omitempty" tf:"db_name,omitempty"`
 
 	// Specifies the DB_UNIQUE_NAME of the peer database to be created.
@@ -450,7 +450,7 @@ type DatabaseDatabaseInitParameters struct {
 	// +mapType=granular
 	DefinedTags map[string]*string `json:"definedTags,omitempty" tf:"defined_tags,omitempty"`
 
-	// (Applicable when source=NONE) Types of providers supported for managing database encryption keys
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Types of providers supported for managing database encryption keys
 	EncryptionKeyLocationDetails []DatabaseEncryptionKeyLocationDetailsInitParameters `json:"encryptionKeyLocationDetails,omitempty" tf:"encryption_key_location_details,omitempty"`
 
 	// (Updatable) Free-form tags for this resource. Each tag is a simple key-value pair with no predefined name, type, or namespace. For more information, see Resource Tags.  Example: {"Department": "Finance"}
@@ -459,6 +459,9 @@ type DatabaseDatabaseInitParameters struct {
 
 	// (Applicable when source=DATAGUARD) True if active Data Guard is enabled.
 	IsActiveDataGuardEnabled *bool `json:"isActiveDataGuardEnabled,omitempty" tf:"is_active_data_guard_enabled,omitempty"`
+
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT) Specifies whether thick or thin database cloning is to be performed.
+	IsThinClone *bool `json:"isThinClone,omitempty" tf:"is_thin_clone,omitempty"`
 
 	// (Applicable when source=NONE) The OCID of the key container that is used as the master encryption key in database transparent data encryption (TDE) operations.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/kms/v1alpha1.Key
@@ -473,7 +476,7 @@ type DatabaseDatabaseInitParameters struct {
 	// +kubebuilder:validation:Optional
 	KMSKeyIDSelector *v1.NamespacedSelector `json:"kmsKeyIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when source=NONE) The OCID of the key container version that is used in database transparent data encryption (TDE) operations KMS Key can have multiple key versions. If none is specified, the current key version (latest) of the Key Id is used for the operation. Autonomous Database Serverless does not use key versions, hence is not applicable for Autonomous Database Serverless instances.
+	// (Applicable when source=NONE) The OCID of the key container version that is used in database transparent data encryption (TDE) operations KMS Key can have multiple key versions. If none is specified, the current key version (latest) of the Key Id is used for the operation. Autonomous AI Database Serverless does not use key versions, hence is not applicable for Autonomous AI Database Serverless instances.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/kms/v1alpha1.KeyVersion
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	KMSKeyVersionID *string `json:"kmsKeyVersionId,omitempty" tf:"kms_key_version_id,omitempty"`
@@ -486,10 +489,23 @@ type DatabaseDatabaseInitParameters struct {
 	// +kubebuilder:validation:Optional
 	KMSKeyVersionIDSelector *v1.NamespacedSelector `json:"kmsKeyVersionIdSelector,omitempty" tf:"-"`
 
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the key store of Oracle Vault.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/database/v1alpha1.KeyStore
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	KeyStoreID *string `json:"keyStoreId,omitempty" tf:"key_store_id,omitempty"`
+
+	// Reference to a KeyStore in database to populate keyStoreId.
+	// +kubebuilder:validation:Optional
+	KeyStoreIDRef *v1.NamespacedReference `json:"keyStoreIdRef,omitempty" tf:"-"`
+
+	// Selector for a KeyStore in database to populate keyStoreId.
+	// +kubebuilder:validation:Optional
+	KeyStoreIDSelector *v1.NamespacedSelector `json:"keyStoreIdSelector,omitempty" tf:"-"`
+
 	// (Applicable when source=DB_BACKUP | NONE) The database registered for Oracle Managed Database Software Updates.
 	ManagedSoftwareUpdateDetails []ManagedSoftwareUpdateDetailsInitParameters `json:"managedSoftwareUpdateDetails,omitempty" tf:"managed_software_update_details,omitempty"`
 
-	// (Applicable when source=NONE) The national character set for the database.  The default is AL16UTF16. Allowed values are: AL16UTF16 or UTF8.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The national character set for the database.  The default is AL16UTF16. Allowed values are: AL16UTF16 or UTF8.
 	NcharacterSet *string `json:"ncharacterSet,omitempty" tf:"ncharacter_set,omitempty"`
 
 	// (Updatable) Options for DB Home and Database patching
@@ -510,6 +526,9 @@ type DatabaseDatabaseInitParameters struct {
 	// Specifies a prefix for the Oracle SID of the database to be created.
 	SidPrefix *string `json:"sidPrefix,omitempty" tf:"sid_prefix,omitempty"`
 
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT) The source database's password for SYS, SYSTEM.
+	SourceAdminPasswordSecretRef *v1.LocalSecretKeySelector `json:"sourceAdminPasswordSecretRef,omitempty" tf:"-"`
+
 	// The OCID of the source database.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/database/v1alpha1.Database
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
@@ -523,8 +542,24 @@ type DatabaseDatabaseInitParameters struct {
 	// +kubebuilder:validation:Optional
 	SourceDatabaseIDSelector *v1.NamespacedSelector `json:"sourceDatabaseIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when source=DATAGUARD | DB_BACKUP) Types of providers supported for managing database encryption keys
+	// (Applicable when source=DATABASE | DATAGUARD | DB_BACKUP | DB_CLONE | DB_SNAPSHOT) Types of providers supported for managing database encryption keys
 	SourceEncryptionKeyLocationDetails []SourceEncryptionKeyLocationDetailsInitParameters `json:"sourceEncryptionKeyLocationDetails,omitempty" tf:"source_encryption_key_location_details,omitempty"`
+
+	// The snapshot OCID.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/database/v1alpha1.DatabaseSnapshot
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	SourceSnapshotID *string `json:"sourceSnapshotId,omitempty" tf:"source_snapshot_id,omitempty"`
+
+	// Reference to a DatabaseSnapshot in database to populate sourceSnapshotId.
+	// +kubebuilder:validation:Optional
+	SourceSnapshotIDRef *v1.NamespacedReference `json:"sourceSnapshotIdRef,omitempty" tf:"-"`
+
+	// Selector for a DatabaseSnapshot in database to populate sourceSnapshotId.
+	// +kubebuilder:validation:Optional
+	SourceSnapshotIDSelector *v1.NamespacedSelector `json:"sourceSnapshotIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT) The password to open the TDE wallet.
+	SourceTdePasswordSecretRef *v1.LocalSecretKeySelector `json:"sourceTdePasswordSecretRef,omitempty" tf:"-"`
 
 	// The TDE wallet password of the source database specified by 'sourceDatabaseId'.
 	SourceTdeWalletPasswordSecretRef *v1.LocalSecretKeySelector `json:"sourceTdeWalletPasswordSecretRef,omitempty" tf:"-"`
@@ -532,7 +567,7 @@ type DatabaseDatabaseInitParameters struct {
 	// The database storage size details. This database option is supported for the Exadata VM cluster on Exascale Infrastructure.
 	StorageSizeDetails []StorageSizeDetailsInitParameters `json:"storageSizeDetails,omitempty" tf:"storage_size_details,omitempty"`
 
-	// (Applicable when source=NONE) The optional password to open the TDE wallet. The password must be at least nine characters and contain at least two uppercase, two lowercase, two numeric, and two special characters. The special characters must be _, #, or -.
+	// The optional password to open the TDE wallet. The password must be at least nine characters and contain at least two uppercase, two lowercase, two numeric, and two special characters. The special characters must be _, #, or -.
 	TdeWalletPasswordSecretRef *v1.LocalSecretKeySelector `json:"tdeWalletPasswordSecretRef,omitempty" tf:"-"`
 
 	TimeStampForPointInTimeRecovery *string `json:"timeStampForPointInTimeRecovery,omitempty" tf:"time_stamp_for_point_in_time_recovery,omitempty"`
@@ -575,13 +610,13 @@ type DatabaseDatabaseObservation struct {
 	// The backup OCID.
 	BackupID *string `json:"backupId,omitempty" tf:"backup_id,omitempty"`
 
-	// (Applicable when source=NONE) The character set for the database.  The default is AL32UTF8. Allowed values are:
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The character set for the database.  The default is AL32UTF8. Allowed values are:
 	CharacterSet *string `json:"characterSet,omitempty" tf:"character_set,omitempty"`
 
-	// (Applicable when source=NONE) (Updatable) Backup Options To use any of the API operations, you must be authorized in an IAM policy. If you're not authorized, talk to an administrator. If you're an administrator who needs to write policies to give users access, see Getting Started with Policies.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) Backup Options To use any of the API operations, you must be authorized in an IAM policy. If you're not authorized, talk to an administrator. If you're an administrator who needs to write policies to give users access, see Getting Started with Policies.
 	DBBackupConfig []DBBackupConfigObservation `json:"dbBackupConfig,omitempty" tf:"db_backup_config,omitempty"`
 
-	// The display name of the database to be created from the backup. It must begin with an alphabetic character and can contain a maximum of eight alphanumeric characters. Special characters are not permitted.
+	// The display name of the database to be created from the snapshot/database. It must begin with an alphabetic character and can contain a maximum of eight alphanumeric characters. Special characters are not permitted.
 	DBName *string `json:"dbName,omitempty" tf:"db_name,omitempty"`
 
 	// Specifies the DB_UNIQUE_NAME of the peer database to be created.
@@ -600,7 +635,7 @@ type DatabaseDatabaseObservation struct {
 	// +mapType=granular
 	DefinedTags map[string]*string `json:"definedTags,omitempty" tf:"defined_tags,omitempty"`
 
-	// (Applicable when source=NONE) Types of providers supported for managing database encryption keys
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Types of providers supported for managing database encryption keys
 	EncryptionKeyLocationDetails []DatabaseEncryptionKeyLocationDetailsObservation `json:"encryptionKeyLocationDetails,omitempty" tf:"encryption_key_location_details,omitempty"`
 
 	// (Updatable) Free-form tags for this resource. Each tag is a simple key-value pair with no predefined name, type, or namespace. For more information, see Resource Tags.  Example: {"Department": "Finance"}
@@ -610,16 +645,22 @@ type DatabaseDatabaseObservation struct {
 	// (Applicable when source=DATAGUARD) True if active Data Guard is enabled.
 	IsActiveDataGuardEnabled *bool `json:"isActiveDataGuardEnabled,omitempty" tf:"is_active_data_guard_enabled,omitempty"`
 
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT) Specifies whether thick or thin database cloning is to be performed.
+	IsThinClone *bool `json:"isThinClone,omitempty" tf:"is_thin_clone,omitempty"`
+
 	// (Applicable when source=NONE) The OCID of the key container that is used as the master encryption key in database transparent data encryption (TDE) operations.
 	KMSKeyID *string `json:"kmsKeyId,omitempty" tf:"kms_key_id,omitempty"`
 
-	// (Applicable when source=NONE) The OCID of the key container version that is used in database transparent data encryption (TDE) operations KMS Key can have multiple key versions. If none is specified, the current key version (latest) of the Key Id is used for the operation. Autonomous Database Serverless does not use key versions, hence is not applicable for Autonomous Database Serverless instances.
+	// (Applicable when source=NONE) The OCID of the key container version that is used in database transparent data encryption (TDE) operations KMS Key can have multiple key versions. If none is specified, the current key version (latest) of the Key Id is used for the operation. Autonomous AI Database Serverless does not use key versions, hence is not applicable for Autonomous AI Database Serverless instances.
 	KMSKeyVersionID *string `json:"kmsKeyVersionId,omitempty" tf:"kms_key_version_id,omitempty"`
+
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the key store of Oracle Vault.
+	KeyStoreID *string `json:"keyStoreId,omitempty" tf:"key_store_id,omitempty"`
 
 	// (Applicable when source=DB_BACKUP | NONE) The database registered for Oracle Managed Database Software Updates.
 	ManagedSoftwareUpdateDetails []ManagedSoftwareUpdateDetailsObservation `json:"managedSoftwareUpdateDetails,omitempty" tf:"managed_software_update_details,omitempty"`
 
-	// (Applicable when source=NONE) The national character set for the database.  The default is AL16UTF16. Allowed values are: AL16UTF16 or UTF8.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The national character set for the database.  The default is AL16UTF16. Allowed values are: AL16UTF16 or UTF8.
 	NcharacterSet *string `json:"ncharacterSet,omitempty" tf:"ncharacter_set,omitempty"`
 
 	// (Updatable) Options for DB Home and Database patching
@@ -640,8 +681,11 @@ type DatabaseDatabaseObservation struct {
 	// The OCID of the source database.
 	SourceDatabaseID *string `json:"sourceDatabaseId,omitempty" tf:"source_database_id,omitempty"`
 
-	// (Applicable when source=DATAGUARD | DB_BACKUP) Types of providers supported for managing database encryption keys
+	// (Applicable when source=DATABASE | DATAGUARD | DB_BACKUP | DB_CLONE | DB_SNAPSHOT) Types of providers supported for managing database encryption keys
 	SourceEncryptionKeyLocationDetails []SourceEncryptionKeyLocationDetailsObservation `json:"sourceEncryptionKeyLocationDetails,omitempty" tf:"source_encryption_key_location_details,omitempty"`
+
+	// The snapshot OCID.
+	SourceSnapshotID *string `json:"sourceSnapshotId,omitempty" tf:"source_snapshot_id,omitempty"`
 
 	// The database storage size details. This database option is supported for the Exadata VM cluster on Exascale Infrastructure.
 	StorageSizeDetails []StorageSizeDetailsObservation `json:"storageSizeDetails,omitempty" tf:"storage_size_details,omitempty"`
@@ -682,19 +726,19 @@ type DatabaseDatabaseParameters struct {
 	// +kubebuilder:validation:Optional
 	BackupIDSelector *v1.NamespacedSelector `json:"backupIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when source=DB_BACKUP) The password to open the TDE wallet.
+	// (Applicable when source=DATABASE | DB_BACKUP) The password to open the TDE wallet.
 	// +kubebuilder:validation:Optional
 	BackupTdePasswordSecretRef *v1.LocalSecretKeySelector `json:"backupTdePasswordSecretRef,omitempty" tf:"-"`
 
-	// (Applicable when source=NONE) The character set for the database.  The default is AL32UTF8. Allowed values are:
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The character set for the database.  The default is AL32UTF8. Allowed values are:
 	// +kubebuilder:validation:Optional
 	CharacterSet *string `json:"characterSet,omitempty" tf:"character_set,omitempty"`
 
-	// (Applicable when source=NONE) (Updatable) Backup Options To use any of the API operations, you must be authorized in an IAM policy. If you're not authorized, talk to an administrator. If you're an administrator who needs to write policies to give users access, see Getting Started with Policies.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) Backup Options To use any of the API operations, you must be authorized in an IAM policy. If you're not authorized, talk to an administrator. If you're an administrator who needs to write policies to give users access, see Getting Started with Policies.
 	// +kubebuilder:validation:Optional
 	DBBackupConfig []DBBackupConfigParameters `json:"dbBackupConfig,omitempty" tf:"db_backup_config,omitempty"`
 
-	// The display name of the database to be created from the backup. It must begin with an alphabetic character and can contain a maximum of eight alphanumeric characters. Special characters are not permitted.
+	// The display name of the database to be created from the snapshot/database. It must begin with an alphabetic character and can contain a maximum of eight alphanumeric characters. Special characters are not permitted.
 	// +kubebuilder:validation:Optional
 	DBName *string `json:"dbName,omitempty" tf:"db_name,omitempty"`
 
@@ -733,7 +777,7 @@ type DatabaseDatabaseParameters struct {
 	// +mapType=granular
 	DefinedTags map[string]*string `json:"definedTags,omitempty" tf:"defined_tags,omitempty"`
 
-	// (Applicable when source=NONE) Types of providers supported for managing database encryption keys
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) Types of providers supported for managing database encryption keys
 	// +kubebuilder:validation:Optional
 	EncryptionKeyLocationDetails []DatabaseEncryptionKeyLocationDetailsParameters `json:"encryptionKeyLocationDetails,omitempty" tf:"encryption_key_location_details,omitempty"`
 
@@ -745,6 +789,10 @@ type DatabaseDatabaseParameters struct {
 	// (Applicable when source=DATAGUARD) True if active Data Guard is enabled.
 	// +kubebuilder:validation:Optional
 	IsActiveDataGuardEnabled *bool `json:"isActiveDataGuardEnabled,omitempty" tf:"is_active_data_guard_enabled,omitempty"`
+
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT) Specifies whether thick or thin database cloning is to be performed.
+	// +kubebuilder:validation:Optional
+	IsThinClone *bool `json:"isThinClone,omitempty" tf:"is_thin_clone,omitempty"`
 
 	// (Applicable when source=NONE) The OCID of the key container that is used as the master encryption key in database transparent data encryption (TDE) operations.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/kms/v1alpha1.Key
@@ -760,7 +808,7 @@ type DatabaseDatabaseParameters struct {
 	// +kubebuilder:validation:Optional
 	KMSKeyIDSelector *v1.NamespacedSelector `json:"kmsKeyIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when source=NONE) The OCID of the key container version that is used in database transparent data encryption (TDE) operations KMS Key can have multiple key versions. If none is specified, the current key version (latest) of the Key Id is used for the operation. Autonomous Database Serverless does not use key versions, hence is not applicable for Autonomous Database Serverless instances.
+	// (Applicable when source=NONE) The OCID of the key container version that is used in database transparent data encryption (TDE) operations KMS Key can have multiple key versions. If none is specified, the current key version (latest) of the Key Id is used for the operation. Autonomous AI Database Serverless does not use key versions, hence is not applicable for Autonomous AI Database Serverless instances.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/kms/v1alpha1.KeyVersion
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -774,11 +822,25 @@ type DatabaseDatabaseParameters struct {
 	// +kubebuilder:validation:Optional
 	KMSKeyVersionIDSelector *v1.NamespacedSelector `json:"kmsKeyVersionIdSelector,omitempty" tf:"-"`
 
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the key store of Oracle Vault.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/database/v1alpha1.KeyStore
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	KeyStoreID *string `json:"keyStoreId,omitempty" tf:"key_store_id,omitempty"`
+
+	// Reference to a KeyStore in database to populate keyStoreId.
+	// +kubebuilder:validation:Optional
+	KeyStoreIDRef *v1.NamespacedReference `json:"keyStoreIdRef,omitempty" tf:"-"`
+
+	// Selector for a KeyStore in database to populate keyStoreId.
+	// +kubebuilder:validation:Optional
+	KeyStoreIDSelector *v1.NamespacedSelector `json:"keyStoreIdSelector,omitempty" tf:"-"`
+
 	// (Applicable when source=DB_BACKUP | NONE) The database registered for Oracle Managed Database Software Updates.
 	// +kubebuilder:validation:Optional
 	ManagedSoftwareUpdateDetails []ManagedSoftwareUpdateDetailsParameters `json:"managedSoftwareUpdateDetails,omitempty" tf:"managed_software_update_details,omitempty"`
 
-	// (Applicable when source=NONE) The national character set for the database.  The default is AL16UTF16. Allowed values are: AL16UTF16 or UTF8.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The national character set for the database.  The default is AL16UTF16. Allowed values are: AL16UTF16 or UTF8.
 	// +kubebuilder:validation:Optional
 	NcharacterSet *string `json:"ncharacterSet,omitempty" tf:"ncharacter_set,omitempty"`
 
@@ -806,6 +868,10 @@ type DatabaseDatabaseParameters struct {
 	// +kubebuilder:validation:Optional
 	SidPrefix *string `json:"sidPrefix,omitempty" tf:"sid_prefix,omitempty"`
 
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT) The source database's password for SYS, SYSTEM.
+	// +kubebuilder:validation:Optional
+	SourceAdminPasswordSecretRef *v1.LocalSecretKeySelector `json:"sourceAdminPasswordSecretRef,omitempty" tf:"-"`
+
 	// The OCID of the source database.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/database/v1alpha1.Database
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
@@ -820,9 +886,27 @@ type DatabaseDatabaseParameters struct {
 	// +kubebuilder:validation:Optional
 	SourceDatabaseIDSelector *v1.NamespacedSelector `json:"sourceDatabaseIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when source=DATAGUARD | DB_BACKUP) Types of providers supported for managing database encryption keys
+	// (Applicable when source=DATABASE | DATAGUARD | DB_BACKUP | DB_CLONE | DB_SNAPSHOT) Types of providers supported for managing database encryption keys
 	// +kubebuilder:validation:Optional
 	SourceEncryptionKeyLocationDetails []SourceEncryptionKeyLocationDetailsParameters `json:"sourceEncryptionKeyLocationDetails,omitempty" tf:"source_encryption_key_location_details,omitempty"`
+
+	// The snapshot OCID.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/database/v1alpha1.DatabaseSnapshot
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	SourceSnapshotID *string `json:"sourceSnapshotId,omitempty" tf:"source_snapshot_id,omitempty"`
+
+	// Reference to a DatabaseSnapshot in database to populate sourceSnapshotId.
+	// +kubebuilder:validation:Optional
+	SourceSnapshotIDRef *v1.NamespacedReference `json:"sourceSnapshotIdRef,omitempty" tf:"-"`
+
+	// Selector for a DatabaseSnapshot in database to populate sourceSnapshotId.
+	// +kubebuilder:validation:Optional
+	SourceSnapshotIDSelector *v1.NamespacedSelector `json:"sourceSnapshotIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT) The password to open the TDE wallet.
+	// +kubebuilder:validation:Optional
+	SourceTdePasswordSecretRef *v1.LocalSecretKeySelector `json:"sourceTdePasswordSecretRef,omitempty" tf:"-"`
 
 	// The TDE wallet password of the source database specified by 'sourceDatabaseId'.
 	// +kubebuilder:validation:Optional
@@ -832,7 +916,7 @@ type DatabaseDatabaseParameters struct {
 	// +kubebuilder:validation:Optional
 	StorageSizeDetails []StorageSizeDetailsParameters `json:"storageSizeDetails,omitempty" tf:"storage_size_details,omitempty"`
 
-	// (Applicable when source=NONE) The optional password to open the TDE wallet. The password must be at least nine characters and contain at least two uppercase, two lowercase, two numeric, and two special characters. The special characters must be _, #, or -.
+	// The optional password to open the TDE wallet. The password must be at least nine characters and contain at least two uppercase, two lowercase, two numeric, and two special characters. The special characters must be _, #, or -.
 	// +kubebuilder:validation:Optional
 	TdeWalletPasswordSecretRef *v1.LocalSecretKeySelector `json:"tdeWalletPasswordSecretRef,omitempty" tf:"-"`
 
@@ -1059,7 +1143,7 @@ type DatabaseInitParameters struct {
 
 	KMSKeyRotation *float64 `json:"kmsKeyRotation,omitempty" tf:"kms_key_rotation,omitempty"`
 
-	// (Applicable when source=NONE) The OCID of the key container version that is used in database transparent data encryption (TDE) operations KMS Key can have multiple key versions. If none is specified, the current key version (latest) of the Key Id is used for the operation. Autonomous Database Serverless does not use key versions, hence is not applicable for Autonomous Database Serverless instances.
+	// (Applicable when source=NONE) The OCID of the key container version that is used in database transparent data encryption (TDE) operations KMS Key can have multiple key versions. If none is specified, the current key version (latest) of the Key Id is used for the operation. Autonomous AI Database Serverless does not use key versions, hence is not applicable for Autonomous AI Database Serverless instances.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/kms/v1alpha1.KeyVersion
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	KMSKeyVersionID *string `json:"kmsKeyVersionId,omitempty" tf:"kms_key_version_id,omitempty"`
@@ -1072,7 +1156,7 @@ type DatabaseInitParameters struct {
 	// +kubebuilder:validation:Optional
 	KMSKeyVersionIDSelector *v1.NamespacedSelector `json:"kmsKeyVersionIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when source=NONE) The OCID of the key store of Oracle Vault.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the key store of Oracle Vault.
 	KeyStoreID *string `json:"keyStoreId,omitempty" tf:"key_store_id,omitempty"`
 
 	// (Applicable when source=DB_BACKUP | NONE) The database registered for Oracle Managed Database Software Updates.
@@ -1145,7 +1229,7 @@ type DatabaseManagementConfigParameters struct {
 type DatabaseObservation struct {
 	ActionTrigger *float64 `json:"actionTrigger,omitempty" tf:"action_trigger,omitempty"`
 
-	// (Applicable when source=NONE) The character set for the database.  The default is AL32UTF8. Allowed values are:
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The character set for the database.  The default is AL32UTF8. Allowed values are:
 	CharacterSet *string `json:"characterSet,omitempty" tf:"character_set,omitempty"`
 
 	// The OCID of the compartment.
@@ -1154,13 +1238,13 @@ type DatabaseObservation struct {
 	// The Connection strings used to connect to the Oracle Database.
 	ConnectionStrings []DatabaseConnectionStringsObservation `json:"connectionStrings,omitempty" tf:"connection_strings,omitempty"`
 
-	// (Applicable when source=NONE) (Updatable) Backup Options To use any of the API operations, you must be authorized in an IAM policy. If you're not authorized, talk to an administrator. If you're an administrator who needs to write policies to give users access, see Getting Started with Policies.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) (Updatable) Backup Options To use any of the API operations, you must be authorized in an IAM policy. If you're not authorized, talk to an administrator. If you're an administrator who needs to write policies to give users access, see Getting Started with Policies.
 	DBBackupConfig []DatabaseDBBackupConfigObservation `json:"dbBackupConfig,omitempty" tf:"db_backup_config,omitempty"`
 
 	// The OCID of the Database Home.
 	DBHomeID *string `json:"dbHomeId,omitempty" tf:"db_home_id,omitempty"`
 
-	// The display name of the database to be created from the backup. It must begin with an alphabetic character and can contain a maximum of eight alphanumeric characters. Special characters are not permitted.
+	// The display name of the database to be created from the snapshot/database. It must begin with an alphabetic character and can contain a maximum of eight alphanumeric characters. Special characters are not permitted.
 	DBName *string `json:"dbName,omitempty" tf:"db_name,omitempty"`
 
 	// The OCID of the DB system, Cloud VM cluster or VM cluster.
@@ -1197,7 +1281,7 @@ type DatabaseObservation struct {
 	// +mapType=granular
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
 
-	// (Applicable when source=NONE) The OCID of the backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the backup destination.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
 	// True if the database is a container database.
@@ -1210,10 +1294,10 @@ type DatabaseObservation struct {
 
 	KMSKeyRotation *float64 `json:"kmsKeyRotation,omitempty" tf:"kms_key_rotation,omitempty"`
 
-	// (Applicable when source=NONE) The OCID of the key container version that is used in database transparent data encryption (TDE) operations KMS Key can have multiple key versions. If none is specified, the current key version (latest) of the Key Id is used for the operation. Autonomous Database Serverless does not use key versions, hence is not applicable for Autonomous Database Serverless instances.
+	// (Applicable when source=NONE) The OCID of the key container version that is used in database transparent data encryption (TDE) operations KMS Key can have multiple key versions. If none is specified, the current key version (latest) of the Key Id is used for the operation. Autonomous AI Database Serverless does not use key versions, hence is not applicable for Autonomous AI Database Serverless instances.
 	KMSKeyVersionID *string `json:"kmsKeyVersionId,omitempty" tf:"kms_key_version_id,omitempty"`
 
-	// (Applicable when source=NONE) The OCID of the key store of Oracle Vault.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the key store of Oracle Vault.
 	KeyStoreID *string `json:"keyStoreId,omitempty" tf:"key_store_id,omitempty"`
 
 	// The wallet name for Oracle Key Vault.
@@ -1234,7 +1318,7 @@ type DatabaseObservation struct {
 	// (Applicable when source=DB_BACKUP | NONE) The database registered for Oracle Managed Database Software Updates.
 	ManagedSoftwareUpdateDetails []DatabaseManagedSoftwareUpdateDetailsObservation `json:"managedSoftwareUpdateDetails,omitempty" tf:"managed_software_update_details,omitempty"`
 
-	// (Applicable when source=NONE) The national character set for the database.  The default is AL16UTF16. Allowed values are: AL16UTF16 or UTF8.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The national character set for the database.  The default is AL16UTF16. Allowed values are: AL16UTF16 or UTF8.
 	NcharacterSet *string `json:"ncharacterSet,omitempty" tf:"ncharacter_set,omitempty"`
 
 	// The patch version of the database.
@@ -1322,7 +1406,7 @@ type DatabaseParameters struct {
 	// +kubebuilder:validation:Optional
 	KMSKeyRotation *float64 `json:"kmsKeyRotation,omitempty" tf:"kms_key_rotation,omitempty"`
 
-	// (Applicable when source=NONE) The OCID of the key container version that is used in database transparent data encryption (TDE) operations KMS Key can have multiple key versions. If none is specified, the current key version (latest) of the Key Id is used for the operation. Autonomous Database Serverless does not use key versions, hence is not applicable for Autonomous Database Serverless instances.
+	// (Applicable when source=NONE) The OCID of the key container version that is used in database transparent data encryption (TDE) operations KMS Key can have multiple key versions. If none is specified, the current key version (latest) of the Key Id is used for the operation. Autonomous AI Database Serverless does not use key versions, hence is not applicable for Autonomous AI Database Serverless instances.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/kms/v1alpha1.KeyVersion
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1336,7 +1420,7 @@ type DatabaseParameters struct {
 	// +kubebuilder:validation:Optional
 	KMSKeyVersionIDSelector *v1.NamespacedSelector `json:"kmsKeyVersionIdSelector,omitempty" tf:"-"`
 
-	// (Applicable when source=NONE) The OCID of the key store of Oracle Vault.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the key store of Oracle Vault.
 	// +kubebuilder:validation:Optional
 	KeyStoreID *string `json:"keyStoreId,omitempty" tf:"key_store_id,omitempty"`
 
@@ -1773,6 +1857,9 @@ type PreferenceDetailsVersionSchemeDetailsInitParameters struct {
 
 type PreferenceDetailsVersionSchemeDetailsObservation struct {
 
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database version for the database. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
+
 	// The update should be applied on the database for the selected major version series.  The value can be provided as 23.X.X.X then 23 major version series will be considered.
 	MajorVersion *string `json:"majorVersion,omitempty" tf:"major_version,omitempty"`
 
@@ -1978,7 +2065,7 @@ type StorageSizeDetailsParameters struct {
 
 type TdeWalletBackupDestinationInitParameters struct {
 
-	// (Applicable when source=NONE) The OCID of the backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the backup destination.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/database/v1alpha1.BackupDestination
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	BackupDestinationID *string `json:"backupDestinationId,omitempty" tf:"backup_destination_id,omitempty"`
@@ -1997,7 +2084,7 @@ type TdeWalletBackupDestinationInitParameters struct {
 
 type TdeWalletBackupDestinationObservation struct {
 
-	// (Applicable when source=NONE) The OCID of the backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the backup destination.
 	BackupDestinationID *string `json:"backupDestinationId,omitempty" tf:"backup_destination_id,omitempty"`
 
 	// Destination where TDE Wallet backups are to be placed.
@@ -2006,7 +2093,7 @@ type TdeWalletBackupDestinationObservation struct {
 
 type TdeWalletBackupDestinationParameters struct {
 
-	// (Applicable when source=NONE) The OCID of the backup destination.
+	// (Applicable when source=DB_CLONE | DB_SNAPSHOT | NONE) The OCID of the backup destination.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/database/v1alpha1.BackupDestination
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -2027,6 +2114,9 @@ type TdeWalletBackupDestinationParameters struct {
 
 type VersionSchemeDetailsInitParameters struct {
 
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database version for the database. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
+
 	// The update should be applied on the database for the selected major version series.  The value can be provided as 23.X.X.X then 23 major version series will be considered.
 	MajorVersion *string `json:"majorVersion,omitempty" tf:"major_version,omitempty"`
 
@@ -2039,6 +2129,9 @@ type VersionSchemeDetailsInitParameters struct {
 
 type VersionSchemeDetailsObservation struct {
 
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database version for the database. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
+
 	// The update should be applied on the database for the selected major version series.  The value can be provided as 23.X.X.X then 23 major version series will be considered.
 	MajorVersion *string `json:"majorVersion,omitempty" tf:"major_version,omitempty"`
 
@@ -2050,6 +2143,10 @@ type VersionSchemeDetailsObservation struct {
 }
 
 type VersionSchemeDetailsParameters struct {
+
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database version for the database. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	// +kubebuilder:validation:Optional
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
 
 	// The update should be applied on the database for the selected major version series.  The value can be provided as 23.X.X.X then 23 major version series will be considered.
 	// +kubebuilder:validation:Optional

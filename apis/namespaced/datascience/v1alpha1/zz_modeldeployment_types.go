@@ -480,14 +480,20 @@ type InfrastructureConfigurationDetailsInitParameters struct {
 	// (Updatable) The maximum network bandwidth for the model deployment.
 	MaximumBandwidthMbps *float64 `json:"maximumBandwidthMbps,omitempty" tf:"maximum_bandwidth_mbps,omitempty"`
 
-	// Resource configuration details for model deploy on managed compute cluster type compute target.
+	// (Updatable) Resource configuration details for model deploy on managed compute cluster type compute target.
 	ModelDeploymentResourceConfiguration []ModelDeploymentResourceConfigurationInitParameters `json:"modelDeploymentResourceConfiguration,omitempty" tf:"model_deployment_resource_configuration,omitempty"`
 
-	// (Updatable) The scaling policy to apply to each model of the deployment.
+	// (Updatable) The network configuration details for model deploy on managed compute cluster type compute target.
+	NetworkConfiguration []InfrastructureConfigurationDetailsNetworkConfigurationInitParameters `json:"networkConfiguration,omitempty" tf:"network_configuration,omitempty"`
+
+	// (Applicable when infrastructure_type=INSTANCE_POOL | MANAGED_COMPUTE_CLUSTER) (Updatable) The scaling policy to apply to workloads on managed compute cluster type compute target.
 	ScalingPolicy []InfrastructureConfigurationDetailsScalingPolicyInitParameters `json:"scalingPolicy,omitempty" tf:"scaling_policy,omitempty"`
 }
 
 type InfrastructureConfigurationDetailsInstanceConfigurationInitParameters struct {
+
+	// (Updatable) This specifies the list of OCID of the customer-managed capacity reservation to be used for launching model deployment instances. Capacity reservations are supported only for GPU shapes and are subject to service access restrictions. Specify at most one reservation OCID.
+	CapacityReservationIds []*string `json:"capacityReservationIds,omitempty" tf:"capacity_reservation_ids,omitempty"`
 
 	// (Updatable) The shape used to launch the model deployment instances.  When using service managed open source foundation model, the supported shapes can be retrieved using get model api /models/{modelId}/definedMetadata/deploymentConfiguration/artifact/content.
 	InstanceShapeName *string `json:"instanceShapeName,omitempty" tf:"instance_shape_name,omitempty"`
@@ -507,6 +513,9 @@ type InfrastructureConfigurationDetailsInstanceConfigurationInitParameters struc
 
 type InfrastructureConfigurationDetailsInstanceConfigurationObservation struct {
 
+	// (Updatable) This specifies the list of OCID of the customer-managed capacity reservation to be used for launching model deployment instances. Capacity reservations are supported only for GPU shapes and are subject to service access restrictions. Specify at most one reservation OCID.
+	CapacityReservationIds []*string `json:"capacityReservationIds,omitempty" tf:"capacity_reservation_ids,omitempty"`
+
 	// (Updatable) The shape used to launch the model deployment instances.  When using service managed open source foundation model, the supported shapes can be retrieved using get model api /models/{modelId}/definedMetadata/deploymentConfiguration/artifact/content.
 	InstanceShapeName *string `json:"instanceShapeName,omitempty" tf:"instance_shape_name,omitempty"`
 
@@ -525,6 +534,10 @@ type InfrastructureConfigurationDetailsInstanceConfigurationObservation struct {
 
 type InfrastructureConfigurationDetailsInstanceConfigurationParameters struct {
 
+	// (Updatable) This specifies the list of OCID of the customer-managed capacity reservation to be used for launching model deployment instances. Capacity reservations are supported only for GPU shapes and are subject to service access restrictions. Specify at most one reservation OCID.
+	// +kubebuilder:validation:Optional
+	CapacityReservationIds []*string `json:"capacityReservationIds,omitempty" tf:"capacity_reservation_ids,omitempty"`
+
 	// (Updatable) The shape used to launch the model deployment instances.  When using service managed open source foundation model, the supported shapes can be retrieved using get model api /models/{modelId}/definedMetadata/deploymentConfiguration/artifact/content.
 	// +kubebuilder:validation:Optional
 	InstanceShapeName *string `json:"instanceShapeName" tf:"instance_shape_name,omitempty"`
@@ -540,6 +553,35 @@ type InfrastructureConfigurationDetailsInstanceConfigurationParameters struct {
 	// (Updatable) The OCID of a Data Science private endpoint.
 	// +kubebuilder:validation:Optional
 	PrivateEndpointID *string `json:"privateEndpointId,omitempty" tf:"private_endpoint_id,omitempty"`
+
+	// (Updatable) A model deployment instance is provided with a VNIC for network access.  This specifies the OCID of the subnet to create a VNIC in.  The subnet should be in a VCN with a NAT/SGW gateway for egress.
+	// +kubebuilder:validation:Optional
+	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+}
+
+type InfrastructureConfigurationDetailsNetworkConfigurationInitParameters struct {
+
+	// (Updatable) The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	NetworkType *string `json:"networkType,omitempty" tf:"network_type,omitempty"`
+
+	// (Updatable) A model deployment instance is provided with a VNIC for network access.  This specifies the OCID of the subnet to create a VNIC in.  The subnet should be in a VCN with a NAT/SGW gateway for egress.
+	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+}
+
+type InfrastructureConfigurationDetailsNetworkConfigurationObservation struct {
+
+	// (Updatable) The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	NetworkType *string `json:"networkType,omitempty" tf:"network_type,omitempty"`
+
+	// (Updatable) A model deployment instance is provided with a VNIC for network access.  This specifies the OCID of the subnet to create a VNIC in.  The subnet should be in a VCN with a NAT/SGW gateway for egress.
+	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+}
+
+type InfrastructureConfigurationDetailsNetworkConfigurationParameters struct {
+
+	// (Updatable) The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	// +kubebuilder:validation:Optional
+	NetworkType *string `json:"networkType" tf:"network_type,omitempty"`
 
 	// (Updatable) A model deployment instance is provided with a VNIC for network access.  This specifies the OCID of the subnet to create a VNIC in.  The subnet should be in a VCN with a NAT/SGW gateway for egress.
 	// +kubebuilder:validation:Optional
@@ -563,10 +605,13 @@ type InfrastructureConfigurationDetailsObservation struct {
 	// (Updatable) The maximum network bandwidth for the model deployment.
 	MaximumBandwidthMbps *float64 `json:"maximumBandwidthMbps,omitempty" tf:"maximum_bandwidth_mbps,omitempty"`
 
-	// Resource configuration details for model deploy on managed compute cluster type compute target.
+	// (Updatable) Resource configuration details for model deploy on managed compute cluster type compute target.
 	ModelDeploymentResourceConfiguration []ModelDeploymentResourceConfigurationObservation `json:"modelDeploymentResourceConfiguration,omitempty" tf:"model_deployment_resource_configuration,omitempty"`
 
-	// (Updatable) The scaling policy to apply to each model of the deployment.
+	// (Updatable) The network configuration details for model deploy on managed compute cluster type compute target.
+	NetworkConfiguration []InfrastructureConfigurationDetailsNetworkConfigurationObservation `json:"networkConfiguration,omitempty" tf:"network_configuration,omitempty"`
+
+	// (Applicable when infrastructure_type=INSTANCE_POOL | MANAGED_COMPUTE_CLUSTER) (Updatable) The scaling policy to apply to workloads on managed compute cluster type compute target.
 	ScalingPolicy []InfrastructureConfigurationDetailsScalingPolicyObservation `json:"scalingPolicy,omitempty" tf:"scaling_policy,omitempty"`
 }
 
@@ -602,11 +647,15 @@ type InfrastructureConfigurationDetailsParameters struct {
 	// +kubebuilder:validation:Optional
 	MaximumBandwidthMbps *float64 `json:"maximumBandwidthMbps,omitempty" tf:"maximum_bandwidth_mbps,omitempty"`
 
-	// Resource configuration details for model deploy on managed compute cluster type compute target.
+	// (Updatable) Resource configuration details for model deploy on managed compute cluster type compute target.
 	// +kubebuilder:validation:Optional
 	ModelDeploymentResourceConfiguration []ModelDeploymentResourceConfigurationParameters `json:"modelDeploymentResourceConfiguration,omitempty" tf:"model_deployment_resource_configuration,omitempty"`
 
-	// (Updatable) The scaling policy to apply to each model of the deployment.
+	// (Updatable) The network configuration details for model deploy on managed compute cluster type compute target.
+	// +kubebuilder:validation:Optional
+	NetworkConfiguration []InfrastructureConfigurationDetailsNetworkConfigurationParameters `json:"networkConfiguration,omitempty" tf:"network_configuration,omitempty"`
+
+	// (Applicable when infrastructure_type=INSTANCE_POOL | MANAGED_COMPUTE_CLUSTER) (Updatable) The scaling policy to apply to workloads on managed compute cluster type compute target.
 	// +kubebuilder:validation:Optional
 	ScalingPolicy []InfrastructureConfigurationDetailsScalingPolicyParameters `json:"scalingPolicy,omitempty" tf:"scaling_policy,omitempty"`
 }
@@ -720,6 +769,9 @@ type ModelConfigurationDetailsInitParameters struct {
 	// (Updatable) The maximum network bandwidth for the model deployment.
 	MaximumBandwidthMbps *float64 `json:"maximumBandwidthMbps,omitempty" tf:"maximum_bandwidth_mbps,omitempty"`
 
+	// (Applicable when deployment_type=SINGLE_MODEL | SINGLE_MODEL_FLEX) (Updatable) The OCID of a model artifact signature.
+	ModelArtifactSignatureID *string `json:"modelArtifactSignatureId,omitempty" tf:"model_artifact_signature_id,omitempty"`
+
 	// (Updatable) The OCID of the model you want to deploy.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/datascience/v1alpha1.Model
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
@@ -733,11 +785,14 @@ type ModelConfigurationDetailsInitParameters struct {
 	// +kubebuilder:validation:Optional
 	ModelIDSelector *v1.NamespacedSelector `json:"modelIdSelector,omitempty" tf:"-"`
 
-	// (Updatable) The scaling policy to apply to each model of the deployment.
+	// (Applicable when infrastructure_type=INSTANCE_POOL | MANAGED_COMPUTE_CLUSTER) (Updatable) The scaling policy to apply to workloads on managed compute cluster type compute target.
 	ScalingPolicy []ModelConfigurationDetailsScalingPolicyInitParameters `json:"scalingPolicy,omitempty" tf:"scaling_policy,omitempty"`
 }
 
 type ModelConfigurationDetailsInstanceConfigurationInitParameters struct {
+
+	// (Updatable) This specifies the list of OCID of the customer-managed capacity reservation to be used for launching model deployment instances. Capacity reservations are supported only for GPU shapes and are subject to service access restrictions. Specify at most one reservation OCID.
+	CapacityReservationIds []*string `json:"capacityReservationIds,omitempty" tf:"capacity_reservation_ids,omitempty"`
 
 	// (Updatable) The shape used to launch the model deployment instances.  When using service managed open source foundation model, the supported shapes can be retrieved using get model api /models/{modelId}/definedMetadata/deploymentConfiguration/artifact/content.
 	InstanceShapeName *string `json:"instanceShapeName,omitempty" tf:"instance_shape_name,omitempty"`
@@ -757,6 +812,9 @@ type ModelConfigurationDetailsInstanceConfigurationInitParameters struct {
 
 type ModelConfigurationDetailsInstanceConfigurationObservation struct {
 
+	// (Updatable) This specifies the list of OCID of the customer-managed capacity reservation to be used for launching model deployment instances. Capacity reservations are supported only for GPU shapes and are subject to service access restrictions. Specify at most one reservation OCID.
+	CapacityReservationIds []*string `json:"capacityReservationIds,omitempty" tf:"capacity_reservation_ids,omitempty"`
+
 	// (Updatable) The shape used to launch the model deployment instances.  When using service managed open source foundation model, the supported shapes can be retrieved using get model api /models/{modelId}/definedMetadata/deploymentConfiguration/artifact/content.
 	InstanceShapeName *string `json:"instanceShapeName,omitempty" tf:"instance_shape_name,omitempty"`
 
@@ -774,6 +832,10 @@ type ModelConfigurationDetailsInstanceConfigurationObservation struct {
 }
 
 type ModelConfigurationDetailsInstanceConfigurationParameters struct {
+
+	// (Updatable) This specifies the list of OCID of the customer-managed capacity reservation to be used for launching model deployment instances. Capacity reservations are supported only for GPU shapes and are subject to service access restrictions. Specify at most one reservation OCID.
+	// +kubebuilder:validation:Optional
+	CapacityReservationIds []*string `json:"capacityReservationIds,omitempty" tf:"capacity_reservation_ids,omitempty"`
 
 	// (Updatable) The shape used to launch the model deployment instances.  When using service managed open source foundation model, the supported shapes can be retrieved using get model api /models/{modelId}/definedMetadata/deploymentConfiguration/artifact/content.
 	// +kubebuilder:validation:Optional
@@ -807,10 +869,13 @@ type ModelConfigurationDetailsObservation struct {
 	// (Updatable) The maximum network bandwidth for the model deployment.
 	MaximumBandwidthMbps *float64 `json:"maximumBandwidthMbps,omitempty" tf:"maximum_bandwidth_mbps,omitempty"`
 
+	// (Applicable when deployment_type=SINGLE_MODEL | SINGLE_MODEL_FLEX) (Updatable) The OCID of a model artifact signature.
+	ModelArtifactSignatureID *string `json:"modelArtifactSignatureId,omitempty" tf:"model_artifact_signature_id,omitempty"`
+
 	// (Updatable) The OCID of the model you want to deploy.
 	ModelID *string `json:"modelId,omitempty" tf:"model_id,omitempty"`
 
-	// (Updatable) The scaling policy to apply to each model of the deployment.
+	// (Applicable when infrastructure_type=INSTANCE_POOL | MANAGED_COMPUTE_CLUSTER) (Updatable) The scaling policy to apply to workloads on managed compute cluster type compute target.
 	ScalingPolicy []ModelConfigurationDetailsScalingPolicyObservation `json:"scalingPolicy,omitempty" tf:"scaling_policy,omitempty"`
 }
 
@@ -828,6 +893,10 @@ type ModelConfigurationDetailsParameters struct {
 	// +kubebuilder:validation:Optional
 	MaximumBandwidthMbps *float64 `json:"maximumBandwidthMbps,omitempty" tf:"maximum_bandwidth_mbps,omitempty"`
 
+	// (Applicable when deployment_type=SINGLE_MODEL | SINGLE_MODEL_FLEX) (Updatable) The OCID of a model artifact signature.
+	// +kubebuilder:validation:Optional
+	ModelArtifactSignatureID *string `json:"modelArtifactSignatureId,omitempty" tf:"model_artifact_signature_id,omitempty"`
+
 	// (Updatable) The OCID of the model you want to deploy.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/datascience/v1alpha1.Model
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
@@ -842,7 +911,7 @@ type ModelConfigurationDetailsParameters struct {
 	// +kubebuilder:validation:Optional
 	ModelIDSelector *v1.NamespacedSelector `json:"modelIdSelector,omitempty" tf:"-"`
 
-	// (Updatable) The scaling policy to apply to each model of the deployment.
+	// (Applicable when infrastructure_type=INSTANCE_POOL | MANAGED_COMPUTE_CLUSTER) (Updatable) The scaling policy to apply to workloads on managed compute cluster type compute target.
 	// +kubebuilder:validation:Optional
 	ScalingPolicy []ModelConfigurationDetailsScalingPolicyParameters `json:"scalingPolicy,omitempty" tf:"scaling_policy,omitempty"`
 }
@@ -1236,29 +1305,29 @@ type ModelDeploymentParameters struct {
 
 type ModelDeploymentResourceConfigurationInitParameters struct {
 
-	// Resource limit configuration details for workload on managed compute cluster type compute target.
+	// (Updatable) Resource limit configuration details for workload on managed compute cluster type compute target
 	ResourceLimitConfiguration []ModelDeploymentResourceConfigurationResourceLimitConfigurationInitParameters `json:"resourceLimitConfiguration,omitempty" tf:"resource_limit_configuration,omitempty"`
 
-	// Resource request configuration to run workload on managed compute cluster type compute target compute target.
+	// (Updatable) Resource request configuration to run workload on managed compute cluster type compute target compute target.
 	ResourceRequestConfiguration []ModelDeploymentResourceConfigurationResourceRequestConfigurationInitParameters `json:"resourceRequestConfiguration,omitempty" tf:"resource_request_configuration,omitempty"`
 }
 
 type ModelDeploymentResourceConfigurationObservation struct {
 
-	// Resource limit configuration details for workload on managed compute cluster type compute target.
+	// (Updatable) Resource limit configuration details for workload on managed compute cluster type compute target
 	ResourceLimitConfiguration []ModelDeploymentResourceConfigurationResourceLimitConfigurationObservation `json:"resourceLimitConfiguration,omitempty" tf:"resource_limit_configuration,omitempty"`
 
-	// Resource request configuration to run workload on managed compute cluster type compute target compute target.
+	// (Updatable) Resource request configuration to run workload on managed compute cluster type compute target compute target.
 	ResourceRequestConfiguration []ModelDeploymentResourceConfigurationResourceRequestConfigurationObservation `json:"resourceRequestConfiguration,omitempty" tf:"resource_request_configuration,omitempty"`
 }
 
 type ModelDeploymentResourceConfigurationParameters struct {
 
-	// Resource limit configuration details for workload on managed compute cluster type compute target.
+	// (Updatable) Resource limit configuration details for workload on managed compute cluster type compute target
 	// +kubebuilder:validation:Optional
 	ResourceLimitConfiguration []ModelDeploymentResourceConfigurationResourceLimitConfigurationParameters `json:"resourceLimitConfiguration,omitempty" tf:"resource_limit_configuration,omitempty"`
 
-	// Resource request configuration to run workload on managed compute cluster type compute target compute target.
+	// (Updatable) Resource request configuration to run workload on managed compute cluster type compute target compute target.
 	// +kubebuilder:validation:Optional
 	ResourceRequestConfiguration []ModelDeploymentResourceConfigurationResourceRequestConfigurationParameters `json:"resourceRequestConfiguration" tf:"resource_request_configuration,omitempty"`
 }
@@ -1294,7 +1363,7 @@ type ModelDeploymentResourceConfigurationResourceLimitConfigurationParameters st
 
 type ModelDeploymentResourceConfigurationResourceRequestConfigurationInitParameters struct {
 
-	// The total number of gpus required to be allocated to the workload.
+	// (Updatable) The total number of gpus required to be allocated to the workload.
 	Gpus *float64 `json:"gpus,omitempty" tf:"gpus,omitempty"`
 
 	// (Updatable) A model-deployment instance of type VM.Standard.E3.Flex or VM.Standard.E4.Flex allows the memory to be specified with in the range of 6 to 1024 GB. VM.Standard3.Flex memory range is between 6 to 512 GB and VM.Optimized3.Flex memory range is between 6 to 256 GB.
@@ -1306,7 +1375,7 @@ type ModelDeploymentResourceConfigurationResourceRequestConfigurationInitParamet
 
 type ModelDeploymentResourceConfigurationResourceRequestConfigurationObservation struct {
 
-	// The total number of gpus required to be allocated to the workload.
+	// (Updatable) The total number of gpus required to be allocated to the workload.
 	Gpus *float64 `json:"gpus,omitempty" tf:"gpus,omitempty"`
 
 	// (Updatable) A model-deployment instance of type VM.Standard.E3.Flex or VM.Standard.E4.Flex allows the memory to be specified with in the range of 6 to 1024 GB. VM.Standard3.Flex memory range is between 6 to 512 GB and VM.Optimized3.Flex memory range is between 6 to 256 GB.
@@ -1318,7 +1387,7 @@ type ModelDeploymentResourceConfigurationResourceRequestConfigurationObservation
 
 type ModelDeploymentResourceConfigurationResourceRequestConfigurationParameters struct {
 
-	// The total number of gpus required to be allocated to the workload.
+	// (Updatable) The total number of gpus required to be allocated to the workload.
 	// +kubebuilder:validation:Optional
 	Gpus *float64 `json:"gpus,omitempty" tf:"gpus,omitempty"`
 

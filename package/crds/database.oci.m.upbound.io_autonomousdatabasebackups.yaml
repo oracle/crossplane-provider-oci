@@ -152,11 +152,11 @@ spec:
                       properties:
                         backupRetentionPolicyOnTerminate:
                           description: Defines the automatic and manual backup retention
-                            policy for the Autonomous Database termination.  The retention
-                            policy set on the Autonomous Container Database is not
-                            applicable for cross region remote backups and backups
-                            hosted on recovery Appliance backup destination. Options
-                            are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The
+                            policy for the Autonomous AI Database termination.  The
+                            retention policy set on the Autonomous Container Database
+                            is not applicable for cross region remote backups and
+                            backups hosted on recovery Appliance backup destination.
+                            Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The
                             default value is 'RETAIN_FOR_72_HOURS'.
                           type: string
                         id:
@@ -329,11 +329,11 @@ spec:
                       properties:
                         backupRetentionPolicyOnTerminate:
                           description: Defines the automatic and manual backup retention
-                            policy for the Autonomous Database termination.  The retention
-                            policy set on the Autonomous Container Database is not
-                            applicable for cross region remote backups and backups
-                            hosted on recovery Appliance backup destination. Options
-                            are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The
+                            policy for the Autonomous AI Database termination.  The
+                            retention policy set on the Autonomous Container Database
+                            is not applicable for cross region remote backups and
+                            backups hosted on recovery Appliance backup destination.
+                            Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The
                             default value is 'RETAIN_FOR_72_HOURS'.
                           type: string
                         id:
@@ -477,11 +477,11 @@ spec:
                       properties:
                         backupRetentionPolicyOnTerminate:
                           description: Defines the automatic and manual backup retention
-                            policy for the Autonomous Database termination.  The retention
-                            policy set on the Autonomous Container Database is not
-                            applicable for cross region remote backups and backups
-                            hosted on recovery Appliance backup destination. Options
-                            are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The
+                            policy for the Autonomous AI Database termination.  The
+                            retention policy set on the Autonomous Container Database
+                            is not applicable for cross region remote backups and
+                            backups hosted on recovery Appliance backup destination.
+                            Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The
                             default value is 'RETAIN_FOR_72_HOURS'.
                           type: string
                         id:
@@ -595,7 +595,7 @@ spec:
                     description: The backup size in terrabytes (TB).
                     type: number
                   sourceDatabaseDetails:
-                    description: Source Autonomous Database details.
+                    description: Source Autonomous AI Database details.
                     items:
                       properties:
                         autonomousContainerDatabaseCustomerContacts:
@@ -622,7 +622,7 @@ spec:
                           description: Autonomous Container Database name.
                           type: string
                         autonomousDatabaseCustomerContacts:
-                          description: Customer Contacts for the Autonomous Database.
+                          description: Customer Contacts for the Autonomous AI Database.
                           items:
                             properties:
                               email:
@@ -632,14 +632,14 @@ spec:
                             type: object
                           type: array
                         autonomousDatabaseName:
-                          description: Autonomous Database's name.
+                          description: Autonomous AI Database's name.
                           type: string
                         autonomousVmClusterDisplayName:
                           description: Autonomous VM cluster's user-friendly name.
                           type: string
                         dbWorkload:
-                          description: 'The Autonomous Database workload type. The
-                            following values are valid:'
+                          description: 'The Autonomous AI Database workload type.
+                            The following values are valid:'
                           type: string
                       type: object
                     type: array

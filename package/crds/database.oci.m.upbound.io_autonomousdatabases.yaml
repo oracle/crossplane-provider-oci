@@ -610,6 +610,12 @@ spec:
                             to a non-null value. Providing computeModel and computeCount
                             is the preferred method for both OCPU and ECPU.
                           type: number
+                        estimatedConcurrentSessions:
+                          description: (Updatable) Specifies the estimated number
+                            of concurrent user sessions (range 1–64 for Graph, 1–256
+                            for OML, default 1). applies only to OML and Graph tools—not
+                            applicable to DLA, Data Transforms, or Spatial.
+                          type: number
                         isEnabled:
                           description: (Updatable) Indicates whether tool is enabled.
                           type: boolean
@@ -1833,6 +1839,124 @@ spec:
                             type: string
                         type: object
                     type: object
+                  vectorUserConfig:
+                    description: (Applicable when source = "NONE" and db_workload
+                      = "VEC") Details for the Autonomous AI Vector Database user.
+                      username and exactly one of password or secret_id are required.
+                    items:
+                      properties:
+                        passwordSecretRef:
+                          description: The password for the vector user. It must be
+                            12–30 characters long and include at least one uppercase
+                            letter, lowercase letter, and number. It cannot contain
+                            a double quote (") or the username admin in any casing.
+                            Do not set this with secret_id or secret_version_number.
+                          properties:
+                            key:
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          type: object
+                        secretId:
+                          description: (Updatable) The Oracle Cloud Infrastructure
+                            vault secret [/Content/General/Concepts/identifiers.htm]OCID.
+                          type: string
+                        secretIdRef:
+                          description: Reference to a Secret in vault to populate
+                            secretId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            namespace:
+                              description: Namespace of the referenced object
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        secretIdSelector:
+                          description: Selector for a Secret in vault to populate
+                            secretId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            namespace:
+                              description: Namespace for the selector
+                              type: string
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                        secretVersionNumber:
+                          description: (Updatable) The version of the vault secret.
+                            If no version is specified, the latest version will be
+                            used.
+                          type: number
+                        username:
+                          description: The vector-user name.
+                          type: string
+                      type: object
+                    type: array
                   whitelistedIps:
                     description: (Updatable) The client IP access control list (ACL).
                       This feature is available for [Autonomous AI Database Serverless]
@@ -2410,6 +2534,12 @@ spec:
                             to a non-null value. Providing computeModel and computeCount
                             is the preferred method for both OCPU and ECPU.
                           type: number
+                        estimatedConcurrentSessions:
+                          description: (Updatable) Specifies the estimated number
+                            of concurrent user sessions (range 1–64 for Graph, 1–256
+                            for OML, default 1). applies only to OML and Graph tools—not
+                            applicable to DLA, Data Transforms, or Spatial.
+                          type: number
                         isEnabled:
                           description: (Updatable) Indicates whether tool is enabled.
                           type: boolean
@@ -3633,6 +3763,124 @@ spec:
                             type: string
                         type: object
                     type: object
+                  vectorUserConfig:
+                    description: (Applicable when source = "NONE" and db_workload
+                      = "VEC") Details for the Autonomous AI Vector Database user.
+                      username and exactly one of password or secret_id are required.
+                    items:
+                      properties:
+                        passwordSecretRef:
+                          description: The password for the vector user. It must be
+                            12–30 characters long and include at least one uppercase
+                            letter, lowercase letter, and number. It cannot contain
+                            a double quote (") or the username admin in any casing.
+                            Do not set this with secret_id or secret_version_number.
+                          properties:
+                            key:
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          type: object
+                        secretId:
+                          description: (Updatable) The Oracle Cloud Infrastructure
+                            vault secret [/Content/General/Concepts/identifiers.htm]OCID.
+                          type: string
+                        secretIdRef:
+                          description: Reference to a Secret in vault to populate
+                            secretId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            namespace:
+                              description: Namespace of the referenced object
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        secretIdSelector:
+                          description: Selector for a Secret in vault to populate
+                            secretId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            namespace:
+                              description: Namespace for the selector
+                              type: string
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                        secretVersionNumber:
+                          description: (Updatable) The version of the vault secret.
+                            If no version is specified, the latest version will be
+                            used.
+                          type: number
+                        username:
+                          description: The vector-user name.
+                          type: string
+                      type: object
+                    type: array
                   whitelistedIps:
                     description: (Updatable) The client IP access control list (ACL).
                       This feature is available for [Autonomous AI Database Serverless]
@@ -4007,6 +4255,11 @@ spec:
                       "https://<hostname>/ords...", "apexUrl", "https://<hostname>/ords..."}'
                     items:
                       properties:
+                        a2aUrl:
+                          description: The URL of the Agent-to-Agent (A2A) server
+                            for the Autonomous AI Database. Applicable to Autonomous
+                            AI Database Serverless only.
+                          type: string
                         apexUrl:
                           description: Oracle Application Express (APEX) URL.
                           type: string
@@ -4027,6 +4280,11 @@ spec:
                           type: string
                         machineLearningUserManagementUrl:
                           description: Oracle Machine Learning user management URL.
+                          type: string
+                        mcpUrl:
+                          description: The URL of the Model Context Protocol (MCP)
+                            server for the Autonomous AI Database. Applicable to Autonomous
+                            AI Database Serverless only.
                           type: string
                         mongoDbUrl:
                           description: The URL of the MongoDB API for the Autonomous
@@ -4129,6 +4387,12 @@ spec:
                             cpuCoreCount parameter, it is an error to specify computeCount
                             to a non-null value. Providing computeModel and computeCount
                             is the preferred method for both OCPU and ECPU.
+                          type: number
+                        estimatedConcurrentSessions:
+                          description: (Updatable) Specifies the estimated number
+                            of concurrent user sessions (range 1–64 for Graph, 1–256
+                            for OML, default 1). applies only to OML and Graph tools—not
+                            applicable to DLA, Data Transforms, or Spatial.
                           type: number
                         isEnabled:
                           description: (Updatable) Indicates whether tool is enabled.
@@ -4352,6 +4616,11 @@ spec:
                           description: The OCID of the Autonomous AI Database.
                           type: string
                         hsmPassword:
+                          description: The password for the vector user. It must be
+                            12–30 characters long and include at least one uppercase
+                            letter, lowercase letter, and number. It cannot contain
+                            a double quote (") or the username admin in any casing.
+                            Do not set this with secret_id or secret_version_number.
                           type: string
                         providerType:
                           description: Use 'AWS' for creating a new database.
@@ -4761,6 +5030,11 @@ spec:
                       that has a direct connection to your VCN.
                     items:
                       properties:
+                        a2aUrl:
+                          description: The URL of the Agent-to-Agent (A2A) server
+                            for the Autonomous AI Database. Applicable to Autonomous
+                            AI Database Serverless only.
+                          type: string
                         apexUrl:
                           description: Oracle Application Express (APEX) URL.
                           type: string
@@ -4781,6 +5055,11 @@ spec:
                           type: string
                         machineLearningUserManagementUrl:
                           description: Oracle Machine Learning user management URL.
+                          type: string
+                        mcpUrl:
+                          description: The URL of the Model Context Protocol (MCP)
+                            server for the Autonomous AI Database. Applicable to Autonomous
+                            AI Database Serverless only.
                           type: string
                         mongoDbUrl:
                           description: The URL of the MongoDB API for the Autonomous
@@ -5236,6 +5515,11 @@ spec:
                       "https://<hostname>/ords...", "apexUrl", "https://<hostname>/ords..."}'
                     items:
                       properties:
+                        a2aUrl:
+                          description: The URL of the Agent-to-Agent (A2A) server
+                            for the Autonomous AI Database. Applicable to Autonomous
+                            AI Database Serverless only.
+                          type: string
                         apexUrl:
                           description: Oracle Application Express (APEX) URL.
                           type: string
@@ -5257,6 +5541,11 @@ spec:
                         machineLearningUserManagementUrl:
                           description: Oracle Machine Learning user management URL.
                           type: string
+                        mcpUrl:
+                          description: The URL of the Model Context Protocol (MCP)
+                            server for the Autonomous AI Database. Applicable to Autonomous
+                            AI Database Serverless only.
+                          type: string
                         mongoDbUrl:
                           description: The URL of the MongoDB API for the Autonomous
                             AI Database.
@@ -5264,6 +5553,10 @@ spec:
                         ordsUrl:
                           description: The Oracle REST Data Services (ORDS) URL of
                             the Web Access for the Autonomous AI Database.
+                          type: string
+                        spatialStudioUrl:
+                          description: The URL of the Spatial Studio for the Autonomous
+                            AI Database.
                           type: string
                         sqlDevWebUrl:
                           description: Oracle SQL Developer Web URL.
@@ -5293,6 +5586,26 @@ spec:
                       vault. This parameter and secretId are required for Customer
                       Managed Keys.
                     type: string
+                  vectorUserConfig:
+                    description: (Applicable when source = "NONE" and db_workload
+                      = "VEC") Details for the Autonomous AI Vector Database user.
+                      username and exactly one of password or secret_id are required.
+                    items:
+                      properties:
+                        secretId:
+                          description: (Updatable) The Oracle Cloud Infrastructure
+                            vault secret [/Content/General/Concepts/identifiers.htm]OCID.
+                          type: string
+                        secretVersionNumber:
+                          description: (Updatable) The version of the vault secret.
+                            If no version is specified, the latest version will be
+                            used.
+                          type: number
+                        username:
+                          description: The vector-user name.
+                          type: string
+                      type: object
+                    type: array
                   whitelistedIps:
                     description: (Updatable) The client IP access control list (ACL).
                       This feature is available for [Autonomous AI Database Serverless]

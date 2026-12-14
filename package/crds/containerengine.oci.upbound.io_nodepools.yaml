@@ -3009,6 +3009,14 @@ spec:
                           description: (Updatable) The OCID of the subnet in which
                             to place nodes.
                           type: string
+                        systemTags:
+                          additionalProperties:
+                            type: string
+                          description: 'Usage of system tag keys. These predefined
+                            keys are scoped to namespaces. Example: {"orcl-cloud.free-tier-retained":
+                            "true"}'
+                          type: object
+                          x-kubernetes-map-type: granular
                       type: object
                     type: array
                   primaryVnic:
@@ -3162,6 +3170,14 @@ spec:
                       type: string
                     type: array
                     x-kubernetes-list-type: set
+                  systemTags:
+                    additionalProperties:
+                      type: string
+                    description: 'Usage of system tag keys. These predefined keys
+                      are scoped to namespaces. Example: {"orcl-cloud.free-tier-retained":
+                      "true"}'
+                    type: object
+                    x-kubernetes-map-type: granular
                 type: object
               conditions:
                 description: Conditions of the resource.

@@ -1,0 +1,16 @@
+apiVersion: distributeddatabase.oci.upbound.io/v1alpha1
+kind: DistributedAutonomousDatabasesRemoveDg
+metadata:
+  annotations:
+    meta.upbound.io/example-id: distributeddatabase/v1alpha1/distributedautonomousdatabasesremovedg
+  labels:
+    testing.upbound.io/example-name: remove_dg
+  name: remove-dg
+spec:
+  forProvider:
+    distributedAutonomousDatabaseIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    removeDg:
+    - replicaName: standby
+      selection: catalogDetails[?originalReplica.database.name == 'catalog-database-a'].originalReplica.database

@@ -1,0 +1,20 @@
+apiVersion: distributeddatabase.oci.upbound.io/v1alpha1
+kind: DistributedAutonomousDatabasesConfigureSharding
+metadata:
+  annotations:
+    meta.upbound.io/example-id: distributeddatabase/v1alpha1/distributedautonomousdatabasesconfiguresharding
+  labels:
+    testing.upbound.io/example-name: test_distributed_autonomous_databases_configure_sharding
+  name: test-distributed-autonomous-databases-configure-sharding
+spec:
+  forProvider:
+    caBundleIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_ca_bundle
+    certificateIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_certificate
+    distributedAutonomousDatabaseIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_distributed_autonomous_database
+    isRebalanceRequired: ${var.distributed_autonomous_databases_configure_sharding_is_rebalance_required}

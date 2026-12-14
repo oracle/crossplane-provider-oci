@@ -190,6 +190,12 @@ spec:
                   imageType:
                     description: The type of software image. Can be grid or database.
                     type: string
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database version for the software
+                      image. This value is used for downstream Database service APIs
+                      that requires older-version acknowledgement.
+                    type: boolean
                   lsInventory:
                     description: The output from the OPatch lsInventory command, which
                       is passed as a string.
@@ -405,6 +411,12 @@ spec:
                   imageType:
                     description: The type of software image. Can be grid or database.
                     type: string
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database version for the software
+                      image. This value is used for downstream Database service APIs
+                      that requires older-version acknowledgement.
+                    type: boolean
                   lsInventory:
                     description: The output from the OPatch lsInventory command, which
                       is passed as a string.
@@ -642,6 +654,12 @@ spec:
                     description: The patches included in the image and the version
                       of the image.
                     type: string
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database version for the software
+                      image. This value is used for downstream Database service APIs
+                      that requires older-version acknowledgement.
+                    type: boolean
                   isUpgradeSupported:
                     description: True if this Database software image is supported
                       for Upgrade.

@@ -50,6 +50,9 @@ type DatabaseSoftwareImageInitParameters struct {
 	// The type of software image. Can be grid or database.
 	ImageType *string `json:"imageType,omitempty" tf:"image_type,omitempty"`
 
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database version for the software image. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
+
 	// The output from the OPatch lsInventory command, which is passed as a string.
 	LsInventory *string `json:"lsInventory,omitempty" tf:"ls_inventory,omitempty"`
 
@@ -106,6 +109,9 @@ type DatabaseSoftwareImageObservation struct {
 
 	// The patches included in the image and the version of the image.
 	IncludedPatchesSummary *string `json:"includedPatchesSummary,omitempty" tf:"included_patches_summary,omitempty"`
+
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database version for the software image. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
 
 	// True if this Database software image is supported for Upgrade.
 	IsUpgradeSupported *bool `json:"isUpgradeSupported,omitempty" tf:"is_upgrade_supported,omitempty"`
@@ -177,6 +183,10 @@ type DatabaseSoftwareImageParameters struct {
 	// The type of software image. Can be grid or database.
 	// +kubebuilder:validation:Optional
 	ImageType *string `json:"imageType,omitempty" tf:"image_type,omitempty"`
+
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database version for the software image. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	// +kubebuilder:validation:Optional
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
 
 	// The output from the OPatch lsInventory command, which is passed as a string.
 	// +kubebuilder:validation:Optional

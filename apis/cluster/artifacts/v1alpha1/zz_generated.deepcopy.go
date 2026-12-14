@@ -765,12 +765,48 @@ func (in *ContainerRepositoryInitParameters) DeepCopyInto(out *ContainerReposito
 		*out = new(bool)
 		**out = **in
 	}
+	if in.IsTopLevel != nil {
+		in, out := &in.IsTopLevel, &out.IsTopLevel
+		*out = new(bool)
+		**out = **in
+	}
+	if in.MultiRegionPeers != nil {
+		in, out := &in.MultiRegionPeers, &out.MultiRegionPeers
+		*out = make([]*string, len(*in))
+		for i := range *in {
+			if (*in)[i] != nil {
+				in, out := &(*in)[i], &(*out)[i]
+				*out = new(string)
+				**out = **in
+			}
+		}
+	}
 	if in.Readme != nil {
 		in, out := &in.Readme, &out.Readme
 		*out = make([]ReadmeInitParameters, len(*in))
 		for i := range *in {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
+	}
+	if in.RepositoryType != nil {
+		in, out := &in.RepositoryType, &out.RepositoryType
+		*out = new(string)
+		**out = **in
+	}
+	if in.UpstreamSecretID != nil {
+		in, out := &in.UpstreamSecretID, &out.UpstreamSecretID
+		*out = new(string)
+		**out = **in
+	}
+	if in.UpstreamURL != nil {
+		in, out := &in.UpstreamURL, &out.UpstreamURL
+		*out = new(string)
+		**out = **in
+	}
+	if in.UpstreamUsername != nil {
+		in, out := &in.UpstreamUsername, &out.UpstreamUsername
+		*out = new(string)
+		**out = **in
 	}
 }
 
@@ -891,6 +927,11 @@ func (in *ContainerRepositoryObservation) DeepCopyInto(out *ContainerRepositoryO
 		*out = new(bool)
 		**out = **in
 	}
+	if in.IsTopLevel != nil {
+		in, out := &in.IsTopLevel, &out.IsTopLevel
+		*out = new(bool)
+		**out = **in
+	}
 	if in.LayerCount != nil {
 		in, out := &in.LayerCount, &out.LayerCount
 		*out = new(float64)
@@ -900,6 +941,17 @@ func (in *ContainerRepositoryObservation) DeepCopyInto(out *ContainerRepositoryO
 		in, out := &in.LayersSizeInBytes, &out.LayersSizeInBytes
 		*out = new(string)
 		**out = **in
+	}
+	if in.MultiRegionPeers != nil {
+		in, out := &in.MultiRegionPeers, &out.MultiRegionPeers
+		*out = make([]*string, len(*in))
+		for i := range *in {
+			if (*in)[i] != nil {
+				in, out := &(*in)[i], &(*out)[i]
+				*out = new(string)
+				**out = **in
+			}
+		}
 	}
 	if in.Namespace != nil {
 		in, out := &in.Namespace, &out.Namespace
@@ -912,6 +964,11 @@ func (in *ContainerRepositoryObservation) DeepCopyInto(out *ContainerRepositoryO
 		for i := range *in {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
+	}
+	if in.RepositoryType != nil {
+		in, out := &in.RepositoryType, &out.RepositoryType
+		*out = new(string)
+		**out = **in
 	}
 	if in.State != nil {
 		in, out := &in.State, &out.State
@@ -941,6 +998,21 @@ func (in *ContainerRepositoryObservation) DeepCopyInto(out *ContainerRepositoryO
 	}
 	if in.TimeLastPushed != nil {
 		in, out := &in.TimeLastPushed, &out.TimeLastPushed
+		*out = new(string)
+		**out = **in
+	}
+	if in.UpstreamSecretID != nil {
+		in, out := &in.UpstreamSecretID, &out.UpstreamSecretID
+		*out = new(string)
+		**out = **in
+	}
+	if in.UpstreamURL != nil {
+		in, out := &in.UpstreamURL, &out.UpstreamURL
+		*out = new(string)
+		**out = **in
+	}
+	if in.UpstreamUsername != nil {
+		in, out := &in.UpstreamUsername, &out.UpstreamUsername
 		*out = new(string)
 		**out = **in
 	}
@@ -1021,12 +1093,48 @@ func (in *ContainerRepositoryParameters) DeepCopyInto(out *ContainerRepositoryPa
 		*out = new(bool)
 		**out = **in
 	}
+	if in.IsTopLevel != nil {
+		in, out := &in.IsTopLevel, &out.IsTopLevel
+		*out = new(bool)
+		**out = **in
+	}
+	if in.MultiRegionPeers != nil {
+		in, out := &in.MultiRegionPeers, &out.MultiRegionPeers
+		*out = make([]*string, len(*in))
+		for i := range *in {
+			if (*in)[i] != nil {
+				in, out := &(*in)[i], &(*out)[i]
+				*out = new(string)
+				**out = **in
+			}
+		}
+	}
 	if in.Readme != nil {
 		in, out := &in.Readme, &out.Readme
 		*out = make([]ReadmeParameters, len(*in))
 		for i := range *in {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
+	}
+	if in.RepositoryType != nil {
+		in, out := &in.RepositoryType, &out.RepositoryType
+		*out = new(string)
+		**out = **in
+	}
+	if in.UpstreamSecretID != nil {
+		in, out := &in.UpstreamSecretID, &out.UpstreamSecretID
+		*out = new(string)
+		**out = **in
+	}
+	if in.UpstreamURL != nil {
+		in, out := &in.UpstreamURL, &out.UpstreamURL
+		*out = new(string)
+		**out = **in
+	}
+	if in.UpstreamUsername != nil {
+		in, out := &in.UpstreamUsername, &out.UpstreamUsername
+		*out = new(string)
+		**out = **in
 	}
 }
 

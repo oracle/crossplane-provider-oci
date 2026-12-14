@@ -21,7 +21,7 @@ func (mg *AutonomousDatabase) GetTerraformResourceType() string {
 
 // GetConnectionDetailsMapping for this AutonomousDatabase
 func (tr *AutonomousDatabase) GetConnectionDetailsMapping() map[string]string {
-	return map[string]string{"admin_password": "adminPasswordSecretRef"}
+	return map[string]string{"admin_password": "adminPasswordSecretRef", "vector_user_config[*].password": "vectorUserConfig[*].passwordSecretRef"}
 }
 
 // GetObservation of this AutonomousDatabase
