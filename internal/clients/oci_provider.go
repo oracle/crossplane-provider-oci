@@ -40,14 +40,24 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-func setFrameworkProvider(ps *upjetterraform.Setup) {
-	ps.FrameworkProvider = ociprovider.New()
+func setFrameworkProvider(ps *upjetterraform.Setup, authentication providerAuthentication) {
+	ps.FrameworkProvider = ociprovider.NewWithOptions(authentication.options)
 }
 
-func (c *providerMetaCache) getOrConfigureProviderMeta(ctx context.Context, uid string, cfg map[string]any) (any, error) {
+func (c *providerMetaCache) getOrConfigureProviderMeta(ctx context.Context, uid string, cfg map[string]any, authentications ...providerAuthentication) (any, error) {
+	authentication := providerAuthentication{}
+	if len(authentications) != 0 {
+		authentication = authentications[0]
+	}
 	cfgHash, profileHash, err := inProcessProviderConfigurationHashes(cfg)
 	if err != nil {
 		return nil, err
+	}
+	if authentication.identity != "" {
+		cfgHash, err = providerConfigurationHash(map[string]any{"config": cfgHash, "identity": authentication.identity})
+		if err != nil {
+			return nil, err
+		}
 	}
 	cacheKey := uid
 	recoveryEnabled, _ := ctx.Value(databaseSetupContextKey{}).(bool)
@@ -61,7 +71,7 @@ func (c *providerMetaCache) getOrConfigureProviderMeta(ctx context.Context, uid 
 		binding.configUID, binding.configHash, binding.profileConfigHash = uid, cfgHash, profileHash
 	}
 	return c.getOrCreate(ctx, cacheKey, cfgHash, func() (any, error) {
-		p := ociprovider.ProviderForConfiguration()
+		p := ociprovider.ProviderForConfigurationWithOptions(authentication.options)
 		diags := p.Configure(ctx, sdkterraform.NewResourceConfigRaw(cfg))
 		if diags.HasError() {
 			return nil, fmt.Errorf("cannot configure OCI provider: %v", diags)

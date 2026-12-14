@@ -35,6 +35,7 @@ import (
 	"github.com/crossplane/crossplane-runtime/v2/pkg/reconciler/managed"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/statemetrics"
 	tjcontroller "github.com/crossplane/upjet/v2/pkg/controller"
+	"github.com/crossplane/upjet/v2/pkg/terraform"
 	serviceapis "github.com/oracle/provider-oci/internal/apis/runtime/analytics"
 	"github.com/oracle/provider-oci/config"
 	resolverapis "github.com/oracle/provider-oci/internal/apis"
@@ -67,9 +68,9 @@ func main() {
 		enableChangeLogs = app.Flag("enable-changelogs", "Enable support for capturing change logs during reconciliation.").Default("false").Envar("ENABLE_CHANGE_LOGS").Bool()
 	)
 
-	app.Flag("terraform-version", "Deprecated no-op. Terraform CLI is not used by the no-fork runtime.").Hidden().String()
-	app.Flag("terraform-provider-source", "Deprecated no-op. Terraform CLI is not used by the no-fork runtime.").Hidden().String()
-	app.Flag("terraform-provider-version", "Deprecated no-op. Terraform CLI is not used by the no-fork runtime.").Hidden().String()
+	terraformVersion := app.Flag("terraform-version", "Required Terraform CLI version.").Default("1.4.6").String()
+	terraformSource := app.Flag("terraform-provider-source", "Terraform CLI provider source.").Default("oracle/oci").String()
+	terraformVersionConstraint := app.Flag("terraform-provider-version", "Terraform CLI provider version constraint; must include ServiceAccount token-file support.").Default(terraformProviderVersion).String()
 
 	kingpin.MustParse(app.Parse(os.Args[1:]))
 	if *metricsBindAddress != "0" && *metricsStatePollInterval <= 0 {
@@ -124,6 +125,17 @@ func main() {
 		}
 	}
 
+	runCtx := ctrl.SetupSignalHandler()
+	tokenClient, err := kubernetes.NewForConfig(cfg)
+	kingpin.FatalIfError(err, "Cannot create ServiceAccount token client")
+
+	provider := config.GetProviderForRuntime("analytics")
+	setupOptions := []clients.SetupOption{
+		clients.WithServiceAccountCredentials(runCtx, mgr.GetAPIReader(), tokenClient.CoreV1()),
+		clients.WithResourceConfiguration(provider.Resources),
+		clients.WithTerraformCLIConfiguration(*terraformVersion, *terraformSource, *terraformVersionConstraint),
+		clients.WithProviderMetaCacheSize(*providerMetaCacheSize),
+	}
 	o := tjcontroller.Options{
 		Options: xpcontroller.Options{
 			Logger:                  log,
@@ -133,18 +145,17 @@ func main() {
 			Features:                &feature.Flags{},
 			MetricOptions:           metricOptions,
 		},
-		Provider: config.GetProviderForRuntime("analytics"),
+		Provider: provider,
 		OperationTrackerStore: tjcontroller.NewOperationStore(log),
-		SetupFn: clients.TerraformSetupBuilder(
-			clients.WithSDKv2ResourcePredicate(config.SDKv2ResourcePredicateForRuntime("analytics")),
-			clients.WithFrameworkProvider(config.HasFrameworkResources()),
-			clients.WithProviderMetaCacheSize(*providerMetaCacheSize),
-		),
+		SetupFn: clients.TerraformSetupBuilder(setupOptions...),
 	}
 
 	if *enableManagementPolicies {
 		o.Features.Enable(features.EnableBetaManagementPolicies)
 		log.Info("Beta feature enabled", "flag", features.EnableBetaManagementPolicies)
+	}
+	if config.HasCLIResources(provider) {
+		o.WorkspaceStore = terraform.NewWorkspaceStore(log, terraform.WithFeatures(o.Features))
 	}
 	if *enableChangeLogs {
 		o.Features.Enable(features.EnableAlphaChangeLogs)
@@ -170,7 +181,7 @@ func main() {
 		log.Info("SafeStart disabled; falling back to eager controller setup", "service", "analytics")
 		kingpin.FatalIfError(setupControllers(mgr, o), "Cannot setup analytics controllers")
 	}
-	kingpin.FatalIfError(mgr.Start(ctrl.SetupSignalHandler()), "Cannot start controller manager")
+	kingpin.FatalIfError(mgr.Start(runCtx), "Cannot start controller manager")
 }
 
 func setupControllers(mgr ctrl.Manager, o tjcontroller.Options) error {
