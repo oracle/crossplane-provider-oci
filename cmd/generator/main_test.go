@@ -14,6 +14,7 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+	"text/template"
 	"time"
 
 	"github.com/google/cel-go/cel"
@@ -68,6 +69,51 @@ func TestGeneratedChildTenancyRetention(t *testing.T) {
 					if len(policy.Enum) != 1 || string(policy.Enum[0].Raw) != want {
 						t.Errorf("deletionPolicy enum = %v, want only Orphan", policy.Enum)
 					}
+				}
+			}
+		})
+	}
+}
+
+func TestShardingWorkflowWaitsForInsert(t *testing.T) {
+	for _, failure := range []string{"", "create", "synced", "ready", "pending"} {
+		t.Run("failure="+failure, func(t *testing.T) {
+			root := t.TempDir()
+			log := filepath.Join(root, "commands")
+			stub := `#!/usr/bin/env bash
+set -eu
+printf '%s\n' "$*" >> "$COMMAND_LOG"
+case "$*" in
+  *'create -f insert.yaml'*)
+    [[ "$FAIL_STEP" != create ]] || exit 1
+    printf '%s\n' 'distributeddatabasesinsert.example/insert-001'
+    ;;
+  *'wait --for=condition=Synced=True '*) [[ "$FAIL_STEP" != synced ]] || exit 1 ;;
+  *'wait --for=condition=Ready=True '*) [[ "$FAIL_STEP" != ready ]] || exit 1 ;;
+  *'wait --for=jsonpath='*) [[ "$FAIL_STEP" != pending ]] || exit 1 ;;
+esac
+`
+			if err := os.WriteFile(filepath.Join(root, "kubectl"), []byte(stub), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			cmd := makeWorkflowCommand(t, "configure-sharding-after-insert", "INSERT_MANIFEST=insert.yaml", "CONFIGURE_MANIFEST=configure.yaml", "KUBECTL_ARGS=--namespace=tenant")
+			cmd.Env = append(os.Environ(), "PATH="+root+":"+os.Getenv("PATH"), "COMMAND_LOG="+log, "FAIL_STEP="+failure)
+			out, err := cmd.CombinedOutput()
+			if (err != nil) != (failure != "") {
+				t.Fatalf("workflow: %v, %s", err, out)
+			}
+			data, err := os.ReadFile(log)
+			if err != nil {
+				t.Fatal(err)
+			}
+			commands := string(data)
+			if strings.Contains(commands, "create -f configure.yaml") != (failure == "") {
+				t.Fatalf("unexpected configure submission: %s", commands)
+			}
+			if failure == "" {
+				lines := strings.Split(strings.TrimSpace(commands), "\n")
+				if len(lines) != 5 || !strings.Contains(lines[3], "actionPending") || !strings.Contains(lines[4], "configure.yaml") {
+					t.Fatalf("wrong sequencing: %s", commands)
 				}
 			}
 		})
@@ -648,6 +694,64 @@ func TestChildTenancyCreationPolicyValidation(t *testing.T) {
 					}
 				}
 			}
+		}
+	}
+}
+
+func TestShardingWorkflowResumesExistingInsert(t *testing.T) {
+	root := t.TempDir()
+	log := filepath.Join(root, "commands")
+	script := `#!/usr/bin/env bash
+set -eu
+printf '%s\n' "$*" >> "$COMMAND_LOG"
+if [[ "$*" == *'get -f insert.yaml'* ]]; then printf '%s\n' 'distributeddatabasesinsert.example/insert-001'; fi
+`
+	if err := os.WriteFile(filepath.Join(root, "kubectl"), []byte(script), 0755); err != nil {
+		t.Fatal(err)
+	}
+	cmd := makeWorkflowCommand(t, "configure-sharding-after-insert", "INSERT_MANIFEST=insert.yaml", "CONFIGURE_MANIFEST=configure.yaml", "RESUME_INSERT=true")
+	cmd.Env = append(os.Environ(), "PATH="+root+":"+os.Getenv("PATH"), "COMMAND_LOG="+log)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("resume: %v %s", err, out)
+	}
+	b, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	commands := string(b)
+	if strings.Contains(commands, "create -f insert.yaml") || !strings.HasPrefix(commands, "get -f insert.yaml") || !strings.Contains(commands, "create -f configure.yaml") {
+		t.Fatalf("unsafe resume: %s", commands)
+	}
+}
+
+func TestDatabaseRecoveryCoversStandaloneActions(t *testing.T) {
+	source := controllerTemplateWithDatabaseRecovery(`{{ .Imports }}
+var initializers managed.InitializerChain
+tjcontroller.NewTerraformPluginSDKAsyncConnector(mgr.GetClient(), nil)
+tjcontroller.WithTerraformPluginSDKAsyncManagementPolicies(o.Features.Enabled({{ .FeaturesPackageAlias }}EnableBetaManagementPolicies))
+tjcontroller.NewOperationTrackerFinalizer(o.OperationTrackerStore, xpresource.NewAPIFinalizer(mgr.GetClient(), managed.FinalizerName))`)
+	tmpl, err := template.New("controller").Parse(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{
+		"oci_distributed_database_distributed_databases_remove",
+		"oci_distributed_database_distributed_databases_remove_dg",
+		"oci_distributed_database_distributed_autonomous_databases_remove",
+		"oci_distributed_database_distributed_autonomous_databases_remove_dg",
+		"oci_distributed_database_distributed_databases_add_gds_control_node",
+		"oci_distributed_database_distributed_autonomous_databases_add_gds_control_node",
+		"oci_distributed_database_distributed_database_private_endpoint",
+	} {
+		var out bytes.Buffer
+		if err := tmpl.Execute(&out, map[string]any{"ResourceType": name, "Imports": ""}); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(out.String(), "ociclients.NewCheckpointingSDKConnector(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies),") ||
+			!strings.Contains(out.String(), "ociclients.NewDatabaseRecoveryFinalizer(") ||
+			!strings.Contains(out.String(), "ociclients.NewDatabaseCreateRecoveryInitializer(mgr.GetClient(), mgr.GetAPIReader(), o.SetupFn, o.Features.Enabled(features.EnableBetaManagementPolicies))") ||
+			strings.Contains(out.String(), "WithTerraformPluginSDKAsyncManagementPolicies") {
+			t.Fatalf("%s lacks recovery: %s", name, out.String())
 		}
 	}
 }

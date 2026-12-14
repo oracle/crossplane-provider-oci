@@ -58,6 +58,7 @@ func main() {
 		}
 		return
 	}
+	templates.ControllerTemplate = controllerTemplateWithDatabaseRecovery(templates.ControllerTemplate)
 	templates.ControllerTemplate = controllerTemplateWithChildTenancyPolicies(templates.ControllerTemplate)
 
 	if len(os.Args) > 2 && os.Args[2] == "runtime-schemes" {
@@ -522,6 +523,34 @@ func configureChildTenancyPolicies(properties map[string]any, legacy bool) error
 	return nil
 }
 
+// Limit the partial-state workaround to the Distributed Database SDK controllers.
+func controllerTemplateWithDatabaseRecovery(t string) string {
+	const constructor = "tjcontroller.NewTerraformPluginSDKAsyncConnector(mgr.GetClient(), "
+	const imports = "{{ .Imports }}"
+	const policies = "tjcontroller.WithTerraformPluginSDKAsyncManagementPolicies(o.Features.Enabled({{ .FeaturesPackageAlias }}EnableBetaManagementPolicies))"
+	const initializer = "var initializers managed.InitializerChain"
+	if strings.Count(t, constructor) != 1 || strings.Count(t, imports) != 1 || strings.Count(t, policies) != 1 || strings.Count(t, initializer) != 1 {
+		panic("unexpected Upjet async SDK constructor")
+	}
+	// Checkpoint action resources and the main database resources that run actions.
+	var condition strings.Builder
+	condition.WriteString("{{ if or")
+	for _, name := range config.DatabaseRecoveryResourceNames() {
+		fmt.Fprintf(&condition, " (eq .ResourceType %q)", name)
+	}
+	condition.WriteString(" }}")
+	resource := condition.String()
+	t = strings.Replace(t, imports, resource+`ociclients "github.com/oracle/provider-oci/internal/clients"`+"{{ end }}\n\t{{ .Imports }}", 1)
+	t = strings.Replace(t, initializer, initializer+resource+"\n\tinitializers = append(initializers, ociclients.NewDatabaseCreateRecoveryInitializer(mgr.GetClient(), mgr.GetAPIReader(), o.SetupFn, o.Features.Enabled(features.EnableBetaManagementPolicies))){{ end }}", 1)
+	const finalizer = "tjcontroller.NewOperationTrackerFinalizer(o.OperationTrackerStore, xpresource.NewAPIFinalizer(mgr.GetClient(), managed.FinalizerName))"
+	if strings.Count(t, finalizer) != 1 {
+		panic("unexpected Upjet operation tracker finalizer")
+	}
+	t = strings.Replace(t, finalizer, resource+"ociclients.NewDatabaseRecoveryFinalizer(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), "+finalizer+"){{ else }}"+finalizer+"{{ end }}", 1)
+	t = strings.Replace(t, policies, resource+"{{ else }}"+policies+"{{ end }}", 1)
+	return strings.Replace(t, constructor, resource+"ociclients.NewCheckpointingSDKConnector(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), {{ else }}"+constructor+"{{ end }}", 1)
+}
+
 // The VCN already owns a resolver. Its Terraform data source has no managed
 // Crossplane Resolver that an example selector could find.
 func configureDNSExamples(root string) error {
@@ -609,6 +638,9 @@ func controllerTemplateWithManagedMetricRecorder(t string) string {
 	return strings.Replace(t, optsAnchor, managedRecorder, 1)
 }
 
+// Share the same locked open-file description with the shell and its workers.
+// Killing the generator must not unlock a Git process that is still running.
+// Never unlink the lock file: replacing its inode permits concurrent owners.
 func runDocsCache(args []string) error {
 	if len(args) != 4 {
 		return fmt.Errorf("docs-cache-lock requires cache, repository, release, and docs path")

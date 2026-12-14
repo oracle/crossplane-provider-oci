@@ -208,3 +208,24 @@ func cloneGenerationResource(source *schema.Resource) *schema.Resource {
 	result.Schema = cloneGenerationSchemaMap(source.Schema)
 	return &result
 }
+
+// DatabaseRecoveryResourceNames lists the resources that use durable SDKv2 recovery.
+func DatabaseRecoveryResourceNames() []string {
+	return []string{
+		"oci_distributed_database_distributed_databases_remove",
+		"oci_distributed_database_distributed_databases_remove_dg",
+		"oci_distributed_database_distributed_autonomous_databases_remove",
+		"oci_distributed_database_distributed_autonomous_databases_remove_dg",
+		"oci_distributed_database_distributed_databases_insert",
+		"oci_distributed_database_distributed_databases_insert_dg",
+		"oci_distributed_database_distributed_autonomous_databases_insert",
+		"oci_distributed_database_distributed_autonomous_databases_insert_dg",
+		"oci_distributed_database_distributed_databases_configure_sharding",
+		"oci_distributed_database_distributed_autonomous_databases_configure_sharding",
+		"oci_distributed_database_distributed_databases_add_gds_control_node",
+		"oci_distributed_database_distributed_autonomous_databases_add_gds_control_node",
+		"oci_distributed_database_distributed_database_private_endpoint",
+		"oci_distributed_database_distributed_database",
+		"oci_distributed_database_distributed_autonomous_database",
+	}
+}

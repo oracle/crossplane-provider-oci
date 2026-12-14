@@ -242,12 +242,35 @@ git -C "$$cache" sparse-checkout set "$$docs_path"
 endef
 export OCI_PULL_DOCS_SCRIPT
 
+define OCI_CONFIGURE_SHARDING_SCRIPT
+insert_manifest=$$1
+configure_manifest=$$2
+shift 2
+# Each action uses a new name. create rejects a reused Insert, preventing stale
+# readiness conditions from allowing ConfigureSharding to run prematurely.
+if [[ "$${RESUME_INSERT:-false}" == true ]]; then
+    insert=$$(kubectl "$$@" get -f "$$insert_manifest" -o name)
+else
+    insert=$$(kubectl "$$@" create -f "$$insert_manifest" -o name)
+fi
+kubectl "$$@" wait --for=condition=Synced=True "$$insert" --timeout=12h
+kubectl "$$@" wait --for=condition=Ready=True "$$insert" --timeout=12h
+kubectl "$$@" wait --for=jsonpath='{.status.atProvider.actionPending}'=false "$$insert" --timeout=12h
+kubectl "$$@" create -f "$$configure_manifest"
+endef
+export OCI_CONFIGURE_SHARDING_SCRIPT
+
 # The existing generator owns an OS advisory lock around the shell workflow.
 OCI_DOCS_CACHE_RUNNER ?= go run ./cmd/generator/main.go . docs-cache-lock
 pull-docs:
 	@$(OCI_DOCS_CACHE_RUNNER) "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" "$(TERRAFORM_PROVIDER_REPO)" "v$(TERRAFORM_PROVIDER_VERSION)" "$(TERRAFORM_DOCS_PATH)"
 
-.PHONY: pull-docs
+# Create each action with a new name to avoid stale readiness conditions.
+configure-sharding-after-insert:
+	@test -n "$(INSERT_MANIFEST)" -a -n "$(CONFIGURE_MANIFEST)" || { echo 'Set INSERT_MANIFEST and CONFIGURE_MANIFEST'; exit 1; }
+	@RESUME_INSERT="$(RESUME_INSERT)" bash -eu -o pipefail -c "$$OCI_CONFIGURE_SHARDING_SCRIPT" -- "$(INSERT_MANIFEST)" "$(CONFIGURE_MANIFEST)" $(KUBECTL_ARGS)
+
+.PHONY: pull-docs configure-sharding-after-insert
 
 # Go resolves every package and snapshots its source file list before executing
 # any go:generate directive. Clean generated files in a separate make process so
