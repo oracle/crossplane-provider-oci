@@ -9,7 +9,7 @@ Copyright 2021 Upbound Inc.
 // https://github.com/golang/go/wiki/Modules#how-can-i-track-tool-dependencies-for-a-module
 
 // Generate documentation from Terraform docs.
-//go:generate go run github.com/crossplane/upjet/v2/cmd/scraper -n ${TERRAFORM_PROVIDER_SOURCE} -r ../.work/${TERRAFORM_PROVIDER_SOURCE}/${TERRAFORM_DOCS_PATH} -o ../config/provider-metadata.yaml
+//go:generate go run ../cmd/generator/main.go .. docs-cache-read ../.work/${TERRAFORM_PROVIDER_SOURCE} ${TERRAFORM_PROVIDER_REPO} v${TERRAFORM_PROVIDER_VERSION} ${TERRAFORM_DOCS_PATH} go run github.com/crossplane/upjet/v2/cmd/scraper -n ${TERRAFORM_PROVIDER_SOURCE} -r ../.work/${TERRAFORM_PROVIDER_SOURCE}/${TERRAFORM_DOCS_PATH} -o ../config/provider-metadata.yaml
 
 // Run Upjet generator
 //go:generate go run ../cmd/generator/main.go ..

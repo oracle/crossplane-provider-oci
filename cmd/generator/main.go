@@ -11,16 +11,20 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"sort"
 	"strings"
 
+	"errors"
+
 	"github.com/crossplane/upjet/v2/pkg/pipeline"
 	"github.com/crossplane/upjet/v2/pkg/pipeline/templates"
 	"github.com/oracle/provider-oci/config"
 	"github.com/oracle/provider-oci/hack"
+	"golang.org/x/sys/unix"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	yamlutil "k8s.io/apimachinery/pkg/util/yaml"
 	"sigs.k8s.io/yaml"
@@ -29,6 +33,19 @@ import (
 func main() {
 	if len(os.Args) < 2 || os.Args[1] == "" {
 		panic("root directory is required to be given as argument")
+	}
+	if len(os.Args) > 2 && (os.Args[2] == "docs-cache-lock" || os.Args[2] == "docs-cache-read") {
+		var err error
+		if os.Args[2] == "docs-cache-lock" {
+			err = runDocsCache(os.Args[3:])
+		} else {
+			err = runDocsCacheReader(os.Args[3:])
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
 	}
 	rootDir := os.Args[1]
 	absRootDir, err := filepath.Abs(rootDir)
@@ -590,4 +607,92 @@ func controllerTemplateWithManagedMetricRecorder(t string) string {
 
 	t = strings.ReplaceAll(t, constructor, "metricRecorder")
 	return strings.Replace(t, optsAnchor, managedRecorder, 1)
+}
+
+func runDocsCache(args []string) error {
+	if len(args) != 4 {
+		return fmt.Errorf("docs-cache-lock requires cache, repository, release, and docs path")
+	}
+	command := exec.Command("bash", append([]string{"-eu", "-o", "pipefail", "-c", os.Getenv("OCI_PULL_DOCS_SCRIPT"), "--"}, args...)...)
+	return runWithDocsCacheLock(args[0], unix.LOCK_EX, command)
+}
+
+func runWithDocsCacheLock(cache string, mode int, command *exec.Cmd) error {
+	if err := os.MkdirAll(filepath.Dir(cache), 0755); err != nil {
+		return err
+	}
+	lock, err := os.OpenFile(cache+".lock", os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		return err
+	}
+	// Close our reference, rather than explicitly unlocking the shared description.
+	defer lock.Close()
+	if err := unix.Flock(int(lock.Fd()), mode|unix.LOCK_NB); err != nil {
+		if errors.Is(err, unix.EWOULDBLOCK) {
+			return fmt.Errorf("docs cache is in use: %s", cache)
+		}
+		return err
+	}
+	command.ExtraFiles = []*os.File{lock}
+	command.Stdout, command.Stderr = os.Stdout, os.Stderr
+	return command.Run()
+}
+
+// Verify the tagged inputs while holding the lock through the scrape.
+func runDocsCacheReader(args []string) error {
+	if len(args) < 5 || args[0] == "" || args[1] == "" || args[2] == "" || args[2] == "v" {
+		return fmt.Errorf("docs-cache-read requires a cache directory, repository, release, docs path, and command")
+	}
+	docsPath := filepath.Clean(args[3])
+	if !filepath.IsLocal(docsPath) || docsPath == "." {
+		return fmt.Errorf("docs-cache-read requires a docs path within the cache")
+	}
+	const script = `
+cache=$1
+repository=$2
+release=$3
+docs_path=$4
+shift 4
+cache_root=$(cd "$cache" && pwd -P)
+git_root=$(git -C "$cache" rev-parse --show-toplevel)
+git_root=$(cd "$git_root" && pwd -P)
+if [[ "$cache_root" != "$git_root" ]]; then
+    printf 'Docs cache is not its own Git checkout: %s\n' "$cache" >&2
+    exit 1
+fi
+origin=$(git -C "$cache" config --get remote.origin.url)
+head=$(git -C "$cache" rev-parse HEAD)
+expected=$(git -C "$cache" rev-parse --verify "refs/tags/${release}^{commit}")
+if [[ "$origin" != "$repository" || "$head" != "$expected" ]]; then
+    printf 'Docs cache does not match the requested origin and release: %s\n' "$cache" >&2
+    exit 1
+fi
+if [[ ! -d "$cache/$docs_path" ]]; then
+    printf 'Docs input directory is missing: %s/%s\n' "$cache" "$docs_path" >&2
+    exit 1
+fi
+docs_root=$(cd "$cache/$docs_path" && pwd -P)
+if [[ "$docs_root" != "$cache_root/$docs_path" || "$(git -C "$cache" cat-file -t "$expected:$docs_path")" != tree ]]; then
+    printf 'Docs input is not a tagged directory in the cache: %s/%s\n' "$cache" "$docs_path" >&2
+    exit 1
+fi
+pathspec=":(top,literal)$docs_path"
+# Require materialized regular files that Git compares with the working tree.
+entries=$(git -C "$cache" ls-files -v --stage -- "$pathspec")
+if [[ -z "$entries" ]] || grep -qvE '^H (100644|100755) ' <<< "$entries"; then
+    printf 'Docs input contains unsupported or unmaterialized index entries: %s/%s\n' "$cache" "$docs_path" >&2
+    exit 1
+fi
+# The scraper walks the filesystem, including files Git normally ignores.
+changes=$(git -C "$cache" status --porcelain=v1 --untracked-files=all --ignored -- "$pathspec")
+if [[ -n "$changes" ]]; then
+    printf 'Docs input differs from the tagged checkout: %s/%s\n%s\n' "$cache" "$docs_path" "$changes" >&2
+    exit 1
+fi
+exec "$@"
+`
+	commandArgs := []string{"-eu", "-o", "pipefail", "-c", script, "--", args[0], args[1], args[2], docsPath}
+	command := exec.Command("bash", append(commandArgs, args[4:]...)...)
+	// Scrapers also share an output file inside this checkout.
+	return runWithDocsCacheLock(args[0], unix.LOCK_EX, command)
 }

@@ -4,13 +4,17 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 
 	"github.com/google/cel-go/cel"
 	yamlutil "k8s.io/apimachinery/pkg/util/yaml"
@@ -68,6 +72,116 @@ func TestGeneratedChildTenancyRetention(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestDocsCacheCannotSwitchParentCheckout(t *testing.T) {
+	isolateGitRepositoryEnvironment(t)
+	root := t.TempDir()
+	global := filepath.Join(root, "gitconfig")
+	if err := os.WriteFile(global, []byte("[commit]\n gpgsign = true\n[gpg]\n program = /usr/bin/false\n[tag]\n gpgsign = true\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GIT_CONFIG_GLOBAL", global)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	parent := filepath.Join(root, "parent")
+	upstream := filepath.Join(root, "upstream")
+	git := func(dir string, args ...string) string {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-C", dir}, args...)...)
+		output, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v, %s", args, err, output)
+		}
+		return strings.TrimSpace(string(output))
+	}
+	for _, dir := range []string{parent, upstream} {
+		if err := os.Mkdir(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		git(dir, "init", "-q", "--template=")
+		git(dir, "config", "user.name", "Test")
+		git(dir, "config", "user.email", "test@example.invalid")
+		if err := os.WriteFile(filepath.Join(dir, "fixture"), []byte(dir), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		git(dir, "add", "fixture")
+		git(dir, "commit", "-qm", "fixture")
+	}
+	git(upstream, "tag", "v9.16.0")
+	head := git(parent, "rev-parse", "HEAD")
+	run := func(cache, repo string) error {
+		t.Helper()
+		cmd := makeWorkflowCommand(t, "pull-docs", "WORK_DIR="+filepath.Dir(cache), "TERRAFORM_PROVIDER_SOURCE="+filepath.Base(cache), "TERRAFORM_PROVIDER_REPO="+repo, "TERRAFORM_PROVIDER_VERSION=9.16.0", "TERRAFORM_DOCS_PATH=website/docs/r")
+		output, err := cmd.CombinedOutput()
+		t.Logf("pull docs output: %s", output)
+		return err
+	}
+	cache := filepath.Join(parent, ".work", "oracle", "oci")
+	if err := os.MkdirAll(cache, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := run(cache, upstream); err == nil {
+		t.Fatal("accepted cache owned by parent checkout")
+	}
+	if git(parent, "rev-parse", "HEAD") != head {
+		t.Fatal("parent HEAD changed")
+	}
+	if _, err := os.Stat(filepath.Join(parent, "fixture")); err != nil {
+		t.Fatal(err)
+	}
+	missing := filepath.Join(parent, ".work", "new-cache")
+	if err := run(missing, filepath.Join(root, "missing-upstream")); err == nil {
+		t.Fatal("expected clone failure")
+	}
+	if _, err := os.Stat(missing); !os.IsNotExist(err) {
+		t.Fatalf("failed clone published a cache: %v", err)
+	}
+	if err := run(missing, upstream); err != nil {
+		t.Fatal(err)
+	}
+	if git(missing, "rev-parse", "HEAD") != git(upstream, "rev-parse", "HEAD") {
+		t.Fatal("wrong release")
+	}
+	git(missing, "tag", "-d", "v9.16.0")
+	if err := run(missing, upstream); err != nil {
+		t.Fatalf("cached checkout release fetch failed: %v", err)
+	}
+	if err := run(missing, filepath.Join(root, "wrong-upstream")); err == nil {
+		t.Fatal("accepted a matching tag from the wrong repository")
+	}
+	if err := os.Rename(upstream, upstream+"-offline"); err != nil {
+		t.Fatal(err)
+	}
+	if err := run(missing, upstream); err != nil {
+		t.Fatalf("offline correct-origin cache failed: %v", err)
+	}
+	if git(parent, "rev-parse", "HEAD") != head {
+		t.Fatal("parent HEAD changed during retry")
+	}
+}
+
+// Run the actual workflow recipes in isolation from unrelated build prerequisites.
+func makeWorkflowCommand(t *testing.T, target string, variables ...string) *exec.Cmd {
+	t.Helper()
+	data, err := os.ReadFile("../../Makefile")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, recipes, found := strings.Cut(string(data), "# OCI workflow targets\n")
+	if !found {
+		t.Fatal("workflow targets missing from Makefile")
+	}
+	recipes, _, found = strings.Cut(recipes, "# Go resolves")
+	if !found {
+		t.Fatal("workflow target boundary missing from Makefile")
+	}
+	path := filepath.Join(t.TempDir(), "Makefile")
+	if err := os.WriteFile(path, []byte(recipes), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	args := append([]string{"--no-print-directory", "-f", path, target}, variables...)
+	args = append(args, "OCI_DOCS_CACHE_RUNNER="+shellQuote(os.Args[0])+" -test.run=TestDocsCacheHelper --")
+	return exec.Command("make", args...)
 }
 
 func TestGenerateServiceControllerSetupPackages(t *testing.T) {
@@ -188,6 +302,246 @@ func TestWriteServiceAPIScheme(t *testing.T) {
 }
 
 // The subprocess exercises the same advisory-lock entry point as the CLI.
+func TestDocsCacheHelper(t *testing.T) {
+	if os.Getenv("OCI_PULL_DOCS_SCRIPT") == "" {
+		return
+	}
+	for i, arg := range os.Args {
+		if arg == "--" {
+			if err := runDocsCache(os.Args[i+1:]); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			os.Exit(0)
+		}
+	}
+	t.Fatal("missing helper arguments")
+}
+
+func TestDocsCacheLockFollowsWorkerAfterOwnerKill(t *testing.T) {
+	isolateGitRepositoryEnvironment(t)
+	root := t.TempDir()
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	upstream, cache := filepath.Join(root, "origin"), filepath.Join(root, "cache")
+	realGit, err := exec.LookPath("git")
+	if err != nil {
+		t.Fatal(err)
+	}
+	git := func(dir string, args ...string) string {
+		t.Helper()
+		command := exec.Command(realGit, append([]string{"-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-C", dir}, args...)...)
+		output, err := command.CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v %s", args, err, output)
+		}
+		return strings.TrimSpace(string(output))
+	}
+	if err := os.MkdirAll(filepath.Join(upstream, "website/docs/r"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	git(upstream, "init", "-q", "--template=")
+	git(upstream, "config", "user.name", "Test")
+	git(upstream, "config", "user.email", "test@example.invalid")
+	for _, version := range []string{"v1", "v2"} {
+		if err := os.WriteFile(filepath.Join(upstream, "website/docs/r/version"), []byte(version), 0644); err != nil {
+			t.Fatal(err)
+		}
+		git(upstream, "add", ".")
+		git(upstream, "commit", "-qm", version)
+		git(upstream, "tag", version)
+	}
+	git(root, "clone", "-q", upstream, cache)
+	makefile, err := os.ReadFile("../../Makefile")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, script, ok := strings.Cut(string(makefile), "define OCI_PULL_DOCS_SCRIPT\n")
+	if !ok {
+		t.Fatal("missing docs script")
+	}
+	script, _, ok = strings.Cut(script, "\nendef")
+	if !ok {
+		t.Fatal("missing docs script end")
+	}
+	script = strings.ReplaceAll(script, "$$", "$")
+	marker, release, done := filepath.Join(root, "paused"), filepath.Join(root, "release"), filepath.Join(root, "done")
+	bin := filepath.Join(root, "bin")
+	if err := os.Mkdir(bin, 0755); err != nil {
+		t.Fatal(err)
+	}
+	wrapper := `#!/usr/bin/env bash
+set -eu
+if [[ "$*" == *'checkout --quiet --detach refs/tags/v1'* ]]; then
+ printf paused > "$PAUSE_MARKER"
+ while [[ ! -e "$RELEASE_MARKER" ]]; do sleep 0.02; done
+fi
+exec "$REAL_GIT" "$@"
+`
+	if err := os.WriteFile(filepath.Join(bin, "git"), []byte(wrapper), 0755); err != nil {
+		t.Fatal(err)
+	}
+	helper := func(version string) *exec.Cmd {
+		command := exec.Command(os.Args[0], "-test.run=^TestDocsCacheHelper$", "--", cache, upstream, version, "website/docs/r")
+		command.Env = append(os.Environ(), "OCI_PULL_DOCS_SCRIPT="+script, "PATH="+bin+":"+os.Getenv("PATH"), "REAL_GIT="+realGit, "PAUSE_MARKER="+marker, "RELEASE_MARKER="+release)
+		return command
+	}
+	old := helper("v1")
+	old.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	old.Env = append(old.Env, "OCI_PULL_DOCS_SCRIPT="+script+"\nprintf done > \"$WORKER_DONE\"", "WORKER_DONE="+done)
+	if err := old.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := os.Stat(done); err != nil {
+			_ = syscall.Kill(-old.Process.Pid, syscall.SIGKILL)
+		}
+		_ = old.Wait()
+	})
+	waitFile := func(path string) {
+		t.Helper()
+		deadline := time.Now().Add(10 * time.Second)
+		for {
+			if _, err := os.Stat(path); err == nil {
+				return
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("worker did not reach %s", filepath.Base(path))
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	}
+	waitFile(marker)
+	assertBusy := func() {
+		t.Helper()
+		output, err := helper("v2").CombinedOutput()
+		if err == nil || !strings.Contains(string(output), "docs cache is in use") {
+			t.Fatalf("cache worker lost its lock: %v %s", err, output)
+		}
+	}
+	assertBusy()
+	if err := old.Process.Kill(); err != nil {
+		t.Fatal(err)
+	}
+	_ = old.Wait()
+	// The old checkout is still pending, so allowing a retry here is unsafe.
+	assertBusy()
+	if err := os.WriteFile(release, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	waitFile(done)
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		output, err := helper("v2").CombinedOutput()
+		if err == nil {
+			break
+		}
+		if time.Now().After(deadline) || !strings.Contains(string(output), "docs cache is in use") {
+			t.Fatalf("retry after worker exit: %v %s", err, output)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if err := runDocsCacheReader([]string{cache, upstream, "v1", "website/docs/r", "true"}); err == nil {
+		t.Fatal("scraper accepted a checkout at the wrong release")
+	}
+	if err := runDocsCacheReader([]string{cache, upstream, "v2", "website/docs/r", "true"}); err != nil {
+		t.Fatalf("scraper rejected the expected checkout: %v", err)
+	}
+	if got, want := git(cache, "rev-parse", "HEAD"), git(upstream, "rev-parse", "v2"); got != want {
+		t.Fatalf("orphaned worker overwrote release: got %s want %s", got, want)
+	}
+	contents, err := os.ReadFile(filepath.Join(cache, "website/docs/r/version"))
+	if err != nil || string(contents) != "v2" {
+		t.Fatalf("wrong docs release after retry: %v %s", err, contents)
+	}
+}
+
+func TestDocsCacheReaderValidatesTaggedInputs(t *testing.T) {
+	isolateGitRepositoryEnvironment(t)
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	cache := t.TempDir()
+	upstream := filepath.Join(t.TempDir(), "origin")
+	const docsPath = "website/docs/r"
+	const doc = docsPath + "/resource.md"
+	git := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-C", cache}, args...)...)
+		if output, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v, %s", args, err, output)
+		}
+	}
+	write := func(path, contents string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(cache, path), []byte(contents), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	remove := func(path string) {
+		t.Helper()
+		if err := os.Remove(filepath.Join(cache, path)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.MkdirAll(filepath.Join(cache, docsPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	git("init", "-q", "--template=")
+	git("config", "user.name", "Test")
+	git("config", "user.email", "test@example.invalid")
+	git("remote", "add", "origin", upstream)
+	write(doc, "tagged markdown")
+	write("README.md", "outside scrape path")
+	write(".gitignore", "ignored*.md\n")
+	git("add", ".")
+	git("commit", "-qm", "docs release")
+	git("tag", "v1")
+	git("sparse-checkout", "set", docsPath)
+
+	output := filepath.Join(t.TempDir(), "provider-metadata.yaml")
+	run := func(cache, repository, docsPath string) error {
+		return runDocsCacheReader([]string{cache, repository, "v1", docsPath, "touch", output})
+	}
+	reject := func(cache, repository, docsPath, reason string) {
+		t.Helper()
+		if err := run(cache, repository, docsPath); err == nil {
+			t.Errorf("scraper accepted %s", reason)
+		}
+		if _, err := os.Stat(output); !os.IsNotExist(err) {
+			t.Fatalf("scraper ran with %s: %v", reason, err)
+		}
+	}
+
+	reject(filepath.Join(cache, "website", "docs"), upstream, "r", "a directory inside the parent repository")
+	reject(cache, upstream+"-other", docsPath, "the wrong origin")
+	reject(cache, upstream, "../r", "a docs path outside the cache")
+	write(doc, "dirty markdown")
+	reject(cache, upstream, docsPath, "modified tracked documentation")
+	git("add", doc)
+	reject(cache, upstream, docsPath, "staged documentation")
+	git("restore", "--staged", "--worktree", doc)
+
+	for _, name := range []string{"untracked.md", "ignored-extra.md"} {
+		path := filepath.Join(docsPath, name)
+		write(path, "extra markdown")
+		reject(cache, upstream, docsPath, name)
+		remove(path)
+	}
+	git("update-index", "--assume-unchanged", doc)
+	write(doc, "hidden working-tree change")
+	reject(cache, upstream, docsPath, "documentation marked assume-unchanged")
+	git("update-index", "--no-assume-unchanged", doc)
+	git("restore", doc)
+
+	write("README.md", "unrelated tracked change")
+	write("ignored-outside.md", "unrelated ignored file")
+	if err := run(cache, upstream, docsPath); err != nil {
+		t.Fatalf("scraper rejected clean tagged docs beside unrelated changes: %v", err)
+	}
+	if _, err := os.Stat(output); err != nil {
+		t.Fatalf("scraper did not write its output: %v", err)
+	}
+}
 
 func TestDNSExamplesPreserveDocuments(t *testing.T) {
 	root := t.TempDir()
@@ -294,6 +648,22 @@ func TestChildTenancyCreationPolicyValidation(t *testing.T) {
 					}
 				}
 			}
+		}
+	}
+}
+
+func shellQuote(value string) string { return "'" + strings.ReplaceAll(value, "'", "'\"'\"'") + "'" }
+
+func isolateGitRepositoryEnvironment(t *testing.T) {
+	t.Helper()
+	output, err := exec.Command("git", "rev-parse", "--local-env-vars").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range append(strings.Fields(string(output)), "GIT_TEMPLATE_DIR", "GIT_ALLOW_PROTOCOL") {
+		t.Setenv(key, "")
+		if err := os.Unsetenv(key); err != nil {
+			t.Fatal(err)
 		}
 	}
 }
