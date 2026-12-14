@@ -1,7 +1,10 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -10,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/google/cel-go/cel"
+	yamlutil "k8s.io/apimachinery/pkg/util/yaml"
 
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"sigs.k8s.io/yaml"
@@ -184,6 +188,68 @@ func TestWriteServiceAPIScheme(t *testing.T) {
 }
 
 // The subprocess exercises the same advisory-lock entry point as the CLI.
+
+func TestDNSExamplesPreserveDocuments(t *testing.T) {
+	root := t.TempDir()
+	for _, scope := range []string{"cluster", "namespaced"} {
+		for _, kind := range []string{"resolver", "resolverendpoint"} {
+			path := filepath.Join(root, "examples-generated", scope, "dns", "v1alpha1", kind+".yaml")
+			if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+				t.Fatal(err)
+			}
+			input := ""
+			for _, name := range []string{"first", "second"} {
+				input += "---\napiVersion: example/v1\nkind: Resolver\nmetadata:\n  name: " + name + "\nspec:\n  forProvider:\n    resolverIdSelector: {}\n"
+			}
+			input += "---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: supporting-secret\nstringData:\n  example: unchanged\n"
+			if err := os.WriteFile(path, []byte(input), 0644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if err := configureDNSExamples(root); err != nil {
+		t.Fatal(err)
+	}
+	for _, scope := range []string{"cluster", "namespaced"} {
+		for _, kind := range []string{"resolver", "resolverendpoint"} {
+			b, err := os.ReadFile(filepath.Join(root, "examples-generated", scope, "dns", "v1alpha1", kind+".yaml"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			decoder := yamlutil.NewYAMLOrJSONDecoder(bytes.NewReader(b), 4096)
+			for _, name := range []string{"first", "second"} {
+				var doc map[string]any
+				if err := decoder.Decode(&doc); err != nil {
+					t.Fatal(err)
+				}
+				if doc["metadata"].(map[string]any)["name"] != name {
+					t.Fatal("lost document order")
+				}
+				params := doc["spec"].(map[string]any)["forProvider"].(map[string]any)
+				if _, ok := params["resolverIdSelector"]; ok {
+					t.Fatal("selector retained")
+				}
+				if params["resolverId"] != "${var.existing_vcn_resolver_ocid}" {
+					t.Fatal("missing literal resolver")
+				}
+			}
+			var supporting map[string]any
+			if err := decoder.Decode(&supporting); err != nil {
+				t.Fatal(err)
+			}
+			if supporting["kind"] != "Secret" || supporting["stringData"].(map[string]any)["example"] != "unchanged" {
+				t.Fatalf("changed supporting document: %#v", supporting)
+			}
+			if _, exists := supporting["spec"]; exists {
+				t.Fatal("DNS fields were added to a supporting document")
+			}
+			var extra map[string]any
+			if err := decoder.Decode(&extra); !errors.Is(err, io.EOF) {
+				t.Fatalf("unexpected document: %v", err)
+			}
+		}
+	}
+}
 
 func TestChildTenancyCreationPolicyValidation(t *testing.T) {
 	env, err := cel.NewEnv(cel.Variable("self", cel.DynType))

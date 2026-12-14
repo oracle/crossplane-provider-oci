@@ -5,8 +5,10 @@ Copyright 2021 Upbound Inc.
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"go/format"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -20,6 +22,7 @@ import (
 	"github.com/oracle/provider-oci/config"
 	"github.com/oracle/provider-oci/hack"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	yamlutil "k8s.io/apimachinery/pkg/util/yaml"
 	"sigs.k8s.io/yaml"
 )
 
@@ -56,6 +59,9 @@ func main() {
 	}
 	if err := generateProviderConfigMain(absRootDir); err != nil {
 		panic(fmt.Sprintf("cannot generate lightweight ProviderConfig main: %v", err))
+	}
+	if err := configureDNSExamples(absRootDir); err != nil {
+		panic(fmt.Sprintf("cannot configure DNS examples: %v", err))
 	}
 }
 
@@ -495,6 +501,65 @@ func configureChildTenancyPolicies(properties map[string]any, legacy bool) error
 		deletion["default"] = "Orphan"
 		deletion["enum"] = []any{"Orphan"}
 		deletion["description"] = childTenancyRetention
+	}
+	return nil
+}
+
+// The VCN already owns a resolver. Its Terraform data source has no managed
+// Crossplane Resolver that an example selector could find.
+func configureDNSExamples(root string) error {
+	for _, scope := range []string{"cluster", "namespaced"} {
+		for _, kind := range []string{"resolver", "resolverendpoint"} {
+			path := filepath.Join(root, "examples-generated", scope, "dns", "v1alpha1", kind+".yaml")
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			decoder := yamlutil.NewYAMLOrJSONDecoder(bytes.NewReader(data), 4096)
+			var output bytes.Buffer
+			documents := 0
+			for {
+				var example map[string]any
+				if err := decoder.Decode(&example); err == io.EOF {
+					break
+				} else if err != nil {
+					return err
+				}
+				if len(example) == 0 {
+					continue
+				}
+				kind, _ := example["kind"].(string)
+				if kind == "Resolver" || kind == "ResolverEndpoint" {
+					spec, ok := example["spec"].(map[string]any)
+					if !ok {
+						return fmt.Errorf("missing spec in %s", path)
+					}
+					parameters, ok := spec["forProvider"].(map[string]any)
+					if !ok {
+						return fmt.Errorf("missing forProvider in %s", path)
+					}
+					delete(parameters, "resolverIdSelector")
+					delete(parameters, "resolverIdRef")
+					parameters["resolverId"] = "${var.existing_vcn_resolver_ocid}"
+				}
+
+				encoded, err := yaml.Marshal(example)
+				if err != nil {
+					return err
+				}
+				if documents > 0 {
+					output.WriteString("---\n")
+				}
+				output.Write(encoded)
+				documents++
+			}
+			if documents == 0 {
+				return fmt.Errorf("no DNS examples in %s", path)
+			}
+			if err := os.WriteFile(path, output.Bytes(), 0o644); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }

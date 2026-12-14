@@ -45,8 +45,7 @@ spec:
       vnicSelection: ${var.instance_pool_load_balancers_vnic_selection}
     overridePolicy:
     - overrideStatements:
-      - name: ${var.instance_pool_override_policy_override_statements_name}
-        overrideOptions:
+      - overrideOptions:
         - name: ${var.instance_pool_override_policy_override_statements_override_options_name}
           override:
           - capacityReservationId: ${oci_core_capacity_reservation.test_capacity_reservation.id}

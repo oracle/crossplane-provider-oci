@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/crossplane/crossplane-runtime/v2/pkg/fieldpath"
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 	"github.com/crossplane/upjet/v2/pkg/registry"
 	conversiontfjson "github.com/crossplane/upjet/v2/pkg/types/conversion/tfjson"
@@ -29,8 +30,45 @@ import (
 
 const childTenancyResource = "oci_tenantmanagercontrolplane_child_tenancy"
 
+// removeStaleExampleFields filters attributes that the Terraform v9.16.0 docs
+// still show even though the resource schema omits them.
+func removeStaleExampleFields(pc *ujconfig.Provider) {
+	for name, field := range map[string]string{
+		"oci_core_instance_pool":                                         "override_policy[*].override_statements[*].name",
+		"oci_ocvp_cluster":                                               "initial_fault_domain_host_distribution",
+		"oci_distributed_database_distributed_database":                  "distributed_database_id",
+		"oci_distributed_database_distributed_autonomous_database":       "distributed_autonomous_database_id",
+		"oci_distributed_database_distributed_database_private_endpoint": "distributed_database_private_endpoint_id",
+	} {
+		removeStaleExampleField(pc.Resources[name], field)
+	}
+}
+
+func removeStaleExampleField(resource *ujconfig.Resource, path string) {
+	schemaPath := strings.ReplaceAll(path, "[*]", "")
+	if resource == nil || resource.MetaResource == nil || resource.TerraformResource == nil ||
+		ujconfig.GetSchema(resource.TerraformResource, schemaPath) != nil {
+		return
+	}
+	for i := range resource.MetaResource.Examples {
+		example := &resource.MetaResource.Examples[i]
+		paths, err := example.Paved.ExpandWildcards(path)
+		if err != nil && !fieldpath.IsNotFound(err) {
+			panic(fmt.Errorf("cannot expand example field %q for %s: %w", path, resource.Name, err))
+		}
+		for _, expanded := range paths {
+			if err := example.Paved.DeleteField(expanded); err != nil {
+				panic(fmt.Errorf("cannot remove example field %q for %s: %w", expanded, resource.Name, err))
+			}
+		}
+		delete(example.References, schemaPath)
+		saveExampleManifest(resource.Name, example)
+	}
+}
+
 // configureGenerationMetadata repairs upstream documentation and credential examples.
 func configureGenerationMetadata(pc *ujconfig.Provider) {
+	pc.Resources["oci_dns_rrset"].MetaResource.ArgumentDocs["items"] = "The records to manage in this RRSet. Import an existing populated RRSet before managing it. Creating over an existing populated RRSet returns HTTP 409, including when items is omitted. Updates replace the record set with the configured items. Removing an item removes that record. Keep the desired records explicit in configuration."
 	connection := pc.Resources["oci_golden_gate_connection"]
 	connection.MetaResource.ArgumentDocs["artifact_location.configuration.access_key_id"] = "- (Optional) (Updatable) The customer access-key identifier used for OCI Object Storage secret-key authentication. Supply the access-key identifier from the customer secret key credentials."
 	connection.MetaResource.ArgumentDocs["warehouse_storage.access_key_id"] = connection.MetaResource.ArgumentDocs["artifact_location.configuration.access_key_id"]

@@ -102,6 +102,7 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 	)
 
 	if useTerraformJSONGenerationSchema {
+		removeStaleExampleFields(pc)
 		configureGenerationMetadata(pc)
 	}
 	register(pc)

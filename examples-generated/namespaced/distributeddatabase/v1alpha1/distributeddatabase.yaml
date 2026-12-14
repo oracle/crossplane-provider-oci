@@ -392,7 +392,6 @@ spec:
     definedTags:
       foo-namespace.bar-key: value
     displayName: ${var.distributed_database_display_name}
-    distributed_database_id: ${var.distributed_database_distributed_database_id}
     freeformTags:
       bar-key: value
     gsmSshPublicKey: ${var.distributed_database_gsm_ssh_public_key}

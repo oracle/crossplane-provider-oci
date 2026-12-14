@@ -19,18 +19,56 @@ package config
 import (
 	"context"
 	"encoding/json"
+	"github.com/crossplane/upjet/v2/pkg/resource"
+	clustergg "github.com/oracle/provider-oci/apis/cluster/goldengate/v1alpha1"
+	namespacedgg "github.com/oracle/provider-oci/apis/namespaced/goldengate/v1alpha1"
 	"reflect"
 	"strings"
 	"testing"
 
-	"github.com/crossplane/upjet/v2/pkg/resource"
-	clustergg "github.com/oracle/provider-oci/apis/cluster/goldengate/v1alpha1"
-	namespacedgg "github.com/oracle/provider-oci/apis/namespaced/goldengate/v1alpha1"
-
+	"github.com/crossplane/crossplane-runtime/v2/pkg/fieldpath"
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/crossplane/upjet/v2/pkg/registry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
+
+func TestRemoveStaleExampleField(t *testing.T) {
+	const field = "initial_fault_domain_host_distribution"
+	metadata, err := registry.NewProviderMetadataFromFile([]byte(`
+resources:
+  oci_ocvp_cluster:
+    examples:
+      - name: test_cluster
+        manifest: '{"initial_fault_domain_host_distribution":"UNIFORM","display_name":"test"}'
+        references:
+          initial_fault_domain_host_distribution: var.distribution
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resource := &ujconfig.Resource{
+		TerraformResource: &schema.Resource{Schema: map[string]*schema.Schema{field: {Type: schema.TypeString}}},
+		MetaResource:      metadata.Resources["oci_ocvp_cluster"],
+	}
+	example := &resource.MetaResource.Examples[0]
+	removeStaleExampleField(resource, field)
+	if _, ok := example.Paved.UnstructuredContent()[field]; !ok {
+		t.Fatal("supported example field was removed")
+	}
+
+	delete(resource.TerraformResource.Schema, field)
+	removeStaleExampleField(resource, field)
+	if _, ok := example.Paved.UnstructuredContent()[field]; ok {
+		t.Fatal("stale example field was retained")
+	}
+	if _, ok := example.References[field]; ok {
+		t.Fatal("stale example reference was retained")
+	}
+	if example.Manifest != `{"display_name":"test"}` {
+		t.Fatalf("manifest = %s, want only the display name", example.Manifest)
+	}
+}
 
 func TestGenerationPreservesExistingReferencesAndSecretSelector(t *testing.T) {
 	const extractID = "github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()"
@@ -65,6 +103,15 @@ func TestGenerationPreservesExistingReferencesAndSecretSelector(t *testing.T) {
 				}
 			}
 
+			instancePool := resources["oci_core_instance_pool"]
+			example := instancePool.MetaResource.Examples[0]
+			const statement = "override_policy[0].override_statements[0]"
+			if _, err := example.Paved.GetValue(statement + ".name"); !fieldpath.IsNotFound(err) {
+				t.Errorf("InstancePool statement name lookup = %v, want field absent", err)
+			}
+			if _, err := example.Paved.GetString(statement + ".override_options[0].name"); err != nil {
+				t.Errorf("InstancePool override option name was removed: %v", err)
+			}
 			for _, want := range references {
 				resource := resources[want.resource]
 				if resource == nil {
