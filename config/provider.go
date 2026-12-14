@@ -101,7 +101,13 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 		ujconfig.WithMainTemplate(hack.MainTemplate),
 	)
 
+	if useTerraformJSONGenerationSchema {
+		configureGenerationMetadata(pc)
+	}
 	register(pc)
+	if useTerraformJSONGenerationSchema {
+		configureChildTenancyParent(pc)
+	}
 	configureSDKv2ScalarMapServerSideApplyMergeStrategies(pc)
 	pc.ConfigureResources()
 	return pc

@@ -18,12 +18,77 @@ package config
 
 import (
 	"context"
+	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 
+	"github.com/crossplane/upjet/v2/pkg/resource"
+	clustergg "github.com/oracle/provider-oci/apis/cluster/goldengate/v1alpha1"
+	namespacedgg "github.com/oracle/provider-oci/apis/namespaced/goldengate/v1alpha1"
+
+	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
+
+func TestGenerationPreservesExistingReferencesAndSecretSelector(t *testing.T) {
+	const extractID = "github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()"
+	const passwordSecretID = "tls_certificate_key_file_password_secret_id"
+	references := []struct{ resource, field, target string }{
+		{"oci_dns_resolver", "resolver_id", "oci_dns_resolver"},
+		{"oci_dns_resolver_endpoint", "resolver_id", "oci_dns_resolver"},
+		{"oci_dns_rrset", "view_id", "oci_dns_view"},
+		{"oci_opensearch_opensearch_cluster", "remote_reindex_trust_config.remote_sources.certificate_id", "oci_apigateway_certificate"},
+	}
+	for _, scope := range []struct {
+		name     string
+		provider func() *ujconfig.Provider
+	}{
+		{"cluster", GetProviderForGeneration},
+		{"namespaced", GetProviderNamespacedForGeneration},
+	} {
+		t.Run(scope.name, func(t *testing.T) {
+			resources := scope.provider().Resources
+
+			child := resources[childTenancyResource]
+			if _, ok := child.References["compartment_id"]; ok {
+				t.Error("ChildTenancy compartment_id must not resolve to a Compartment")
+			}
+			if child.References["policy_name"].TerraformName != "oci_identity_policy" {
+				t.Error("generation lost the ChildTenancy policy_name reference")
+			}
+			for _, example := range child.MetaResource.Examples {
+				const parent = "${var.parent_tenancy_ocid}"
+				if got, err := example.Paved.GetString("compartment_id"); err != nil || got != parent {
+					t.Errorf("%s compartment_id = %q, %v, want %q", example.Name, got, err, parent)
+				}
+			}
+
+			for _, want := range references {
+				resource := resources[want.resource]
+				if resource == nil {
+					t.Errorf("generation is missing %s", want.resource)
+					continue
+				}
+				got := resource.References[want.field]
+				if got.TerraformName != want.target || got.Extractor != extractID {
+					t.Errorf("%s.%s target/extractor = %q/%q, want %q/%q",
+						want.resource, want.field, got.TerraformName, got.Extractor, want.target, extractID)
+				}
+			}
+
+			connection := resources["oci_golden_gate_connection"]
+			if connection == nil {
+				t.Fatal("generation is missing oci_golden_gate_connection")
+			}
+			field := connection.TerraformResource.Schema[passwordSecretID]
+			if field == nil || !field.Sensitive {
+				t.Errorf("generation must treat %s as sensitive to preserve its Secret selector", passwordSecretID)
+			}
+		})
+	}
+}
 
 func TestApplyTerraformJSONGenerationSchemasPreservesCompleteShape(t *testing.T) {
 	const resourceName = "test_resource"
@@ -135,5 +200,60 @@ func TestCloneGenerationSchemaPreservesAllSchemaProperties(t *testing.T) {
 	cloned.ConflictsWith[0] = "changed"
 	if source.ConflictsWith[0] == "changed" {
 		t.Fatal("cloned schema shares validation slices with source")
+	}
+}
+
+func TestGoldenGateArtifactCredentials(t *testing.T) {
+	for _, scope := range []struct {
+		name       string
+		provider   func() *ujconfig.Provider
+		connection func() resource.Terraformed
+	}{
+		{"cluster", GetProviderForGeneration, func() resource.Terraformed { return &clustergg.Connection{} }},
+		{"namespaced", GetProviderNamespacedForGeneration, func() resource.Terraformed { return &namespacedgg.Connection{} }},
+	} {
+		t.Run(scope.name, func(t *testing.T) {
+			cfg := scope.provider().Resources["oci_golden_gate_connection"]
+			if !ujconfig.GetSchema(cfg.TerraformResource, "artifact_location.account_key").Sensitive {
+				t.Fatal("artifact account key is not sensitive")
+			}
+			for _, path := range []string{"artifact_location.configuration.access_key_id", "warehouse_storage.access_key_id"} {
+				if _, ok := cfg.References[path]; ok {
+					t.Fatalf("Object Storage access key %s still has a generated reference", path)
+				}
+			}
+			for _, example := range cfg.MetaResource.Examples {
+				paths, err := example.Paved.ExpandWildcards("artifact_location[*].configuration[*].access_key_id")
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, path := range paths {
+					value, err := example.Paved.GetString(path)
+					if err != nil || value != "${var.object_storage_access_key_id}" {
+						t.Fatalf("access key example = %q, %v", value, err)
+					}
+				}
+			}
+			tr := scope.connection()
+			const path = "artifact_location[*].account_key"
+			if tr.GetConnectionDetailsMapping()[path] != "artifactLocation[*].accountKeySecretRef" {
+				t.Fatalf("missing Secret input mapping: %v", tr.GetConnectionDetailsMapping()[path])
+			}
+			const secret = "azure-storage-key-test-sentinel"
+			observation := map[string]any{"artifact_location": []any{map[string]any{"location_type": "AZURE_DATE_LAKE_STORAGE", "account_key": secret}}}
+			if _, err := resource.GetConnectionDetails(observation, tr, cfg); err != nil {
+				t.Fatal(err)
+			}
+			if err := tr.SetObservation(observation); err != nil {
+				t.Fatal(err)
+			}
+			data, err := json.Marshal(tr)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(string(data), secret) || strings.Contains(string(data), `"accountKey":`) {
+				t.Fatalf("secret present in generated managed resource: %s", data)
+			}
+		})
 	}
 }

@@ -18,11 +18,75 @@ package config
 
 import (
 	"fmt"
+	"strings"
 
+	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/crossplane/upjet/v2/pkg/registry"
 	conversiontfjson "github.com/crossplane/upjet/v2/pkg/types/conversion/tfjson"
 	tfjson "github.com/hashicorp/terraform-json"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
+
+const childTenancyResource = "oci_tenantmanagercontrolplane_child_tenancy"
+
+// configureGenerationMetadata repairs upstream documentation and credential examples.
+func configureGenerationMetadata(pc *ujconfig.Provider) {
+	connection := pc.Resources["oci_golden_gate_connection"]
+	connection.MetaResource.ArgumentDocs["artifact_location.configuration.access_key_id"] = "- (Optional) (Updatable) The customer access-key identifier used for OCI Object Storage secret-key authentication. Supply the access-key identifier from the customer secret key credentials."
+	connection.MetaResource.ArgumentDocs["warehouse_storage.access_key_id"] = connection.MetaResource.ArgumentDocs["artifact_location.configuration.access_key_id"]
+	for i := range connection.MetaResource.Examples {
+		example := &connection.MetaResource.Examples[i]
+		for _, path := range []string{"artifact_location[*].configuration[*].access_key_id", "warehouse_storage[*].access_key_id"} {
+			paths, err := example.Paved.ExpandWildcards(path)
+			if err != nil {
+				panic(err)
+			}
+			for _, expanded := range paths {
+				if err := example.Paved.SetString(expanded, "${var.object_storage_access_key_id}"); err != nil {
+					panic(err)
+				}
+			}
+			delete(example.References, strings.ReplaceAll(path, "[*]", ""))
+		}
+		// The example uses a Kubernetes Secret for the Azure key.
+		paths, err := example.Paved.ExpandWildcards("artifact_location[*].account_key_secret_id")
+		if err != nil {
+			panic(err)
+		}
+		for _, path := range paths {
+			if err := example.Paved.DeleteField(path); err != nil {
+				panic(err)
+			}
+		}
+		delete(example.References, "artifact_location.account_key_secret_id")
+		saveExampleManifest(connection.Name, example)
+	}
+}
+
+func configureChildTenancyParent(pc *ujconfig.Provider) {
+	pc.AddResourceConfigurator(childTenancyResource, func(r *ujconfig.Resource) {
+		// OCI expects the parent tenancy OCID, although Terraform calls this compartment_id.
+		const field = "compartment_id"
+		delete(r.References, field)
+		if r.MetaResource == nil {
+			return
+		}
+		for i := range r.MetaResource.Examples {
+			example := &r.MetaResource.Examples[i]
+			example.Paved.UnstructuredContent()[field] = "${var.parent_tenancy_ocid}"
+			delete(example.References, field)
+			saveExampleManifest(r.Name, example)
+		}
+	})
+}
+
+func saveExampleManifest(resourceName string, example *registry.ResourceExample) {
+	manifest, err := example.Paved.MarshalJSON()
+	if err != nil {
+		panic(fmt.Errorf("cannot encode example %q for %s: %w", example.Name, resourceName, err))
+	}
+	example.Manifest = string(manifest)
+}
 
 // applyTerraformJSONGenerationSchemas preserves the public API and CRD schema
 // while Upjet generates SDKv2 no-fork controllers. Upjet normally replaces its

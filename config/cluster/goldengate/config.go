@@ -26,5 +26,13 @@ func Configure(p *config.Provider) {
 	p.AddResourceConfigurator("oci_golden_gate_connection", func(r *config.Resource) {
 		authDetails := r.TerraformResource.Schema["auth_details"].Elem.(*schema.Resource)
 		authDetails.Schema["api_key"].Sensitive = true
+		artifactLocation := r.TerraformResource.Schema["artifact_location"].Elem.(*schema.Resource)
+		artifactLocation.Schema["account_key"].Sensitive = true
+		delete(r.References, "artifact_location.configuration.access_key_id")
+		delete(r.References, "warehouse_storage.access_key_id")
+		// Keep the existing Kubernetes Secret selector for the password secret ID.
+		if passwordSecretID := r.TerraformResource.Schema["tls_certificate_key_file_password_secret_id"]; passwordSecretID != nil {
+			passwordSecretID.Sensitive = true
+		}
 	})
 }

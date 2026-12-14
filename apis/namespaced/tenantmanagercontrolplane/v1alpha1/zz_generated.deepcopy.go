@@ -53,16 +53,6 @@ func (in *ChildTenancyInitParameters) DeepCopyInto(out *ChildTenancyInitParamete
 		*out = new(string)
 		**out = **in
 	}
-	if in.CompartmentIDRef != nil {
-		in, out := &in.CompartmentIDRef, &out.CompartmentIDRef
-		*out = new(v1.NamespacedReference)
-		(*in).DeepCopyInto(*out)
-	}
-	if in.CompartmentIDSelector != nil {
-		in, out := &in.CompartmentIDSelector, &out.CompartmentIDSelector
-		*out = new(v1.NamespacedSelector)
-		(*in).DeepCopyInto(*out)
-	}
 	if in.Features != nil {
 		in, out := &in.Features, &out.Features
 		*out = make([]*string, len(*in))
@@ -221,16 +211,6 @@ func (in *ChildTenancyParameters) DeepCopyInto(out *ChildTenancyParameters) {
 		in, out := &in.CompartmentID, &out.CompartmentID
 		*out = new(string)
 		**out = **in
-	}
-	if in.CompartmentIDRef != nil {
-		in, out := &in.CompartmentIDRef, &out.CompartmentIDRef
-		*out = new(v1.NamespacedReference)
-		(*in).DeepCopyInto(*out)
-	}
-	if in.CompartmentIDSelector != nil {
-		in, out := &in.CompartmentIDSelector, &out.CompartmentIDSelector
-		*out = new(v1.NamespacedSelector)
-		(*in).DeepCopyInto(*out)
 	}
 	if in.Features != nil {
 		in, out := &in.Features, &out.Features

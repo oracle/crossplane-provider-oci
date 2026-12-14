@@ -276,15 +276,6 @@ spec:
                       artifacts.
                     items:
                       properties:
-                        accountKey:
-                          description: '(Applicable when connection_type=AZURE_DATA_LAKE_STORAGE)
-                            (Updatable) Azure storage account key. This property is
-                            required when ''authenticationType'' is set to ''SHARED_KEY''.
-                            e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ==
-                            Deprecated: This field is deprecated and replaced by "accountKeySecretId".
-                            This change follows the GoldenGate "Plain Text Fields
-                            in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate'
-                          type: string
                         accountKeySecretId:
                           description: '(Applicable when connection_type=AZURE_DATA_LAKE_STORAGE)
                             (Updatable) The OCID of the Secret where the account key
@@ -367,90 +358,40 @@ spec:
                                   type: string
                               type: object
                           type: object
+                        accountKeySecretRef:
+                          description: '(Applicable when connection_type=AZURE_DATA_LAKE_STORAGE)
+                            (Updatable) Azure storage account key. This property is
+                            required when ''authenticationType'' is set to ''SHARED_KEY''.
+                            e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ==
+                            Deprecated: This field is deprecated and replaced by "accountKeySecretId".
+                            This change follows the GoldenGate "Plain Text Fields
+                            in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate'
+                          properties:
+                            key:
+                              description: The key to select.
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                            namespace:
+                              description: Namespace of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          - namespace
+                          type: object
                         configuration:
                           description: (Updatable) Oracle Cloud Infrastructure Object
                             Storage configuration for the artifact location.
                           items:
                             properties:
                               accessKeyId:
-                                description: (Updatable)
+                                description: (Updatable) The customer access-key identifier
+                                  used for OCI Object Storage secret-key authentication.
+                                  Supply the access-key identifier from the customer
+                                  secret key credentials.
                                 type: string
-                              accessKeyIdRef:
-                                description: Reference to a Key in kms to populate
-                                  accessKeyId.
-                                properties:
-                                  name:
-                                    description: Name of the referenced object.
-                                    type: string
-                                  policy:
-                                    description: Policies for referencing.
-                                    properties:
-                                      resolution:
-                                        default: Required
-                                        description: |-
-                                          Resolution specifies whether resolution of this reference is required.
-                                          The default is 'Required', which means the reconcile will fail if the
-                                          reference cannot be resolved. 'Optional' means this reference will be
-                                          a no-op if it cannot be resolved.
-                                        enum:
-                                        - Required
-                                        - Optional
-                                        type: string
-                                      resolve:
-                                        description: |-
-                                          Resolve specifies when this reference should be resolved. The default
-                                          is 'IfNotPresent', which will attempt to resolve the reference only when
-                                          the corresponding field is not present. Use 'Always' to resolve the
-                                          reference on every reconcile.
-                                        enum:
-                                        - Always
-                                        - IfNotPresent
-                                        type: string
-                                    type: object
-                                required:
-                                - name
-                                type: object
-                              accessKeyIdSelector:
-                                description: Selector for a Key in kms to populate
-                                  accessKeyId.
-                                properties:
-                                  matchControllerRef:
-                                    description: |-
-                                      MatchControllerRef ensures an object with the same controller reference
-                                      as the selecting object is selected.
-                                    type: boolean
-                                  matchLabels:
-                                    additionalProperties:
-                                      type: string
-                                    description: MatchLabels ensures an object with
-                                      matching labels is selected.
-                                    type: object
-                                  policy:
-                                    description: Policies for selection.
-                                    properties:
-                                      resolution:
-                                        default: Required
-                                        description: |-
-                                          Resolution specifies whether resolution of this reference is required.
-                                          The default is 'Required', which means the reconcile will fail if the
-                                          reference cannot be resolved. 'Optional' means this reference will be
-                                          a no-op if it cannot be resolved.
-                                        enum:
-                                        - Required
-                                        - Optional
-                                        type: string
-                                      resolve:
-                                        description: |-
-                                          Resolve specifies when this reference should be resolved. The default
-                                          is 'IfNotPresent', which will attempt to resolve the reference only when
-                                          the corresponding field is not present. Use 'Always' to resolve the
-                                          reference on every reconcile.
-                                        enum:
-                                        - Always
-                                        - IfNotPresent
-                                        type: string
-                                    type: object
-                                type: object
                               authenticationType:
                                 description: (Updatable) Authentication method used
                                   to access Oracle Cloud Infrastructure Object Storage.
@@ -4352,7 +4293,10 @@ spec:
                     items:
                       properties:
                         accessKeyId:
-                          description: (Updatable)
+                          description: (Updatable) The customer access-key identifier
+                            used for OCI Object Storage secret-key authentication.
+                            Supply the access-key identifier from the customer secret
+                            key credentials.
                           type: string
                         accessKeyIdRef:
                           description: Reference to a Key in kms to populate accessKeyId.
@@ -5052,85 +4996,25 @@ spec:
                       This change follows the GoldenGate "Plain Text Fields in Connections"
                       deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate'
                     type: string
-                  tlsCertificateKeyFilePasswordSecretId:
+                  tlsCertificateKeyFilePasswordSecretIdSecretRef:
                     description: '(Applicable when connection_type=MONGODB) (Updatable)
                       The OCID of the Secret that stores the password of the tls certificate
                       key file. Note: When provided, ''tlsCertificateKeyFilePassword''
                       field must not be provided.'
-                    type: string
-                  tlsCertificateKeyFilePasswordSecretIdRef:
-                    description: Reference to a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
                     properties:
-                      name:
-                        description: Name of the referenced object.
+                      key:
+                        description: The key to select.
                         type: string
-                      policy:
-                        description: Policies for referencing.
-                        properties:
-                          resolution:
-                            default: Required
-                            description: |-
-                              Resolution specifies whether resolution of this reference is required.
-                              The default is 'Required', which means the reconcile will fail if the
-                              reference cannot be resolved. 'Optional' means this reference will be
-                              a no-op if it cannot be resolved.
-                            enum:
-                            - Required
-                            - Optional
-                            type: string
-                          resolve:
-                            description: |-
-                              Resolve specifies when this reference should be resolved. The default
-                              is 'IfNotPresent', which will attempt to resolve the reference only when
-                              the corresponding field is not present. Use 'Always' to resolve the
-                              reference on every reconcile.
-                            enum:
-                            - Always
-                            - IfNotPresent
-                            type: string
-                        type: object
+                      name:
+                        description: Name of the secret.
+                        type: string
+                      namespace:
+                        description: Namespace of the secret.
+                        type: string
                     required:
+                    - key
                     - name
-                    type: object
-                  tlsCertificateKeyFilePasswordSecretIdSelector:
-                    description: Selector for a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
-                    properties:
-                      matchControllerRef:
-                        description: |-
-                          MatchControllerRef ensures an object with the same controller reference
-                          as the selecting object is selected.
-                        type: boolean
-                      matchLabels:
-                        additionalProperties:
-                          type: string
-                        description: MatchLabels ensures an object with matching labels
-                          is selected.
-                        type: object
-                      policy:
-                        description: Policies for selection.
-                        properties:
-                          resolution:
-                            default: Required
-                            description: |-
-                              Resolution specifies whether resolution of this reference is required.
-                              The default is 'Required', which means the reconcile will fail if the
-                              reference cannot be resolved. 'Optional' means this reference will be
-                              a no-op if it cannot be resolved.
-                            enum:
-                            - Required
-                            - Optional
-                            type: string
-                          resolve:
-                            description: |-
-                              Resolve specifies when this reference should be resolved. The default
-                              is 'IfNotPresent', which will attempt to resolve the reference only when
-                              the corresponding field is not present. Use 'Always' to resolve the
-                              reference on every reconcile.
-                            enum:
-                            - Always
-                            - IfNotPresent
-                            type: string
-                        type: object
+                    - namespace
                     type: object
                   tlsCertificateKeyFilePasswordSecretRef:
                     description: '(Applicable when connection_type=MONGODB) (Updatable)
@@ -5732,82 +5616,11 @@ spec:
                     items:
                       properties:
                         accessKeyId:
-                          description: (Updatable)
+                          description: (Updatable) The customer access-key identifier
+                            used for OCI Object Storage secret-key authentication.
+                            Supply the access-key identifier from the customer secret
+                            key credentials.
                           type: string
-                        accessKeyIdRef:
-                          description: Reference to a Key in kms to populate accessKeyId.
-                          properties:
-                            name:
-                              description: Name of the referenced object.
-                              type: string
-                            policy:
-                              description: Policies for referencing.
-                              properties:
-                                resolution:
-                                  default: Required
-                                  description: |-
-                                    Resolution specifies whether resolution of this reference is required.
-                                    The default is 'Required', which means the reconcile will fail if the
-                                    reference cannot be resolved. 'Optional' means this reference will be
-                                    a no-op if it cannot be resolved.
-                                  enum:
-                                  - Required
-                                  - Optional
-                                  type: string
-                                resolve:
-                                  description: |-
-                                    Resolve specifies when this reference should be resolved. The default
-                                    is 'IfNotPresent', which will attempt to resolve the reference only when
-                                    the corresponding field is not present. Use 'Always' to resolve the
-                                    reference on every reconcile.
-                                  enum:
-                                  - Always
-                                  - IfNotPresent
-                                  type: string
-                              type: object
-                          required:
-                          - name
-                          type: object
-                        accessKeyIdSelector:
-                          description: Selector for a Key in kms to populate accessKeyId.
-                          properties:
-                            matchControllerRef:
-                              description: |-
-                                MatchControllerRef ensures an object with the same controller reference
-                                as the selecting object is selected.
-                              type: boolean
-                            matchLabels:
-                              additionalProperties:
-                                type: string
-                              description: MatchLabels ensures an object with matching
-                                labels is selected.
-                              type: object
-                            policy:
-                              description: Policies for selection.
-                              properties:
-                                resolution:
-                                  default: Required
-                                  description: |-
-                                    Resolution specifies whether resolution of this reference is required.
-                                    The default is 'Required', which means the reconcile will fail if the
-                                    reference cannot be resolved. 'Optional' means this reference will be
-                                    a no-op if it cannot be resolved.
-                                  enum:
-                                  - Required
-                                  - Optional
-                                  type: string
-                                resolve:
-                                  description: |-
-                                    Resolve specifies when this reference should be resolved. The default
-                                    is 'IfNotPresent', which will attempt to resolve the reference only when
-                                    the corresponding field is not present. Use 'Always' to resolve the
-                                    reference on every reconcile.
-                                  enum:
-                                  - Always
-                                  - IfNotPresent
-                                  type: string
-                              type: object
-                          type: object
                         accountKeySecretId:
                           description: '(Applicable when connection_type=AZURE_DATA_LAKE_STORAGE)
                             (Updatable) The OCID of the Secret where the account key
@@ -6351,15 +6164,6 @@ spec:
                       artifacts.
                     items:
                       properties:
-                        accountKey:
-                          description: '(Applicable when connection_type=AZURE_DATA_LAKE_STORAGE)
-                            (Updatable) Azure storage account key. This property is
-                            required when ''authenticationType'' is set to ''SHARED_KEY''.
-                            e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ==
-                            Deprecated: This field is deprecated and replaced by "accountKeySecretId".
-                            This change follows the GoldenGate "Plain Text Fields
-                            in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate'
-                          type: string
                         accountKeySecretId:
                           description: '(Applicable when connection_type=AZURE_DATA_LAKE_STORAGE)
                             (Updatable) The OCID of the Secret where the account key
@@ -6442,90 +6246,40 @@ spec:
                                   type: string
                               type: object
                           type: object
+                        accountKeySecretRef:
+                          description: '(Applicable when connection_type=AZURE_DATA_LAKE_STORAGE)
+                            (Updatable) Azure storage account key. This property is
+                            required when ''authenticationType'' is set to ''SHARED_KEY''.
+                            e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ==
+                            Deprecated: This field is deprecated and replaced by "accountKeySecretId".
+                            This change follows the GoldenGate "Plain Text Fields
+                            in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate'
+                          properties:
+                            key:
+                              description: The key to select.
+                              type: string
+                            name:
+                              description: Name of the secret.
+                              type: string
+                            namespace:
+                              description: Namespace of the secret.
+                              type: string
+                          required:
+                          - key
+                          - name
+                          - namespace
+                          type: object
                         configuration:
                           description: (Updatable) Oracle Cloud Infrastructure Object
                             Storage configuration for the artifact location.
                           items:
                             properties:
                               accessKeyId:
-                                description: (Updatable)
+                                description: (Updatable) The customer access-key identifier
+                                  used for OCI Object Storage secret-key authentication.
+                                  Supply the access-key identifier from the customer
+                                  secret key credentials.
                                 type: string
-                              accessKeyIdRef:
-                                description: Reference to a Key in kms to populate
-                                  accessKeyId.
-                                properties:
-                                  name:
-                                    description: Name of the referenced object.
-                                    type: string
-                                  policy:
-                                    description: Policies for referencing.
-                                    properties:
-                                      resolution:
-                                        default: Required
-                                        description: |-
-                                          Resolution specifies whether resolution of this reference is required.
-                                          The default is 'Required', which means the reconcile will fail if the
-                                          reference cannot be resolved. 'Optional' means this reference will be
-                                          a no-op if it cannot be resolved.
-                                        enum:
-                                        - Required
-                                        - Optional
-                                        type: string
-                                      resolve:
-                                        description: |-
-                                          Resolve specifies when this reference should be resolved. The default
-                                          is 'IfNotPresent', which will attempt to resolve the reference only when
-                                          the corresponding field is not present. Use 'Always' to resolve the
-                                          reference on every reconcile.
-                                        enum:
-                                        - Always
-                                        - IfNotPresent
-                                        type: string
-                                    type: object
-                                required:
-                                - name
-                                type: object
-                              accessKeyIdSelector:
-                                description: Selector for a Key in kms to populate
-                                  accessKeyId.
-                                properties:
-                                  matchControllerRef:
-                                    description: |-
-                                      MatchControllerRef ensures an object with the same controller reference
-                                      as the selecting object is selected.
-                                    type: boolean
-                                  matchLabels:
-                                    additionalProperties:
-                                      type: string
-                                    description: MatchLabels ensures an object with
-                                      matching labels is selected.
-                                    type: object
-                                  policy:
-                                    description: Policies for selection.
-                                    properties:
-                                      resolution:
-                                        default: Required
-                                        description: |-
-                                          Resolution specifies whether resolution of this reference is required.
-                                          The default is 'Required', which means the reconcile will fail if the
-                                          reference cannot be resolved. 'Optional' means this reference will be
-                                          a no-op if it cannot be resolved.
-                                        enum:
-                                        - Required
-                                        - Optional
-                                        type: string
-                                      resolve:
-                                        description: |-
-                                          Resolve specifies when this reference should be resolved. The default
-                                          is 'IfNotPresent', which will attempt to resolve the reference only when
-                                          the corresponding field is not present. Use 'Always' to resolve the
-                                          reference on every reconcile.
-                                        enum:
-                                        - Always
-                                        - IfNotPresent
-                                        type: string
-                                    type: object
-                                type: object
                               authenticationType:
                                 description: (Updatable) Authentication method used
                                   to access Oracle Cloud Infrastructure Object Storage.
@@ -10427,7 +10181,10 @@ spec:
                     items:
                       properties:
                         accessKeyId:
-                          description: (Updatable)
+                          description: (Updatable) The customer access-key identifier
+                            used for OCI Object Storage secret-key authentication.
+                            Supply the access-key identifier from the customer secret
+                            key credentials.
                           type: string
                         accessKeyIdRef:
                           description: Reference to a Key in kms to populate accessKeyId.
@@ -11127,85 +10884,25 @@ spec:
                       This change follows the GoldenGate "Plain Text Fields in Connections"
                       deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate'
                     type: string
-                  tlsCertificateKeyFilePasswordSecretId:
+                  tlsCertificateKeyFilePasswordSecretIdSecretRef:
                     description: '(Applicable when connection_type=MONGODB) (Updatable)
                       The OCID of the Secret that stores the password of the tls certificate
                       key file. Note: When provided, ''tlsCertificateKeyFilePassword''
                       field must not be provided.'
-                    type: string
-                  tlsCertificateKeyFilePasswordSecretIdRef:
-                    description: Reference to a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
                     properties:
-                      name:
-                        description: Name of the referenced object.
+                      key:
+                        description: The key to select.
                         type: string
-                      policy:
-                        description: Policies for referencing.
-                        properties:
-                          resolution:
-                            default: Required
-                            description: |-
-                              Resolution specifies whether resolution of this reference is required.
-                              The default is 'Required', which means the reconcile will fail if the
-                              reference cannot be resolved. 'Optional' means this reference will be
-                              a no-op if it cannot be resolved.
-                            enum:
-                            - Required
-                            - Optional
-                            type: string
-                          resolve:
-                            description: |-
-                              Resolve specifies when this reference should be resolved. The default
-                              is 'IfNotPresent', which will attempt to resolve the reference only when
-                              the corresponding field is not present. Use 'Always' to resolve the
-                              reference on every reconcile.
-                            enum:
-                            - Always
-                            - IfNotPresent
-                            type: string
-                        type: object
+                      name:
+                        description: Name of the secret.
+                        type: string
+                      namespace:
+                        description: Namespace of the secret.
+                        type: string
                     required:
+                    - key
                     - name
-                    type: object
-                  tlsCertificateKeyFilePasswordSecretIdSelector:
-                    description: Selector for a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
-                    properties:
-                      matchControllerRef:
-                        description: |-
-                          MatchControllerRef ensures an object with the same controller reference
-                          as the selecting object is selected.
-                        type: boolean
-                      matchLabels:
-                        additionalProperties:
-                          type: string
-                        description: MatchLabels ensures an object with matching labels
-                          is selected.
-                        type: object
-                      policy:
-                        description: Policies for selection.
-                        properties:
-                          resolution:
-                            default: Required
-                            description: |-
-                              Resolution specifies whether resolution of this reference is required.
-                              The default is 'Required', which means the reconcile will fail if the
-                              reference cannot be resolved. 'Optional' means this reference will be
-                              a no-op if it cannot be resolved.
-                            enum:
-                            - Required
-                            - Optional
-                            type: string
-                          resolve:
-                            description: |-
-                              Resolve specifies when this reference should be resolved. The default
-                              is 'IfNotPresent', which will attempt to resolve the reference only when
-                              the corresponding field is not present. Use 'Always' to resolve the
-                              reference on every reconcile.
-                            enum:
-                            - Always
-                            - IfNotPresent
-                            type: string
-                        type: object
+                    - namespace
                     type: object
                   tlsCertificateKeyFilePasswordSecretRef:
                     description: '(Applicable when connection_type=MONGODB) (Updatable)
@@ -11807,82 +11504,11 @@ spec:
                     items:
                       properties:
                         accessKeyId:
-                          description: (Updatable)
+                          description: (Updatable) The customer access-key identifier
+                            used for OCI Object Storage secret-key authentication.
+                            Supply the access-key identifier from the customer secret
+                            key credentials.
                           type: string
-                        accessKeyIdRef:
-                          description: Reference to a Key in kms to populate accessKeyId.
-                          properties:
-                            name:
-                              description: Name of the referenced object.
-                              type: string
-                            policy:
-                              description: Policies for referencing.
-                              properties:
-                                resolution:
-                                  default: Required
-                                  description: |-
-                                    Resolution specifies whether resolution of this reference is required.
-                                    The default is 'Required', which means the reconcile will fail if the
-                                    reference cannot be resolved. 'Optional' means this reference will be
-                                    a no-op if it cannot be resolved.
-                                  enum:
-                                  - Required
-                                  - Optional
-                                  type: string
-                                resolve:
-                                  description: |-
-                                    Resolve specifies when this reference should be resolved. The default
-                                    is 'IfNotPresent', which will attempt to resolve the reference only when
-                                    the corresponding field is not present. Use 'Always' to resolve the
-                                    reference on every reconcile.
-                                  enum:
-                                  - Always
-                                  - IfNotPresent
-                                  type: string
-                              type: object
-                          required:
-                          - name
-                          type: object
-                        accessKeyIdSelector:
-                          description: Selector for a Key in kms to populate accessKeyId.
-                          properties:
-                            matchControllerRef:
-                              description: |-
-                                MatchControllerRef ensures an object with the same controller reference
-                                as the selecting object is selected.
-                              type: boolean
-                            matchLabels:
-                              additionalProperties:
-                                type: string
-                              description: MatchLabels ensures an object with matching
-                                labels is selected.
-                              type: object
-                            policy:
-                              description: Policies for selection.
-                              properties:
-                                resolution:
-                                  default: Required
-                                  description: |-
-                                    Resolution specifies whether resolution of this reference is required.
-                                    The default is 'Required', which means the reconcile will fail if the
-                                    reference cannot be resolved. 'Optional' means this reference will be
-                                    a no-op if it cannot be resolved.
-                                  enum:
-                                  - Required
-                                  - Optional
-                                  type: string
-                                resolve:
-                                  description: |-
-                                    Resolve specifies when this reference should be resolved. The default
-                                    is 'IfNotPresent', which will attempt to resolve the reference only when
-                                    the corresponding field is not present. Use 'Always' to resolve the
-                                    reference on every reconcile.
-                                  enum:
-                                  - Always
-                                  - IfNotPresent
-                                  type: string
-                              type: object
-                          type: object
                         accountKeySecretId:
                           description: '(Applicable when connection_type=AZURE_DATA_LAKE_STORAGE)
                             (Updatable) The OCID of the Secret where the account key
@@ -12348,15 +11974,6 @@ spec:
                       artifacts.
                     items:
                       properties:
-                        accountKey:
-                          description: '(Applicable when connection_type=AZURE_DATA_LAKE_STORAGE)
-                            (Updatable) Azure storage account key. This property is
-                            required when ''authenticationType'' is set to ''SHARED_KEY''.
-                            e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ==
-                            Deprecated: This field is deprecated and replaced by "accountKeySecretId".
-                            This change follows the GoldenGate "Plain Text Fields
-                            in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate'
-                          type: string
                         accountKeySecretId:
                           description: '(Applicable when connection_type=AZURE_DATA_LAKE_STORAGE)
                             (Updatable) The OCID of the Secret where the account key
@@ -12369,7 +11986,10 @@ spec:
                           items:
                             properties:
                               accessKeyId:
-                                description: (Updatable)
+                                description: (Updatable) The customer access-key identifier
+                                  used for OCI Object Storage secret-key authentication.
+                                  Supply the access-key identifier from the customer
+                                  secret key credentials.
                                 type: string
                               authenticationType:
                                 description: (Updatable) Authentication method used
@@ -13085,7 +12705,10 @@ spec:
                     items:
                       properties:
                         accessKeyId:
-                          description: (Updatable)
+                          description: (Updatable) The customer access-key identifier
+                            used for OCI Object Storage secret-key authentication.
+                            Supply the access-key identifier from the customer secret
+                            key credentials.
                           type: string
                         accountKey:
                           description: '(Applicable when connection_type=AZURE_DATA_LAKE_STORAGE)
@@ -13255,12 +12878,6 @@ spec:
                       This change follows the GoldenGate "Plain Text Fields in Connections"
                       deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate'
                     type: string
-                  tlsCertificateKeyFilePasswordSecretId:
-                    description: '(Applicable when connection_type=MONGODB) (Updatable)
-                      The OCID of the Secret that stores the password of the tls certificate
-                      key file. Note: When provided, ''tlsCertificateKeyFilePassword''
-                      field must not be provided.'
-                    type: string
                   tlsCertificateKeyFileSecretId:
                     description: (Applicable when connection_type=MONGODB) (Updatable)
                       The OCID of the Secret that stores the certificate key file
@@ -13333,7 +12950,10 @@ spec:
                     items:
                       properties:
                         accessKeyId:
-                          description: (Updatable)
+                          description: (Updatable) The customer access-key identifier
+                            used for OCI Object Storage secret-key authentication.
+                            Supply the access-key identifier from the customer secret
+                            key credentials.
                           type: string
                         accountKeySecretId:
                           description: '(Applicable when connection_type=AZURE_DATA_LAKE_STORAGE)

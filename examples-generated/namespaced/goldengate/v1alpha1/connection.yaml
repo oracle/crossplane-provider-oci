@@ -23,14 +23,11 @@ spec:
     - name: ${var.connection_additional_attributes_name}
       value: ${var.connection_additional_attributes_value}
     artifactLocation:
-    - accountKey: ${var.connection_artifact_location_account_key}
-      accountKeySecretIdSelector:
-        matchLabels:
-          testing.upbound.io/example-name: test_secret
+    - accountKeySecretRef:
+        key: example-key
+        name: example-secret
       configuration:
-      - accessKeyIdSelector:
-          matchLabels:
-            testing.upbound.io/example-name: test_key
+      - accessKeyId: ${var.object_storage_access_key_id}
         authenticationType: ${var.connection_artifact_location_configuration_authentication_type}
         bucket: ${var.connection_artifact_location_configuration_bucket}
         namespace: ${var.connection_artifact_location_configuration_namespace}
@@ -344,9 +341,9 @@ spec:
     tenantId: ${oci_golden_gate_tenant.test_tenant.id}
     tlsCaFile: ${var.connection_tls_ca_file}
     tlsCertificateKeyFile: ${var.connection_tls_certificate_key_file}
-    tlsCertificateKeyFilePasswordSecretIdSelector:
-      matchLabels:
-        testing.upbound.io/example-name: test_secret
+    tlsCertificateKeyFilePasswordSecretIdSecretRef:
+      key: attribute.id
+      name: example-vault-secret
     tlsCertificateKeyFilePasswordSecretRef:
       key: example-key
       name: example-secret
@@ -383,9 +380,7 @@ spec:
       name: example-secret
     warehouseName: ${var.connection_warehouse_name}
     warehouseStorage:
-    - accessKeyIdSelector:
-        matchLabels:
-          testing.upbound.io/example-name: test_key
+    - accessKeyId: ${var.object_storage_access_key_id}
       accountKeySecretIdSelector:
         matchLabels:
           testing.upbound.io/example-name: test_secret

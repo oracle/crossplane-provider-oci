@@ -11,14 +11,16 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/crossplane/upjet/v2/pkg/pipeline"
 	"github.com/crossplane/upjet/v2/pkg/pipeline/templates"
-
 	"github.com/oracle/provider-oci/config"
 	"github.com/oracle/provider-oci/hack"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"sigs.k8s.io/yaml"
 )
 
 func main() {
@@ -30,6 +32,14 @@ func main() {
 	if err != nil {
 		panic(fmt.Sprintf("cannot calculate the absolute path with %s", rootDir))
 	}
+	if len(os.Args) > 2 && os.Args[2] == "child-tenancy-crds" {
+		if err := configureChildTenancyCRDs(absRootDir); err != nil {
+			panic(fmt.Sprintf("cannot configure ChildTenancy CRDs: %v", err))
+		}
+		return
+	}
+	templates.ControllerTemplate = controllerTemplateWithChildTenancyPolicies(templates.ControllerTemplate)
+
 	if len(os.Args) > 2 && os.Args[2] == "runtime-schemes" {
 		if err := generateServiceAPISchemePackages(absRootDir); err != nil {
 			panic(fmt.Sprintf("cannot generate service-scoped API schemes: %v", err))
@@ -362,6 +372,131 @@ func generateProviderConfigMain(rootDir string) error {
 		return fmt.Errorf("cannot format lightweight ProviderConfig main: %w", err)
 	}
 	return os.WriteFile(filepath.Join(rootDir, "cmd", "provider", "config", "zz_main.go"), formatted, 0o644)
+}
+
+const childTenancyRetention = "Deleting this managed resource retains the child tenancy in OCI."
+
+// Both ChildTenancy controllers must honor their CRDs' retention policies when
+// the provider-wide management policies flag is disabled.
+func controllerTemplateWithChildTenancyPolicies(t string) string {
+	const childTenancy = "{{ if eq .ResourceType \"oci_tenantmanagercontrolplane_child_tenancy\" }}"
+	const flag = "o.Features.Enabled({{ .FeaturesPackageAlias }}EnableBetaManagementPolicies)"
+	const appendOption = "opts = append(opts, managed.WithManagementPolicies())"
+	const flagBlock = "if " + flag + " {\n\t\t" + appendOption + "\n\t}"
+	const sdkPolicy = "WithTerraformPluginSDKAsyncManagementPolicies(" + flag + ")"
+	if strings.Count(t, flagBlock) != 1 || strings.Count(t, sdkPolicy) != 1 {
+		panic("unexpected Upjet management policies template")
+	}
+	t = strings.Replace(t, flagBlock, childTenancy+appendOption+"{{ else }}"+flagBlock+"{{ end }}", 1)
+	return strings.Replace(t, sdkPolicy,
+		"WithTerraformPluginSDKAsyncManagementPolicies("+childTenancy+"true{{ else }}"+flag+"{{ end }})", 1)
+}
+
+// ChildTenancy embeds Crossplane's common spec types. Apply its defaults and
+// validation after controller-gen so the shared types and other CRDs are intact.
+func configureChildTenancyCRDs(rootDir string) error {
+	for _, scope := range []struct {
+		group  string
+		legacy bool
+	}{
+		{group: "tenantmanagercontrolplane.oci.upbound.io", legacy: true},
+		{group: "tenantmanagercontrolplane.oci.m.upbound.io"},
+	} {
+		path := filepath.Join(rootDir, "package", "crds", scope.group+"_childtenancies.yaml")
+		if err := configureChildTenancyCRD(path, scope.legacy); err != nil {
+			return fmt.Errorf("%s: %w", path, err)
+		}
+	}
+	return nil
+}
+
+func configureChildTenancyCRD(path string, legacy bool) error {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var manifest map[string]any
+	if err := yaml.Unmarshal(data, &manifest); err != nil {
+		return err
+	}
+
+	versions, found, err := unstructured.NestedSlice(manifest, "spec", "versions")
+	if err != nil || !found || len(versions) == 0 {
+		return fmt.Errorf("expected versioned ChildTenancy schemas: %v", err)
+	}
+	for _, value := range versions {
+		version, ok := value.(map[string]any)
+		if !ok {
+			return fmt.Errorf("expected a ChildTenancy version, got %T", value)
+		}
+		path := []string{"schema", "openAPIV3Schema", "properties", "spec", "properties"}
+		properties, found, err := unstructured.NestedMap(version, path...)
+		if err != nil || !found {
+			return fmt.Errorf("expected ChildTenancy spec properties: %v", err)
+		}
+		if err := configureChildTenancyPolicies(properties, legacy); err != nil {
+			return err
+		}
+		// Crossplane's additional creation policies also require create inputs.
+		rulesPath := []string{"schema", "openAPIV3Schema", "properties", "spec", "x-kubernetes-validations"}
+		rules, found, err := unstructured.NestedSlice(version, rulesPath...)
+		if err != nil || !found {
+			return fmt.Errorf("expected ChildTenancy validation rules: %v", err)
+		}
+		for _, value := range rules {
+			rule := value.(map[string]any)
+			expression := rule["rule"].(string)
+			if strings.Contains(expression, "'MustCreate' in self.managementPolicies") {
+				continue
+			}
+			rule["rule"] = strings.ReplaceAll(expression, "'Create' in self.managementPolicies", "'Create' in self.managementPolicies || 'MustCreate' in self.managementPolicies || 'Orphan' in self.managementPolicies")
+		}
+		if err := unstructured.SetNestedSlice(version, rules, rulesPath...); err != nil {
+			return err
+		}
+		if err := unstructured.SetNestedMap(version, properties, path...); err != nil {
+			return err
+		}
+	}
+	if err := unstructured.SetNestedSlice(manifest, versions, "spec", "versions"); err != nil {
+		return err
+	}
+	data, err = yaml.Marshal(manifest)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append([]byte("---\n"), data...), 0o644)
+}
+
+func configureChildTenancyPolicies(properties map[string]any, legacy bool) error {
+	management, ok := properties["managementPolicies"].(map[string]any)
+	if !ok {
+		return fmt.Errorf("expected a managementPolicies schema")
+	}
+	items, ok := management["items"].(map[string]any)
+	if !ok {
+		return fmt.Errorf("expected managementPolicies items")
+	}
+	actions, ok := items["enum"].([]any)
+	if !ok {
+		return fmt.Errorf("expected managementPolicies actions")
+	}
+	items["enum"] = slices.DeleteFunc(actions, func(action any) bool {
+		return action == "Delete" || action == "*"
+	})
+	management["default"] = []any{"Observe", "Create"}
+	management["description"] = "The actions Crossplane may take for the child tenancy. " + childTenancyRetention
+
+	if legacy {
+		deletion, ok := properties["deletionPolicy"].(map[string]any)
+		if !ok {
+			return fmt.Errorf("expected a deletionPolicy schema")
+		}
+		deletion["default"] = "Orphan"
+		deletion["enum"] = []any{"Orphan"}
+		deletion["description"] = childTenancyRetention
+	}
+	return nil
 }
 
 // controllerTemplateWithManagedMetricRecorder makes each Terraform in-process

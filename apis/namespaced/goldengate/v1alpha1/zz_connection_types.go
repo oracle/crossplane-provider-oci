@@ -45,9 +45,6 @@ type AdditionalAttributesParameters struct {
 
 type ArtifactLocationInitParameters struct {
 
-	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Azure storage account key. This property is required when 'authenticationType' is set to 'SHARED_KEY'. e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ== Deprecated: This field is deprecated and replaced by "accountKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
-	AccountKey *string `json:"accountKey,omitempty" tf:"account_key,omitempty"`
-
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
@@ -60,6 +57,9 @@ type ArtifactLocationInitParameters struct {
 	// Selector for a Secret in vault to populate accountKeySecretId.
 	// +kubebuilder:validation:Optional
 	AccountKeySecretIDSelector *v1.NamespacedSelector `json:"accountKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Azure storage account key. This property is required when 'authenticationType' is set to 'SHARED_KEY'. e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ== Deprecated: This field is deprecated and replaced by "accountKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	AccountKeySecretRef *v1.LocalSecretKeySelector `json:"accountKeySecretRef,omitempty" tf:"-"`
 
 	// (Updatable) Oracle Cloud Infrastructure Object Storage configuration for the artifact location.
 	Configuration []ConfigurationInitParameters `json:"configuration,omitempty" tf:"configuration,omitempty"`
@@ -84,9 +84,6 @@ type ArtifactLocationInitParameters struct {
 }
 
 type ArtifactLocationObservation struct {
-
-	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Azure storage account key. This property is required when 'authenticationType' is set to 'SHARED_KEY'. e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ== Deprecated: This field is deprecated and replaced by "accountKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
-	AccountKey *string `json:"accountKey,omitempty" tf:"account_key,omitempty"`
 
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
 	AccountKeySecretID *string `json:"accountKeySecretId,omitempty" tf:"account_key_secret_id,omitempty"`
@@ -115,10 +112,6 @@ type ArtifactLocationObservation struct {
 
 type ArtifactLocationParameters struct {
 
-	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Azure storage account key. This property is required when 'authenticationType' is set to 'SHARED_KEY'. e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ== Deprecated: This field is deprecated and replaced by "accountKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
-	// +kubebuilder:validation:Optional
-	AccountKey *string `json:"accountKey,omitempty" tf:"account_key,omitempty"`
-
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/vault/v1alpha1.Secret
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
@@ -132,6 +125,10 @@ type ArtifactLocationParameters struct {
 	// Selector for a Secret in vault to populate accountKeySecretId.
 	// +kubebuilder:validation:Optional
 	AccountKeySecretIDSelector *v1.NamespacedSelector `json:"accountKeySecretIdSelector,omitempty" tf:"-"`
+
+	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Azure storage account key. This property is required when 'authenticationType' is set to 'SHARED_KEY'. e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ== Deprecated: This field is deprecated and replaced by "accountKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
+	// +kubebuilder:validation:Optional
+	AccountKeySecretRef *v1.LocalSecretKeySelector `json:"accountKeySecretRef,omitempty" tf:"-"`
 
 	// (Updatable) Oracle Cloud Infrastructure Object Storage configuration for the artifact location.
 	// +kubebuilder:validation:Optional
@@ -627,18 +624,8 @@ type CatalogParameters struct {
 
 type ConfigurationInitParameters struct {
 
-	// (Updatable)
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/kms/v1alpha1.Key
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// (Updatable) The customer access-key identifier used for OCI Object Storage secret-key authentication. Supply the access-key identifier from the customer secret key credentials.
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
-
-	// Reference to a Key in kms to populate accessKeyId.
-	// +kubebuilder:validation:Optional
-	AccessKeyIDRef *v1.NamespacedReference `json:"accessKeyIdRef,omitempty" tf:"-"`
-
-	// Selector for a Key in kms to populate accessKeyId.
-	// +kubebuilder:validation:Optional
-	AccessKeyIDSelector *v1.NamespacedSelector `json:"accessKeyIdSelector,omitempty" tf:"-"`
 
 	// (Updatable) Authentication method used to access Oracle Cloud Infrastructure Object Storage.
 	AuthenticationType *string `json:"authenticationType,omitempty" tf:"authentication_type,omitempty"`
@@ -721,7 +708,7 @@ type ConfigurationInitParameters struct {
 
 type ConfigurationObservation struct {
 
-	// (Updatable)
+	// (Updatable) The customer access-key identifier used for OCI Object Storage secret-key authentication. Supply the access-key identifier from the customer secret key credentials.
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
 
 	// (Updatable) Authentication method used to access Oracle Cloud Infrastructure Object Storage.
@@ -757,19 +744,9 @@ type ConfigurationObservation struct {
 
 type ConfigurationParameters struct {
 
-	// (Updatable)
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/kms/v1alpha1.Key
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// (Updatable) The customer access-key identifier used for OCI Object Storage secret-key authentication. Supply the access-key identifier from the customer secret key credentials.
 	// +kubebuilder:validation:Optional
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
-
-	// Reference to a Key in kms to populate accessKeyId.
-	// +kubebuilder:validation:Optional
-	AccessKeyIDRef *v1.NamespacedReference `json:"accessKeyIdRef,omitempty" tf:"-"`
-
-	// Selector for a Key in kms to populate accessKeyId.
-	// +kubebuilder:validation:Optional
-	AccessKeyIDSelector *v1.NamespacedSelector `json:"accessKeyIdSelector,omitempty" tf:"-"`
 
 	// (Updatable) Authentication method used to access Oracle Cloud Infrastructure Object Storage.
 	// +kubebuilder:validation:Optional
@@ -1503,17 +1480,7 @@ type ConnectionInitParameters struct {
 	TLSCertificateKeyFile *string `json:"tlsCertificateKeyFile,omitempty" tf:"tls_certificate_key_file,omitempty"`
 
 	// (Applicable when connection_type=MONGODB) (Updatable) The OCID of the Secret that stores the password of the tls certificate key file. Note: When provided, 'tlsCertificateKeyFilePassword' field must not be provided.
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/vault/v1alpha1.Secret
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
-	TLSCertificateKeyFilePasswordSecretID *string `json:"tlsCertificateKeyFilePasswordSecretId,omitempty" tf:"tls_certificate_key_file_password_secret_id,omitempty"`
-
-	// Reference to a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
-	// +kubebuilder:validation:Optional
-	TLSCertificateKeyFilePasswordSecretIDRef *v1.NamespacedReference `json:"tlsCertificateKeyFilePasswordSecretIdRef,omitempty" tf:"-"`
-
-	// Selector for a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
-	// +kubebuilder:validation:Optional
-	TLSCertificateKeyFilePasswordSecretIDSelector *v1.NamespacedSelector `json:"tlsCertificateKeyFilePasswordSecretIdSelector,omitempty" tf:"-"`
+	TLSCertificateKeyFilePasswordSecretIDSecretRef *v1.LocalSecretKeySelector `json:"tlsCertificateKeyFilePasswordSecretIdSecretRef,omitempty" tf:"-"`
 
 	// (Applicable when connection_type=MONGODB) (Updatable) Client Certificate key file password. Deprecated: This field is deprecated and replaced by "tlsCertificateKeyFilePasswordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	TLSCertificateKeyFilePasswordSecretRef *v1.LocalSecretKeySelector `json:"tlsCertificateKeyFilePasswordSecretRef,omitempty" tf:"-"`
@@ -1940,9 +1907,6 @@ type ConnectionObservation struct {
 
 	// (Applicable when connection_type=MONGODB) (Updatable) Client Certificate - The base64 encoded content of a .pem file, containing the client public key (for 2-way SSL). Deprecated: This field is deprecated and replaced by "tlsCertificateKeyFileSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	TLSCertificateKeyFile *string `json:"tlsCertificateKeyFile,omitempty" tf:"tls_certificate_key_file,omitempty"`
-
-	// (Applicable when connection_type=MONGODB) (Updatable) The OCID of the Secret that stores the password of the tls certificate key file. Note: When provided, 'tlsCertificateKeyFilePassword' field must not be provided.
-	TLSCertificateKeyFilePasswordSecretID *string `json:"tlsCertificateKeyFilePasswordSecretId,omitempty" tf:"tls_certificate_key_file_password_secret_id,omitempty"`
 
 	// (Applicable when connection_type=MONGODB) (Updatable) The OCID of the Secret that stores the certificate key file of the mtls connection.
 	TLSCertificateKeyFileSecretID *string `json:"tlsCertificateKeyFileSecretId,omitempty" tf:"tls_certificate_key_file_secret_id,omitempty"`
@@ -2749,18 +2713,8 @@ type ConnectionParameters struct {
 	TLSCertificateKeyFile *string `json:"tlsCertificateKeyFile,omitempty" tf:"tls_certificate_key_file,omitempty"`
 
 	// (Applicable when connection_type=MONGODB) (Updatable) The OCID of the Secret that stores the password of the tls certificate key file. Note: When provided, 'tlsCertificateKeyFilePassword' field must not be provided.
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/vault/v1alpha1.Secret
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
-	TLSCertificateKeyFilePasswordSecretID *string `json:"tlsCertificateKeyFilePasswordSecretId,omitempty" tf:"tls_certificate_key_file_password_secret_id,omitempty"`
-
-	// Reference to a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
-	// +kubebuilder:validation:Optional
-	TLSCertificateKeyFilePasswordSecretIDRef *v1.NamespacedReference `json:"tlsCertificateKeyFilePasswordSecretIdRef,omitempty" tf:"-"`
-
-	// Selector for a Secret in vault to populate tlsCertificateKeyFilePasswordSecretId.
-	// +kubebuilder:validation:Optional
-	TLSCertificateKeyFilePasswordSecretIDSelector *v1.NamespacedSelector `json:"tlsCertificateKeyFilePasswordSecretIdSelector,omitempty" tf:"-"`
+	TLSCertificateKeyFilePasswordSecretIDSecretRef *v1.LocalSecretKeySelector `json:"tlsCertificateKeyFilePasswordSecretIdSecretRef,omitempty" tf:"-"`
 
 	// (Applicable when connection_type=MONGODB) (Updatable) Client Certificate key file password. Deprecated: This field is deprecated and replaced by "tlsCertificateKeyFilePasswordSecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +kubebuilder:validation:Optional
@@ -2955,7 +2909,7 @@ type LocksParameters struct {
 
 type StorageInitParameters struct {
 
-	// (Updatable)
+	// (Updatable) The customer access-key identifier used for OCI Object Storage secret-key authentication. Supply the access-key identifier from the customer secret key credentials.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/kms/v1alpha1.Key
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
@@ -3065,7 +3019,7 @@ type StorageInitParameters struct {
 
 type StorageObservation struct {
 
-	// (Updatable)
+	// (Updatable) The customer access-key identifier used for OCI Object Storage secret-key authentication. Supply the access-key identifier from the customer secret key credentials.
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
 
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) Azure storage account key. This property is required when 'authenticationType' is set to 'SHARED_KEY'. e.g.: pa3WbhVATzj56xD4DH1VjOUhApRGEGHvOo58eQJVWIzX+j8j4CUVFcTjpIqDSRaSa1Wo2LbWY5at+AStEgLOIQ== Deprecated: This field is deprecated and replaced by "accountKeySecretId". This change follows the GoldenGate "Plain Text Fields in Connections" deprecation: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
@@ -3122,7 +3076,7 @@ type StorageObservation struct {
 
 type StorageParameters struct {
 
-	// (Updatable)
+	// (Updatable) The customer access-key identifier used for OCI Object Storage secret-key authentication. Supply the access-key identifier from the customer secret key credentials.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/kms/v1alpha1.Key
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -3251,18 +3205,8 @@ type StorageParameters struct {
 
 type WarehouseStorageInitParameters struct {
 
-	// (Updatable)
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/kms/v1alpha1.Key
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// (Updatable) The customer access-key identifier used for OCI Object Storage secret-key authentication. Supply the access-key identifier from the customer secret key credentials.
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
-
-	// Reference to a Key in kms to populate accessKeyId.
-	// +kubebuilder:validation:Optional
-	AccessKeyIDRef *v1.NamespacedReference `json:"accessKeyIdRef,omitempty" tf:"-"`
-
-	// Selector for a Key in kms to populate accessKeyId.
-	// +kubebuilder:validation:Optional
-	AccessKeyIDSelector *v1.NamespacedSelector `json:"accessKeyIdSelector,omitempty" tf:"-"`
 
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/vault/v1alpha1.Secret
@@ -3330,7 +3274,7 @@ type WarehouseStorageInitParameters struct {
 
 type WarehouseStorageObservation struct {
 
-	// (Updatable)
+	// (Updatable) The customer access-key identifier used for OCI Object Storage secret-key authentication. Supply the access-key identifier from the customer secret key credentials.
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
 
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
@@ -3363,19 +3307,9 @@ type WarehouseStorageObservation struct {
 
 type WarehouseStorageParameters struct {
 
-	// (Updatable)
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/kms/v1alpha1.Key
-	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// (Updatable) The customer access-key identifier used for OCI Object Storage secret-key authentication. Supply the access-key identifier from the customer secret key credentials.
 	// +kubebuilder:validation:Optional
 	AccessKeyID *string `json:"accessKeyId,omitempty" tf:"access_key_id,omitempty"`
-
-	// Reference to a Key in kms to populate accessKeyId.
-	// +kubebuilder:validation:Optional
-	AccessKeyIDRef *v1.NamespacedReference `json:"accessKeyIdRef,omitempty" tf:"-"`
-
-	// Selector for a Key in kms to populate accessKeyId.
-	// +kubebuilder:validation:Optional
-	AccessKeyIDSelector *v1.NamespacedSelector `json:"accessKeyIdSelector,omitempty" tf:"-"`
 
 	// (Applicable when connection_type=AZURE_DATA_LAKE_STORAGE) (Updatable) The OCID of the Secret where the account key is stored. Note: When provided, 'accountKey' field must not be provided.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/vault/v1alpha1.Secret

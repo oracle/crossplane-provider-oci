@@ -1147,7 +1147,17 @@ type RemoteSourcesInitParameters struct {
 	CABundleIDSelector *v1.NamespacedSelector `json:"caBundleIdSelector,omitempty" tf:"-"`
 
 	// (Updatable) Deprecated Alias for ca_bundle_id; use ca_bundle_id instead. The value must be an OCI Certificates service CA bundle OCID, not a certificate OCID. Existing configurations remain supported during the deprecation period; removal requires a major provider release.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/apigateway/v1alpha1.Certificate
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	CertificateID *string `json:"certificateId,omitempty" tf:"certificate_id"`
+
+	// Reference to a Certificate in apigateway to populate certificateId.
+	// +kubebuilder:validation:Optional
+	CertificateIDRef *v1.NamespacedReference `json:"certificateIdRef,omitempty" tf:"-"`
+
+	// Selector for a Certificate in apigateway to populate certificateId.
+	// +kubebuilder:validation:Optional
+	CertificateIDSelector *v1.NamespacedSelector `json:"certificateIdSelector,omitempty" tf:"-"`
 
 	// (Updatable) HTTPS endpoint of the remote Elasticsearch or OpenSearch cluster. The hostname and port are used to allow remote reindexing. Use a DNS hostname, rather than an IP address, when endpointResolutionIp is specified.
 	Endpoint *string `json:"endpoint,omitempty" tf:"endpoint"`
@@ -1188,8 +1198,18 @@ type RemoteSourcesParameters struct {
 	CABundleIDSelector *v1.NamespacedSelector `json:"caBundleIdSelector,omitempty" tf:"-"`
 
 	// (Updatable) Deprecated Alias for ca_bundle_id; use ca_bundle_id instead. The value must be an OCI Certificates service CA bundle OCID, not a certificate OCID. Existing configurations remain supported during the deprecation period; removal requires a major provider release.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/apigateway/v1alpha1.Certificate
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
-	CertificateID *string `json:"certificateId" tf:"certificate_id"`
+	CertificateID *string `json:"certificateId,omitempty" tf:"certificate_id"`
+
+	// Reference to a Certificate in apigateway to populate certificateId.
+	// +kubebuilder:validation:Optional
+	CertificateIDRef *v1.NamespacedReference `json:"certificateIdRef,omitempty" tf:"-"`
+
+	// Selector for a Certificate in apigateway to populate certificateId.
+	// +kubebuilder:validation:Optional
+	CertificateIDSelector *v1.NamespacedSelector `json:"certificateIdSelector,omitempty" tf:"-"`
 
 	// (Updatable) HTTPS endpoint of the remote Elasticsearch or OpenSearch cluster. The hostname and port are used to allow remote reindexing. Use a DNS hostname, rather than an IP address, when endpointResolutionIp is specified.
 	// +kubebuilder:validation:Optional

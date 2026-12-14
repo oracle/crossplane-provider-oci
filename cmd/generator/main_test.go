@@ -1,11 +1,70 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/google/cel-go/cel"
+
+	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	"sigs.k8s.io/yaml"
 )
+
+func TestGeneratedChildTenancyRetention(t *testing.T) {
+	for _, tc := range []struct {
+		group  string
+		legacy bool
+	}{
+		{group: "tenantmanagercontrolplane.oci.upbound.io", legacy: true},
+		{group: "tenantmanagercontrolplane.oci.m.upbound.io"},
+	} {
+		t.Run(tc.group, func(t *testing.T) {
+			data, err := os.ReadFile(filepath.Join("..", "..", "package", "crds", tc.group+"_childtenancies.yaml"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var crd apiextensionsv1.CustomResourceDefinition
+			if err := yaml.Unmarshal(data, &crd); err != nil {
+				t.Fatal(err)
+			}
+			for _, version := range crd.Spec.Versions {
+				schema := version.Schema.OpenAPIV3Schema.Properties["spec"]
+				policies := schema.Properties["managementPolicies"]
+				var management []string
+				if err := json.Unmarshal(policies.Default.Raw, &management); err != nil {
+					t.Fatal(err)
+				}
+				if !slices.Equal(management, []string{"Observe", "Create"}) {
+					t.Errorf("managementPolicies = %v, want [Observe Create]", management)
+				}
+
+				for _, action := range []string{"Delete", "*"} {
+					actions := policies.Items.Schema.Enum
+					if slices.ContainsFunc(actions, func(value apiextensionsv1.JSON) bool {
+						return string(value.Raw) == strconv.Quote(action)
+					}) {
+						t.Errorf("allowed management action %q", action)
+					}
+				}
+				if tc.legacy {
+					policy := schema.Properties["deletionPolicy"]
+					want := strconv.Quote("Orphan")
+					if string(policy.Default.Raw) != want {
+						t.Errorf("deletionPolicy default = %s, want %s", policy.Default.Raw, want)
+					}
+					if len(policy.Enum) != 1 || string(policy.Enum[0].Raw) != want {
+						t.Errorf("deletionPolicy enum = %v, want only Orphan", policy.Enum)
+					}
+				}
+			}
+		})
+	}
+}
 
 func TestGenerateServiceControllerSetupPackages(t *testing.T) {
 	root := t.TempDir()
@@ -120,6 +179,55 @@ func TestWriteServiceAPIScheme(t *testing.T) {
 	} {
 		if !strings.Contains(string(content), want) {
 			t.Errorf("generated scheme does not contain %q", want)
+		}
+	}
+}
+
+// The subprocess exercises the same advisory-lock entry point as the CLI.
+
+func TestChildTenancyCreationPolicyValidation(t *testing.T) {
+	env, err := cel.NewEnv(cel.Variable("self", cel.DynType))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, group := range []string{"oci", "oci.m"} {
+		b, err := os.ReadFile("../../package/crds/tenantmanagercontrolplane." + group + ".upbound.io_childtenancies.yaml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var crd apiextensionsv1.CustomResourceDefinition
+		if err := yaml.Unmarshal(b, &crd); err != nil {
+			t.Fatal(err)
+		}
+		for _, version := range crd.Spec.Versions {
+			for _, policy := range []string{"Create", "MustCreate", "Orphan", "Observe"} {
+				for _, present := range []bool{false, true} {
+					params := map[string]any{}
+					if present {
+						for _, name := range []string{"adminEmail", "compartmentId", "homeRegion", "tenancyName"} {
+							params[name] = "example"
+						}
+					}
+					for _, rule := range version.Schema.OpenAPIV3Schema.Properties["spec"].XValidations {
+						ast, issues := env.Compile(rule.Rule)
+						if issues.Err() != nil {
+							t.Fatal(issues.Err())
+						}
+						program, err := env.Program(ast)
+						if err != nil {
+							t.Fatal(err)
+						}
+						result, _, err := program.Eval(map[string]any{"self": map[string]any{"managementPolicies": []string{policy}, "forProvider": params}})
+						if err != nil {
+							t.Fatal(err)
+						}
+						want := present || policy == "Observe"
+						if result.Value() != want {
+							t.Errorf("%s policy=%s present=%v rule=%s result=%v", group, policy, present, rule.Rule, result)
+						}
+					}
+				}
+			}
 		}
 	}
 }

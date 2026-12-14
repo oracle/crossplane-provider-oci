@@ -10,9 +10,7 @@ metadata:
 spec:
   forProvider:
     adminEmail: ${var.child_tenancy_admin_email}
-    compartmentIdSelector:
-      matchLabels:
-        testing.upbound.io/example-name: example
+    compartmentId: ${var.parent_tenancy_ocid}
     features: ${var.child_tenancy_features}
     governanceStatus: ${var.child_tenancy_governance_status}
     homeRegion: ${var.child_tenancy_home_region}

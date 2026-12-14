@@ -150,7 +150,17 @@ type ResolverInitParameters struct {
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
 
 	// The OCID of the target resolver.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.Resolver
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	ResolverID *string `json:"resolverId,omitempty" tf:"resolver_id,omitempty"`
+
+	// Reference to a Resolver in dns to populate resolverId.
+	// +kubebuilder:validation:Optional
+	ResolverIDRef *v1.NamespacedReference `json:"resolverIdRef,omitempty" tf:"-"`
+
+	// Selector for a Resolver in dns to populate resolverId.
+	// +kubebuilder:validation:Optional
+	ResolverIDSelector *v1.NamespacedSelector `json:"resolverIdSelector,omitempty" tf:"-"`
 
 	// (Updatable) Rules for the resolver. Rules are evaluated in order, and only the first matching rule will have its action applied.
 	Rules []RulesInitParameters `json:"rules,omitempty" tf:"rules,omitempty"`
@@ -248,8 +258,18 @@ type ResolverParameters struct {
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
 
 	// The OCID of the target resolver.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.Resolver
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	ResolverID *string `json:"resolverId,omitempty" tf:"resolver_id,omitempty"`
+
+	// Reference to a Resolver in dns to populate resolverId.
+	// +kubebuilder:validation:Optional
+	ResolverIDRef *v1.NamespacedReference `json:"resolverIdRef,omitempty" tf:"-"`
+
+	// Selector for a Resolver in dns to populate resolverId.
+	// +kubebuilder:validation:Optional
+	ResolverIDSelector *v1.NamespacedSelector `json:"resolverIdSelector,omitempty" tf:"-"`
 
 	// (Updatable) Rules for the resolver. Rules are evaluated in order, and only the first matching rule will have its action applied.
 	// +kubebuilder:validation:Optional
@@ -375,9 +395,8 @@ type ResolverStatus struct {
 type Resolver struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
-	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.resolverId) || (has(self.initProvider) && has(self.initProvider.resolverId))",message="spec.forProvider.resolverId is a required parameter"
-	Spec   ResolverSpec   `json:"spec"`
-	Status ResolverStatus `json:"status,omitempty"`
+	Spec              ResolverSpec   `json:"spec"`
+	Status            ResolverStatus `json:"status,omitempty"`
 }
 
 // +kubebuilder:object:root=true
