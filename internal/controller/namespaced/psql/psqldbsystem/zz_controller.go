@@ -23,6 +23,7 @@ import (
 
 	v1alpha1 "github.com/oracle/provider-oci/apis/namespaced/psql/v1alpha1"
 	features "github.com/oracle/provider-oci/internal/features"
+	"github.com/oracle/provider-oci/internal/psql"
 )
 
 // SetupGated adds a controller that reconciles PsqlDbSystem managed resources.
@@ -47,7 +48,7 @@ func Setup(mgr ctrl.Manager, o tjcontroller.Options) error {
 	}
 	opts := []managed.ReconcilerOption{
 		managed.WithExternalConnecter(
-			tjcontroller.NewTerraformPluginSDKAsyncConnector(mgr.GetClient(), o.OperationTrackerStore, o.SetupFn, o.Provider.Resources["oci_psql_db_system"],
+			tjcontroller.NewTerraformPluginSDKAsyncConnector(psql.LiveClient(mgr.GetClient(), mgr.GetAPIReader()), o.OperationTrackerStore, o.SetupFn, o.Provider.Resources["oci_psql_db_system"],
 				tjcontroller.WithTerraformPluginSDKAsyncLogger(o.Logger),
 				tjcontroller.WithTerraformPluginSDKAsyncConnectorEventHandler(eventHandler),
 				tjcontroller.WithTerraformPluginSDKAsyncCallbackProvider(ac),

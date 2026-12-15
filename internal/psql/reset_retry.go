@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -43,7 +44,7 @@ func ConfigureResetRetryToken(meta any) error {
 				return err
 			}
 		}
-		if intent, ok := req.Context().Value(resetIntentKey{}).(resetIntent); ok && isResetRequest(req) {
+		if intent, ok := req.Context().Value(resetIntentKey{}).(*resetIntent); ok && isResetRequest(req) {
 			prepared, err := intent.prepare(req.Context(), client)
 			if err != nil {
 				return err
@@ -65,17 +66,27 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 	ctx := req.Context()
 	prepared, ok := ctx.Value(preparedResetKey{}).(*preparedReset)
 	if !ok || !isResetRequest(req) {
+		if intent, ok := ctx.Value(resetIntentKey{}).(*resetIntent); ok && intent.receipt != nil &&
+			req.Method != http.MethodGet && req.Method != http.MethodHead {
+			if err := ConfirmReset(ctx); err != nil {
+				return nil, err
+			}
+		}
 		return d.upstream.Do(req)
 	}
-	attempt := prepared.attempt
+	attempt, err := prepared.intent.currentAttempt(ctx, prepared.attempt)
+	if err != nil {
+		return nil, errors.Join(err, prepared.rollback(ctx))
+	}
+	prepared.attempt = attempt
 	if attempt.Outcome == resetInvalidated {
 		return nil, unresolvedReset("OCI invalidated its retry token")
 	}
 	if attempt.Work != "" {
-		if err := prepared.checkWork(ctx, d.oci); err != nil {
-			return nil, err
-		}
-		return acceptedReset(attempt.Work), nil
+		return d.confirm(ctx, prepared)
+	}
+	if !prepared.fresh && !attempt.Replayed {
+		return nil, fmt.Errorf("PostgreSQL password reset replay was not saved in status")
 	}
 	if age := time.Since(attempt.Started); age < 0 || age >= resetRetryWindow {
 		return nil, unresolvedReset("its retry window ended before OCI returned a work request")
@@ -88,17 +99,23 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 	switch {
 	case response.StatusCode >= 200 && response.StatusCode < 300:
 		response.Body.Close()
-		attempt.Work = response.Header.Get("opc-work-request-id")
-		if attempt.Work == "" {
+		work := response.Header.Get("opc-work-request-id")
+		if work == "" {
 			return nil, fmt.Errorf("OCI accepted the PostgreSQL password reset without a work request ID")
 		}
-		if err := prepared.save(ctx, attempt); err != nil {
+		if err := prepared.update(ctx, func(current *resetAttempt) (*resetAttempt, error) {
+			if current.Work != "" && current.Work != work {
+				return nil, fmt.Errorf("PostgreSQL password reset receipt conflicts with the recorded attempt")
+			}
+			current.Work = work
+			if current.Outcome == resetInvalidated {
+				current.Outcome = ""
+			}
+			return current, nil
+		}); err != nil {
 			return nil, err
 		}
-		if err := prepared.checkWork(ctx, d.oci); err != nil {
-			return nil, err
-		}
-		return acceptedReset(attempt.Work), nil
+		return d.confirm(ctx, prepared)
 	case response.StatusCode == http.StatusConflict:
 		body, err := io.ReadAll(response.Body)
 		response.Body.Close()
@@ -107,20 +124,39 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 		}
 		var failure struct{ Code string }
 		if json.Unmarshal(body, &failure) == nil && failure.Code == "InvalidatedRetryToken" {
-			attempt.Outcome = resetInvalidated
-			if err := prepared.save(ctx, attempt); err != nil {
+			if err := prepared.update(ctx, func(current *resetAttempt) (*resetAttempt, error) {
+				// A token rejection cannot erase a receipt from another submission of the same attempt.
+				if current.Outcome == "" && current.Work == "" {
+					current.Outcome = resetInvalidated
+				}
+				return current, nil
+			}); err != nil {
 				return nil, err
+			}
+			if prepared.attempt.Work != "" {
+				return d.confirm(ctx, prepared)
 			}
 			return nil, unresolvedReset("OCI invalidated its retry token")
 		}
 		response.Body = io.NopCloser(bytes.NewReader(body))
 	case response.StatusCode == http.StatusBadRequest && prepared.fresh:
-		if err := prepared.save(ctx, prepared.prior); err != nil {
+		if err := prepared.rollback(ctx); err != nil {
 			response.Body.Close()
 			return nil, err
 		}
 	}
 	return response, nil
+}
+
+func (d resetDispatcher) confirm(ctx context.Context, prepared *preparedReset) (*http.Response, error) {
+	if err := prepared.checkWork(ctx, d.oci); err != nil {
+		return nil, err
+	}
+	if err := prepared.intent.confirmReceipt(ctx, prepared.attempt); err != nil {
+		return nil, err
+	}
+	prepared.intent.receipt = prepared.attempt
+	return acceptedReset(prepared.attempt.Work), nil
 }
 
 func isResetRequest(req *http.Request) bool {

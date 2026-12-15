@@ -1258,6 +1258,16 @@ type PsqlDbSystemSpec struct {
 type PsqlDbSystemStatus struct {
 	v1.ResourceStatus `json:",inline"`
 	AtProvider        PsqlDbSystemObservation `json:"atProvider,omitempty"`
+	// PasswordResetAttempt records the controller's in-flight or last confirmed password reset.
+	PasswordResetAttempt string `json:"passwordResetAttempt,omitempty"`
+}
+
+func (tr *PsqlDbSystem) GetPasswordResetAttempt() string {
+	return tr.Status.PasswordResetAttempt
+}
+
+func (tr *PsqlDbSystem) SetPasswordResetAttempt(attempt string) {
+	tr.Status.PasswordResetAttempt = attempt
 }
 
 // +kubebuilder:object:root=true

@@ -33,12 +33,31 @@ type CredentialRevision struct {
 	ProviderMeta any
 	revision     string
 	kube         client.Client
-	resource     ujresource.Terraformed
+	resource     resetResource
+}
+
+// LiveClient keeps Upjet's password reads and the reset controller's checks on the same API server data.
+func LiveClient(kube client.Client, reader client.Reader) client.Client {
+	return liveClient{Client: kube, reader: reader}
+}
+
+type liveClient struct {
+	client.Client
+	reader client.Reader
+}
+
+func (c liveClient) Get(ctx context.Context, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
+	switch obj.(type) {
+	case *corev1.Secret, resetResource:
+		return c.reader.Get(ctx, key, obj, opts...)
+	default:
+		return c.Client.Get(ctx, key, obj, opts...)
+	}
 }
 
 // TrackCredentialRevision wraps the OCI provider metadata only for PsqlDbSystem.
 func TrackCredentialRevision(ctx context.Context, kube client.Client, mg xpresource.Managed, setup ujterraform.Setup) (ujterraform.Setup, error) {
-	tr, ok := mg.(ujresource.Terraformed)
+	tr, ok := mg.(resetResource)
 	if !ok || tr.GetTerraformResourceType() != "oci_psql_db_system" || meta.WasDeleted(mg) {
 		return setup, nil
 	}
@@ -62,7 +81,7 @@ func TrackCredentialRevision(ctx context.Context, kube client.Client, mg xpresou
 		ProviderMeta: setup.Meta,
 		revision:     revision,
 		kube:         kube,
-		resource:     tr.DeepCopyObject().(ujresource.Terraformed),
+		resource:     tr.DeepCopyObject().(resetResource),
 	}
 	return setup, nil
 }
@@ -78,8 +97,17 @@ func (r *CredentialRevision) AppliedTo(id string) string {
 
 // NeedsReset detects a changed plaintext Secret or a switch from plaintext to Vault.
 // When Vault is already in use, Terraform tracks changes to its Secret ID and version.
-func (r *CredentialRevision) NeedsReset(id, applied string) (bool, error) {
-	attempt, err := readResetAttempt(r.resource)
+func (r *CredentialRevision) NeedsReset(ctx context.Context, id, applied string) (bool, error) {
+	database := id
+	if meta.GetExternalName(r.resource) == "" {
+		// Upjet discovers and saves the external name during observation after async creation.
+		database = ""
+	}
+	obj, err := r.currentResetResource(ctx, database)
+	if err != nil {
+		return false, err
+	}
+	attempt, err := readResetAttempt(obj)
 	if err != nil {
 		return false, err
 	}

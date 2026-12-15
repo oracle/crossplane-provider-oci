@@ -35,11 +35,25 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 )
 
 type psqlTestSigner struct{}
 
 func (psqlTestSigner) Sign(*http.Request) error { return nil }
+
+type psqlStaleSecretClient struct {
+	client.Client
+	secret *corev1.Secret
+}
+
+func (c psqlStaleSecretClient) Get(ctx context.Context, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
+	if secret, ok := obj.(*corev1.Secret); ok && key == client.ObjectKeyFromObject(c.secret) {
+		c.secret.DeepCopyInto(secret)
+		return nil
+	}
+	return c.Client.Get(ctx, key, obj, opts...)
+}
 
 func TestPsqlCredentialsConnector(t *testing.T) {
 	const resetAttemptAnnotation = "psql.oci.upbound.io/password-reset-attempt"
@@ -50,6 +64,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	var failReset atomic.Bool
 	var loseResetReceipt atomic.Bool
 	var invalidateReset atomic.Bool
+	var resetResponseHook atomic.Pointer[func(*http.Request) int]
+	var pruneResetStatus atomic.Bool
+	var conflictOnReceipt atomic.Bool
 	var resetWorkStatus atomic.Value
 	resetWorkStatus.Store("SUCCEEDED")
 	var currentAdmin atomic.Value
@@ -137,6 +154,18 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			if token == "" {
 				t.Error("password reset did not carry a retry token")
 			}
+			if hook := resetResponseHook.Load(); hook != nil {
+				switch (*hook)(r) {
+				case http.StatusBadRequest:
+					w.WriteHeader(http.StatusBadRequest)
+					fmt.Fprint(w, `{"code":"InvalidParameter","message":"first reset request rejected"}`)
+					return
+				case http.StatusConflict:
+					w.WriteHeader(http.StatusConflict)
+					fmt.Fprint(w, `{"code":"InvalidatedRetryToken","message":"retry token invalidated"}`)
+					return
+				}
+			}
 			if _, seen := acceptedResetTokens.LoadOrStore(token, struct{}{}); !seen {
 				appliedResets.Add(1)
 			}
@@ -184,7 +213,25 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		t.Fatal(err)
 	}
 	secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "credentials", Namespace: "default"}, Data: map[string][]byte{"password": []byte("initial"), "type": []byte("PLAIN_TEXT")}}
-	kube := fake.NewClientBuilder().WithScheme(kubeScheme).WithObjects(secret).Build()
+	kube := fake.NewClientBuilder().WithScheme(kubeScheme).WithStatusSubresource(&api.PsqlDbSystem{}).WithObjects(secret).
+		WithInterceptorFuncs(interceptor.Funcs{SubResourcePatch: func(ctx context.Context, kube client.Client, subresource string, obj client.Object, patch client.Patch, opts ...client.SubResourcePatchOption) error {
+			if item, ok := obj.(*api.PsqlDbSystem); ok && subresource == "status" {
+				if pruneResetStatus.Load() {
+					return nil // An old CRD can accept a patch and prune the unknown field.
+				}
+				if strings.Contains(item.GetPasswordResetAttempt(), `"work":"reset-work"`) && conflictOnReceipt.Swap(false) {
+					stored := &api.PsqlDbSystem{}
+					if err := kube.Get(ctx, client.ObjectKeyFromObject(item), stored); err != nil {
+						return err
+					}
+					stored.SetLabels(map[string]string{"receipt-conflict": "true"})
+					if err := kube.Update(ctx, stored); err != nil {
+						return err
+					}
+				}
+			}
+			return kube.SubResource(subresource).Patch(ctx, obj, patch, opts...)
+		}}).Build()
 	cfg := GetProviderForRuntime("psql").Resources["oci_psql_db_system"]
 	t.Run("native create password type", func(t *testing.T) {
 		resource := cfg.TerraformResource
@@ -220,6 +267,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		stored := &api.PsqlDbSystem{}
 		if err := kube.Get(ctx, client.ObjectKeyFromObject(item), stored); apierrors.IsNotFound(err) {
 			delete(item.Annotations, resetAttemptAnnotation)
+			item.SetPasswordResetAttempt("")
 			return kube.Create(ctx, item.DeepCopy())
 		} else if err != nil {
 			return err
@@ -230,9 +278,10 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			return err
 		}
 		item.SetAnnotations(stored.GetAnnotations())
+		item.SetPasswordResetAttempt(stored.GetPasswordResetAttempt())
 		return nil
 	}
-	newConnectorWithMeta := func(clientMeta any) *ujcontroller.TerraformPluginSDKConnector {
+	newConnectorWithClient := func(kube client.Client, clientMeta any) *ujcontroller.TerraformPluginSDKConnector {
 		return ujcontroller.NewTerraformPluginSDKConnector(kube, func(ctx context.Context, kube client.Client, mg xpresource.Managed) (terraform.Setup, error) {
 			if err := saveManaged(ctx, mg); err != nil {
 				return terraform.Setup{}, err
@@ -243,6 +292,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			}
 			return setup, err
 		}, cfg, ujcontroller.NewOperationStore(logging.NewNopLogger()), ujcontroller.WithTerraformPluginSDKLogger(logging.NewNopLogger()), ujcontroller.WithTerraformPluginSDKManagementPolicies(true))
+	}
+	newConnectorWithMeta := func(clientMeta any) *ujcontroller.TerraformPluginSDKConnector {
+		return newConnectorWithClient(kube, clientMeta)
 	}
 	newConnector := func() *ujcontroller.TerraformPluginSDKConnector {
 		return newConnectorWithMeta(clientMeta)
@@ -766,6 +818,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	})
 
 	t.Run("restart after OCI accepts reset", func(t *testing.T) {
+		staleSecret := secret.DeepCopy()
 		secret.Data["password"] = []byte("rotation-before-crash")
 		expectedPassword.Store("rotation-before-crash")
 		if err := kube.Update(ctx, secret); err != nil {
@@ -791,9 +844,30 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			t.Fatal("OCI did not accept the first reset")
 		}
 
+		// A GitOps update replaces metadata and tries to clear status through the main resource.
+		stored := &api.PsqlDbSystem{}
+		if err := kube.Get(ctx, client.ObjectKeyFromObject(first), stored); err != nil {
+			t.Fatal(err)
+		}
+		attempt := stored.GetPasswordResetAttempt()
+		stored.SetPasswordResetAttempt("")
+		meta.SetExternalName(stored, "db")
+		stored.Annotations[resetAttemptAnnotation] = "stale GitOps annotation"
+		if err := kube.Update(ctx, stored); err != nil {
+			t.Fatal(err)
+		}
+		delete(stored.Annotations, resetAttemptAnnotation)
+		if err := kube.Update(ctx, stored); err != nil {
+			t.Fatal(err)
+		}
+		if err := kube.Get(ctx, client.ObjectKeyFromObject(first), stored); err != nil || attempt == "" || stored.GetPasswordResetAttempt() != attempt {
+			t.Fatalf("GitOps update changed the reset attempt in status: %v", err)
+		}
+
 		// A crash discards the tracker and status changes that have not reached Kubernetes.
 		persisted.Generation++
-		restarted := newConnectorWithMeta(newClientMeta(t))
+		stale := psqlStaleSecretClient{Client: kube, secret: staleSecret}
+		restarted := newConnectorWithClient(psqlruntime.LiveClient(stale, kube), newClientMeta(t))
 		external, err = restarted.Connect(ctx, persisted)
 		if err != nil {
 			t.Fatal(err)
@@ -835,6 +909,166 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		}
 		if appliedResets.Load() != appliedBefore+2 {
 			t.Fatal("a new Secret revision reused the previous reset token")
+		}
+	})
+
+	t.Run("concurrent reset replies preserve the receipt", func(t *testing.T) {
+		for _, tc := range []struct {
+			name, wantFirstError string
+			firstStatus          int
+			acceptFirst          bool
+		}{
+			{name: "rejection before acceptance", firstStatus: http.StatusBadRequest, wantFirstError: "first reset request rejected"},
+			{name: "invalidation before acceptance", firstStatus: http.StatusConflict, wantFirstError: "OCI invalidated its retry token"},
+			{name: "acceptance before invalidation", firstStatus: http.StatusConflict, acceptFirst: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+				defer cancel()
+				desired := "concurrent-" + strings.ReplaceAll(tc.name, " ", "-")
+				secret.Data["password"] = []byte(desired)
+				expectedPassword.Store(desired)
+				if err := kube.Update(ctx, secret); err != nil {
+					t.Fatal(err)
+				}
+				first, replay := obj.DeepCopy(), obj.DeepCopy()
+				initial, err := newConnectorWithMeta(newClientMeta(t)).Connect(ctx, first)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if observation, err := initial.Observe(ctx, first); err != nil || observation.ResourceUpToDate {
+					t.Fatalf("first reconcile reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+				}
+				concurrent, err := newConnectorWithMeta(newClientMeta(t)).Connect(ctx, replay)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if observation, err := concurrent.Observe(ctx, replay); err != nil || observation.ResourceUpToDate {
+					t.Fatalf("concurrent reconcile reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+				}
+
+				firstPost, replayPost := make(chan string, 1), make(chan string, 1)
+				rejectFirst, acceptReplay := make(chan struct{}), make(chan struct{})
+				var requests atomic.Int32
+				hook := func(req *http.Request) int {
+					tokens, release, status := replayPost, acceptReplay, http.StatusAccepted
+					if requests.Add(1) == 1 {
+						tokens, release, status = firstPost, rejectFirst, tc.firstStatus
+					}
+					select {
+					case tokens <- req.Header.Get("opc-retry-token"):
+					case <-req.Context().Done():
+						return http.StatusBadRequest
+					}
+					select {
+					case <-release:
+						return status
+					case <-req.Context().Done():
+						return http.StatusBadRequest
+					}
+				}
+				resetResponseHook.Store(&hook)
+				defer resetResponseHook.Store(nil)
+				firstDone, replayDone := make(chan error, 1), make(chan error, 1)
+				appliedBefore := appliedResets.Load()
+				go func() {
+					_, err := initial.Update(ctx, first)
+					firstDone <- err
+				}()
+				waitToken := func(tokens <-chan string) string {
+					t.Helper()
+					select {
+					case token := <-tokens:
+						return token
+					case <-ctx.Done():
+						t.Fatal("timed out waiting for the reset request")
+						return ""
+					}
+				}
+				token := waitToken(firstPost)
+				go func() {
+					_, err := concurrent.Update(ctx, replay)
+					replayDone <- err
+				}()
+				if got := waitToken(replayPost); got != token {
+					t.Fatal("concurrent reconciles sent different OCI retry tokens")
+				}
+				checkFirst := func() {
+					t.Helper()
+					close(rejectFirst)
+					err := <-firstDone
+					if tc.wantFirstError == "" {
+						if err != nil {
+							t.Fatalf("late invalidation lost the saved receipt: %v", err)
+						}
+					} else if err == nil || !strings.Contains(err.Error(), tc.wantFirstError) {
+						t.Fatalf("expected the first reset request to fail with %q, got %v", tc.wantFirstError, err)
+					}
+				}
+				if !tc.acceptFirst {
+					checkFirst()
+				}
+				stored := &api.PsqlDbSystem{}
+				if err := kube.Get(ctx, client.ObjectKeyFromObject(first), stored); err != nil {
+					t.Fatal(err)
+				}
+				stored.SetLabels(map[string]string{"managed-by": "gitops"})
+				if err := kube.Update(ctx, stored); err != nil {
+					t.Fatal(err)
+				}
+				conflictOnReceipt.Store(true)
+				defer conflictOnReceipt.Store(false)
+				if tc.acceptFirst {
+					resetWorkStatus.Store("IN_PROGRESS")
+					defer resetWorkStatus.Store("SUCCEEDED")
+				}
+				close(acceptReplay)
+				replayErr := <-replayDone
+				if appliedResets.Load() != appliedBefore+1 {
+					t.Fatal("OCI did not accept exactly one reset")
+				}
+				if tc.acceptFirst {
+					if replayErr == nil || !strings.Contains(replayErr.Error(), "IN_PROGRESS") {
+						t.Fatalf("expected the work receipt to be saved before the work finished, got %v", replayErr)
+					}
+					resetWorkStatus.Store("SUCCEEDED")
+					checkFirst()
+				} else if replayErr != nil {
+					t.Fatal(replayErr)
+				}
+				if err := kube.Get(ctx, client.ObjectKeyFromObject(first), stored); err != nil {
+					t.Fatal(err)
+				}
+				if attempt := stored.GetPasswordResetAttempt(); !strings.Contains(attempt, "SUCCEEDED") {
+					t.Fatal("the accepted replay's receipt was lost")
+				}
+				if conflictOnReceipt.Load() {
+					t.Fatal("the work receipt patch did not encounter the conflict")
+				}
+			})
+		}
+	})
+
+	t.Run("pruned status prevents OCI reset", func(t *testing.T) {
+		secret.Data["password"] = []byte("rotation-with-old-crd")
+		expectedPassword.Store("rotation-with-old-crd")
+		if err := kube.Update(ctx, secret); err != nil {
+			t.Fatal(err)
+		}
+		item := obj.DeepCopy()
+		item.UID = types.UID("old-crd")
+		external, err := newConnector().Connect(ctx, item)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if observation, err := external.Observe(ctx, item); err != nil || observation.ResourceUpToDate {
+			t.Fatalf("old CRD reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		}
+		before := resets.Load()
+		pruneResetStatus.Store(true)
+		defer pruneResetStatus.Store(false)
+		if _, err := external.Update(ctx, item); err == nil || !strings.Contains(err.Error(), "not saved in status") || resets.Load() != before {
+			t.Fatalf("got update error %v and %d reset requests with an unsaved attempt", err, resets.Load()-before)
 		}
 	})
 
@@ -883,7 +1117,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 						t.Fatal(err)
 					}
 					var attempt map[string]any
-					if err := json.Unmarshal([]byte(stored.Annotations[resetAttemptAnnotation]), &attempt); err != nil {
+					if err := json.Unmarshal([]byte(stored.GetPasswordResetAttempt()), &attempt); err != nil {
 						t.Fatal(err)
 					}
 					attempt["started"] = time.Now().Add(-25 * time.Hour).UTC()
@@ -891,8 +1125,8 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					stored.Annotations[resetAttemptAnnotation] = string(encoded)
-					if err := kube.Update(ctx, stored); err != nil {
+					stored.SetPasswordResetAttempt(string(encoded))
+					if err := kube.Status().Update(ctx, stored); err != nil {
 						t.Fatal(err)
 					}
 				}

@@ -60,7 +60,7 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 				return append(diagnostics, diag.FromErr(err)...)
 			}
 			var err error
-			needsReset, err = revision.NeedsReset(data.Id(), data.Get(psqlCredentialRevisionField).(string))
+			needsReset, err = revision.NeedsReset(ctx, data.Id(), data.Get(psqlCredentialRevisionField).(string))
 			if err != nil {
 				return append(diagnostics, diag.FromErr(err)...)
 			}
@@ -170,6 +170,9 @@ func applyPsqlCredentials(ctx context.Context, data *schema.ResourceData, provid
 	}
 	diagnostics := apply(ctx, data, provider)
 	if revision != nil && !diagnostics.HasError() {
+		if err := psql.ConfirmReset(ctx); err != nil {
+			return append(diagnostics, diag.FromErr(err)...)
+		}
 		if err := data.Set(psqlCredentialRevisionField, revision.AppliedTo(data.Id())); err != nil {
 			return append(diagnostics, diag.FromErr(err)...)
 		}

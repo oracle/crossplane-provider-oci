@@ -2905,6 +2905,10 @@ spec:
                   it can not recover from without human intervention.
                 format: int64
                 type: integer
+              passwordResetAttempt:
+                description: PasswordResetAttempt records the controller's in-flight
+                  or last confirmed password reset.
+                type: string
             type: object
         required:
         - spec

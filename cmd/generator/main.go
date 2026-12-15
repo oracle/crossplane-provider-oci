@@ -37,6 +37,8 @@ func main() {
 		return
 	}
 	templates.ControllerTemplate = controllerTemplateWithManagedMetricRecorder(templates.ControllerTemplate)
+	templates.ControllerTemplate = psqlControllerTemplate(templates.ControllerTemplate)
+	templates.CRDTypesTemplate = psqlStatusTemplate(templates.CRDTypesTemplate)
 	pipeline.Run(config.GetProviderForGeneration(), config.GetProviderNamespacedForGeneration(), absRootDir)
 	if err := generateServiceControllerSetupPackages(absRootDir); err != nil {
 		panic(fmt.Sprintf("cannot generate service-scoped controller setup packages: %v", err))
@@ -390,4 +392,36 @@ func controllerTemplateWithManagedMetricRecorder(t string) string {
 
 	t = strings.ReplaceAll(t, constructor, "metricRecorder")
 	return strings.Replace(t, optsAnchor, managedRecorder, 1)
+}
+
+func psqlControllerTemplate(t string) string {
+	const connector = `NewTerraformPluginSDKAsyncConnector(mgr.GetClient(),`
+	if strings.Count(t, connector) != 1 {
+		panic("missing Upjet async connector template")
+	}
+	t = strings.Replace(t, connector, `NewTerraformPluginSDKAsyncConnector({{ if eq .ResourceType "oci_psql_db_system" }}psql.LiveClient(mgr.GetClient(), mgr.GetAPIReader()){{ else }}mgr.GetClient(){{ end }},`, 1)
+	return strings.Replace(t, "{{ .Imports }}", `{{ if eq .ResourceType "oci_psql_db_system" }}"github.com/oracle/provider-oci/internal/psql"{{ end }}
+	{{ .Imports }}`, 1)
+}
+
+func psqlStatusTemplate(t string) string {
+	const status = "AtProvider          {{ .CRD.AtProviderType }} `json:\"atProvider,omitempty\"`\n}"
+	if strings.Count(t, status) != 1 {
+		panic("missing Upjet status template")
+	}
+	return strings.Replace(t, status, `AtProvider          {{ .CRD.AtProviderType }} `+"`json:\"atProvider,omitempty\"`"+`
+	{{- if eq .CRD.Kind "PsqlDbSystem" }}
+	// PasswordResetAttempt records the controller's in-flight or last confirmed password reset.
+	PasswordResetAttempt string `+"`json:\"passwordResetAttempt,omitempty\"`"+`
+	{{- end }}
+}
+{{ if eq .CRD.Kind "PsqlDbSystem" }}
+func (tr *PsqlDbSystem) GetPasswordResetAttempt() string {
+	return tr.Status.PasswordResetAttempt
+}
+
+func (tr *PsqlDbSystem) SetPasswordResetAttempt(attempt string) {
+	tr.Status.PasswordResetAttempt = attempt
+}
+{{ end }}`, 1)
 }
