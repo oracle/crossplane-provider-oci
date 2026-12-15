@@ -32,12 +32,12 @@ var errCredentialSecret = errors.New("credential Secret is missing, empty, or ch
 type CredentialRevision struct {
 	ProviderMeta any
 	revision     string
-	kube         client.Reader
+	kube         client.Client
 	resource     ujresource.Terraformed
 }
 
 // TrackCredentialRevision wraps the OCI provider metadata only for PsqlDbSystem.
-func TrackCredentialRevision(ctx context.Context, kube client.Reader, mg xpresource.Managed, setup ujterraform.Setup) (ujterraform.Setup, error) {
+func TrackCredentialRevision(ctx context.Context, kube client.Client, mg xpresource.Managed, setup ujterraform.Setup) (ujterraform.Setup, error) {
 	tr, ok := mg.(ujresource.Terraformed)
 	if !ok || tr.GetTerraformResourceType() != "oci_psql_db_system" || meta.WasDeleted(mg) {
 		return setup, nil
@@ -78,10 +78,23 @@ func (r *CredentialRevision) AppliedTo(id string) string {
 
 // NeedsReset detects a changed plaintext Secret or a switch from plaintext to Vault.
 // When Vault is already in use, Terraform tracks changes to its Secret ID and version.
-func (r *CredentialRevision) NeedsReset(id, applied string) bool {
+func (r *CredentialRevision) NeedsReset(id, applied string) (bool, error) {
+	attempt, err := readResetAttempt(r.resource)
+	if err != nil {
+		return false, err
+	}
+	if attempt != nil && attempt.Database == id {
+		intent, err := r.resetIntent(id)
+		if err != nil {
+			return false, err
+		}
+		if attempt.Outcome != resetSucceeded || attempt.Intent != intent {
+			return true, nil
+		}
+	}
 	desired := r.AppliedTo(id)
 	return applied != desired && (!strings.HasPrefix(desired, vaultRevisionPrefix) ||
-		(applied != "" && !strings.HasPrefix(applied, vaultRevisionPrefix)))
+		(applied != "" && !strings.HasPrefix(applied, vaultRevisionPrefix))), nil
 }
 
 // Verify brackets Upjet's Secret reads with the snapshot taken during setup.

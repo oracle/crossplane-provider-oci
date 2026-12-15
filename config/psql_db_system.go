@@ -54,8 +54,14 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 			}
 			return diagnostics
 		}
+		var needsReset bool
 		if revision != nil {
 			if err := revision.Verify(ctx); err != nil {
+				return append(diagnostics, diag.FromErr(err)...)
+			}
+			var err error
+			needsReset, err = revision.NeedsReset(data.Id(), data.Get(psqlCredentialRevisionField).(string))
+			if err != nil {
 				return append(diagnostics, diag.FromErr(err)...)
 			}
 		}
@@ -68,7 +74,7 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 			if err := data.Set("credentials", nil); err != nil {
 				return append(diagnostics, diag.FromErr(err)...)
 			}
-		} else if revision != nil && revision.NeedsReset(data.Id(), data.Get(psqlCredentialRevisionField).(string)) {
+		} else if needsReset {
 			// A cold Upjet tracker reconstructs the old password from the current Secret.
 			credentials := data.Get("credentials").([]interface{})
 			credentials[0].(map[string]interface{})["password_details"] = nil
@@ -110,7 +116,11 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 		}
 		if passwordChanged {
 			if revision != nil {
-				ctx = revision.WithResetRetryToken(ctx, data.Id())
+				var err error
+				ctx, err = revision.WithResetAttempt(ctx, data.Id())
+				if err != nil {
+					return diag.FromErr(err)
+				}
 			}
 			return applyPsqlCredentials(ctx, data, provider, revision, update)
 		}

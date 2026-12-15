@@ -14,6 +14,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	xpv1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/logging"
@@ -28,6 +29,7 @@ import (
 	api "github.com/oracle/provider-oci/apis/namespaced/psql/v1alpha1"
 	psqlruntime "github.com/oracle/provider-oci/internal/psql"
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
@@ -40,11 +42,16 @@ type psqlTestSigner struct{}
 func (psqlTestSigner) Sign(*http.Request) error { return nil }
 
 func TestPsqlCredentialsConnector(t *testing.T) {
+	const resetAttemptAnnotation = "psql.oci.upbound.io/password-reset-attempt"
 	ctx := context.Background()
 	var resets atomic.Int64
 	var appliedResets atomic.Int64
 	var acceptedResetTokens sync.Map
 	var failReset atomic.Bool
+	var loseResetReceipt atomic.Bool
+	var invalidateReset atomic.Bool
+	var resetWorkStatus atomic.Value
+	resetWorkStatus.Store("SUCCEEDED")
 	var currentAdmin atomic.Value
 	currentAdmin.Store("admin")
 	var expectedPassword atomic.Value
@@ -86,6 +93,8 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			fmt.Fprint(w, `{}`)
 		case r.Method == http.MethodGet && r.URL.Path == "/20220915/workRequests/work":
 			fmt.Fprint(w, `{"status":"SUCCEEDED","timeFinished":"2026-12-10T00:00:00Z","resources":[{"entityType":"dbsystem","identifier":"db"}]}`)
+		case r.Method == http.MethodGet && r.URL.Path == "/20220915/workRequests/reset-work":
+			fmt.Fprintf(w, `{"status":%q,"resources":[{"entityType":"dbsystem","identifier":"db"}]}`, resetWorkStatus.Load().(string))
 		case r.Method == http.MethodPatch && r.URL.Path == "/20220915/dbSystems/db":
 			patches.Add(1)
 			var body map[string]interface{}
@@ -119,6 +128,11 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 				fmt.Fprint(w, `{"code":"InvalidParameter","message":"reset failed"}`)
 				return
 			}
+			if invalidateReset.Load() {
+				w.WriteHeader(http.StatusConflict)
+				fmt.Fprint(w, `{"code":"InvalidatedRetryToken","message":"retry token invalidated"}`)
+				return
+			}
 			token := r.Header.Get("opc-retry-token")
 			if token == "" {
 				t.Error("password reset did not carry a retry token")
@@ -126,7 +140,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			if _, seen := acceptedResetTokens.LoadOrStore(token, struct{}{}); !seen {
 				appliedResets.Add(1)
 			}
-			w.Header().Set("opc-work-request-id", "work")
+			if !loseResetReceipt.Swap(false) {
+				w.Header().Set("opc-work-request-id", "reset-work")
+			}
 			w.WriteHeader(http.StatusAccepted)
 			fmt.Fprint(w, `{}`)
 		default:
@@ -150,18 +166,21 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := psqlruntime.ConfigureResetRetryToken(clientMeta); err != nil {
-			t.Fatal(err)
-		}
 		oci := clientMeta.(interface{ PostgresqlClient() *psql.PostgresqlClient }).PostgresqlClient()
 		oci.Host, oci.HTTPClient, oci.Signer = server.URL, server.Client(), psqlTestSigner{}
 		noRetry := common.NoRetryPolicy()
 		oci.Configuration.RetryPolicy = &noRetry
+		if err := psqlruntime.ConfigureResetRetryToken(clientMeta); err != nil {
+			t.Fatal(err)
+		}
 		return clientMeta
 	}
 	clientMeta := newClientMeta(t)
 	kubeScheme := runtime.NewScheme()
 	if err := corev1.AddToScheme(kubeScheme); err != nil {
+		t.Fatal(err)
+	}
+	if err := api.AddToScheme(kubeScheme); err != nil {
 		t.Fatal(err)
 	}
 	secret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "credentials", Namespace: "default"}, Data: map[string][]byte{"password": []byte("initial"), "type": []byte("PLAIN_TEXT")}}
@@ -192,8 +211,32 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		}
 	})
 	var afterCredentialSnapshot func()
+	saveManaged := func(ctx context.Context, mg xpresource.Managed) error {
+		item := mg.(*api.PsqlDbSystem)
+		if meta.WasDeleted(item) {
+			return nil
+		}
+		item.SetName(string(item.UID))
+		stored := &api.PsqlDbSystem{}
+		if err := kube.Get(ctx, client.ObjectKeyFromObject(item), stored); apierrors.IsNotFound(err) {
+			delete(item.Annotations, resetAttemptAnnotation)
+			return kube.Create(ctx, item.DeepCopy())
+		} else if err != nil {
+			return err
+		}
+		stored.Spec = *item.Spec.DeepCopy()
+		stored.Generation = item.Generation
+		if err := kube.Update(ctx, stored); err != nil {
+			return err
+		}
+		item.SetAnnotations(stored.GetAnnotations())
+		return nil
+	}
 	newConnectorWithMeta := func(clientMeta any) *ujcontroller.TerraformPluginSDKConnector {
 		return ujcontroller.NewTerraformPluginSDKConnector(kube, func(ctx context.Context, kube client.Client, mg xpresource.Managed) (terraform.Setup, error) {
+			if err := saveManaged(ctx, mg); err != nil {
+				return terraform.Setup{}, err
+			}
 			setup, err := psqlruntime.TrackCredentialRevision(ctx, kube, mg, terraform.Setup{Meta: clientMeta})
 			if err == nil && afterCredentialSnapshot != nil {
 				afterCredentialSnapshot()
@@ -740,14 +783,16 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			t.Fatalf("rotation before crash reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
 		}
 		attemptsBefore, appliedBefore := resets.Load(), appliedResets.Load()
-		if _, err := external.Update(ctx, first); err != nil {
-			t.Fatal(err)
+		loseResetReceipt.Store(true)
+		if _, err := external.Update(ctx, first); err == nil || !strings.Contains(err.Error(), "without a work request ID") {
+			t.Fatalf("expected a lost reset receipt, got %v", err)
 		}
 		if resets.Load() != attemptsBefore+1 || appliedResets.Load() != appliedBefore+1 {
 			t.Fatal("OCI did not accept the first reset")
 		}
 
 		// A crash discards the tracker and status changes that have not reached Kubernetes.
+		persisted.Generation++
 		restarted := newConnectorWithMeta(newClientMeta(t))
 		external, err = restarted.Connect(ctx, persisted)
 		if err != nil {
@@ -790,6 +835,107 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		}
 		if appliedResets.Load() != appliedBefore+2 {
 			t.Fatal("a new Secret revision reused the previous reset token")
+		}
+	})
+
+	t.Run("resume or pause when a reset cannot be replayed", func(t *testing.T) {
+		for _, tc := range []struct {
+			name, workStatus, wantError string
+			expire, invalidate          bool
+		}{
+			{name: "expired token without work request", expire: true, wantError: "retry window ended"},
+			{name: "invalidated token", invalidate: true, wantError: "OCI invalidated its retry token"},
+			{name: "known work after token expiry", expire: true, workStatus: "SUCCEEDED"},
+			{name: "failed reset work", workStatus: "FAILED", wantError: "ended with status FAILED"},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				defer resetWorkStatus.Store("SUCCEEDED")
+				defer invalidateReset.Store(false)
+				password := "rotation-for-" + strings.ReplaceAll(tc.name, " ", "-")
+				secret.Data["password"] = []byte(password)
+				expectedPassword.Store(password)
+				if err := kube.Update(ctx, secret); err != nil {
+					t.Fatal(err)
+				}
+				persisted := obj.DeepCopy()
+				persisted.UID = types.UID(strings.ReplaceAll(tc.name, " ", "-"))
+				persisted.Name = string(persisted.UID)
+				first := persisted.DeepCopy()
+				external, err := newConnector().Connect(ctx, first)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if observation, err := external.Observe(ctx, first); err != nil || observation.ResourceUpToDate {
+					t.Fatalf("new rotation reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+				}
+				postsBefore, updatesBefore := resets.Load(), updates.Load()
+				if tc.workStatus == "" {
+					loseResetReceipt.Store(true)
+				} else {
+					resetWorkStatus.Store("IN_PROGRESS")
+				}
+				if _, err := external.Update(ctx, first); err == nil || resets.Load() != postsBefore+1 || updates.Load() != updatesBefore {
+					t.Fatalf("unconfirmed reset allowed the database update: %v", err)
+				}
+				if tc.expire {
+					stored := &api.PsqlDbSystem{}
+					if err := kube.Get(ctx, client.ObjectKeyFromObject(persisted), stored); err != nil {
+						t.Fatal(err)
+					}
+					var attempt map[string]any
+					if err := json.Unmarshal([]byte(stored.Annotations[resetAttemptAnnotation]), &attempt); err != nil {
+						t.Fatal(err)
+					}
+					attempt["started"] = time.Now().Add(-25 * time.Hour).UTC()
+					encoded, err := json.Marshal(attempt)
+					if err != nil {
+						t.Fatal(err)
+					}
+					stored.Annotations[resetAttemptAnnotation] = string(encoded)
+					if err := kube.Update(ctx, stored); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if tc.workStatus != "" {
+					resetWorkStatus.Store(tc.workStatus)
+				}
+				invalidateReset.Store(tc.invalidate)
+
+				retry := func() error {
+					t.Helper()
+					external, err := newConnectorWithMeta(newClientMeta(t)).Connect(ctx, persisted)
+					if err != nil {
+						t.Fatal(err)
+					}
+					observation, err := external.Observe(ctx, persisted)
+					if err != nil || observation.ResourceUpToDate || len(observation.ConnectionDetails) != 0 {
+						t.Fatalf("unconfirmed reset reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+					}
+					_, err = external.Update(ctx, persisted)
+					return err
+				}
+				wantPosts := postsBefore + 1
+				if tc.invalidate {
+					wantPosts++
+				}
+				err = retry()
+				if tc.wantError == "" {
+					if err != nil || updates.Load() != updatesBefore+1 {
+						t.Fatalf("verified reset did not resume the database update: %v", err)
+					}
+				} else {
+					if err == nil || !strings.Contains(err.Error(), tc.wantError) || updates.Load() != updatesBefore {
+						t.Fatalf("expected reset to stay pending with %q, got %v", tc.wantError, err)
+					}
+					invalidateReset.Store(false)
+					if err := retry(); err == nil || !strings.Contains(err.Error(), tc.wantError) {
+						t.Fatalf("second restart did not preserve reset outcome: %v", err)
+					}
+				}
+				if resets.Load() != wantPosts {
+					t.Fatalf("got %d reset requests, want %d", resets.Load()-postsBefore, wantPosts-postsBefore)
+				}
+			})
 		}
 	})
 

@@ -33,6 +33,8 @@ spec:
     # kubectl create secret generic password-type-secret-psqldbsystem1 \
     # --from-literal=credentials='PLAIN_TEXT' \
     # -n crossplane-system
+    # Preserve the controller-owned psql.oci.upbound.io/password-reset-attempt annotation.
+    # Clearing it allows a new reset. Verify the previous outcome in OCI first.
     credentials:
       # Update with your preferred username to login into PSQL DB System
       - username: "adminUser"
