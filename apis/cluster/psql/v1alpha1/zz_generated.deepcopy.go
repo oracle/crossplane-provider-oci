@@ -3262,6 +3262,11 @@ func (in *PsqlDbSystemObservation) DeepCopyInto(out *PsqlDbSystemObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.AppliedCredentialRevision != nil {
+		in, out := &in.AppliedCredentialRevision, &out.AppliedCredentialRevision
+		*out = new(string)
+		**out = **in
+	}
 	if in.ApplyChangeModeToStandAlone != nil {
 		in, out := &in.ApplyChangeModeToStandAlone, &out.ApplyChangeModeToStandAlone
 		*out = new(string)

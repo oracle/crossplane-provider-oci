@@ -2343,6 +2343,10 @@ spec:
                   adminUsername:
                     description: The database system administrator username.
                     type: string
+                  appliedCredentialRevision:
+                    description: Revision of the Kubernetes Secret references last
+                      applied to the administrator credentials.
+                    type: string
                   applyChangeModeToStandAlone:
                     description: Specify change mode to apply when converting from
                       warm standby to standalone. It can be set to 'IMMEDIATELY' or

@@ -22,6 +22,7 @@ import (
 
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 	"github.com/crossplane/upjet/v2/pkg/registry/reference"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 
 	"github.com/oracle/provider-oci/config/cluster"
 	"github.com/oracle/provider-oci/config/namespaced"
@@ -73,6 +74,12 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 		applyTerraformJSONGenerationSchemas(sdkProvider, []byte(providerSchema))
 	} else {
 		configurePsqlDbSystem(sdkProvider.ResourcesMap["oci_psql_db_system"])
+	}
+	if psql := sdkProvider.ResourcesMap["oci_psql_db_system"]; psql != nil {
+		psql.Schema[psqlCredentialRevisionField] = &schema.Schema{
+			Type: schema.TypeString, Computed: true,
+			Description: "Revision of the Kubernetes Secret references last applied to the administrator credentials.",
+		}
 	}
 
 	sdkIncludeList := terraformPluginSDKIncludeList()

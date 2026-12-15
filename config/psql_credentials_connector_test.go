@@ -25,6 +25,7 @@ import (
 	"github.com/oracle/oci-go-sdk/v65/common"
 	"github.com/oracle/oci-go-sdk/v65/psql"
 	api "github.com/oracle/provider-oci/apis/namespaced/psql/v1alpha1"
+	psqlruntime "github.com/oracle/provider-oci/internal/psql"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -161,8 +162,8 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		}
 	})
 	newConnector := func() *ujcontroller.TerraformPluginSDKConnector {
-		return ujcontroller.NewTerraformPluginSDKConnector(kube, func(context.Context, client.Client, xpresource.Managed) (terraform.Setup, error) {
-			return terraform.Setup{Meta: clientMeta}, nil
+		return ujcontroller.NewTerraformPluginSDKConnector(kube, func(ctx context.Context, kube client.Client, mg xpresource.Managed) (terraform.Setup, error) {
+			return psqlruntime.TrackCredentialRevision(ctx, kube, mg, terraform.Setup{Meta: clientMeta})
 		}, cfg, ujcontroller.NewOperationStore(logging.NewNopLogger()), ujcontroller.WithTerraformPluginSDKLogger(logging.NewNopLogger()), ujcontroller.WithTerraformPluginSDKManagementPolicies(true))
 	}
 	connector := newConnector()
@@ -233,26 +234,49 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	if err := kube.Update(ctx, secret); err != nil {
 		t.Fatal(err)
 	}
+	obj = obj.DeepCopy()
+	connector = newConnector()
 	external, err = connector.Connect(ctx, obj)
 	if err != nil {
 		t.Fatal(err)
 	}
 	observation, err = external.Observe(ctx, obj)
 	if err != nil || observation.ResourceUpToDate {
-		t.Fatalf("rotation observation = %+v, error = %v", observation, err)
+		t.Fatalf("rotation after restart reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+	}
+	if len(observation.ConnectionDetails) != 0 {
+		t.Fatal("observe published credentials before applying the rotated Secret")
+	}
+	secret.Annotations = map[string]string{"test": "changed-after-observe"}
+	if err := kube.Update(ctx, secret); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := external.Update(ctx, obj); err == nil || !strings.Contains(err.Error(), "credential Secret is missing or changed") || resets.Load() != 1 {
+		t.Fatalf("update after a concurrent Secret change returned %v after %d reset requests", err, resets.Load())
+	}
+	connector = newConnector()
+	external, err = connector.Connect(ctx, obj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	observation, err = external.Observe(ctx, obj)
+	if err != nil || observation.ResourceUpToDate {
+		t.Fatalf("retry after a concurrent Secret change reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
 	}
 	failReset.Store(true)
 	if _, err := external.Update(ctx, obj); err == nil {
 		t.Fatal("expected failed reset")
 	}
 	failReset.Store(false)
+	obj = obj.DeepCopy()
+	connector = newConnector()
 	external, err = connector.Connect(ctx, obj)
 	if err != nil {
 		t.Fatal(err)
 	}
 	observation, err = external.Observe(ctx, obj)
 	if err != nil || observation.ResourceUpToDate {
-		t.Fatalf("retry observation = %+v, error = %v", observation, err)
+		t.Fatalf("retry after failed reset reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
 	}
 	if _, err := external.Update(ctx, obj); err != nil {
 		t.Fatal(err)
@@ -262,6 +286,15 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	}
 	if obj.GetID() != "db" {
 		t.Fatalf("database system ID changed to %q", obj.GetID())
+	}
+	obj = obj.DeepCopy()
+	external, err = newConnector().Connect(ctx, obj)
+	if err != nil {
+		t.Fatal(err)
+	}
+	observation, err = external.Observe(ctx, obj)
+	if err != nil || !observation.ResourceUpToDate {
+		t.Fatalf("observation after successful retry and restart reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
 	}
 
 	for _, freshAdmin := range []string{"", "other"} {

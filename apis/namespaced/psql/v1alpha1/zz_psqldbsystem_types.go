@@ -774,6 +774,9 @@ type PsqlDbSystemObservation struct {
 	// The database system administrator username.
 	AdminUsername *string `json:"adminUsername,omitempty" tf:"admin_username,omitempty"`
 
+	// Revision of the Kubernetes Secret references last applied to the administrator credentials.
+	AppliedCredentialRevision *string `json:"appliedCredentialRevision,omitempty" tf:"applied_credential_revision,omitempty"`
+
 	// Specify change mode to apply when converting from warm standby to standalone. It can be set to 'IMMEDIATELY' or 'REPLAY_PENDING_UPDATES'. If source.primary_db_system_id is disabled, REPLAY_PENDING_UPDATES is used by default.
 	ApplyChangeModeToStandAlone *string `json:"applyChangeModeToStandAlone,omitempty" tf:"apply_change_mode_to_stand_alone,omitempty"`
 

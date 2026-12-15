@@ -26,6 +26,7 @@ import (
 
 	clusterv1beta1 "github.com/oracle/provider-oci/apis/cluster/v1beta1"
 	namespacedv1beta1 "github.com/oracle/provider-oci/apis/namespaced/v1beta1"
+	"github.com/oracle/provider-oci/internal/psql"
 )
 
 const (
@@ -156,7 +157,7 @@ func TerraformSetupBuilder(opts ...SetupOption) upjetterraform.SetupFn {
 		ps.Meta = providerMeta
 		ps.Scheduler = upjetterraform.NewNoOpProviderScheduler()
 
-		return ps, nil
+		return psql.TrackCredentialRevision(ctx, kube, mg, ps)
 	}
 }
 

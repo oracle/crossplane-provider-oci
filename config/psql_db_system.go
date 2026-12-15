@@ -12,7 +12,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
+
+	"github.com/oracle/provider-oci/internal/psql"
 )
+
+const psqlCredentialRevisionField = "applied_credential_revision"
 
 func configurePsqlDbSystem(resource *schema.Resource) {
 	if resource == nil {
@@ -20,17 +24,20 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 	}
 	create := resource.CreateContext
 	resource.CreateContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
+		provider, revision := psqlProviderMeta(meta)
 		if credentials, exists := data.GetOkExists("credentials"); exists && len(credentials.([]interface{})) > 0 {
 			if details, exists := data.GetOkExists("credentials.0.password_details"); exists && len(details.([]interface{})) > 0 {
 				if diagnostics := validatePsqlPasswordType(data); diagnostics.HasError() {
 					return diagnostics
 				}
+				return applyPsqlCredentials(ctx, data, provider, revision, create)
 			}
 		}
-		return create(ctx, data, meta)
+		return create(ctx, data, provider)
 	}
 	read := resource.ReadContext
 	resource.ReadContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
+		provider, revision := psqlProviderMeta(meta)
 		admin, _ := data.Get("admin_username").(string)
 		created, _ := data.Get("time_created").(string)
 		username, _ := data.Get("credentials.0.username").(string)
@@ -39,7 +46,7 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 		if err := data.Set("admin_username", ""); err != nil {
 			return diag.FromErr(err)
 		}
-		diagnostics := read(ctx, data, meta)
+		diagnostics := read(ctx, data, provider)
 		if diagnostics.HasError() || data.Id() == "" {
 			if err := data.Set("admin_username", admin); err != nil {
 				return append(diagnostics, diag.FromErr(err)...)
@@ -55,11 +62,22 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 			if err := data.Set("credentials", nil); err != nil {
 				return append(diagnostics, diag.FromErr(err)...)
 			}
+		} else if revision != nil && !strings.EqualFold(data.Get("credentials.0.password_details.0.password_type").(string), "VAULT_SECRET") {
+			if desired := revision.AppliedTo(data.Id()); desired != "" && data.Get(psqlCredentialRevisionField) != desired {
+				// A cold Upjet tracker reconstructs the old password from the current Secret.
+				credentials := data.Get("credentials").([]interface{})
+				credentials[0].(map[string]interface{})["password_details"] = nil
+				if err := data.Set("credentials", credentials); err != nil {
+					return append(diagnostics, diag.FromErr(err)...)
+				}
+			}
 		}
 		return diagnostics
 	}
 	update := resource.UpdateContext
 	resource.UpdateContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
+		provider, revision := psqlProviderMeta(meta)
+		var passwordChanged bool
 		if _, exists := data.GetOkExists("credentials"); exists && data.HasChange("credentials") {
 			admin, _ := data.Get("admin_username").(string)
 			username, _ := data.Get("credentials.0.username").(string)
@@ -70,6 +88,7 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 				if diagnostics := validatePsqlPasswordType(data); diagnostics.HasError() {
 					return diagnostics
 				}
+				passwordChanged = true
 			}
 		}
 		operations, exists := data.GetOkExists("patch_operations")
@@ -83,8 +102,38 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 				return diag.FromErr(err)
 			}
 		}
-		return update(ctx, data, meta)
+		if passwordChanged {
+			return applyPsqlCredentials(ctx, data, provider, revision, update)
+		}
+		return update(ctx, data, provider)
 	}
+	deleteResource := resource.DeleteContext
+	resource.DeleteContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
+		provider, _ := psqlProviderMeta(meta)
+		return deleteResource(ctx, data, provider)
+	}
+}
+
+func psqlProviderMeta(meta any) (any, *psql.CredentialRevision) {
+	if revision, ok := meta.(*psql.CredentialRevision); ok {
+		return revision.ProviderMeta, revision
+	}
+	return meta, nil
+}
+
+func applyPsqlCredentials(ctx context.Context, data *schema.ResourceData, provider any, revision *psql.CredentialRevision, apply func(context.Context, *schema.ResourceData, any) diag.Diagnostics) diag.Diagnostics {
+	if revision != nil {
+		if err := revision.Verify(ctx); err != nil {
+			return diag.FromErr(err)
+		}
+	}
+	diagnostics := apply(ctx, data, provider)
+	if revision != nil && !diagnostics.HasError() {
+		if err := data.Set(psqlCredentialRevisionField, revision.AppliedTo(data.Id())); err != nil {
+			return append(diagnostics, diag.FromErr(err)...)
+		}
+	}
+	return diagnostics
 }
 
 func validatePsqlPasswordType(data *schema.ResourceData) diag.Diagnostics {
