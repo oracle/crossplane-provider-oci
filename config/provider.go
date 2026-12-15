@@ -110,11 +110,13 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 		ujconfig.WithMainTemplate(hack.MainTemplate),
 	)
 
-	if !useTerraformJSONGenerationSchema {
-		pc.AddResourceConfigurator("oci_psql_db_system", func(r *ujconfig.Resource) {
+	pc.AddResourceConfigurator("oci_psql_db_system", func(r *ujconfig.Resource) {
+		r.LateInitializer.IgnoredFields = []string{"credentials"}
+		if !useTerraformJSONGenerationSchema {
 			r.TerraformCustomDiff = psqlCredentialsDiff
-		})
-	}
+			r.TerraformConfigurationInjector = omitUnusedVaultPassword
+		}
+	})
 
 	register(pc)
 	configureSDKv2ScalarMapServerSideApplyMergeStrategies(pc)

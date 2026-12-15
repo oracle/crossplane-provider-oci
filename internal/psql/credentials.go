@@ -6,11 +6,13 @@
 package psql
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	xpv1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/fieldpath"
@@ -21,6 +23,10 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
+
+const vaultRevisionPrefix = "vault:"
+
+var errCredentialSecret = errors.New("credential Secret is missing, empty, or changed during reconciliation")
 
 // CredentialRevision associates a reconciliation with its Secret versions.
 type CredentialRevision struct {
@@ -36,8 +42,20 @@ func TrackCredentialRevision(ctx context.Context, kube client.Reader, mg xpresou
 	if !ok || tr.GetTerraformResourceType() != "oci_psql_db_system" || meta.WasDeleted(mg) {
 		return setup, nil
 	}
+	if tr.GetID() != "" {
+		fields, err := fieldpath.PaveObject(tr)
+		if err != nil {
+			return setup, err
+		}
+		kind, _ := fields.GetString("spec.forProvider.credentials[0].passwordDetails[0].passwordTypeSecretRef.name")
+		password, _ := fields.GetString("spec.forProvider.credentials[0].passwordDetails[0].passwordSecretRef.name")
+		if kind == "" && password == "" {
+			// Bootstrap credentials in initProvider apply only during creation.
+			return setup, nil
+		}
+	}
 	revision, err := psqlCredentialRevision(ctx, kube, tr)
-	if err != nil {
+	if err != nil || revision == "" {
 		return setup, err
 	}
 	setup.Meta = &CredentialRevision{
@@ -51,10 +69,19 @@ func TrackCredentialRevision(ctx context.Context, kube client.Reader, mg xpresou
 
 // AppliedTo binds the revision to the OCI database recorded in status.
 func (r *CredentialRevision) AppliedTo(id string) string {
-	if r.revision == "" {
-		return ""
+	digest := fmt.Sprintf("%x", sha256.Sum256([]byte(id+"\x00"+r.revision)))
+	if strings.HasPrefix(r.revision, vaultRevisionPrefix) {
+		return vaultRevisionPrefix + digest
 	}
-	return fmt.Sprintf("%x", sha256.Sum256([]byte(id+"\x00"+r.revision)))
+	return digest
+}
+
+// NeedsReset detects a changed plaintext Secret or a switch from plaintext to Vault.
+// When Vault is already in use, Terraform tracks changes to its Secret ID and version.
+func (r *CredentialRevision) NeedsReset(id, applied string) bool {
+	desired := r.AppliedTo(id)
+	return applied != desired && (!strings.HasPrefix(desired, vaultRevisionPrefix) ||
+		(applied != "" && !strings.HasPrefix(applied, vaultRevisionPrefix)))
 }
 
 // Verify brackets Upjet's Secret reads with the snapshot taken during setup.
@@ -63,25 +90,34 @@ func (r *CredentialRevision) Verify(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if revision == "" || revision != r.revision {
-		return errors.New("credential Secret is missing or changed during reconciliation")
+	if revision != r.revision {
+		return errCredentialSecret
 	}
 	return nil
 }
 
 func psqlCredentialRevision(ctx context.Context, kube client.Reader, tr ujresource.Terraformed) (string, error) {
 	values := map[string]any{}
-	reader := psqlSecretRevisions{kube: kube, secrets: map[client.ObjectKey]map[string][]byte{}}
+	reader := psqlSecretRevisions{
+		kube: kube, secrets: map[client.ObjectKey]map[string][]byte{}, vaultTypes: map[string]bool{},
+	}
 	if err := ujresource.GetSensitiveParameters(ctx, &reader, tr, values, tr.GetConnectionDetailsMapping()); err != nil {
 		return "", fmt.Errorf("cannot read credential Secret versions: %w", err)
+	}
+	if len(values) == 0 {
+		return "", nil
 	}
 	paved := fieldpath.Pave(values)
 	kind, err := paved.GetString("credentials[0].password_details[0].password_type")
 	if err != nil || kind == "" {
-		return "", nil
+		return "", errCredentialSecret
 	}
-	if password, err := paved.GetString("credentials[0].password_details[0].password"); err == nil && password == "" {
-		return "", nil
+	if reader.vaultTypes[kind] {
+		// OCI ignores the optional plaintext password reference in Vault mode.
+		return vaultRevisionPrefix + kind, nil
+	}
+	if password, err := paved.GetString("credentials[0].password_details[0].password"); err != nil || password == "" {
+		return "", errCredentialSecret
 	}
 	// The map contains Secret metadata in the slots where Upjet resolves Secret values.
 	encoded, err := json.Marshal(values)
@@ -92,8 +128,9 @@ func psqlCredentialRevision(ctx context.Context, kube client.Reader, tr ujresour
 }
 
 type psqlSecretRevisions struct {
-	kube    client.Reader
-	secrets map[client.ObjectKey]map[string][]byte
+	kube       client.Reader
+	secrets    map[client.ObjectKey]map[string][]byte
+	vaultTypes map[string]bool
 }
 
 func (r *psqlSecretRevisions) GetSecretValue(ctx context.Context, selector xpv1.SecretKeySelector) ([]byte, error) {
@@ -111,8 +148,15 @@ func (r *psqlSecretRevisions) GetSecretData(ctx context.Context, ref *xpv1.Secre
 		return nil, err
 	}
 	versions := make(map[string][]byte, len(secret.Data))
-	for name := range secret.Data {
-		versions[name] = []byte(fmt.Sprintf("%s/%s/%s/%s/%s", key.Namespace, key.Name, secret.UID, secret.ResourceVersion, name))
+	for name, value := range secret.Data {
+		if len(value) == 0 {
+			continue
+		}
+		version := fmt.Sprintf("%s/%s/%s/%s/%s", key.Namespace, key.Name, secret.UID, secret.ResourceVersion, name)
+		versions[name] = []byte(version)
+		if bytes.EqualFold(value, []byte("VAULT_SECRET")) {
+			r.vaultTypes[version] = true
+		}
 	}
 	r.secrets[key] = versions
 	return versions, nil

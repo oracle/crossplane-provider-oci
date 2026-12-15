@@ -46,6 +46,8 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	currentAdmin.Store("admin")
 	var expectedPassword atomic.Value
 	expectedPassword.Store("initial")
+	var expectVaultReset atomic.Bool
+	vaultSecretID, vaultSecretVersion := "vault-secret", "1"
 	var patchBody atomic.Value
 	var patches atomic.Int64
 	var updates atomic.Int64
@@ -93,11 +95,19 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		case r.Method == http.MethodPost && r.URL.Path == "/20220915/dbSystems/db/actions/resetMasterUserPassword":
 			var body struct {
 				PasswordDetails struct {
-					Password     string `json:"password"`
-					PasswordType string `json:"passwordType"`
+					Password      string `json:"password"`
+					PasswordType  string `json:"passwordType"`
+					SecretID      string `json:"secretId"`
+					SecretVersion string `json:"secretVersion"`
 				} `json:"passwordDetails"`
 			}
-			if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.PasswordDetails.Password != expectedPassword.Load().(string) || body.PasswordDetails.PasswordType != "PLAIN_TEXT" {
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Error("cannot decode reset request")
+			} else if details := body.PasswordDetails; expectVaultReset.Load() {
+				if details.PasswordType != "VAULT_SECRET" || details.SecretID != vaultSecretID || details.SecretVersion != vaultSecretVersion {
+					t.Error("reset request did not contain the referenced Vault secret and version")
+				}
+			} else if details.Password != expectedPassword.Load().(string) || details.PasswordType != "PLAIN_TEXT" {
 				t.Error("reset request did not contain the referenced password and type")
 			}
 			resets.Add(1)
@@ -161,9 +171,14 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			})
 		}
 	})
+	var afterCredentialSnapshot func()
 	newConnector := func() *ujcontroller.TerraformPluginSDKConnector {
 		return ujcontroller.NewTerraformPluginSDKConnector(kube, func(ctx context.Context, kube client.Client, mg xpresource.Managed) (terraform.Setup, error) {
-			return psqlruntime.TrackCredentialRevision(ctx, kube, mg, terraform.Setup{Meta: clientMeta})
+			setup, err := psqlruntime.TrackCredentialRevision(ctx, kube, mg, terraform.Setup{Meta: clientMeta})
+			if err == nil && afterCredentialSnapshot != nil {
+				afterCredentialSnapshot()
+			}
+			return setup, err
 		}, cfg, ujcontroller.NewOperationStore(logging.NewNopLogger()), ujcontroller.WithTerraformPluginSDKLogger(logging.NewNopLogger()), ujcontroller.WithTerraformPluginSDKManagementPolicies(true))
 	}
 	connector := newConnector()
@@ -226,6 +241,60 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	if !observation.ResourceUpToDate || resets.Load() != 1 {
 		t.Fatalf("no-op observation = %+v, resets = %d", observation, resets.Load())
 	}
+	t.Run("Secret changes during cold connect", func(t *testing.T) {
+		afterCredentialSnapshot = func() {
+			secret.Data["password"] = []byte("changed-during-connect")
+			if err := kube.Update(ctx, secret); err != nil {
+				t.Fatal(err)
+			}
+		}
+		defer func() { afterCredentialSnapshot = nil }()
+		cold := obj.DeepCopy()
+		external, err := newConnector().Connect(ctx, cold)
+		if err != nil {
+			t.Fatal(err)
+		}
+		observation, err := external.Observe(ctx, cold)
+		if err == nil || !strings.Contains(err.Error(), "credential Secret is missing, empty, or changed") {
+			t.Fatalf("expected stale revision error, got %v", err)
+		}
+		if observation.ResourceUpToDate || len(observation.ConnectionDetails) != 0 || resets.Load() != 1 {
+			t.Fatal("observation accepted an unapplied password")
+		}
+	})
+	t.Run("unavailable credential keys after restart", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			data map[string][]byte
+		}{
+			{"absent-secret", nil},
+			{"missing-password", map[string][]byte{"type": []byte("PLAIN_TEXT")}},
+			{"empty-password", map[string][]byte{"type": []byte("PLAIN_TEXT"), "password": {}}},
+			{"missing-type", map[string][]byte{"password": []byte("initial")}},
+			{"empty-type", map[string][]byte{"password": []byte("initial"), "type": {}}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				item := obj.DeepCopy()
+				details := &item.Spec.ForProvider.Credentials[0].PasswordDetails[0]
+				details.PasswordSecretRef.Name = tc.name
+				details.PasswordTypeSecretRef.Name = tc.name
+				if tc.data != nil {
+					missingKeySecret := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: tc.name, Namespace: "default"}, Data: tc.data}
+					if err := kube.Create(ctx, missingKeySecret); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if _, err := newConnector().Connect(ctx, item); err == nil || !strings.Contains(err.Error(), "credential Secret is missing, empty, or changed") {
+					t.Fatalf("expected unavailable credential error, got %v", err)
+				}
+				deleted := metav1.Now()
+				item.SetDeletionTimestamp(&deleted)
+				if _, err := newConnector().Connect(ctx, item); err != nil {
+					t.Fatalf("unavailable credentials blocked deletion: %v", err)
+				}
+			})
+		}
+	})
 	if err := kube.Get(ctx, client.ObjectKeyFromObject(secret), secret); err != nil {
 		t.Fatal(err)
 	}
@@ -251,7 +320,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	if err := kube.Update(ctx, secret); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := external.Update(ctx, obj); err == nil || !strings.Contains(err.Error(), "credential Secret is missing or changed") || resets.Load() != 1 {
+	if _, err := external.Update(ctx, obj); err == nil || !strings.Contains(err.Error(), "credential Secret is missing, empty, or changed") || resets.Load() != 1 {
 		t.Fatalf("update after a concurrent Secret change returned %v after %d reset requests", err, resets.Load())
 	}
 	connector = newConnector()
@@ -296,6 +365,104 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	if err != nil || !observation.ResourceUpToDate {
 		t.Fatalf("observation after successful retry and restart reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
 	}
+
+	t.Run("return to Vault after restart", func(t *testing.T) {
+		vaultType := &corev1.Secret{
+			ObjectMeta: metav1.ObjectMeta{Name: "vault-type", Namespace: "default"},
+			Data:       map[string][]byte{"type": []byte("VAULT_SECRET")},
+		}
+		if err := kube.Create(ctx, vaultType); err != nil {
+			t.Fatal(err)
+		}
+		item := obj.DeepCopy()
+		item.UID = types.UID("vault-transition")
+		plain := item.Spec.ForProvider.Credentials[0].PasswordDetails[0]
+		// Keep the same Vault fields across the mode switch so only the applied revision distinguishes the modes.
+		plain.SecretID, plain.SecretVersion = &vaultSecretID, &vaultSecretVersion
+		vault := plain
+		vault.PasswordTypeSecretRef.Name = vaultType.Name
+		vault.PasswordSecretRef = &xpv1.LocalSecretKeySelector{
+			LocalSecretReference: xpv1.LocalSecretReference{Name: vaultType.Name},
+			Key:                  "unused-password",
+		}
+		defer expectVaultReset.Store(false)
+		apply := func(c *ujcontroller.TerraformPluginSDKConnector, details api.PasswordDetailsParameters, useVault bool) {
+			t.Helper()
+			expectVaultReset.Store(useVault)
+			item.Spec.ForProvider.Credentials[0].PasswordDetails[0] = details
+			external, err := c.Connect(ctx, item)
+			if err != nil {
+				t.Fatal(err)
+			}
+			observation, err := external.Observe(ctx, item)
+			if err != nil || observation.ResourceUpToDate {
+				t.Fatalf("credential mode change reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+			}
+			before := resets.Load()
+			if _, err := external.Update(ctx, item); err != nil || resets.Load() != before+1 {
+				t.Fatalf("credential mode update returned %v after %d reset requests", err, resets.Load()-before)
+			}
+		}
+		c := newConnector()
+		apply(c, vault, true)
+		apply(c, plain, false)
+		item = item.DeepCopy()
+		c = newConnector()
+		apply(c, vault, true)
+
+		vaultType.Data["unused-password"] = []byte("unused-plaintext")
+		if err := kube.Update(ctx, vaultType); err != nil {
+			t.Fatal(err)
+		}
+		for _, connector := range []*ujcontroller.TerraformPluginSDKConnector{c, newConnector()} {
+			observedItem := item.DeepCopy()
+			e, err := connector.Connect(ctx, observedItem)
+			if err != nil {
+				t.Fatal(err)
+			}
+			observation, err := e.Observe(ctx, observedItem)
+			if err != nil || !observation.ResourceUpToDate {
+				t.Fatalf("unused Vault password change reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+			}
+			if len(observation.ConnectionDetails["attribute.credentials.0.password_details.0.password"]) != 0 {
+				t.Fatal("observe published an unused Vault password")
+			}
+		}
+	})
+
+	t.Run("removed bootstrap Secret permits unrelated update", func(t *testing.T) {
+		item := obj.DeepCopy()
+		item.UID = types.UID("bootstrap")
+		item.Spec.ManagementPolicies = xpv1.ManagementPolicies{xpv1.ManagementActionAll}
+		bootstrap := xpv1.LocalSecretKeySelector{LocalSecretReference: xpv1.LocalSecretReference{Name: "removed-bootstrap"}, Key: "credentials"}
+		item.Spec.InitProvider.Credentials = []api.CredentialsInitParameters{{
+			Username: &username,
+			PasswordDetails: []api.PasswordDetailsInitParameters{{
+				PasswordSecretRef: &bootstrap, PasswordTypeSecretRef: bootstrap,
+			}},
+		}}
+		item.Spec.ForProvider.Credentials = nil
+		name := "renamed"
+		item.Spec.ForProvider.DisplayName = &name
+		e, err := newConnector().Connect(ctx, item)
+		if err != nil {
+			t.Fatal(err)
+		}
+		observation, err := e.Observe(ctx, item)
+		if err != nil || observation.ResourceUpToDate {
+			t.Fatalf("display name update reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		}
+		if len(item.Spec.ForProvider.Credentials) != 0 {
+			t.Fatal("late initialization copied bootstrap credentials into forProvider")
+		}
+		oldUpdates, oldResets := updates.Load(), resets.Load()
+		if _, err := e.Update(ctx, item); err != nil || updates.Load() != oldUpdates+1 || resets.Load() != oldResets {
+			t.Fatalf("display name update returned %v after %d updates and %d resets", err, updates.Load()-oldUpdates, resets.Load()-oldResets)
+		}
+		if _, err := newConnector().Connect(ctx, item.DeepCopy()); err != nil {
+			t.Fatalf("second connection after bootstrap Secret removal failed: %v", err)
+		}
+	})
 
 	for _, freshAdmin := range []string{"", "other"} {
 		t.Run("warm rotation with fresh admin "+freshAdmin, func(t *testing.T) {

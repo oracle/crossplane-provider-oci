@@ -9,6 +9,7 @@ import (
 	"context"
 	"strings"
 
+	"github.com/crossplane/crossplane-runtime/v2/pkg/fieldpath"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
@@ -53,6 +54,11 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 			}
 			return diagnostics
 		}
+		if revision != nil {
+			if err := revision.Verify(ctx); err != nil {
+				return append(diagnostics, diag.FromErr(err)...)
+			}
+		}
 		if _, exists := data.GetOkExists("instances_details"); !exists || !observed {
 			if err := data.Set("instances_details", []interface{}{}); err != nil {
 				return append(diagnostics, diag.FromErr(err)...)
@@ -62,15 +68,15 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 			if err := data.Set("credentials", nil); err != nil {
 				return append(diagnostics, diag.FromErr(err)...)
 			}
-		} else if revision != nil && !strings.EqualFold(data.Get("credentials.0.password_details.0.password_type").(string), "VAULT_SECRET") {
-			if desired := revision.AppliedTo(data.Id()); desired != "" && data.Get(psqlCredentialRevisionField) != desired {
-				// A cold Upjet tracker reconstructs the old password from the current Secret.
-				credentials := data.Get("credentials").([]interface{})
-				credentials[0].(map[string]interface{})["password_details"] = nil
-				if err := data.Set("credentials", credentials); err != nil {
-					return append(diagnostics, diag.FromErr(err)...)
-				}
+		} else if revision != nil && revision.NeedsReset(data.Id(), data.Get(psqlCredentialRevisionField).(string)) {
+			// A cold Upjet tracker reconstructs the old password from the current Secret.
+			credentials := data.Get("credentials").([]interface{})
+			credentials[0].(map[string]interface{})["password_details"] = nil
+			if err := data.Set("credentials", credentials); err != nil {
+				return append(diagnostics, diag.FromErr(err)...)
 			}
+		} else if err := clearObservedVaultPassword(data); err != nil {
+			return append(diagnostics, diag.FromErr(err)...)
 		}
 		return diagnostics
 	}
@@ -112,6 +118,28 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 		provider, _ := psqlProviderMeta(meta)
 		return deleteResource(ctx, data, provider)
 	}
+}
+
+func omitUnusedVaultPassword(_ map[string]any, parameters map[string]any) error {
+	fields := fieldpath.Pave(parameters)
+	mode, _ := fields.GetString("credentials[0].password_details[0].password_type")
+	if strings.EqualFold(mode, "VAULT_SECRET") {
+		return fields.DeleteField("credentials[0].password_details[0].password")
+	}
+	return nil
+}
+
+func clearObservedVaultPassword(data *schema.ResourceData) error {
+	mode, _ := data.Get("credentials.0.password_details.0.password_type").(string)
+	password, _ := data.Get("credentials.0.password_details.0.password").(string)
+	if !strings.EqualFold(mode, "VAULT_SECRET") || password == "" {
+		return nil
+	}
+	credentials := data.Get("credentials").([]interface{})
+	details := data.Get("credentials.0.password_details").([]interface{})
+	delete(details[0].(map[string]interface{}), "password")
+	credentials[0].(map[string]interface{})["password_details"] = details
+	return data.Set("credentials", credentials)
 }
 
 func psqlProviderMeta(meta any) (any, *psql.CredentialRevision) {
