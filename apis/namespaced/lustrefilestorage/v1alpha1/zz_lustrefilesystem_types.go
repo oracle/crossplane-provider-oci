@@ -179,6 +179,9 @@ type LustreFileSystemInitParameters struct {
 	// System tags for this resource. Each key is predefined and scoped to a namespace.  Example: {"orcl-cloud.free-tier-retained": "true"}
 	// +mapType=granular
 	SystemTags map[string]*string `json:"systemTags,omitempty" tf:"system_tags,omitempty"`
+
+	// (Updatable) Tiering configuration details for a Lustre file system. Tiering archives eligible file data to Object Storage while keeping files visible at their original Lustre paths and restoring archived data transparently when accessed. When tiering is enabled and policyMode is CUSTOM, provide one or more policy rules. When tiering is disabled, custom policy rules are optional. If policyMode is DEFAULT, the service applies the built-in tiering policy rule, which archives files larger than 1 MB that have not been accessed for more than 30 days.
+	TieringConfiguration []TieringConfigurationInitParameters `json:"tieringConfiguration,omitempty" tf:"tiering_configuration,omitempty"`
 }
 
 type LustreFileSystemObservation struct {
@@ -260,6 +263,9 @@ type LustreFileSystemObservation struct {
 	// System tags for this resource. Each key is predefined and scoped to a namespace.  Example: {"orcl-cloud.free-tier-retained": "true"}
 	// +mapType=granular
 	SystemTags map[string]*string `json:"systemTags,omitempty" tf:"system_tags,omitempty"`
+
+	// (Updatable) Tiering configuration details for a Lustre file system. Tiering archives eligible file data to Object Storage while keeping files visible at their original Lustre paths and restoring archived data transparently when accessed. When tiering is enabled and policyMode is CUSTOM, provide one or more policy rules. When tiering is disabled, custom policy rules are optional. If policyMode is DEFAULT, the service applies the built-in tiering policy rule, which archives files larger than 1 MB that have not been accessed for more than 30 days.
+	TieringConfiguration []TieringConfigurationObservation `json:"tieringConfiguration,omitempty" tf:"tiering_configuration,omitempty"`
 
 	// The date and time that the current billing cycle for the file system will end, expressed in RFC 3339 timestamp format. After the current cycle ends, this date is updated automatically to the next timestamp, which is 30 days later. File systems deleted earlier than this time will still incur charges until the billing cycle ends.  Example: 2016-08-25T21:10:29.600Z
 	TimeBillingCycleEnd *string `json:"timeBillingCycleEnd,omitempty" tf:"time_billing_cycle_end,omitempty"`
@@ -395,6 +401,10 @@ type LustreFileSystemParameters struct {
 	// +kubebuilder:validation:Optional
 	// +mapType=granular
 	SystemTags map[string]*string `json:"systemTags,omitempty" tf:"system_tags,omitempty"`
+
+	// (Updatable) Tiering configuration details for a Lustre file system. Tiering archives eligible file data to Object Storage while keeping files visible at their original Lustre paths and restoring archived data transparently when accessed. When tiering is enabled and policyMode is CUSTOM, provide one or more policy rules. When tiering is disabled, custom policy rules are optional. If policyMode is DEFAULT, the service applies the built-in tiering policy rule, which archives files larger than 1 MB that have not been accessed for more than 30 days.
+	// +kubebuilder:validation:Optional
+	TieringConfiguration []TieringConfigurationParameters `json:"tieringConfiguration,omitempty" tf:"tiering_configuration,omitempty"`
 }
 
 type MaintenanceWindowInitParameters struct {
@@ -491,6 +501,107 @@ type RootSquashConfigurationParameters struct {
 	// (Updatable) The UID value to remap to when squashing a client UID. See identitySquash for more details. If unspecified, defaults to 65534.
 	// +kubebuilder:validation:Optional
 	SquashUID *string `json:"squashUid,omitempty" tf:"squash_uid,omitempty"`
+}
+
+type RulesInitParameters struct {
+
+	// (Updatable) The action to apply to files whose paths match this rule. ARCHIVE makes matching files eligible to be archived to Object Storage. SKIP excludes matching files from being archived.
+	Action *string `json:"action,omitempty" tf:"action,omitempty"`
+
+	// (Updatable) Required for ARCHIVE rules. Archive files that have not been accessed for this many days. Must not be specified for SKIP rules.
+	ArchiveAfterDaysSinceLastAccess *float64 `json:"archiveAfterDaysSinceLastAccess,omitempty" tf:"archive_after_days_since_last_access,omitempty"`
+
+	// (Updatable) Optional minimum file size in bytes for an ARCHIVE rule to apply. Must not be specified for SKIP rules.
+	MinSizeInBytes *string `json:"minSizeInBytes,omitempty" tf:"min_size_in_bytes,omitempty"`
+
+	// (Updatable) One or more absolute path prefixes in the Lustre file system to which this rule applies. The service preserves the order of path prefixes in responses. Each path prefix can contain up to 4096 characters. Each rule must contain at least one path prefix, and a tiering policy can contain up to 100 path prefixes total across all rules.
+	PathPrefixes []*string `json:"pathPrefixes,omitempty" tf:"path_prefixes,omitempty"`
+
+	// (Updatable) Required for ARCHIVE rules. Release archived file data from files that have not been accessed for this many days. This value must be greater than archiveAfterDaysSinceLastAccess. Must not be specified for SKIP rules.
+	ReleaseAfterDaysSinceLastAccess *float64 `json:"releaseAfterDaysSinceLastAccess,omitempty" tf:"release_after_days_since_last_access,omitempty"`
+}
+
+type RulesObservation struct {
+
+	// (Updatable) The action to apply to files whose paths match this rule. ARCHIVE makes matching files eligible to be archived to Object Storage. SKIP excludes matching files from being archived.
+	Action *string `json:"action,omitempty" tf:"action,omitempty"`
+
+	// (Updatable) Required for ARCHIVE rules. Archive files that have not been accessed for this many days. Must not be specified for SKIP rules.
+	ArchiveAfterDaysSinceLastAccess *float64 `json:"archiveAfterDaysSinceLastAccess,omitempty" tf:"archive_after_days_since_last_access,omitempty"`
+
+	// (Updatable) Optional minimum file size in bytes for an ARCHIVE rule to apply. Must not be specified for SKIP rules.
+	MinSizeInBytes *string `json:"minSizeInBytes,omitempty" tf:"min_size_in_bytes,omitempty"`
+
+	// (Updatable) One or more absolute path prefixes in the Lustre file system to which this rule applies. The service preserves the order of path prefixes in responses. Each path prefix can contain up to 4096 characters. Each rule must contain at least one path prefix, and a tiering policy can contain up to 100 path prefixes total across all rules.
+	PathPrefixes []*string `json:"pathPrefixes,omitempty" tf:"path_prefixes,omitempty"`
+
+	// (Updatable) Required for ARCHIVE rules. Release archived file data from files that have not been accessed for this many days. This value must be greater than archiveAfterDaysSinceLastAccess. Must not be specified for SKIP rules.
+	ReleaseAfterDaysSinceLastAccess *float64 `json:"releaseAfterDaysSinceLastAccess,omitempty" tf:"release_after_days_since_last_access,omitempty"`
+}
+
+type RulesParameters struct {
+
+	// (Updatable) The action to apply to files whose paths match this rule. ARCHIVE makes matching files eligible to be archived to Object Storage. SKIP excludes matching files from being archived.
+	// +kubebuilder:validation:Optional
+	Action *string `json:"action" tf:"action,omitempty"`
+
+	// (Updatable) Required for ARCHIVE rules. Archive files that have not been accessed for this many days. Must not be specified for SKIP rules.
+	// +kubebuilder:validation:Optional
+	ArchiveAfterDaysSinceLastAccess *float64 `json:"archiveAfterDaysSinceLastAccess,omitempty" tf:"archive_after_days_since_last_access,omitempty"`
+
+	// (Updatable) Optional minimum file size in bytes for an ARCHIVE rule to apply. Must not be specified for SKIP rules.
+	// +kubebuilder:validation:Optional
+	MinSizeInBytes *string `json:"minSizeInBytes,omitempty" tf:"min_size_in_bytes,omitempty"`
+
+	// (Updatable) One or more absolute path prefixes in the Lustre file system to which this rule applies. The service preserves the order of path prefixes in responses. Each path prefix can contain up to 4096 characters. Each rule must contain at least one path prefix, and a tiering policy can contain up to 100 path prefixes total across all rules.
+	// +kubebuilder:validation:Optional
+	PathPrefixes []*string `json:"pathPrefixes" tf:"path_prefixes,omitempty"`
+
+	// (Updatable) Required for ARCHIVE rules. Release archived file data from files that have not been accessed for this many days. This value must be greater than archiveAfterDaysSinceLastAccess. Must not be specified for SKIP rules.
+	// +kubebuilder:validation:Optional
+	ReleaseAfterDaysSinceLastAccess *float64 `json:"releaseAfterDaysSinceLastAccess,omitempty" tf:"release_after_days_since_last_access,omitempty"`
+}
+
+type TieringConfigurationInitParameters struct {
+
+	// (Updatable) Whether tiering is enabled for the Lustre file system. If unspecified, defaults to false.
+	IsEnabled *bool `json:"isEnabled,omitempty" tf:"is_enabled,omitempty"`
+
+	// (Updatable) Whether the service default policy rule or custom policy rules are used. If unspecified, defaults to DEFAULT. When set to DEFAULT, the service applies the built-in tiering policy rule, which archives files larger than 1 MB that have not been accessed for more than 30 days. When set to CUSTOM, the service uses the policy rules specified in rules.
+	PolicyMode *string `json:"policyMode,omitempty" tf:"policy_mode,omitempty"`
+
+	// (Updatable) Custom tiering policy rules. Specify this only when policyMode is CUSTOM. When policyMode is DEFAULT, omit this property; the service applies the built-in tiering policy rule instead. An enabled custom policy must contain 1 to 50 rules. When tiering is disabled, custom policy rules are optional.
+	Rules []RulesInitParameters `json:"rules,omitempty" tf:"rules,omitempty"`
+}
+
+type TieringConfigurationObservation struct {
+
+	// (Updatable) Whether tiering is enabled for the Lustre file system. If unspecified, defaults to false.
+	IsEnabled *bool `json:"isEnabled,omitempty" tf:"is_enabled,omitempty"`
+
+	// (Updatable) Whether the service default policy rule or custom policy rules are used. If unspecified, defaults to DEFAULT. When set to DEFAULT, the service applies the built-in tiering policy rule, which archives files larger than 1 MB that have not been accessed for more than 30 days. When set to CUSTOM, the service uses the policy rules specified in rules.
+	PolicyMode *string `json:"policyMode,omitempty" tf:"policy_mode,omitempty"`
+
+	// Service-computed number of custom tiering policy rules.
+	RuleCount *float64 `json:"ruleCount,omitempty" tf:"rule_count,omitempty"`
+
+	// (Updatable) Custom tiering policy rules. Specify this only when policyMode is CUSTOM. When policyMode is DEFAULT, omit this property; the service applies the built-in tiering policy rule instead. An enabled custom policy must contain 1 to 50 rules. When tiering is disabled, custom policy rules are optional.
+	Rules []RulesObservation `json:"rules,omitempty" tf:"rules,omitempty"`
+}
+
+type TieringConfigurationParameters struct {
+
+	// (Updatable) Whether tiering is enabled for the Lustre file system. If unspecified, defaults to false.
+	// +kubebuilder:validation:Optional
+	IsEnabled *bool `json:"isEnabled,omitempty" tf:"is_enabled,omitempty"`
+
+	// (Updatable) Whether the service default policy rule or custom policy rules are used. If unspecified, defaults to DEFAULT. When set to DEFAULT, the service applies the built-in tiering policy rule, which archives files larger than 1 MB that have not been accessed for more than 30 days. When set to CUSTOM, the service uses the policy rules specified in rules.
+	// +kubebuilder:validation:Optional
+	PolicyMode *string `json:"policyMode,omitempty" tf:"policy_mode,omitempty"`
+
+	// (Updatable) Custom tiering policy rules. Specify this only when policyMode is CUSTOM. When policyMode is DEFAULT, omit this property; the service applies the built-in tiering policy rule instead. An enabled custom policy must contain 1 to 50 rules. When tiering is disabled, custom policy rules are optional.
+	// +kubebuilder:validation:Optional
+	Rules []RulesParameters `json:"rules,omitempty" tf:"rules,omitempty"`
 }
 
 // LustreFileSystemSpec defines the desired state of LustreFileSystem

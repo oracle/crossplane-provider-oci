@@ -176,12 +176,29 @@ spec:
                     x-kubernetes-map-type: granular
                   isImmutable:
                     description: (Updatable) Whether the repository is immutable.
-                      Images cannot be overwritten in an immutable repository.
+                      Images cannot be overwritten in an immutable repository. Currently,
+                      setting this flag is not supported yet and is set to false by
+                      default.
                     type: boolean
                   isPublic:
                     description: (Updatable) Whether the repository is public. A public
                       repository allows unauthenticated access.
                     type: boolean
+                  isTopLevel:
+                    description: Whether the repository is top-level. A top-level
+                      repository reserves its name in namespace as a prefix and allows
+                      images to be hosted under child paths of that prefix.
+                    type: boolean
+                  multiRegionPeers:
+                    description: List of peer regions that define the multi-region
+                      group. Peer regions must be specified using canonical region
+                      names (for example, us-phoenix-1). The peer set must match a
+                      supported multi-region endpoint group and MUST include the local
+                      OCIR region where the repository is created. Required when repositoryType
+                      is MULTI_REGION.
+                    items:
+                      type: string
+                    type: array
                   readme:
                     description: (Updatable) Container repository readme.
                     items:
@@ -196,6 +213,27 @@ spec:
                           type: string
                       type: object
                     type: array
+                  repositoryType:
+                    description: The type of container repository. This determines
+                      the repository behavior and required settings.
+                    type: string
+                  upstreamSecretId:
+                    description: '(Updatable) The OCID of the Oracle Cloud Infrastructure
+                      Vault secret that contains the upstream registry password as
+                      base64 encoded string for a pull-through cache repository. Required
+                      when repositoryType is PULL_THROUGH.  Example: ocid1.vaultsecret.oc1..exampleuniqueID'
+                    type: string
+                  upstreamUrl:
+                    description: The upstream registry URL for a pull-through cache
+                      repository. Required when repositoryType is PULL_THROUGH. The
+                      value must include the registry endpoint and repository path,
+                      and must not include a tag or digest.
+                    type: string
+                  upstreamUsername:
+                    description: (Updatable) The upstream registry username for a
+                      pull-through cache repository. Required when repositoryType
+                      is PULL_THROUGH.
+                    type: string
                 type: object
               initProvider:
                 description: |-
@@ -312,12 +350,29 @@ spec:
                     x-kubernetes-map-type: granular
                   isImmutable:
                     description: (Updatable) Whether the repository is immutable.
-                      Images cannot be overwritten in an immutable repository.
+                      Images cannot be overwritten in an immutable repository. Currently,
+                      setting this flag is not supported yet and is set to false by
+                      default.
                     type: boolean
                   isPublic:
                     description: (Updatable) Whether the repository is public. A public
                       repository allows unauthenticated access.
                     type: boolean
+                  isTopLevel:
+                    description: Whether the repository is top-level. A top-level
+                      repository reserves its name in namespace as a prefix and allows
+                      images to be hosted under child paths of that prefix.
+                    type: boolean
+                  multiRegionPeers:
+                    description: List of peer regions that define the multi-region
+                      group. Peer regions must be specified using canonical region
+                      names (for example, us-phoenix-1). The peer set must match a
+                      supported multi-region endpoint group and MUST include the local
+                      OCIR region where the repository is created. Required when repositoryType
+                      is MULTI_REGION.
+                    items:
+                      type: string
+                    type: array
                   readme:
                     description: (Updatable) Container repository readme.
                     items:
@@ -332,6 +387,27 @@ spec:
                           type: string
                       type: object
                     type: array
+                  repositoryType:
+                    description: The type of container repository. This determines
+                      the repository behavior and required settings.
+                    type: string
+                  upstreamSecretId:
+                    description: '(Updatable) The OCID of the Oracle Cloud Infrastructure
+                      Vault secret that contains the upstream registry password as
+                      base64 encoded string for a pull-through cache repository. Required
+                      when repositoryType is PULL_THROUGH.  Example: ocid1.vaultsecret.oc1..exampleuniqueID'
+                    type: string
+                  upstreamUrl:
+                    description: The upstream registry URL for a pull-through cache
+                      repository. Required when repositoryType is PULL_THROUGH. The
+                      value must include the registry endpoint and repository path,
+                      and must not include a tag or digest.
+                    type: string
+                  upstreamUsername:
+                    description: (Updatable) The upstream registry username for a
+                      pull-through cache repository. Required when repositoryType
+                      is PULL_THROUGH.
+                    type: string
                 type: object
               managementPolicies:
                 default:
@@ -471,11 +547,18 @@ spec:
                     type: number
                   isImmutable:
                     description: (Updatable) Whether the repository is immutable.
-                      Images cannot be overwritten in an immutable repository.
+                      Images cannot be overwritten in an immutable repository. Currently,
+                      setting this flag is not supported yet and is set to false by
+                      default.
                     type: boolean
                   isPublic:
                     description: (Updatable) Whether the repository is public. A public
                       repository allows unauthenticated access.
+                    type: boolean
+                  isTopLevel:
+                    description: Whether the repository is top-level. A top-level
+                      repository reserves its name in namespace as a prefix and allows
+                      images to be hosted under child paths of that prefix.
                     type: boolean
                   layerCount:
                     description: Total number of layers.
@@ -483,6 +566,16 @@ spec:
                   layersSizeInBytes:
                     description: Total storage in bytes consumed by layers.
                     type: string
+                  multiRegionPeers:
+                    description: List of peer regions that define the multi-region
+                      group. Peer regions must be specified using canonical region
+                      names (for example, us-phoenix-1). The peer set must match a
+                      supported multi-region endpoint group and MUST include the local
+                      OCIR region where the repository is created. Required when repositoryType
+                      is MULTI_REGION.
+                    items:
+                      type: string
+                    type: array
                   namespace:
                     description: The tenancy namespace used in the container repository
                       path.
@@ -501,6 +594,10 @@ spec:
                           type: string
                       type: object
                     type: array
+                  repositoryType:
+                    description: The type of container repository. This determines
+                      the repository behavior and required settings.
+                    type: string
                   state:
                     description: The current state of the container repository.
                     type: string
@@ -519,6 +616,23 @@ spec:
                   timeLastPushed:
                     description: An RFC 3339 timestamp indicating when an image was
                       last pushed to the repository.
+                    type: string
+                  upstreamSecretId:
+                    description: '(Updatable) The OCID of the Oracle Cloud Infrastructure
+                      Vault secret that contains the upstream registry password as
+                      base64 encoded string for a pull-through cache repository. Required
+                      when repositoryType is PULL_THROUGH.  Example: ocid1.vaultsecret.oc1..exampleuniqueID'
+                    type: string
+                  upstreamUrl:
+                    description: The upstream registry URL for a pull-through cache
+                      repository. Required when repositoryType is PULL_THROUGH. The
+                      value must include the registry endpoint and repository path,
+                      and must not include a tag or digest.
+                    type: string
+                  upstreamUsername:
+                    description: (Updatable) The upstream registry username for a
+                      pull-through cache repository. Required when repositoryType
+                      is PULL_THROUGH.
                     type: string
                 type: object
               conditions:

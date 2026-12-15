@@ -53,6 +53,7 @@ spec:
     dbName: ${var.autonomous_database_db_name}
     dbToolsDetails:
     - computeCount: ${var.autonomous_database_db_tools_details_compute_count}
+      estimatedConcurrentSessions: ${var.autonomous_database_db_tools_details_estimated_concurrent_sessions}
       isEnabled: ${var.autonomous_database_db_tools_details_is_enabled}
       maxIdleTimeInMinutes: ${var.autonomous_database_db_tools_details_max_idle_time_in_minutes}
       name: ${var.autonomous_database_db_tools_details_name}
@@ -146,4 +147,10 @@ spec:
     vaultIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_vault
+    vectorUserConfig:
+    - secretIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_secret
+      secretVersionNumber: ${var.autonomous_database_vector_user_config_secret_version_number}
+      username: ${var.autonomous_database_vector_user_config_username}
     whitelistedIps: ${var.autonomous_database_whitelisted_ips}

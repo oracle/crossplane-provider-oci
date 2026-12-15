@@ -597,6 +597,9 @@ spec:
                             type: string
                         type: object
                     type: object
+                  pipelineRunRetentionPeriodInDaysOverride:
+                    description: Retention period in days for pipeline run.
+                    type: number
                   projectId:
                     description: The OCID of the project to associate the pipeline
                       run with.
@@ -1899,6 +1902,9 @@ spec:
                             type: string
                         type: object
                     type: object
+                  pipelineRunRetentionPeriodInDaysOverride:
+                    description: Retention period in days for pipeline run.
+                    type: number
                   projectId:
                     description: The OCID of the project to associate the pipeline
                       run with.
@@ -2950,6 +2956,9 @@ spec:
                     description: The OCID of the pipeline for which pipeline run is
                       created.
                     type: string
+                  pipelineRunRetentionPeriodInDaysOverride:
+                    description: Retention period in days for pipeline run.
+                    type: number
                   projectId:
                     description: The OCID of the project to associate the pipeline
                       run with.

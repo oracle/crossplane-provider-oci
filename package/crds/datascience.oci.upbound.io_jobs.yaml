@@ -299,6 +299,13 @@ spec:
                           description: (Updatable) The size of the block storage volume
                             to attach to the instance running the job
                           type: number
+                        capacityReservationId:
+                          description: (Applicable when job_infrastructure_type=ME_STANDALONE
+                            | STANDALONE) (Updatable) This specifies the OCID of the
+                            customer-managed compute capacity reservation to be used
+                            for launching jobs.  Supported for STANDALONE and ME_STANDALONE
+                            infrastructure only.
+                          type: string
                         computeTargetId:
                           description: (Updatable) The OCID of the compute target.
                           type: string
@@ -413,6 +420,98 @@ spec:
                                 type: number
                             type: object
                           type: array
+                        networkConfiguration:
+                          description: (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER)
+                            (Updatable) The network configuration details for the
+                            compute target job.
+                          items:
+                            properties:
+                              networkType:
+                                description: (Updatable) The network type. Valid values
+                                  are CUSTOM_NETWORK and DEFAULT_NETWORK.
+                                type: string
+                              subnetId:
+                                description: (Updatable) The OCID of the customer-supplied
+                                  subnet for VNIC attach
+                                type: string
+                              subnetIdRef:
+                                description: Reference to a Subnet in networking to
+                                  populate subnetId.
+                                properties:
+                                  name:
+                                    description: Name of the referenced object.
+                                    type: string
+                                  policy:
+                                    description: Policies for referencing.
+                                    properties:
+                                      resolution:
+                                        default: Required
+                                        description: |-
+                                          Resolution specifies whether resolution of this reference is required.
+                                          The default is 'Required', which means the reconcile will fail if the
+                                          reference cannot be resolved. 'Optional' means this reference will be
+                                          a no-op if it cannot be resolved.
+                                        enum:
+                                        - Required
+                                        - Optional
+                                        type: string
+                                      resolve:
+                                        description: |-
+                                          Resolve specifies when this reference should be resolved. The default
+                                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                                          the corresponding field is not present. Use 'Always' to resolve the
+                                          reference on every reconcile.
+                                        enum:
+                                        - Always
+                                        - IfNotPresent
+                                        type: string
+                                    type: object
+                                required:
+                                - name
+                                type: object
+                              subnetIdSelector:
+                                description: Selector for a Subnet in networking to
+                                  populate subnetId.
+                                properties:
+                                  matchControllerRef:
+                                    description: |-
+                                      MatchControllerRef ensures an object with the same controller reference
+                                      as the selecting object is selected.
+                                    type: boolean
+                                  matchLabels:
+                                    additionalProperties:
+                                      type: string
+                                    description: MatchLabels ensures an object with
+                                      matching labels is selected.
+                                    type: object
+                                  policy:
+                                    description: Policies for selection.
+                                    properties:
+                                      resolution:
+                                        default: Required
+                                        description: |-
+                                          Resolution specifies whether resolution of this reference is required.
+                                          The default is 'Required', which means the reconcile will fail if the
+                                          reference cannot be resolved. 'Optional' means this reference will be
+                                          a no-op if it cannot be resolved.
+                                        enum:
+                                        - Required
+                                        - Optional
+                                        type: string
+                                      resolve:
+                                        description: |-
+                                          Resolve specifies when this reference should be resolved. The default
+                                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                                          the corresponding field is not present. Use 'Always' to resolve the
+                                          reference on every reconcile.
+                                        enum:
+                                        - Always
+                                        - IfNotPresent
+                                        type: string
+                                    type: object
+                                type: object
+                            type: object
+                          type: array
                         resourceConfiguration:
                           description: (Updatable) Details for the compute target
                             job resource configuration.
@@ -471,8 +570,8 @@ spec:
                             JobShapeSummary to use for the job node
                           type: string
                         subnetId:
-                          description: (Updatable) The subnet to create a secondary
-                            vnic in to attach to the instance running the job
+                          description: (Updatable) The OCID of the customer-supplied
+                            subnet for VNIC attach
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -731,11 +830,12 @@ spec:
                           items:
                             properties:
                               jobNetworkType:
-                                description: job network type
+                                description: The job network type. Valid values are
+                                  CUSTOM_NETWORK and DEFAULT_NETWORK.
                                 type: string
                               subnetId:
-                                description: (Updatable) The subnet to create a secondary
-                                  vnic in to attach to the instance running the job
+                                description: (Updatable) The OCID of the customer-supplied
+                                  subnet for VNIC attach
                                 type: string
                               subnetIdRef:
                                 description: Reference to a Subnet in networking to
@@ -932,6 +1032,14 @@ spec:
                                         storage volume to attach to the instance running
                                         the job
                                       type: number
+                                    capacityReservationId:
+                                      description: (Applicable when job_infrastructure_type=ME_STANDALONE
+                                        | STANDALONE) (Updatable) This specifies the
+                                        OCID of the customer-managed compute capacity
+                                        reservation to be used for launching jobs.  Supported
+                                        for STANDALONE and ME_STANDALONE infrastructure
+                                        only.
+                                      type: string
                                     computeTargetId:
                                       description: (Updatable) The OCID of the compute
                                         target.
@@ -1050,6 +1158,100 @@ spec:
                                             type: number
                                         type: object
                                       type: array
+                                    networkConfiguration:
+                                      description: (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER)
+                                        (Updatable) The network configuration details
+                                        for the compute target job.
+                                      items:
+                                        properties:
+                                          networkType:
+                                            description: (Updatable) The network type.
+                                              Valid values are CUSTOM_NETWORK and
+                                              DEFAULT_NETWORK.
+                                            type: string
+                                          subnetId:
+                                            description: (Updatable) The OCID of the
+                                              customer-supplied subnet for VNIC attach
+                                            type: string
+                                          subnetIdRef:
+                                            description: Reference to a Subnet in
+                                              networking to populate subnetId.
+                                            properties:
+                                              name:
+                                                description: Name of the referenced
+                                                  object.
+                                                type: string
+                                              policy:
+                                                description: Policies for referencing.
+                                                properties:
+                                                  resolution:
+                                                    default: Required
+                                                    description: |-
+                                                      Resolution specifies whether resolution of this reference is required.
+                                                      The default is 'Required', which means the reconcile will fail if the
+                                                      reference cannot be resolved. 'Optional' means this reference will be
+                                                      a no-op if it cannot be resolved.
+                                                    enum:
+                                                    - Required
+                                                    - Optional
+                                                    type: string
+                                                  resolve:
+                                                    description: |-
+                                                      Resolve specifies when this reference should be resolved. The default
+                                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                      the corresponding field is not present. Use 'Always' to resolve the
+                                                      reference on every reconcile.
+                                                    enum:
+                                                    - Always
+                                                    - IfNotPresent
+                                                    type: string
+                                                type: object
+                                            required:
+                                            - name
+                                            type: object
+                                          subnetIdSelector:
+                                            description: Selector for a Subnet in
+                                              networking to populate subnetId.
+                                            properties:
+                                              matchControllerRef:
+                                                description: |-
+                                                  MatchControllerRef ensures an object with the same controller reference
+                                                  as the selecting object is selected.
+                                                type: boolean
+                                              matchLabels:
+                                                additionalProperties:
+                                                  type: string
+                                                description: MatchLabels ensures an
+                                                  object with matching labels is selected.
+                                                type: object
+                                              policy:
+                                                description: Policies for selection.
+                                                properties:
+                                                  resolution:
+                                                    default: Required
+                                                    description: |-
+                                                      Resolution specifies whether resolution of this reference is required.
+                                                      The default is 'Required', which means the reconcile will fail if the
+                                                      reference cannot be resolved. 'Optional' means this reference will be
+                                                      a no-op if it cannot be resolved.
+                                                    enum:
+                                                    - Required
+                                                    - Optional
+                                                    type: string
+                                                  resolve:
+                                                    description: |-
+                                                      Resolve specifies when this reference should be resolved. The default
+                                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                      the corresponding field is not present. Use 'Always' to resolve the
+                                                      reference on every reconcile.
+                                                    enum:
+                                                    - Always
+                                                    - IfNotPresent
+                                                    type: string
+                                                type: object
+                                            type: object
+                                        type: object
+                                      type: array
                                     resourceConfiguration:
                                       description: (Updatable) Details for the compute
                                         target job resource configuration.
@@ -1111,9 +1313,8 @@ spec:
                                         node
                                       type: string
                                     subnetId:
-                                      description: (Updatable) The subnet to create
-                                        a secondary vnic in to attach to the instance
-                                        running the job
+                                      description: (Updatable) The OCID of the customer-supplied
+                                        subnet for VNIC attach
                                       type: string
                                     subnetIdRef:
                                       description: Reference to a Subnet in networking
@@ -1219,6 +1420,9 @@ spec:
                           type: string
                       type: object
                     type: array
+                  jobRunRetentionPeriodInDays:
+                    description: Retention period in days for job runs.
+                    type: number
                   jobStorageMountConfigurationDetailsList:
                     description: (Updatable) Collection of JobStorageMountConfigurationDetails.
                     items:
@@ -1723,6 +1927,13 @@ spec:
                           description: (Updatable) The size of the block storage volume
                             to attach to the instance running the job
                           type: number
+                        capacityReservationId:
+                          description: (Applicable when job_infrastructure_type=ME_STANDALONE
+                            | STANDALONE) (Updatable) This specifies the OCID of the
+                            customer-managed compute capacity reservation to be used
+                            for launching jobs.  Supported for STANDALONE and ME_STANDALONE
+                            infrastructure only.
+                          type: string
                         computeTargetId:
                           description: (Updatable) The OCID of the compute target.
                           type: string
@@ -1837,6 +2048,98 @@ spec:
                                 type: number
                             type: object
                           type: array
+                        networkConfiguration:
+                          description: (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER)
+                            (Updatable) The network configuration details for the
+                            compute target job.
+                          items:
+                            properties:
+                              networkType:
+                                description: (Updatable) The network type. Valid values
+                                  are CUSTOM_NETWORK and DEFAULT_NETWORK.
+                                type: string
+                              subnetId:
+                                description: (Updatable) The OCID of the customer-supplied
+                                  subnet for VNIC attach
+                                type: string
+                              subnetIdRef:
+                                description: Reference to a Subnet in networking to
+                                  populate subnetId.
+                                properties:
+                                  name:
+                                    description: Name of the referenced object.
+                                    type: string
+                                  policy:
+                                    description: Policies for referencing.
+                                    properties:
+                                      resolution:
+                                        default: Required
+                                        description: |-
+                                          Resolution specifies whether resolution of this reference is required.
+                                          The default is 'Required', which means the reconcile will fail if the
+                                          reference cannot be resolved. 'Optional' means this reference will be
+                                          a no-op if it cannot be resolved.
+                                        enum:
+                                        - Required
+                                        - Optional
+                                        type: string
+                                      resolve:
+                                        description: |-
+                                          Resolve specifies when this reference should be resolved. The default
+                                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                                          the corresponding field is not present. Use 'Always' to resolve the
+                                          reference on every reconcile.
+                                        enum:
+                                        - Always
+                                        - IfNotPresent
+                                        type: string
+                                    type: object
+                                required:
+                                - name
+                                type: object
+                              subnetIdSelector:
+                                description: Selector for a Subnet in networking to
+                                  populate subnetId.
+                                properties:
+                                  matchControllerRef:
+                                    description: |-
+                                      MatchControllerRef ensures an object with the same controller reference
+                                      as the selecting object is selected.
+                                    type: boolean
+                                  matchLabels:
+                                    additionalProperties:
+                                      type: string
+                                    description: MatchLabels ensures an object with
+                                      matching labels is selected.
+                                    type: object
+                                  policy:
+                                    description: Policies for selection.
+                                    properties:
+                                      resolution:
+                                        default: Required
+                                        description: |-
+                                          Resolution specifies whether resolution of this reference is required.
+                                          The default is 'Required', which means the reconcile will fail if the
+                                          reference cannot be resolved. 'Optional' means this reference will be
+                                          a no-op if it cannot be resolved.
+                                        enum:
+                                        - Required
+                                        - Optional
+                                        type: string
+                                      resolve:
+                                        description: |-
+                                          Resolve specifies when this reference should be resolved. The default
+                                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                                          the corresponding field is not present. Use 'Always' to resolve the
+                                          reference on every reconcile.
+                                        enum:
+                                        - Always
+                                        - IfNotPresent
+                                        type: string
+                                    type: object
+                                type: object
+                            type: object
+                          type: array
                         resourceConfiguration:
                           description: (Updatable) Details for the compute target
                             job resource configuration.
@@ -1895,8 +2198,8 @@ spec:
                             JobShapeSummary to use for the job node
                           type: string
                         subnetId:
-                          description: (Updatable) The subnet to create a secondary
-                            vnic in to attach to the instance running the job
+                          description: (Updatable) The OCID of the customer-supplied
+                            subnet for VNIC attach
                           type: string
                         subnetIdRef:
                           description: Reference to a Subnet in networking to populate
@@ -2155,11 +2458,12 @@ spec:
                           items:
                             properties:
                               jobNetworkType:
-                                description: job network type
+                                description: The job network type. Valid values are
+                                  CUSTOM_NETWORK and DEFAULT_NETWORK.
                                 type: string
                               subnetId:
-                                description: (Updatable) The subnet to create a secondary
-                                  vnic in to attach to the instance running the job
+                                description: (Updatable) The OCID of the customer-supplied
+                                  subnet for VNIC attach
                                 type: string
                               subnetIdRef:
                                 description: Reference to a Subnet in networking to
@@ -2356,6 +2660,14 @@ spec:
                                         storage volume to attach to the instance running
                                         the job
                                       type: number
+                                    capacityReservationId:
+                                      description: (Applicable when job_infrastructure_type=ME_STANDALONE
+                                        | STANDALONE) (Updatable) This specifies the
+                                        OCID of the customer-managed compute capacity
+                                        reservation to be used for launching jobs.  Supported
+                                        for STANDALONE and ME_STANDALONE infrastructure
+                                        only.
+                                      type: string
                                     computeTargetId:
                                       description: (Updatable) The OCID of the compute
                                         target.
@@ -2474,6 +2786,100 @@ spec:
                                             type: number
                                         type: object
                                       type: array
+                                    networkConfiguration:
+                                      description: (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER)
+                                        (Updatable) The network configuration details
+                                        for the compute target job.
+                                      items:
+                                        properties:
+                                          networkType:
+                                            description: (Updatable) The network type.
+                                              Valid values are CUSTOM_NETWORK and
+                                              DEFAULT_NETWORK.
+                                            type: string
+                                          subnetId:
+                                            description: (Updatable) The OCID of the
+                                              customer-supplied subnet for VNIC attach
+                                            type: string
+                                          subnetIdRef:
+                                            description: Reference to a Subnet in
+                                              networking to populate subnetId.
+                                            properties:
+                                              name:
+                                                description: Name of the referenced
+                                                  object.
+                                                type: string
+                                              policy:
+                                                description: Policies for referencing.
+                                                properties:
+                                                  resolution:
+                                                    default: Required
+                                                    description: |-
+                                                      Resolution specifies whether resolution of this reference is required.
+                                                      The default is 'Required', which means the reconcile will fail if the
+                                                      reference cannot be resolved. 'Optional' means this reference will be
+                                                      a no-op if it cannot be resolved.
+                                                    enum:
+                                                    - Required
+                                                    - Optional
+                                                    type: string
+                                                  resolve:
+                                                    description: |-
+                                                      Resolve specifies when this reference should be resolved. The default
+                                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                      the corresponding field is not present. Use 'Always' to resolve the
+                                                      reference on every reconcile.
+                                                    enum:
+                                                    - Always
+                                                    - IfNotPresent
+                                                    type: string
+                                                type: object
+                                            required:
+                                            - name
+                                            type: object
+                                          subnetIdSelector:
+                                            description: Selector for a Subnet in
+                                              networking to populate subnetId.
+                                            properties:
+                                              matchControllerRef:
+                                                description: |-
+                                                  MatchControllerRef ensures an object with the same controller reference
+                                                  as the selecting object is selected.
+                                                type: boolean
+                                              matchLabels:
+                                                additionalProperties:
+                                                  type: string
+                                                description: MatchLabels ensures an
+                                                  object with matching labels is selected.
+                                                type: object
+                                              policy:
+                                                description: Policies for selection.
+                                                properties:
+                                                  resolution:
+                                                    default: Required
+                                                    description: |-
+                                                      Resolution specifies whether resolution of this reference is required.
+                                                      The default is 'Required', which means the reconcile will fail if the
+                                                      reference cannot be resolved. 'Optional' means this reference will be
+                                                      a no-op if it cannot be resolved.
+                                                    enum:
+                                                    - Required
+                                                    - Optional
+                                                    type: string
+                                                  resolve:
+                                                    description: |-
+                                                      Resolve specifies when this reference should be resolved. The default
+                                                      is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                      the corresponding field is not present. Use 'Always' to resolve the
+                                                      reference on every reconcile.
+                                                    enum:
+                                                    - Always
+                                                    - IfNotPresent
+                                                    type: string
+                                                type: object
+                                            type: object
+                                        type: object
+                                      type: array
                                     resourceConfiguration:
                                       description: (Updatable) Details for the compute
                                         target job resource configuration.
@@ -2535,9 +2941,8 @@ spec:
                                         node
                                       type: string
                                     subnetId:
-                                      description: (Updatable) The subnet to create
-                                        a secondary vnic in to attach to the instance
-                                        running the job
+                                      description: (Updatable) The OCID of the customer-supplied
+                                        subnet for VNIC attach
                                       type: string
                                     subnetIdRef:
                                       description: Reference to a Subnet in networking
@@ -2643,6 +3048,9 @@ spec:
                           type: string
                       type: object
                     type: array
+                  jobRunRetentionPeriodInDays:
+                    description: Retention period in days for job runs.
+                    type: number
                   jobStorageMountConfigurationDetailsList:
                     description: (Updatable) Collection of JobStorageMountConfigurationDetails.
                     items:
@@ -3163,6 +3571,13 @@ spec:
                           description: (Updatable) The size of the block storage volume
                             to attach to the instance running the job
                           type: number
+                        capacityReservationId:
+                          description: (Applicable when job_infrastructure_type=ME_STANDALONE
+                            | STANDALONE) (Updatable) This specifies the OCID of the
+                            customer-managed compute capacity reservation to be used
+                            for launching jobs.  Supported for STANDALONE and ME_STANDALONE
+                            infrastructure only.
+                          type: string
                         computeTargetId:
                           description: (Updatable) The OCID of the compute target.
                           type: string
@@ -3199,6 +3614,22 @@ spec:
                                   | MULTI_NODE | STANDALONE) (Updatable) The total
                                   number of OCPUs available to the job run instance.
                                 type: number
+                            type: object
+                          type: array
+                        networkConfiguration:
+                          description: (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER)
+                            (Updatable) The network configuration details for the
+                            compute target job.
+                          items:
+                            properties:
+                              networkType:
+                                description: (Updatable) The network type. Valid values
+                                  are CUSTOM_NETWORK and DEFAULT_NETWORK.
+                                type: string
+                              subnetId:
+                                description: (Updatable) The OCID of the customer-supplied
+                                  subnet for VNIC attach
+                                type: string
                             type: object
                           type: array
                         resourceConfiguration:
@@ -3259,8 +3690,8 @@ spec:
                             JobShapeSummary to use for the job node
                           type: string
                         subnetId:
-                          description: (Updatable) The subnet to create a secondary
-                            vnic in to attach to the instance running the job
+                          description: (Updatable) The OCID of the customer-supplied
+                            subnet for VNIC attach
                           type: string
                       type: object
                     type: array
@@ -3293,11 +3724,12 @@ spec:
                           items:
                             properties:
                               jobNetworkType:
-                                description: job network type
+                                description: The job network type. Valid values are
+                                  CUSTOM_NETWORK and DEFAULT_NETWORK.
                                 type: string
                               subnetId:
-                                description: (Updatable) The subnet to create a secondary
-                                  vnic in to attach to the instance running the job
+                                description: (Updatable) The OCID of the customer-supplied
+                                  subnet for VNIC attach
                                 type: string
                             type: object
                           type: array
@@ -3418,6 +3850,14 @@ spec:
                                         storage volume to attach to the instance running
                                         the job
                                       type: number
+                                    capacityReservationId:
+                                      description: (Applicable when job_infrastructure_type=ME_STANDALONE
+                                        | STANDALONE) (Updatable) This specifies the
+                                        OCID of the customer-managed compute capacity
+                                        reservation to be used for launching jobs.  Supported
+                                        for STANDALONE and ME_STANDALONE infrastructure
+                                        only.
+                                      type: string
                                     computeTargetId:
                                       description: (Updatable) The OCID of the compute
                                         target.
@@ -3458,6 +3898,23 @@ spec:
                                               The total number of OCPUs available
                                               to the job run instance.
                                             type: number
+                                        type: object
+                                      type: array
+                                    networkConfiguration:
+                                      description: (Applicable when job_infrastructure_type=MANAGED_COMPUTE_CLUSTER)
+                                        (Updatable) The network configuration details
+                                        for the compute target job.
+                                      items:
+                                        properties:
+                                          networkType:
+                                            description: (Updatable) The network type.
+                                              Valid values are CUSTOM_NETWORK and
+                                              DEFAULT_NETWORK.
+                                            type: string
+                                          subnetId:
+                                            description: (Updatable) The OCID of the
+                                              customer-supplied subnet for VNIC attach
+                                            type: string
                                         type: object
                                       type: array
                                     resourceConfiguration:
@@ -3521,9 +3978,8 @@ spec:
                                         node
                                       type: string
                                     subnetId:
-                                      description: (Updatable) The subnet to create
-                                        a secondary vnic in to attach to the instance
-                                        running the job
+                                      description: (Updatable) The OCID of the customer-supplied
+                                        subnet for VNIC attach
                                       type: string
                                   type: object
                                 type: array
@@ -3553,6 +4009,9 @@ spec:
                           type: string
                       type: object
                     type: array
+                  jobRunRetentionPeriodInDays:
+                    description: Retention period in days for job runs.
+                    type: number
                   jobStorageMountConfigurationDetailsList:
                     description: (Updatable) Collection of JobStorageMountConfigurationDetails.
                     items:

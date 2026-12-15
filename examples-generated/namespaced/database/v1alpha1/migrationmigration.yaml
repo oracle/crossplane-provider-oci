@@ -27,11 +27,16 @@ spec:
     - accessKeyIdSelector:
         matchLabels:
           testing.upbound.io/example-name: test_key
+      bucket: ${var.migration_data_transfer_medium_details_bucket}
+      containerName: ${var.migration_data_transfer_medium_details_container_name}
       name: ${var.migration_data_transfer_medium_details_name}
       objectStorageBucket:
       - bucket: ${var.migration_data_transfer_medium_details_object_storage_bucket_bucket}
         namespace: ${var.migration_data_transfer_medium_details_object_storage_bucket_namespace}
       region: ${var.migration_data_transfer_medium_details_region}
+      secretAccessKeySecretIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_secret
       secretAccessKeySecretRef:
         key: example-key
         name: example-secret
@@ -42,6 +47,10 @@ spec:
       - kind: ${var.migration_data_transfer_medium_details_source_kind}
         ociHome: ${var.migration_data_transfer_medium_details_source_oci_home}
         walletLocation: ${var.migration_data_transfer_medium_details_source_wallet_location}
+      storageAccountKeySecretIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_secret
+      storageAccountName: ${var.migration_data_transfer_medium_details_storage_account_name}
       target:
       - kind: ${var.migration_data_transfer_medium_details_target_kind}
         ociHome: ${var.migration_data_transfer_medium_details_target_oci_home}

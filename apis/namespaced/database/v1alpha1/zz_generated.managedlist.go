@@ -169,6 +169,15 @@ func (l *AutonomousExadataInfrastructureList) GetItems() []resource.Managed {
 	return items
 }
 
+// GetItems of this AutonomousVmClusterKmsManagementList.
+func (l *AutonomousVmClusterKmsManagementList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
 // GetItems of this AutonomousVmClusterList.
 func (l *AutonomousVmClusterList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
@@ -216,6 +225,15 @@ func (l *BackupDestinationList) GetItems() []resource.Managed {
 
 // GetItems of this BackupList.
 func (l *BackupList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
+// GetItems of this CloudAutonomousVmClusterKmsManagementList.
+func (l *CloudAutonomousVmClusterKmsManagementList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -297,6 +315,15 @@ func (l *DataPatchList) GetItems() []resource.Managed {
 
 // GetItems of this DatabaseList.
 func (l *DatabaseList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
+// GetItems of this DatabaseSnapshotList.
+func (l *DatabaseSnapshotList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]

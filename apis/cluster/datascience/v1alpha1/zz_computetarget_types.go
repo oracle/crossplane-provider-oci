@@ -255,11 +255,17 @@ type InstanceConfigurationInitParameters struct {
 	// (Updatable) The size of the boot volume to attach to the instance.
 	BootVolumeSizeInGbs *float64 `json:"bootVolumeSizeInGbs,omitempty" tf:"boot_volume_size_in_gbs,omitempty"`
 
+	// (Updatable) The list of OCID of the compute capacity reservation. When provided, specify exactly one reservation OCID. Capacity reservations are supported only for GPU shapes.
+	CapacityReservationIds []*string `json:"capacityReservationIds,omitempty" tf:"capacity_reservation_ids,omitempty"`
+
 	// (Updatable) The shape used to launch the instances in compute target. Supported shapes can be retrieved using compute target shapes api.
 	InstanceShape *string `json:"instanceShape,omitempty" tf:"instance_shape,omitempty"`
 
 	// (Updatable) Instance shape configuration for managed compute cluster type compute target. Specify only when a flex shape is selected.
 	InstanceShapeDetails []InstanceShapeDetailsInitParameters `json:"instanceShapeDetails,omitempty" tf:"instance_shape_details,omitempty"`
+
+	// The network configuration details for managed compute cluster type resource.
+	NetworkConfigurationDetails []NetworkConfigurationDetailsInitParameters `json:"networkConfigurationDetails,omitempty" tf:"network_configuration_details,omitempty"`
 }
 
 type InstanceConfigurationObservation struct {
@@ -267,11 +273,17 @@ type InstanceConfigurationObservation struct {
 	// (Updatable) The size of the boot volume to attach to the instance.
 	BootVolumeSizeInGbs *float64 `json:"bootVolumeSizeInGbs,omitempty" tf:"boot_volume_size_in_gbs,omitempty"`
 
+	// (Updatable) The list of OCID of the compute capacity reservation. When provided, specify exactly one reservation OCID. Capacity reservations are supported only for GPU shapes.
+	CapacityReservationIds []*string `json:"capacityReservationIds,omitempty" tf:"capacity_reservation_ids,omitempty"`
+
 	// (Updatable) The shape used to launch the instances in compute target. Supported shapes can be retrieved using compute target shapes api.
 	InstanceShape *string `json:"instanceShape,omitempty" tf:"instance_shape,omitempty"`
 
 	// (Updatable) Instance shape configuration for managed compute cluster type compute target. Specify only when a flex shape is selected.
 	InstanceShapeDetails []InstanceShapeDetailsObservation `json:"instanceShapeDetails,omitempty" tf:"instance_shape_details,omitempty"`
+
+	// The network configuration details for managed compute cluster type resource.
+	NetworkConfigurationDetails []NetworkConfigurationDetailsObservation `json:"networkConfigurationDetails,omitempty" tf:"network_configuration_details,omitempty"`
 }
 
 type InstanceConfigurationParameters struct {
@@ -280,6 +292,10 @@ type InstanceConfigurationParameters struct {
 	// +kubebuilder:validation:Optional
 	BootVolumeSizeInGbs *float64 `json:"bootVolumeSizeInGbs,omitempty" tf:"boot_volume_size_in_gbs,omitempty"`
 
+	// (Updatable) The list of OCID of the compute capacity reservation. When provided, specify exactly one reservation OCID. Capacity reservations are supported only for GPU shapes.
+	// +kubebuilder:validation:Optional
+	CapacityReservationIds []*string `json:"capacityReservationIds,omitempty" tf:"capacity_reservation_ids,omitempty"`
+
 	// (Updatable) The shape used to launch the instances in compute target. Supported shapes can be retrieved using compute target shapes api.
 	// +kubebuilder:validation:Optional
 	InstanceShape *string `json:"instanceShape" tf:"instance_shape,omitempty"`
@@ -287,6 +303,10 @@ type InstanceConfigurationParameters struct {
 	// (Updatable) Instance shape configuration for managed compute cluster type compute target. Specify only when a flex shape is selected.
 	// +kubebuilder:validation:Optional
 	InstanceShapeDetails []InstanceShapeDetailsParameters `json:"instanceShapeDetails,omitempty" tf:"instance_shape_details,omitempty"`
+
+	// The network configuration details for managed compute cluster type resource.
+	// +kubebuilder:validation:Optional
+	NetworkConfigurationDetails []NetworkConfigurationDetailsParameters `json:"networkConfigurationDetails,omitempty" tf:"network_configuration_details,omitempty"`
 }
 
 type InstanceShapeDetailsInitParameters struct {
@@ -316,6 +336,35 @@ type InstanceShapeDetailsParameters struct {
 	// (Updatable) The total number of OCPUs allocated to the instance.
 	// +kubebuilder:validation:Optional
 	Ocpus *float64 `json:"ocpus,omitempty" tf:"ocpus,omitempty"`
+}
+
+type NetworkConfigurationDetailsInitParameters struct {
+
+	// The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	NetworkType *string `json:"networkType,omitempty" tf:"network_type,omitempty"`
+
+	// The list of customer subnet OCIDs.
+	SubnetIds []*string `json:"subnetIds,omitempty" tf:"subnet_ids,omitempty"`
+}
+
+type NetworkConfigurationDetailsObservation struct {
+
+	// The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	NetworkType *string `json:"networkType,omitempty" tf:"network_type,omitempty"`
+
+	// The list of customer subnet OCIDs.
+	SubnetIds []*string `json:"subnetIds,omitempty" tf:"subnet_ids,omitempty"`
+}
+
+type NetworkConfigurationDetailsParameters struct {
+
+	// The network type. Valid values are CUSTOM_NETWORK and DEFAULT_NETWORK.
+	// +kubebuilder:validation:Optional
+	NetworkType *string `json:"networkType" tf:"network_type,omitempty"`
+
+	// The list of customer subnet OCIDs.
+	// +kubebuilder:validation:Optional
+	SubnetIds []*string `json:"subnetIds,omitempty" tf:"subnet_ids,omitempty"`
 }
 
 type RulesInitParameters struct {

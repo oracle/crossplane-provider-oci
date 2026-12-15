@@ -225,6 +225,9 @@ type InstancePoolsObservation struct {
 	// The load balancers attached to the instance pool.
 	LoadBalancers []LoadBalancersObservation `json:"loadBalancers,omitempty" tf:"load_balancers,omitempty"`
 
+	// Optional pool-level launch override policy for future instance launches.
+	OverridePolicy []OverridePolicyObservation `json:"overridePolicy,omitempty" tf:"override_policy,omitempty"`
+
 	// The placement configurations for the instance pool.
 	PlacementConfigurations []PlacementConfigurationsObservation `json:"placementConfigurations,omitempty" tf:"placement_configurations,omitempty"`
 
@@ -311,11 +314,73 @@ type LoadBalancersObservation struct {
 	// The status of the interaction between the instance pool and the load balancer.
 	State *string `json:"state,omitempty" tf:"state,omitempty"`
 
-	// Indicates which VNIC on each instance in the instance pool should be used to associate with the load balancer. Possible values are "PrimaryVnic" or the displayName of one of the secondary VNICs on the instance configuration that is associated with the instance pool.
 	VnicSelection *string `json:"vnicSelection,omitempty" tf:"vnic_selection,omitempty"`
 }
 
 type LoadBalancersParameters struct {
+}
+
+type OverrideInitParameters struct {
+}
+
+type OverrideObservation struct {
+
+	// The OCID of the compute capacity reservation to use for the override option.
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
+
+	// , shapeConfigDetails, and capacityReservationId.
+	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
+
+	// The shape configuration requested for the override option.
+	ShapeConfigDetails []ShapeConfigDetailsObservation `json:"shapeConfigDetails,omitempty" tf:"shape_config_details,omitempty"`
+}
+
+type OverrideOptionsInitParameters struct {
+}
+
+type OverrideOptionsObservation struct {
+
+	// A user-friendly name for the override statement.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// The concrete launch mutation payload for an override option.
+	Override []OverrideObservation `json:"override,omitempty" tf:"override,omitempty"`
+}
+
+type OverrideOptionsParameters struct {
+}
+
+type OverrideParameters struct {
+}
+
+type OverridePolicyInitParameters struct {
+}
+
+type OverridePolicyObservation struct {
+
+	// The ordered set of availability domain-scoped override statements for this policy.
+	OverrideStatements []OverrideStatementsObservation `json:"overrideStatements,omitempty" tf:"override_statements,omitempty"`
+}
+
+type OverridePolicyParameters struct {
+}
+
+type OverrideStatementsInitParameters struct {
+}
+
+type OverrideStatementsObservation struct {
+
+	// A user-friendly name for the override statement.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// The ordered list of candidate override options for the matched availability domain.
+	OverrideOptions []OverrideOptionsObservation `json:"overrideOptions,omitempty" tf:"override_options,omitempty"`
+
+	// The selector for an override statement.
+	Selector []SelectorObservation `json:"selector,omitempty" tf:"selector,omitempty"`
+}
+
+type OverrideStatementsParameters struct {
 }
 
 type PlacementConfigurationInitParameters struct {
@@ -616,6 +681,48 @@ type SecondaryVnicSubnetsObservation struct {
 }
 
 type SecondaryVnicSubnetsParameters struct {
+}
+
+type SelectorInitParameters struct {
+}
+
+type SelectorObservation struct {
+
+	// The availability domain to place instances.  Example: Uocm:PHX-AD-1
+	AvailabilityDomain *string `json:"availabilityDomain,omitempty" tf:"availability_domain,omitempty"`
+}
+
+type SelectorParameters struct {
+}
+
+type ShapeConfigDetailsInitParameters struct {
+}
+
+type ShapeConfigDetailsObservation struct {
+
+	// The baseline OCPU utilization for a subcore burstable VM instance. Leave this attribute blank for a non-burstable instance, or explicitly specify non-burstable with BASELINE_1_1.
+	BaselineOcpuUtilization *string `json:"baselineOcpuUtilization,omitempty" tf:"baseline_ocpu_utilization,omitempty"`
+
+	// The NVMe-backed local storage capacity, in GB, for flexible dense (DenseLV) VM shapes. If the selected shape  is DenseLV, the value must be greater than 0. For all other shapes, the value must be null (if specified);  any non-null value for a non-DenseLV shape results in an error.
+	LocalVolumeSizeInGbs *float64 `json:"localVolumeSizeInGbs,omitempty" tf:"local_volume_size_in_gbs,omitempty"`
+
+	// The total amount of memory available to the instance, in gigabytes.
+	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
+
+	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
+	Nvmes *float64 `json:"nvmes,omitempty" tf:"nvmes,omitempty"`
+
+	// The total number of OCPUs available to the instance.
+	Ocpus *float64 `json:"ocpus,omitempty" tf:"ocpus,omitempty"`
+
+	// This field is reserved for internal use.
+	ResourceManagement *string `json:"resourceManagement,omitempty" tf:"resource_management,omitempty"`
+
+	// The total number of VCPUs available to the instance. This can be used instead of OCPUs, in which case the actual number of OCPUs will be calculated based on this value and the actual hardware. This must be a multiple of 2.
+	Vcpus *float64 `json:"vcpus,omitempty" tf:"vcpus,omitempty"`
+}
+
+type ShapeConfigDetailsParameters struct {
 }
 
 // ClusterNetworkSpec defines the desired state of ClusterNetwork

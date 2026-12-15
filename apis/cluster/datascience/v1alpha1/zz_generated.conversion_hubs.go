@@ -34,6 +34,9 @@ func (tr *ModelArtifactExport) Hub() {}
 func (tr *ModelArtifactImport) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *ModelArtifactSignature) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *ModelCustomMetadataArtifact) Hub() {}
 
 // Hub marks this type as a conversion hub.

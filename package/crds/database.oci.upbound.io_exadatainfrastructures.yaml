@@ -400,6 +400,95 @@ spec:
                       determines the amount of CPU, storage, and memory resources
                       allocated to the instance.
                     type: string
+                  sslInspectionConfiguration:
+                    description: SSL inspection configuration for the Exadata infrastructure.
+                    items:
+                      properties:
+                        certificateAuthorityId:
+                          description: The OCID of the certificate authority.
+                          type: string
+                        certificateAuthorityIdRef:
+                          description: Reference to a CertificateAuthority in certificatesmanagement
+                            to populate certificateAuthorityId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        certificateAuthorityIdSelector:
+                          description: Selector for a CertificateAuthority in certificatesmanagement
+                            to populate certificateAuthorityId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                        isEnabled:
+                          description: Indicates whether SSL inspection is enabled
+                            for the Exadata infrastructure.
+                          type: boolean
+                      type: object
+                    type: array
                   storageCount:
                     description: The number of storage servers for the Exadata infrastructure.
                     type: number
@@ -750,6 +839,95 @@ spec:
                       determines the amount of CPU, storage, and memory resources
                       allocated to the instance.
                     type: string
+                  sslInspectionConfiguration:
+                    description: SSL inspection configuration for the Exadata infrastructure.
+                    items:
+                      properties:
+                        certificateAuthorityId:
+                          description: The OCID of the certificate authority.
+                          type: string
+                        certificateAuthorityIdRef:
+                          description: Reference to a CertificateAuthority in certificatesmanagement
+                            to populate certificateAuthorityId.
+                          properties:
+                            name:
+                              description: Name of the referenced object.
+                              type: string
+                            policy:
+                              description: Policies for referencing.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          required:
+                          - name
+                          type: object
+                        certificateAuthorityIdSelector:
+                          description: Selector for a CertificateAuthority in certificatesmanagement
+                            to populate certificateAuthorityId.
+                          properties:
+                            matchControllerRef:
+                              description: |-
+                                MatchControllerRef ensures an object with the same controller reference
+                                as the selecting object is selected.
+                              type: boolean
+                            matchLabels:
+                              additionalProperties:
+                                type: string
+                              description: MatchLabels ensures an object with matching
+                                labels is selected.
+                              type: object
+                            policy:
+                              description: Policies for selection.
+                              properties:
+                                resolution:
+                                  default: Required
+                                  description: |-
+                                    Resolution specifies whether resolution of this reference is required.
+                                    The default is 'Required', which means the reconcile will fail if the
+                                    reference cannot be resolved. 'Optional' means this reference will be
+                                    a no-op if it cannot be resolved.
+                                  enum:
+                                  - Required
+                                  - Optional
+                                  type: string
+                                resolve:
+                                  description: |-
+                                    Resolve specifies when this reference should be resolved. The default
+                                    is 'IfNotPresent', which will attempt to resolve the reference only when
+                                    the corresponding field is not present. Use 'Always' to resolve the
+                                    reference on every reconcile.
+                                  enum:
+                                  - Always
+                                  - IfNotPresent
+                                  type: string
+                              type: object
+                          type: object
+                        isEnabled:
+                          description: Indicates whether SSL inspection is enabled
+                            for the Exadata infrastructure.
+                          type: boolean
+                      type: object
+                    type: array
                   storageCount:
                     description: The number of storage servers for the Exadata infrastructure.
                     type: number
@@ -1277,6 +1455,19 @@ spec:
                       determines the amount of CPU, storage, and memory resources
                       allocated to the instance.
                     type: string
+                  sslInspectionConfiguration:
+                    description: SSL inspection configuration for the Exadata infrastructure.
+                    items:
+                      properties:
+                        certificateAuthorityId:
+                          description: The OCID of the certificate authority.
+                          type: string
+                        isEnabled:
+                          description: Indicates whether SSL inspection is enabled
+                            for the Exadata infrastructure.
+                          type: boolean
+                      type: object
+                    type: array
                   state:
                     description: The current lifecycle state of the Exadata infrastructure.
                     type: string

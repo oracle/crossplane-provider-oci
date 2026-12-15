@@ -148,6 +148,9 @@ type DataGuardAssociationInitParameters struct {
 	// (Updatable) True if active Data Guard is enabled.
 	IsActiveDataGuardEnabled *bool `json:"isActiveDataGuardEnabled,omitempty" tf:"is_active_data_guard_enabled,omitempty"`
 
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database version for the dataguard association. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
+
 	// (Applicable when creation_type=NewDbSystem) The Oracle license model that applies to all the databases on the dataguard standby DB system. The default is LICENSE_INCLUDED. Bring your own license (BYOL) allows you to select the DB edition using the optional parameter, for Autonomous AI Database Serverless.
 	LicenseModel *string `json:"licenseModel,omitempty" tf:"license_model,omitempty"`
 
@@ -325,6 +328,9 @@ type DataGuardAssociationObservation struct {
 
 	// (Updatable) True if active Data Guard is enabled.
 	IsActiveDataGuardEnabled *bool `json:"isActiveDataGuardEnabled,omitempty" tf:"is_active_data_guard_enabled,omitempty"`
+
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database version for the dataguard association. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
 
 	// (Applicable when creation_type=NewDbSystem) The Oracle license model that applies to all the databases on the dataguard standby DB system. The default is LICENSE_INCLUDED. Bring your own license (BYOL) allows you to select the DB edition using the optional parameter, for Autonomous AI Database Serverless.
 	LicenseModel *string `json:"licenseModel,omitempty" tf:"license_model,omitempty"`
@@ -521,6 +527,10 @@ type DataGuardAssociationParameters struct {
 	// (Updatable) True if active Data Guard is enabled.
 	// +kubebuilder:validation:Optional
 	IsActiveDataGuardEnabled *bool `json:"isActiveDataGuardEnabled,omitempty" tf:"is_active_data_guard_enabled,omitempty"`
+
+	// Indicates whether the customer acknowledged the risk of selecting an older eligible database version for the dataguard association. This value is used for downstream Database service APIs that requires older-version acknowledgement.
+	// +kubebuilder:validation:Optional
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
 
 	// (Applicable when creation_type=NewDbSystem) The Oracle license model that applies to all the databases on the dataguard standby DB system. The default is LICENSE_INCLUDED. Bring your own license (BYOL) allows you to select the DB edition using the optional parameter, for Autonomous AI Database Serverless.
 	// +kubebuilder:validation:Optional

@@ -824,6 +824,9 @@ spec:
                               obp:
                                 description: Relevant section from OBP.
                                 type: string
+                              orp:
+                                description: Relevant section from ORP.
+                                type: string
                               stig:
                                 description: Relevant section from STIG.
                                 type: string

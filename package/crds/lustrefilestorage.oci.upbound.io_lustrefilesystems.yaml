@@ -594,6 +594,79 @@ spec:
                       "true"}'
                     type: object
                     x-kubernetes-map-type: granular
+                  tieringConfiguration:
+                    description: (Updatable) Tiering configuration details for a Lustre
+                      file system. Tiering archives eligible file data to Object Storage
+                      while keeping files visible at their original Lustre paths and
+                      restoring archived data transparently when accessed. When tiering
+                      is enabled and policyMode is CUSTOM, provide one or more policy
+                      rules. When tiering is disabled, custom policy rules are optional.
+                      If policyMode is DEFAULT, the service applies the built-in tiering
+                      policy rule, which archives files larger than 1 MB that have
+                      not been accessed for more than 30 days.
+                    items:
+                      properties:
+                        isEnabled:
+                          description: (Updatable) Whether tiering is enabled for
+                            the Lustre file system. If unspecified, defaults to false.
+                          type: boolean
+                        policyMode:
+                          description: (Updatable) Whether the service default policy
+                            rule or custom policy rules are used. If unspecified,
+                            defaults to DEFAULT. When set to DEFAULT, the service
+                            applies the built-in tiering policy rule, which archives
+                            files larger than 1 MB that have not been accessed for
+                            more than 30 days. When set to CUSTOM, the service uses
+                            the policy rules specified in rules.
+                          type: string
+                        rules:
+                          description: (Updatable) Custom tiering policy rules. Specify
+                            this only when policyMode is CUSTOM. When policyMode is
+                            DEFAULT, omit this property; the service applies the built-in
+                            tiering policy rule instead. An enabled custom policy
+                            must contain 1 to 50 rules. When tiering is disabled,
+                            custom policy rules are optional.
+                          items:
+                            properties:
+                              action:
+                                description: (Updatable) The action to apply to files
+                                  whose paths match this rule. ARCHIVE makes matching
+                                  files eligible to be archived to Object Storage.
+                                  SKIP excludes matching files from being archived.
+                                type: string
+                              archiveAfterDaysSinceLastAccess:
+                                description: (Updatable) Required for ARCHIVE rules.
+                                  Archive files that have not been accessed for this
+                                  many days. Must not be specified for SKIP rules.
+                                type: number
+                              minSizeInBytes:
+                                description: (Updatable) Optional minimum file size
+                                  in bytes for an ARCHIVE rule to apply. Must not
+                                  be specified for SKIP rules.
+                                type: string
+                              pathPrefixes:
+                                description: (Updatable) One or more absolute path
+                                  prefixes in the Lustre file system to which this
+                                  rule applies. The service preserves the order of
+                                  path prefixes in responses. Each path prefix can
+                                  contain up to 4096 characters. Each rule must contain
+                                  at least one path prefix, and a tiering policy can
+                                  contain up to 100 path prefixes total across all
+                                  rules.
+                                items:
+                                  type: string
+                                type: array
+                              releaseAfterDaysSinceLastAccess:
+                                description: (Updatable) Required for ARCHIVE rules.
+                                  Release archived file data from files that have
+                                  not been accessed for this many days. This value
+                                  must be greater than archiveAfterDaysSinceLastAccess.
+                                  Must not be specified for SKIP rules.
+                                type: number
+                            type: object
+                          type: array
+                      type: object
+                    type: array
                 type: object
               initProvider:
                 description: |-
@@ -1128,6 +1201,79 @@ spec:
                       "true"}'
                     type: object
                     x-kubernetes-map-type: granular
+                  tieringConfiguration:
+                    description: (Updatable) Tiering configuration details for a Lustre
+                      file system. Tiering archives eligible file data to Object Storage
+                      while keeping files visible at their original Lustre paths and
+                      restoring archived data transparently when accessed. When tiering
+                      is enabled and policyMode is CUSTOM, provide one or more policy
+                      rules. When tiering is disabled, custom policy rules are optional.
+                      If policyMode is DEFAULT, the service applies the built-in tiering
+                      policy rule, which archives files larger than 1 MB that have
+                      not been accessed for more than 30 days.
+                    items:
+                      properties:
+                        isEnabled:
+                          description: (Updatable) Whether tiering is enabled for
+                            the Lustre file system. If unspecified, defaults to false.
+                          type: boolean
+                        policyMode:
+                          description: (Updatable) Whether the service default policy
+                            rule or custom policy rules are used. If unspecified,
+                            defaults to DEFAULT. When set to DEFAULT, the service
+                            applies the built-in tiering policy rule, which archives
+                            files larger than 1 MB that have not been accessed for
+                            more than 30 days. When set to CUSTOM, the service uses
+                            the policy rules specified in rules.
+                          type: string
+                        rules:
+                          description: (Updatable) Custom tiering policy rules. Specify
+                            this only when policyMode is CUSTOM. When policyMode is
+                            DEFAULT, omit this property; the service applies the built-in
+                            tiering policy rule instead. An enabled custom policy
+                            must contain 1 to 50 rules. When tiering is disabled,
+                            custom policy rules are optional.
+                          items:
+                            properties:
+                              action:
+                                description: (Updatable) The action to apply to files
+                                  whose paths match this rule. ARCHIVE makes matching
+                                  files eligible to be archived to Object Storage.
+                                  SKIP excludes matching files from being archived.
+                                type: string
+                              archiveAfterDaysSinceLastAccess:
+                                description: (Updatable) Required for ARCHIVE rules.
+                                  Archive files that have not been accessed for this
+                                  many days. Must not be specified for SKIP rules.
+                                type: number
+                              minSizeInBytes:
+                                description: (Updatable) Optional minimum file size
+                                  in bytes for an ARCHIVE rule to apply. Must not
+                                  be specified for SKIP rules.
+                                type: string
+                              pathPrefixes:
+                                description: (Updatable) One or more absolute path
+                                  prefixes in the Lustre file system to which this
+                                  rule applies. The service preserves the order of
+                                  path prefixes in responses. Each path prefix can
+                                  contain up to 4096 characters. Each rule must contain
+                                  at least one path prefix, and a tiering policy can
+                                  contain up to 100 path prefixes total across all
+                                  rules.
+                                items:
+                                  type: string
+                                type: array
+                              releaseAfterDaysSinceLastAccess:
+                                description: (Updatable) Required for ARCHIVE rules.
+                                  Release archived file data from files that have
+                                  not been accessed for this many days. This value
+                                  must be greater than archiveAfterDaysSinceLastAccess.
+                                  Must not be specified for SKIP rules.
+                                type: number
+                            type: object
+                          type: array
+                      type: object
+                    type: array
                 type: object
               managementPolicies:
                 default:
@@ -1447,6 +1593,83 @@ spec:
                       "true"}'
                     type: object
                     x-kubernetes-map-type: granular
+                  tieringConfiguration:
+                    description: (Updatable) Tiering configuration details for a Lustre
+                      file system. Tiering archives eligible file data to Object Storage
+                      while keeping files visible at their original Lustre paths and
+                      restoring archived data transparently when accessed. When tiering
+                      is enabled and policyMode is CUSTOM, provide one or more policy
+                      rules. When tiering is disabled, custom policy rules are optional.
+                      If policyMode is DEFAULT, the service applies the built-in tiering
+                      policy rule, which archives files larger than 1 MB that have
+                      not been accessed for more than 30 days.
+                    items:
+                      properties:
+                        isEnabled:
+                          description: (Updatable) Whether tiering is enabled for
+                            the Lustre file system. If unspecified, defaults to false.
+                          type: boolean
+                        policyMode:
+                          description: (Updatable) Whether the service default policy
+                            rule or custom policy rules are used. If unspecified,
+                            defaults to DEFAULT. When set to DEFAULT, the service
+                            applies the built-in tiering policy rule, which archives
+                            files larger than 1 MB that have not been accessed for
+                            more than 30 days. When set to CUSTOM, the service uses
+                            the policy rules specified in rules.
+                          type: string
+                        ruleCount:
+                          description: Service-computed number of custom tiering policy
+                            rules.
+                          type: number
+                        rules:
+                          description: (Updatable) Custom tiering policy rules. Specify
+                            this only when policyMode is CUSTOM. When policyMode is
+                            DEFAULT, omit this property; the service applies the built-in
+                            tiering policy rule instead. An enabled custom policy
+                            must contain 1 to 50 rules. When tiering is disabled,
+                            custom policy rules are optional.
+                          items:
+                            properties:
+                              action:
+                                description: (Updatable) The action to apply to files
+                                  whose paths match this rule. ARCHIVE makes matching
+                                  files eligible to be archived to Object Storage.
+                                  SKIP excludes matching files from being archived.
+                                type: string
+                              archiveAfterDaysSinceLastAccess:
+                                description: (Updatable) Required for ARCHIVE rules.
+                                  Archive files that have not been accessed for this
+                                  many days. Must not be specified for SKIP rules.
+                                type: number
+                              minSizeInBytes:
+                                description: (Updatable) Optional minimum file size
+                                  in bytes for an ARCHIVE rule to apply. Must not
+                                  be specified for SKIP rules.
+                                type: string
+                              pathPrefixes:
+                                description: (Updatable) One or more absolute path
+                                  prefixes in the Lustre file system to which this
+                                  rule applies. The service preserves the order of
+                                  path prefixes in responses. Each path prefix can
+                                  contain up to 4096 characters. Each rule must contain
+                                  at least one path prefix, and a tiering policy can
+                                  contain up to 100 path prefixes total across all
+                                  rules.
+                                items:
+                                  type: string
+                                type: array
+                              releaseAfterDaysSinceLastAccess:
+                                description: (Updatable) Required for ARCHIVE rules.
+                                  Release archived file data from files that have
+                                  not been accessed for this many days. This value
+                                  must be greater than archiveAfterDaysSinceLastAccess.
+                                  Must not be specified for SKIP rules.
+                                type: number
+                            type: object
+                          type: array
+                      type: object
+                    type: array
                   timeBillingCycleEnd:
                     description: 'The date and time that the current billing cycle
                       for the file system will end, expressed in RFC 3339 timestamp

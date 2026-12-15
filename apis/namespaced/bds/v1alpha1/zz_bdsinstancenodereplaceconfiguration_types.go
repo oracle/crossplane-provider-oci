@@ -56,6 +56,9 @@ type BdsInstanceNodeReplaceConfigurationInitParameters struct {
 	// Selector for a Secret in vault to populate secretId.
 	// +kubebuilder:validation:Optional
 	SecretIDSelector *v1.NamespacedSelector `json:"secretIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Shape to use for automated node replacement. Supports service-compatible generic shapes, such as VM.Standard.Generic, and DEFAULT. The service validates compatibility with the cluster and selected nodes. Updating this configuration does not itself request an immediate node replacement.
+	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
 }
 
 type BdsInstanceNodeReplaceConfigurationLevelTypeDetailsInitParameters struct {
@@ -120,6 +123,9 @@ type BdsInstanceNodeReplaceConfigurationObservation struct {
 	// The secretId for the clusterAdminPassword.
 	SecretID *string `json:"secretId,omitempty" tf:"secret_id,omitempty"`
 
+	// (Updatable) Shape to use for automated node replacement. Supports service-compatible generic shapes, such as VM.Standard.Generic, and DEFAULT. The service validates compatibility with the cluster and selected nodes. Updating this configuration does not itself request an immediate node replacement.
+	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
+
 	// The state of the NodeReplaceConfiguration.
 	State *string `json:"state,omitempty" tf:"state,omitempty"`
 
@@ -179,6 +185,10 @@ type BdsInstanceNodeReplaceConfigurationParameters struct {
 	// Selector for a Secret in vault to populate secretId.
 	// +kubebuilder:validation:Optional
 	SecretIDSelector *v1.NamespacedSelector `json:"secretIdSelector,omitempty" tf:"-"`
+
+	// (Updatable) Shape to use for automated node replacement. Supports service-compatible generic shapes, such as VM.Standard.Generic, and DEFAULT. The service validates compatibility with the cluster and selected nodes. Updating this configuration does not itself request an immediate node replacement.
+	// +kubebuilder:validation:Optional
+	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
 }
 
 // BdsInstanceNodeReplaceConfigurationSpec defines the desired state of BdsInstanceNodeReplaceConfiguration

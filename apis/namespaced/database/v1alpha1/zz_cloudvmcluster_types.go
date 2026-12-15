@@ -201,6 +201,8 @@ type CloudVmClusterInitParameters struct {
 	// (Updatable) If true, database backup on local Exadata storage is configured for the cloud VM cluster. If false, database backup on local Exadata storage is not available in the cloud VM cluster.
 	IsLocalBackupEnabled *bool `json:"isLocalBackupEnabled,omitempty" tf:"is_local_backup_enabled,omitempty"`
 
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
+
 	// (Updatable) If true, the sparse disk group is configured for the cloud VM cluster. If false, the sparse disk group is not created.
 	IsSparseDiskgroupEnabled *bool `json:"isSparseDiskgroupEnabled,omitempty" tf:"is_sparse_diskgroup_enabled,omitempty"`
 
@@ -389,6 +391,8 @@ type CloudVmClusterObservation struct {
 
 	// (Updatable) If true, database backup on local Exadata storage is configured for the cloud VM cluster. If false, database backup on local Exadata storage is not available in the cloud VM cluster.
 	IsLocalBackupEnabled *bool `json:"isLocalBackupEnabled,omitempty" tf:"is_local_backup_enabled,omitempty"`
+
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
 
 	// (Updatable) If true, the sparse disk group is configured for the cloud VM cluster. If false, the sparse disk group is not created.
 	IsSparseDiskgroupEnabled *bool `json:"isSparseDiskgroupEnabled,omitempty" tf:"is_sparse_diskgroup_enabled,omitempty"`
@@ -647,6 +651,9 @@ type CloudVmClusterParameters struct {
 	// (Updatable) If true, database backup on local Exadata storage is configured for the cloud VM cluster. If false, database backup on local Exadata storage is not available in the cloud VM cluster.
 	// +kubebuilder:validation:Optional
 	IsLocalBackupEnabled *bool `json:"isLocalBackupEnabled,omitempty" tf:"is_local_backup_enabled,omitempty"`
+
+	// +kubebuilder:validation:Optional
+	IsOlderVersionAcknowledged *bool `json:"isOlderVersionAcknowledged,omitempty" tf:"is_older_version_acknowledged,omitempty"`
 
 	// (Updatable) If true, the sparse disk group is configured for the cloud VM cluster. If false, the sparse disk group is not created.
 	// +kubebuilder:validation:Optional

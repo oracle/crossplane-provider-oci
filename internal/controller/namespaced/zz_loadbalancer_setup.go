@@ -15,6 +15,7 @@ import (
 	lbhostname "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/lbhostname"
 	listener "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/listener"
 	loadbalancer "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/loadbalancer"
+	loadbalancericmpconfig "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/loadbalancericmpconfig"
 	pathrouteset "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/pathrouteset"
 	routingpolicy "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/routingpolicy"
 	ruleset "github.com/oracle/provider-oci/internal/controller/namespaced/loadbalancer/ruleset"
@@ -31,6 +32,7 @@ func Setup_loadbalancer(mgr ctrl.Manager, o controller.Options) error {
 		lbhostname.Setup,
 		listener.Setup,
 		loadbalancer.Setup,
+		loadbalancericmpconfig.Setup,
 		pathrouteset.Setup,
 		routingpolicy.Setup,
 		ruleset.Setup,
@@ -53,6 +55,7 @@ func SetupGated_loadbalancer(mgr ctrl.Manager, o controller.Options) error {
 		lbhostname.SetupGated,
 		listener.SetupGated,
 		loadbalancer.SetupGated,
+		loadbalancericmpconfig.SetupGated,
 		pathrouteset.SetupGated,
 		routingpolicy.SetupGated,
 		ruleset.SetupGated,

@@ -10,7 +10,9 @@ spec:
   forProvider:
     backendMaxConnections: ${var.backend_set_backend_max_connections}
     healthChecker:
-    - intervalMs: ${var.backend_set_health_checker_interval_ms}
+    - defaultWeight: ${var.backend_set_health_checker_default_weight}
+      intervalMs: ${var.backend_set_health_checker_interval_ms}
+      isDynamicBackendWeightEnabled: ${var.backend_set_health_checker_is_dynamic_backend_weight_enabled}
       isForcePlainText: ${var.backend_set_health_checker_is_force_plain_text}
       port: ${var.backend_set_health_checker_port}
       protocol: ${var.backend_set_health_checker_protocol}

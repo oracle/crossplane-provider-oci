@@ -18,6 +18,12 @@ spec:
       Department: Finance
     isImmutable: ${var.container_repository_is_immutable}
     isPublic: ${var.container_repository_is_public}
+    isTopLevel: ${var.container_repository_is_top_level}
+    multiRegionPeers: ${var.container_repository_multi_region_peers}
     readme:
     - content: ${var.container_repository_readme_content}
       format: ${var.container_repository_readme_format}
+    repositoryType: ${var.container_repository_repository_type}
+    upstreamSecretId: ${var.container_repository_upstream_secret_id}
+    upstreamUrl: ${var.container_repository_upstream_url}
+    upstreamUsername: ${var.container_repository_upstream_username}

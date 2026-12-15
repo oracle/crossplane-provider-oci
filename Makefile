@@ -8,7 +8,7 @@ export TERRAFORM_VERSION := 1.4.6
 
 export TERRAFORM_PROVIDER_SOURCE := oracle/oci
 export TERRAFORM_PROVIDER_REPO := https://github.com/oracle/terraform-provider-oci
-export TERRAFORM_PROVIDER_VERSION := 9.10.0
+export TERRAFORM_PROVIDER_VERSION := 9.16.0
 export TERRAFORM_PROVIDER_DOWNLOAD_NAME := terraform-provider-oci
 export TERRAFORM_NATIVE_PROVIDER_BINARY := terraform-provider-oci_v$(TERRAFORM_PROVIDER_VERSION)
 export TERRAFORM_PROVIDER_DOWNLOAD_URL_PREFIX := $(TERRAFORM_PROVIDER_REPO)/releases/download/v$(TERRAFORM_PROVIDER_VERSION)
@@ -187,16 +187,90 @@ $(TERRAFORM_PROVIDER_SCHEMA): $(TERRAFORM)
 	@$(INFO) generating provider schema for $(TERRAFORM_PROVIDER_SOURCE) $(TERRAFORM_PROVIDER_VERSION)
 	@mkdir -p $(TERRAFORM_WORKDIR)
 	@echo '{"terraform":[{"required_providers":[{"provider":{"source":"'"$(TERRAFORM_PROVIDER_SOURCE)"'","version":"'"$(TERRAFORM_PROVIDER_VERSION)"'"}}],"required_version":"'"$(TERRAFORM_VERSION)"'"}]}' > $(TERRAFORM_WORKDIR)/main.tf.json
-	@$(TERRAFORM) -chdir=$(TERRAFORM_WORKDIR) init > $(TERRAFORM_WORKDIR)/terraform-logs.txt 2>&1
+	@$(TERRAFORM) -chdir=$(TERRAFORM_WORKDIR) init -upgrade -input=false > $(TERRAFORM_WORKDIR)/terraform-logs.txt 2>&1
 	@$(TERRAFORM) -chdir=$(TERRAFORM_WORKDIR) providers schema -json=true > $(TERRAFORM_PROVIDER_SCHEMA) 2>> $(TERRAFORM_WORKDIR)/terraform-logs.txt
 	@$(OK) generating provider schema for $(TERRAFORM_PROVIDER_SOURCE) $(TERRAFORM_PROVIDER_VERSION)
 
+# OCI workflow targets
+define OCI_PULL_DOCS_SCRIPT
+cache=$$1
+repository=$$2
+release=$$3
+docs_path=$$4
+mkdir -p "$$(dirname "$$cache")"
+staging=
+cleanup() {
+    if [[ -n "$$staging" ]]; then rm -rf -- "$$staging"; fi
+}
+trap cleanup EXIT
+
+# Git walks up to the parent repository when an incomplete clone leaves an
+# ordinary directory. Verify ownership before every operation that can mutate it.
+verify_checkout() {
+    local expected actual
+    expected=$$(cd "$$cache" && pwd -P)
+    actual=$$(git -C "$$cache" rev-parse --show-toplevel)
+    actual=$$(cd "$$actual" && pwd -P)
+    if [[ "$$actual" != "$$expected" ]]; then
+        printf 'Docs cache is not its own Git checkout: %s\n' "$$cache" >&2
+        return 1
+    fi
+}
+
+if [[ ! -e "$$cache" ]]; then
+    mkdir -p "$$(dirname "$$cache")"
+    staging=$$(mktemp -d "$${cache}.clone.XXXXXX")
+    git clone -c advice.detachedHead=false --depth 1 --filter=blob:none \
+        --branch "$$release" --sparse "$$repository" "$$staging"
+    # A concurrent initializer may have published the cache while cloning.
+    if [[ ! -e "$$cache" ]]; then
+        mv "$$staging" "$$cache"
+    fi
+fi
+verify_checkout
+if [[ "$$(git -C "$$cache" config --get remote.origin.url)" != "$$repository" ]]; then
+    printf 'Docs cache origin differs from the configured repository: %s\n' "$$cache" >&2
+    exit 1
+fi
+if ! git -C "$$cache" rev-parse --verify --quiet "refs/tags/$${release}^{commit}" >/dev/null; then
+    git -C "$$cache" fetch --depth 1 --filter=blob:none --no-tags \
+        "$$repository" "refs/tags/$${release}:refs/tags/$${release}"
+fi
+verify_checkout
+git -C "$$cache" checkout --quiet --detach "refs/tags/$${release}"
+git -C "$$cache" sparse-checkout set "$$docs_path"
+endef
+export OCI_PULL_DOCS_SCRIPT
+
+define OCI_CONFIGURE_SHARDING_SCRIPT
+insert_manifest=$$1
+configure_manifest=$$2
+shift 2
+# Each action uses a new name. create rejects a reused Insert, preventing stale
+# readiness conditions from allowing ConfigureSharding to run prematurely.
+if [[ "$${RESUME_INSERT:-false}" == true ]]; then
+    insert=$$(kubectl "$$@" get -f "$$insert_manifest" -o name)
+else
+    insert=$$(kubectl "$$@" create -f "$$insert_manifest" -o name)
+fi
+kubectl "$$@" wait --for=condition=Synced=True "$$insert" --timeout=12h
+kubectl "$$@" wait --for=condition=Ready=True "$$insert" --timeout=12h
+kubectl "$$@" wait --for=jsonpath='{.status.atProvider.actionPending}'=false "$$insert" --timeout=12h
+kubectl "$$@" create -f "$$configure_manifest"
+endef
+export OCI_CONFIGURE_SHARDING_SCRIPT
+
+# The existing generator owns an OS advisory lock around the shell workflow.
+OCI_DOCS_CACHE_RUNNER ?= go run ./cmd/generator/main.go . docs-cache-lock
 pull-docs:
-	@if [ ! -d "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" ]; then \
-  		mkdir -p "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" && \
-		git clone -c advice.detachedHead=false --depth 1 --filter=blob:none --branch "v$(TERRAFORM_PROVIDER_VERSION)" --sparse "$(TERRAFORM_PROVIDER_REPO)" "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)"; \
-	fi
-	@git -C "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" sparse-checkout set "$(TERRAFORM_DOCS_PATH)"
+	@$(OCI_DOCS_CACHE_RUNNER) "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" "$(TERRAFORM_PROVIDER_REPO)" "v$(TERRAFORM_PROVIDER_VERSION)" "$(TERRAFORM_DOCS_PATH)"
+
+# Create each action with a new name to avoid stale readiness conditions.
+configure-sharding-after-insert:
+	@test -n "$(INSERT_MANIFEST)" -a -n "$(CONFIGURE_MANIFEST)" || { echo 'Set INSERT_MANIFEST and CONFIGURE_MANIFEST'; exit 1; }
+	@RESUME_INSERT="$(RESUME_INSERT)" bash -eu -o pipefail -c "$$OCI_CONFIGURE_SHARDING_SCRIPT" -- "$(INSERT_MANIFEST)" "$(CONFIGURE_MANIFEST)" $(KUBECTL_ARGS)
+
+.PHONY: pull-docs configure-sharding-after-insert
 
 # Go resolves every package and snapshots its source file list before executing
 # any go:generate directive. Clean generated files in a separate make process so

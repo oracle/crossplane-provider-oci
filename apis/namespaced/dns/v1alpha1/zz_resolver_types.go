@@ -295,7 +295,17 @@ type RulesInitParameters struct {
 	QnameCoverConditions []*string `json:"qnameCoverConditions,omitempty" tf:"qname_cover_conditions,omitempty"`
 
 	// (Updatable) Case-insensitive name of an endpoint, that is a sub-resource of the resolver, to use as the forwarding interface. The endpoint must have isForwarding set to true.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.ResolverEndpoint
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
 	SourceEndpointName *string `json:"sourceEndpointName,omitempty" tf:"source_endpoint_name,omitempty"`
+
+	// Reference to a ResolverEndpoint in dns to populate sourceEndpointName.
+	// +kubebuilder:validation:Optional
+	SourceEndpointNameRef *v1.NamespacedReference `json:"sourceEndpointNameRef,omitempty" tf:"-"`
+
+	// Selector for a ResolverEndpoint in dns to populate sourceEndpointName.
+	// +kubebuilder:validation:Optional
+	SourceEndpointNameSelector *v1.NamespacedSelector `json:"sourceEndpointNameSelector,omitempty" tf:"-"`
 }
 
 type RulesObservation struct {
@@ -335,8 +345,18 @@ type RulesParameters struct {
 	QnameCoverConditions []*string `json:"qnameCoverConditions,omitempty" tf:"qname_cover_conditions,omitempty"`
 
 	// (Updatable) Case-insensitive name of an endpoint, that is a sub-resource of the resolver, to use as the forwarding interface. The endpoint must have isForwarding set to true.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/dns/v1alpha1.ResolverEndpoint
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractParamPath("name",false)
 	// +kubebuilder:validation:Optional
-	SourceEndpointName *string `json:"sourceEndpointName" tf:"source_endpoint_name,omitempty"`
+	SourceEndpointName *string `json:"sourceEndpointName,omitempty" tf:"source_endpoint_name,omitempty"`
+
+	// Reference to a ResolverEndpoint in dns to populate sourceEndpointName.
+	// +kubebuilder:validation:Optional
+	SourceEndpointNameRef *v1.NamespacedReference `json:"sourceEndpointNameRef,omitempty" tf:"-"`
+
+	// Selector for a ResolverEndpoint in dns to populate sourceEndpointName.
+	// +kubebuilder:validation:Optional
+	SourceEndpointNameSelector *v1.NamespacedSelector `json:"sourceEndpointNameSelector,omitempty" tf:"-"`
 }
 
 // ResolverSpec defines the desired state of Resolver

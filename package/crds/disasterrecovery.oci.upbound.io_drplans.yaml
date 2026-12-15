@@ -572,7 +572,7 @@ spec:
                                     runAsUser:
                                       description: 'The user ID on the instance that
                                         will be used to execute the script specified
-                                        in ''scriptCommand''. Example: opc'
+                                        in ''scriptCommand''.  Example: opc'
                                       type: string
                                     runOnInstanceId:
                                       description: The OCID of the instance on which
@@ -586,8 +586,8 @@ spec:
                                     scriptCommand:
                                       description: 'The entire path and arguments
                                         for the script that is stored in object store,
-                                        or inside a compressed archive in object store.
-                                        Example: /usr/bin/python3.7 scripts/start_server.py
+                                        or inside a compressed archive in object store.  Example:
+                                        /usr/bin/python3.7 scripts/start_server.py
                                         --port 8080 --env "production" --max-connections
                                         200 --log-level "INFO"'
                                       type: string

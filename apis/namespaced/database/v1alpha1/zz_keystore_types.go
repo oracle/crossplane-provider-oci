@@ -14,6 +14,36 @@ import (
 	v2 "github.com/crossplane/crossplane-runtime/v2/apis/common/v2"
 )
 
+type AssociatedAutonomousVMClustersInitParameters struct {
+}
+
+type AssociatedAutonomousVMClustersObservation struct {
+
+	// The user-friendly name for the key store. The name does not need to be unique.
+	DisplayName *string `json:"displayName,omitempty" tf:"display_name,omitempty"`
+
+	// The OCID of the Autonomous VM Cluster.
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+}
+
+type AssociatedAutonomousVMClustersParameters struct {
+}
+
+type AssociatedCloudAutonomousVMClustersInitParameters struct {
+}
+
+type AssociatedCloudAutonomousVMClustersObservation struct {
+
+	// The user-friendly name for the key store. The name does not need to be unique.
+	DisplayName *string `json:"displayName,omitempty" tf:"display_name,omitempty"`
+
+	// The OCID of the Autonomous VM Cluster.
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+}
+
+type AssociatedCloudAutonomousVMClustersParameters struct {
+}
+
 type KeyStoreAssociatedDatabasesInitParameters struct {
 }
 
@@ -25,7 +55,7 @@ type KeyStoreAssociatedDatabasesObservation struct {
 	// The unique name of the database that is associated with the key store.
 	DBUniqueName *string `json:"dbUniqueName,omitempty" tf:"db_unique_name,omitempty"`
 
-	// The database OCID.
+	// The OCID of the Autonomous VM Cluster.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 }
 
@@ -40,7 +70,7 @@ type KeyStoreAssociatedLongTermBackupsObservation struct {
 	// The user-friendly name for the key store. The name does not need to be unique.
 	DisplayName *string `json:"displayName,omitempty" tf:"display_name,omitempty"`
 
-	// The database OCID.
+	// The OCID of the Autonomous VM Cluster.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 }
 
@@ -80,6 +110,12 @@ type KeyStoreInitParameters struct {
 
 type KeyStoreObservation struct {
 
+	// List of Autonomous VM Clusters associated with the key store.
+	AssociatedAutonomousVMClusters []AssociatedAutonomousVMClustersObservation `json:"associatedAutonomousVmClusters,omitempty" tf:"associated_autonomous_vm_clusters,omitempty"`
+
+	// List of Cloud Autonomous VM Clusters associated with the key store.
+	AssociatedCloudAutonomousVMClusters []AssociatedCloudAutonomousVMClustersObservation `json:"associatedCloudAutonomousVmClusters,omitempty" tf:"associated_cloud_autonomous_vm_clusters,omitempty"`
+
 	// List of databases associated with the key store.
 	AssociatedDatabases []KeyStoreAssociatedDatabasesObservation `json:"associatedDatabases,omitempty" tf:"associated_databases,omitempty"`
 
@@ -105,7 +141,7 @@ type KeyStoreObservation struct {
 	// +mapType=granular
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
 
-	// The database OCID.
+	// The OCID of the Autonomous VM Cluster.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
 	// Additional information about the current lifecycle state.

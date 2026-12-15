@@ -242,7 +242,7 @@ type DeploymentInitParameters struct {
 	// +listType=set
 	NsgIds []*string `json:"nsgIds,omitempty" tf:"nsg_ids,omitempty"`
 
-	// (Updatable) Deployment Data for creating an OggDeployment
+	// (Updatable) Deployment Data for creating an OggDeployment.
 	OggData []OggDataInitParameters `json:"oggData,omitempty" tf:"ogg_data,omitempty"`
 
 	// (Updatable) An array of local peers of deployment
@@ -334,7 +334,7 @@ type DeploymentObservation struct {
 	// (Updatable) The Minimum number of OCPUs to be made available for this Deployment.
 	CPUCoreCount *float64 `json:"cpuCoreCount,omitempty" tf:"cpu_core_count,omitempty"`
 
-	// The deployment category defines the broad separation of the deployment type into three categories. Currently the separation is 'DATA_REPLICATION', 'STREAM_ANALYTICS' and 'DATA_TRANSFORMS'.
+	// The deployment category defines the broad separation of the deployment type into five categories. Currently the separation is 'DATA_REPLICATION', 'STREAM_ANALYTICS', 'DATA_TRANSFORMS', 'DATA_VERIFICATION' and 'DATA_CATALOG'.
 	Category *string `json:"category,omitempty" tf:"category,omitempty"`
 
 	// The OCID(https://docs.cloud.oracle.com/iaas/Content/General/Concepts/identifiers.htm) of the cluster placement group for the resource. Only applicable for multicloud subscriptions. The cluster placement group id must be provided when a multicloud subscription id is provided. Otherwise the cluster placement group must not be provided.
@@ -444,7 +444,7 @@ type DeploymentObservation struct {
 	// +listType=set
 	NsgIds []*string `json:"nsgIds,omitempty" tf:"nsg_ids,omitempty"`
 
-	// (Updatable) Deployment Data for creating an OggDeployment
+	// (Updatable) Deployment Data for creating an OggDeployment.
 	OggData []OggDataObservation `json:"oggData,omitempty" tf:"ogg_data,omitempty"`
 
 	// (Updatable) An array of local peers of deployment
@@ -648,7 +648,7 @@ type DeploymentParameters struct {
 	// +listType=set
 	NsgIds []*string `json:"nsgIds,omitempty" tf:"nsg_ids,omitempty"`
 
-	// (Updatable) Deployment Data for creating an OggDeployment
+	// (Updatable) Deployment Data for creating an OggDeployment.
 	// +kubebuilder:validation:Optional
 	OggData []OggDataParameters `json:"oggData,omitempty" tf:"ogg_data,omitempty"`
 
@@ -929,7 +929,7 @@ type OggDataInitParameters struct {
 	// (Updatable) The type of credential store for OGG.
 	CredentialStore *string `json:"credentialStore,omitempty" tf:"credential_store,omitempty"`
 
-	// The name given to the GoldenGate service deployment. The name must contain only alphanumeric characters and must start with a letter. For standby deployment the deployment name is inherited from primary.
+	// The name given to the GoldenGate service deployment. The name must contain only alphanumeric characters and must start with a letter. If not provided, the service derives this value from the deployment display name. For standby deployment the deployment name is inherited from primary. Deprecated: This field is deprecated and will be removed after the date provided in the announcement: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/goldengate/v1alpha1.Deployment
 	DeploymentName *string `json:"deploymentName,omitempty" tf:"deployment_name,omitempty"`
 
@@ -991,7 +991,7 @@ type OggDataObservation struct {
 	// (Updatable) The type of credential store for OGG.
 	CredentialStore *string `json:"credentialStore,omitempty" tf:"credential_store,omitempty"`
 
-	// The name given to the GoldenGate service deployment. The name must contain only alphanumeric characters and must start with a letter. For standby deployment the deployment name is inherited from primary.
+	// The name given to the GoldenGate service deployment. The name must contain only alphanumeric characters and must start with a letter. If not provided, the service derives this value from the deployment display name. For standby deployment the deployment name is inherited from primary. Deprecated: This field is deprecated and will be removed after the date provided in the announcement: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	DeploymentName *string `json:"deploymentName,omitempty" tf:"deployment_name,omitempty"`
 
 	// (Updatable) Defines the IDP Groups to GoldenGate roles mapping. This field is used only for IAM deployment and does not have any impact on non-IAM deployments. For IAM deployment, when user does not specify this mapping, then it has null value and default mapping is used. User belonging to each group can only perform the actions according to the role the respective group is mapped to.
@@ -1028,7 +1028,7 @@ type OggDataParameters struct {
 	// +kubebuilder:validation:Optional
 	CredentialStore *string `json:"credentialStore,omitempty" tf:"credential_store,omitempty"`
 
-	// The name given to the GoldenGate service deployment. The name must contain only alphanumeric characters and must start with a letter. For standby deployment the deployment name is inherited from primary.
+	// The name given to the GoldenGate service deployment. The name must contain only alphanumeric characters and must start with a letter. If not provided, the service derives this value from the deployment display name. For standby deployment the deployment name is inherited from primary. Deprecated: This field is deprecated and will be removed after the date provided in the announcement: https://docs.oracle.com/en-us/iaas/Content/servicechanges.htm#servicechanges_topic-GoldenGate
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/goldengate/v1alpha1.Deployment
 	// +kubebuilder:validation:Optional
 	DeploymentName *string `json:"deploymentName,omitempty" tf:"deployment_name,omitempty"`

@@ -163,8 +163,14 @@ type BackendSetParameters struct {
 
 type HealthCheckerInitParameters struct {
 
+	// (Updatable) You can configure this fallback backend weight when dynamic backend weights are enabled and the backend's HTTP health check response does not include a valid X-Dynamic-Backend-Weight header value.
+	DefaultWeight *float64 `json:"defaultWeight,omitempty" tf:"default_weight,omitempty"`
+
 	// (Updatable) The interval between health checks, in milliseconds.  Example: 10000
 	IntervalMs *float64 `json:"intervalMs,omitempty" tf:"interval_ms,omitempty"`
+
+	// (Updatable) You can enable dynamic backend weights for HTTP health checks.
+	IsDynamicBackendWeightEnabled *bool `json:"isDynamicBackendWeightEnabled,omitempty" tf:"is_dynamic_backend_weight_enabled,omitempty"`
 
 	// (Updatable) Specifies if health checks should always be done using plain text instead of depending on whether or not the associated backend set is using SSL.
 	IsForcePlainText *bool `json:"isForcePlainText,omitempty" tf:"is_force_plain_text,omitempty"`
@@ -193,8 +199,14 @@ type HealthCheckerInitParameters struct {
 
 type HealthCheckerObservation struct {
 
+	// (Updatable) You can configure this fallback backend weight when dynamic backend weights are enabled and the backend's HTTP health check response does not include a valid X-Dynamic-Backend-Weight header value.
+	DefaultWeight *float64 `json:"defaultWeight,omitempty" tf:"default_weight,omitempty"`
+
 	// (Updatable) The interval between health checks, in milliseconds.  Example: 10000
 	IntervalMs *float64 `json:"intervalMs,omitempty" tf:"interval_ms,omitempty"`
+
+	// (Updatable) You can enable dynamic backend weights for HTTP health checks.
+	IsDynamicBackendWeightEnabled *bool `json:"isDynamicBackendWeightEnabled,omitempty" tf:"is_dynamic_backend_weight_enabled,omitempty"`
 
 	// (Updatable) Specifies if health checks should always be done using plain text instead of depending on whether or not the associated backend set is using SSL.
 	IsForcePlainText *bool `json:"isForcePlainText,omitempty" tf:"is_force_plain_text,omitempty"`
@@ -223,9 +235,17 @@ type HealthCheckerObservation struct {
 
 type HealthCheckerParameters struct {
 
+	// (Updatable) You can configure this fallback backend weight when dynamic backend weights are enabled and the backend's HTTP health check response does not include a valid X-Dynamic-Backend-Weight header value.
+	// +kubebuilder:validation:Optional
+	DefaultWeight *float64 `json:"defaultWeight,omitempty" tf:"default_weight,omitempty"`
+
 	// (Updatable) The interval between health checks, in milliseconds.  Example: 10000
 	// +kubebuilder:validation:Optional
 	IntervalMs *float64 `json:"intervalMs,omitempty" tf:"interval_ms,omitempty"`
+
+	// (Updatable) You can enable dynamic backend weights for HTTP health checks.
+	// +kubebuilder:validation:Optional
+	IsDynamicBackendWeightEnabled *bool `json:"isDynamicBackendWeightEnabled,omitempty" tf:"is_dynamic_backend_weight_enabled,omitempty"`
 
 	// (Updatable) Specifies if health checks should always be done using plain text instead of depending on whether or not the associated backend set is using SSL.
 	// +kubebuilder:validation:Optional

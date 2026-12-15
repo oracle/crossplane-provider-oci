@@ -18,6 +18,7 @@ spec:
     displayName: ${var.security_policy_deployment_management_display_name}
     freeformTags:
       Department: Finance
+    overridePolicyConditions: ${var.security_policy_deployment_management_override_policy_conditions}
     securityPolicyIdSelector:
       matchLabels:
         testing.upbound.io/example-name: test_security_policy
