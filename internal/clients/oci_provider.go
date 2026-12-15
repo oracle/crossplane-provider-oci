@@ -45,7 +45,7 @@ func setFrameworkProvider(ps *upjetterraform.Setup) {
 }
 
 func (c *providerMetaCache) getOrConfigureProviderMeta(ctx context.Context, uid string, cfg map[string]any) (any, error) {
-	cfgHash, err := inProcessProviderConfigurationHash(cfg)
+	cfgHash, profileHash, err := inProcessProviderConfigurationHashes(cfg)
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +58,7 @@ func (c *providerMetaCache) getOrConfigureProviderMeta(ctx context.Context, uid 
 		cfgHash += "/database-checkpoint"
 	}
 	if binding, ok := ctx.Value(databaseConfigBindingKey{}).(*databaseIdentity); ok {
-		binding.configUID, binding.configHash = uid, cfgHash
+		binding.configUID, binding.configHash, binding.profileConfigHash = uid, cfgHash, profileHash
 	}
 	return c.getOrCreate(ctx, cacheKey, cfgHash, func() (any, error) {
 		p := ociprovider.ProviderForConfiguration()
@@ -79,17 +79,27 @@ func (c *providerMetaCache) getOrConfigureProviderMeta(ctx context.Context, uid 
 	})
 }
 
-func inProcessProviderConfigurationHash(cfg map[string]any) (string, error) {
+func inProcessProviderConfigurationHashes(cfg map[string]any) (cacheHash, profileHash string, err error) {
 	fileCredentialFingerprint, err := ociprovider.InProcessFileCredentialFingerprint(cfg)
 	if err != nil {
-		return "", fmt.Errorf("cannot fingerprint OCI file-backed credentials: %w", err)
+		return "", "", fmt.Errorf("cannot fingerprint OCI file-backed credentials: %w", err)
+	}
+	// The pinned provider hashes the entire OCI config file for cache invalidation.
+	// A recovery receipt only needs the selected configuration and signing key.
+	// An empty set of credential files has the SHA-256 digest of zero bytes.
+	if fileCredentialFingerprint != fmt.Sprintf("%x", sha256.Sum256(nil)) {
+		profileHash, err = providerConfigurationHash(cfg)
+		if err != nil {
+			return "", "", err
+		}
 	}
 	hashInput := maps.Clone(cfg)
 	if hashInput == nil {
 		hashInput = map[string]any{}
 	}
 	hashInput["__in_process_file_credential_fingerprint"] = fileCredentialFingerprint
-	return providerConfigurationHash(hashInput)
+	cacheHash, err = providerConfigurationHash(hashInput)
+	return cacheHash, profileHash, err
 }
 
 // NewCheckpointingSDKConnector preserves accepted Distributed Database operations when the

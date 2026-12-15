@@ -149,7 +149,7 @@ func (op *databaseOperation) loadJournal(current resource.Terraformed, secret *c
 			return errors.New("could not decode provider-owned OCI operation journal")
 		}
 	}
-	if string(secret.Data[databaseIdentityKey]) != op.binding.key() {
+	if !op.binding.matches(string(secret.Data[databaseIdentityKey])) {
 		if op.revision.checkpoint != "" || !op.journal.discardableHistory() {
 			return errDatabaseRecoveryIdentity
 		}

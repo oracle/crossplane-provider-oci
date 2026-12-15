@@ -156,7 +156,7 @@ func (c *checkpointConnector) recoverPendingCreate(ctx context.Context, mg xpres
 	if err := op.binding.resolve(setupCtx, resolved.Meta, current.GetTerraformResourceType()); err != nil {
 		return err
 	}
-	if string(secret.Data[databaseIdentityKey]) != op.binding.key() {
+	if !op.binding.matches(string(secret.Data[databaseIdentityKey])) {
 		return nil
 	}
 	latest := secret.DeepCopy()

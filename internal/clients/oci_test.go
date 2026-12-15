@@ -364,14 +364,14 @@ func TestInProcessProviderConfigurationHashChangesWhenPrivateKeyFileRotates(t *t
 		credentialKeyPrivateKeyPath: keyPath,
 	}
 
-	first, err := inProcessProviderConfigurationHash(cfg)
+	first, _, err := inProcessProviderConfigurationHashes(cfg)
 	if err != nil {
 		t.Fatalf("first inProcessProviderConfigurationHash() error: %v", err)
 	}
 	if err := os.WriteFile(keyPath, []byte("second-key"), 0o600); err != nil {
 		t.Fatalf("cannot rotate test key: %v", err)
 	}
-	second, err := inProcessProviderConfigurationHash(cfg)
+	second, _, err := inProcessProviderConfigurationHashes(cfg)
 	if err != nil {
 		t.Fatalf("second inProcessProviderConfigurationHash() error: %v", err)
 	}
@@ -391,7 +391,7 @@ func TestInProcessProviderConfigurationHashReportsUnreadableCredentialFile(t *te
 		credentialKeyPrivateKeyPath: filepath.Join(t.TempDir(), "missing.pem"),
 	}
 
-	_, err := inProcessProviderConfigurationHash(cfg)
+	_, _, err := inProcessProviderConfigurationHashes(cfg)
 	if err == nil || !strings.Contains(err.Error(), "cannot fingerprint OCI file-backed credentials") {
 		t.Fatalf("inProcessProviderConfigurationHash() error = %v, want credential-file error", err)
 	}
@@ -414,7 +414,7 @@ func TestProviderMetaCacheReconfiguresAfterPrivateKeyFileRotation(t *testing.T) 
 	cache := newProviderMetaCache(1)
 	var creates atomic.Int32
 
-	firstHash, err := inProcessProviderConfigurationHash(cfg)
+	firstHash, _, err := inProcessProviderConfigurationHashes(cfg)
 	if err != nil {
 		t.Fatalf("first configuration hash error: %v", err)
 	}
@@ -428,7 +428,7 @@ func TestProviderMetaCacheReconfiguresAfterPrivateKeyFileRotation(t *testing.T) 
 	if err := os.WriteFile(keyPath, []byte("second-key"), 0o600); err != nil {
 		t.Fatalf("cannot rotate test key: %v", err)
 	}
-	secondHash, err := inProcessProviderConfigurationHash(cfg)
+	secondHash, _, err := inProcessProviderConfigurationHashes(cfg)
 	if err != nil {
 		t.Fatalf("second configuration hash error: %v", err)
 	}
@@ -466,7 +466,7 @@ func TestProviderMetaCacheSeparatesRecoveryMode(t *testing.T) {
 	if regular == recovery || get(t.Context()) != regular || get(recoveryCtx) != recovery {
 		t.Fatal("alternating controllers did not reuse their own OCI clients")
 	}
-	hash, err := inProcessProviderConfigurationHash(cfg)
+	hash, _, err := inProcessProviderConfigurationHashes(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -476,6 +476,85 @@ func TestProviderMetaCacheSeparatesRecoveryMode(t *testing.T) {
 	cfg[credentialKeyRegion] = "us-phoenix-1"
 	if get(recoveryCtx) == recovery || get(t.Context()) == regular {
 		t.Fatal("configuration change reused old metadata")
+	}
+}
+
+// A configured OCI client is rebuilt when any profile changes. A pending
+// database receipt must still match the active profile after a process restart.
+func TestDatabaseRecoveryAfterUnrelatedProfileEdit(t *testing.T) {
+	clearFileCredentialEnvironment(t)
+	dir := t.TempDir()
+	t.Setenv("TF_HOME_OVERRIDE", dir)
+	cfg := testAPIKeyConfiguration(t)
+	keyPath := filepath.Join(dir, "api-key.pem")
+	if err := os.WriteFile(keyPath, []byte(cfg[credentialKeyPrivateKey].(string)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	active := fmt.Sprintf("[DEFAULT]\nuser=%s\ntenancy=%s\nfingerprint=%s\nregion=%s\nkey_file=%s\n",
+		cfg[credentialKeyUserOCID], cfg[credentialKeyTenancyOCID], cfg[credentialKeyFingerprint], cfg[credentialKeyRegion], keyPath)
+	profilePath := os.Getenv("OCI_CONFIG_FILE")
+	writeProfile := func(otherRegion string) {
+		t.Helper()
+		if err := os.WriteFile(profilePath, []byte(active+"\n[OTHER]\nregion="+otherRegion+"\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cfg = map[string]any{credentialKeyAuth: "ApiKey", credentialKeyConfigFileProfile: "DEFAULT"}
+	c, tr, _ := databaseRecoveryFixture(t, true)
+	resolve := func() databaseIdentity {
+		t.Helper()
+		var id databaseIdentity
+		ctx := context.WithValue(context.WithValue(t.Context(), databaseSetupContextKey{}, true), databaseConfigBindingKey{}, &id)
+		provider, err := newProviderMetaCache(1).getOrConfigureProviderMeta(ctx, "test-config-uid", cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := id.resolve(ctx, provider, tr.GetTerraformResourceType()); err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	writeProfile("eu-frankfurt-1")
+	before := resolve()
+	op := &databaseOperation{connector: c, resource: tr, binding: before}
+	if err := op.readJournal(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	checkpoint := &databaseCheckpoint{ExternalName: "test-action", Observation: map[string]any{"work_request_id": "accepted-work", "action_pending": true}}
+	op.journal.Requests = []*databaseRequest{{Status: http.StatusAccepted, WorkRequest: "accepted-work", Checkpoint: checkpoint}}
+	if err := op.save(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	writeProfile("us-phoenix-1")
+	after := resolve()
+	if before.configHash == after.configHash {
+		t.Fatal("the unrelated profile edit did not invalidate the client cache")
+	}
+	restarted := &databaseOperation{connector: c, resource: tr, binding: after}
+	if err := restarted.readJournal(t.Context()); err != nil {
+		t.Fatalf("cannot recover accepted work after editing an unrelated profile: %v", err)
+	}
+	if err := restarted.restore(tr); err != nil {
+		t.Fatal(err)
+	}
+	obs, err := tr.GetObservation()
+	if err != nil || obs["work_request_id"] != "accepted-work" || obs["action_pending"] != true {
+		t.Fatalf("lost accepted work request: %v, %v", obs, err)
+	}
+	legacy := before.digest(before.configHash)
+	if !before.matches(legacy) || after.matches(legacy) {
+		t.Fatal("older receipts must match their original full identity")
+	}
+	// Even if a profile continues to advertise the old fingerprint, a different
+	// effective key must still be fenced before the controller can resume.
+	replacement := testAPIKeyConfiguration(t)
+	t.Setenv("OCI_CONFIG_FILE", profilePath)
+	if err := os.WriteFile(keyPath, []byte(replacement[credentialKeyPrivateKey].(string)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	restarted.binding = resolve()
+	if err := restarted.readJournal(t.Context()); !errors.Is(err, errDatabaseRecoveryIdentity) {
+		t.Fatalf("replaced signing key: got %v, want identity mismatch", err)
 	}
 }
 

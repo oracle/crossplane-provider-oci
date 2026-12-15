@@ -7,6 +7,7 @@ package clients
 import (
 	"context"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -22,14 +23,31 @@ import (
 type databaseConfigBindingKey struct{}
 
 type databaseIdentity struct {
-	configUID  string
-	configHash string
-	principal  string
-	endpoint   string
+	configUID         string
+	configHash        string
+	profileConfigHash string
+	signingKeyHash    string
+	principal         string
+	endpoint          string
 }
 
 func (id databaseIdentity) key() string {
-	return fmt.Sprintf("%x", sha256.Sum256([]byte(id.configUID+"\n"+id.configHash+"\n"+id.principal+"\n"+id.endpoint)))
+	if id.signingKeyHash != "" {
+		return "v2:" + id.digest(id.profileConfigHash+"\n"+id.signingKeyHash)
+	}
+	return id.digest(id.configHash)
+}
+
+func (id databaseIdentity) digest(configuration string) string {
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(id.configUID+"\n"+configuration+"\n"+id.principal+"\n"+id.endpoint)))
+}
+
+func (id databaseIdentity) matches(stored string) bool {
+	if strings.HasPrefix(stored, "v2:") {
+		return stored == id.key()
+	}
+	// Pre-upgrade receipts only carry the original full configuration digest.
+	return stored == id.digest(id.configHash)
 }
 
 func (id *databaseIdentity) resolve(ctx context.Context, provider any, resourceType string) error {
@@ -51,13 +69,14 @@ func (id *databaseIdentity) resolve(ctx context.Context, provider any, resourceT
 		return err
 	}
 	var base *ocicommon.BaseClient
+	var source *ocicommon.ConfigurationProvider
 	switch sdk := raw.(type) {
 	case *ocidatabase.DistributedDbServiceClient:
-		base = &sdk.BaseClient
+		base, source = &sdk.BaseClient, sdk.ConfigurationProvider()
 	case *ocidatabase.DistributedAutonomousDbServiceClient:
-		base = &sdk.BaseClient
+		base, source = &sdk.BaseClient, sdk.ConfigurationProvider()
 	case *ocidatabase.DistributedDbPrivateEndpointServiceClient:
-		base = &sdk.BaseClient
+		base, source = &sdk.BaseClient, sdk.ConfigurationProvider()
 	default:
 		return errors.New("unexpected OCI database signer")
 	}
@@ -73,6 +92,18 @@ func (id *databaseIdentity) resolve(ctx context.Context, provider any, resourceT
 	principal, err := databaseSigningPrincipal(req.Header.Get("Authorization"))
 	if err != nil {
 		return err
+	}
+	if id.profileConfigHash != "" {
+		// Bind file-backed credentials to the effective signing key, including
+		// when a profile supplies an explicit fingerprint for the key.
+		if source == nil || *source == nil {
+			return errors.New("cannot resolve the OCI profile signing key for recovery")
+		}
+		key, err := (*source).PrivateRSAKey()
+		if err != nil || key == nil {
+			return errors.New("cannot resolve the OCI profile signing key for recovery")
+		}
+		id.signingKeyHash = fmt.Sprintf("%x", sha256.Sum256(x509.MarshalPKCS1PublicKey(&key.PublicKey)))
 	}
 	id.principal, id.endpoint = principal, req.URL.Scheme+"://"+req.URL.Host
 	return nil
