@@ -124,6 +124,10 @@ func main() {
 		}
 	}
 
+	runCtx := ctrl.SetupSignalHandler()
+	tokenClient, err := kubernetes.NewForConfig(cfg)
+	kingpin.FatalIfError(err, "Cannot create ServiceAccount token client")
+	provider := config.GetProviderForRuntime("aivision")
 	o := tjcontroller.Options{
 		Options: xpcontroller.Options{
 			Logger:                  log,
@@ -133,11 +137,11 @@ func main() {
 			Features:                &feature.Flags{},
 			MetricOptions:           metricOptions,
 		},
-		Provider: config.GetProviderForRuntime("aivision"),
+		Provider: provider,
 		OperationTrackerStore: tjcontroller.NewOperationStore(log),
 		SetupFn: clients.TerraformSetupBuilder(
-			clients.WithSDKv2ResourcePredicate(config.SDKv2ResourcePredicateForRuntime("aivision")),
-			clients.WithFrameworkProvider(config.HasFrameworkResources()),
+			clients.WithServiceAccountCredentials(runCtx, mgr.GetAPIReader(), tokenClient.CoreV1()),
+			clients.WithResourceConfiguration(provider.Resources),
 			clients.WithProviderMetaCacheSize(*providerMetaCacheSize),
 		),
 	}
@@ -170,7 +174,7 @@ func main() {
 		log.Info("SafeStart disabled; falling back to eager controller setup", "service", "aivision")
 		kingpin.FatalIfError(setupControllers(mgr, o), "Cannot setup aivision controllers")
 	}
-	kingpin.FatalIfError(mgr.Start(ctrl.SetupSignalHandler()), "Cannot start controller manager")
+	kingpin.FatalIfError(mgr.Start(runCtx), "Cannot start controller manager")
 }
 
 func setupControllers(mgr ctrl.Manager, o tjcontroller.Options) error {

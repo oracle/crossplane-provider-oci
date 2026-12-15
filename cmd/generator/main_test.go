@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"go/parser"
+	"go/token"
 	"io"
 	"os"
 	"os/exec"
@@ -16,6 +18,9 @@ import (
 	"testing"
 	"text/template"
 	"time"
+
+	"github.com/crossplane/upjet/v2/pkg/pipeline/templates"
+	"github.com/oracle/provider-oci/hack"
 
 	"github.com/google/cel-go/cel"
 	yamlutil "k8s.io/apimachinery/pkg/util/yaml"
@@ -768,6 +773,81 @@ func isolateGitRepositoryEnvironment(t *testing.T) {
 		t.Setenv(key, "")
 		if err := os.Unsetenv(key); err != nil {
 			t.Fatal(err)
+		}
+	}
+}
+
+func TestControllerTemplatePreservesPerResourceConnectorsAndMetrics(t *testing.T) {
+	source := controllerTemplateWithManagedMetricRecorder(templates.ControllerTemplate)
+	for _, async := range []bool{false, true} {
+		for _, route := range []string{"sdk", "framework", "cli"} {
+			t.Run(fmt.Sprintf("%s/async=%t", route, async), func(t *testing.T) {
+				vars := map[string]any{"Header": "", "GenStatement": "", "Imports": "", "Package": "resource", "CRD": map[string]string{"Kind": "Example"}, "TypePackageAlias": "v1alpha1.", "UseAsync": async, "UseTerraformPluginSDKClient": route == "sdk", "UseTerraformPluginFrameworkClient": route == "framework", "FeaturesPackageAlias": "features.", "ResourceType": "oci_example"}
+				tmpl, err := template.New("controller").Parse(source)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var out bytes.Buffer
+				if err := tmpl.Execute(&out, vars); err != nil {
+					t.Fatal(err)
+				}
+				got := out.String()
+				if _, err := parser.ParseFile(token.NewFileSet(), "zz_controller.go", got, parser.AllErrors); err != nil {
+					t.Fatal(err)
+				}
+				if !strings.Contains(got, "ctrl \"sigs.k8s.io/controller-runtime\"\n\n") {
+					t.Fatal("missing separator between external and provider imports")
+				}
+				wantConnector := "tjcontroller.NewConnector("
+				if route == "sdk" {
+					wantConnector = "tjcontroller.NewTerraformPluginSDK"
+					if async {
+						wantConnector += "Async"
+					}
+					wantConnector += "Connector("
+				}
+				if route == "framework" {
+					wantConnector = "tjcontroller.NewTerraformPluginFramework"
+					if async {
+						wantConnector += "Async"
+					}
+					wantConnector += "Connector("
+				}
+				if !strings.Contains(got, wantConnector) {
+					t.Fatalf("missing %s", wantConnector)
+				}
+				if route == "cli" {
+					if strings.Contains(got, "mgr.Add(metricRecorder)") || strings.Contains(got, "NewOperationTrackerFinalizer") || strings.Contains(got, "WithStatusUpdates(false)") {
+						t.Fatal("CLI controller received in-process behavior")
+					}
+					if !strings.Contains(got, "terraform.NewWorkspaceFinalizer") {
+						t.Fatal("missing CLI workspace finalizer")
+					}
+				} else {
+					for _, want := range []string{"mgr.Add(metricRecorder)", "NewOperationTrackerFinalizer", "MetricRecorder(metricRecorder)"} {
+						if !strings.Contains(got, want) {
+							t.Fatalf("missing %s", want)
+						}
+					}
+					if async && !strings.Contains(got, "WithStatusUpdates(false)") {
+						t.Fatal("in-process callbacks changed")
+					}
+					if strings.Contains(got, "runtimeconnector") || strings.Contains(got, "ociclients") || strings.Contains(got, "o.WorkspaceStore") {
+						t.Fatal("in-process connector depends on CLI workspace presence")
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestMainTemplateHasNoGlobalExecutionOverride(t *testing.T) {
+	if strings.Contains(hack.MainTemplate, `Flag("terraform-cli"`) || strings.Contains(hack.MainTemplate, "TERRAFORM_CLI") {
+		t.Fatal("global CLI override remains")
+	}
+	for _, want := range []string{"WithResourceConfiguration(provider.Resources)", "WithServiceAccountCredentials(runCtx, mgr.GetAPIReader(), tokenClient.CoreV1())"} {
+		if !strings.Contains(hack.MainTemplate, want) {
+			t.Fatalf("missing %s", want)
 		}
 	}
 }
