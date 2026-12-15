@@ -63,8 +63,12 @@ OCI configuration files and environment variables when tenant token exchange fai
 ## Grant token permission explicitly
 
 Replace `PROVIDER_RUNTIME_SERVICEACCOUNT` with the effective provider pod's
-Kubernetes ServiceAccount name and adjust its namespace. Apply an equivalent
-RoleBinding for every opted-in reconciling runtime and tenant namespace.
+Kubernetes ServiceAccount name and adjust its namespace. The example names
+the binding for the Object Storage runtime. For each additional runtime in the
+same tenant namespace, use a distinct RoleBinding name (for example,
+`crossplane-oci-token-request-vcn`) and set its subject to that runtime's
+ServiceAccount. All these bindings can reference the same Role.
+Apply the Role and the required bindings in every opted-in tenant namespace.
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -85,7 +89,7 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: crossplane-oci-token-request
+  name: crossplane-oci-token-request-objectstorage
   namespace: tenant-a
 subjects:
   - kind: ServiceAccount
@@ -146,6 +150,12 @@ Account UID changes invalidate cached provider metadata on the next setup. A
 supplier bound to an account that was recreated refuses new tokens until setup
 resolves the new identity. In-flight OCI operations can retain their original
 client; changing a ProviderConfig does not revoke credentials already issued.
+
+The pinned OCI SDK v65.133.0 keeps idle federation HTTP connections open after
+their identity clients leave the provider cache. Tenant churn or configuration
+changes can therefore retain sockets and goroutines. The SDK's federation
+transport needs an idle timeout or explicit cleanup support to resolve this.
+Track [OCI SDK issue #674](https://github.com/oracle/oci-go-sdk/issues/674).
 
 Keep the ProviderConfig, ServiceAccount, its GET and TokenRequest permissions,
 and OCI IAM grants until managed-resource finalization completes.
