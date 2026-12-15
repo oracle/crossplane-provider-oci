@@ -72,6 +72,7 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 	if useTerraformJSONGenerationSchema {
 		applyTerraformJSONGenerationSchemas(sdkProvider, []byte(providerSchema))
 	}
+	configurePsqlDbSystem(sdkProvider.ResourcesMap["oci_psql_db_system"])
 
 	sdkIncludeList := terraformPluginSDKIncludeList()
 	if sdkResourceNames != nil {
@@ -105,6 +106,16 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 		removeStaleExampleFields(pc)
 		configureGenerationMetadata(pc)
 	}
+	pc.AddResourceConfigurator("oci_psql_db_system", func(r *ujconfig.Resource) {
+		r.TerraformConversions = append(r.TerraformConversions, psqlPrimaryIDConversion{})
+		r.TerraformCustomDiff = psqlDbSystemDiff
+		if r.MetaResource != nil {
+			if r.MetaResource.ArgumentDocs == nil {
+				r.MetaResource.ArgumentDocs = map[string]string{}
+			}
+			r.MetaResource.ArgumentDocs["primary_db_instance_id"] = ""
+		}
+	})
 	register(pc)
 	if useTerraformJSONGenerationSchema {
 		configureChildTenancyParent(pc)
