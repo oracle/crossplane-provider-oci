@@ -684,9 +684,10 @@ func (r *databaseRequest) unresolved() bool {
 }
 
 type databaseJournal struct {
-	Generation    int64              `json:"generation"`
-	Configuration string             `json:"configuration"`
-	Requests      []*databaseRequest `json:"requests"`
+	ClosedCreateAttempt string             `json:"closedCreateAttempt,omitempty"`
+	Generation          int64              `json:"generation"`
+	Configuration       string             `json:"configuration"`
+	Requests            []*databaseRequest `json:"requests"`
 }
 
 var errDatabaseJournalChanged = errors.New("OCI operation journal changed during reconciliation")
@@ -950,6 +951,9 @@ func (op *databaseOperation) before(req *http.Request) error {
 		return err
 	}
 	journal := *op.journal
+	if op.createAttempt != nil && journal.ClosedCreateAttempt == op.createAttempt.ID {
+		return errors.New("OCI database create attempt was already acknowledged as rejected")
+	}
 	if journal.Configuration != configuration {
 		for _, entry := range journal.Requests {
 			if !entry.Rejected && !(privateEndpoint && entry.FailureStatus != "") {

@@ -49,10 +49,10 @@ func (a *databaseCreateAttempt) matches(obj client.Object) bool {
 	return a.matchesMetadata(obj) && a.Generation == obj.GetGeneration()
 }
 
-func (a *databaseCreateAttempt) matchesRecovery(obj client.Object) bool {
-	return a.matchesMetadata(obj) && (a.Generation == obj.GetGeneration() ||
+func (a *databaseCreateAttempt) matchesRecoveryGeneration(obj client.Object) bool {
+	return a.Generation == obj.GetGeneration() ||
 		(obj.GetGeneration() == a.Generation+1 && obj.GetDeletionTimestamp() != nil &&
-			!obj.GetDeletionTimestamp().Time.Before(meta.GetExternalCreatePending(obj))))
+			!obj.GetDeletionTimestamp().Time.Before(meta.GetExternalCreatePending(obj)))
 }
 
 func (a *databaseCreateAttempt) matchesMetadata(obj client.Object) bool {
@@ -96,7 +96,7 @@ func (e *databaseCreateExternal) Create(ctx context.Context, mg xpresource.Manag
 	return e.ExternalClient.Create(ctx, mg)
 }
 
-// NewDatabaseCreateRecoveryInitializer acknowledges an OCI acceptance when
+// NewDatabaseCreateRecoveryInitializer acknowledges a proven OCI create outcome when
 // Crossplane could not publish the result of the same asynchronous Create.
 func NewDatabaseCreateRecoveryInitializer(kube client.Client, reader client.Reader, setup upjetterraform.SetupFn, managementPoliciesEnabled bool) managed.Initializer {
 	c := &checkpointConnector{kube: kube, reader: reader, setup: setup, managementPoliciesEnabled: managementPoliciesEnabled}
@@ -135,16 +135,20 @@ func (c *checkpointConnector) recoverPendingCreate(ctx context.Context, mg xpres
 	if receipt == nil {
 		return nil
 	}
-	parameters, err := current.GetMergedParameters(c.managementPoliciesEnabled)
-	if err != nil {
-		return err
-	}
-	configuration, err := providerConfigurationHash(parameters)
-	if err != nil {
-		return err
-	}
-	if configuration != journal.Configuration || journal.Generation != receipt.CreateAttempt.Generation {
-		return nil
+	// A rejection describes the old attempt even if the user has already
+	// corrected the spec. Only adopt an accepted create for its original inputs.
+	if !receipt.Rejected {
+		parameters, err := current.GetMergedParameters(c.managementPoliciesEnabled)
+		if err != nil {
+			return err
+		}
+		configuration, err := providerConfigurationHash(parameters)
+		if err != nil {
+			return err
+		}
+		if configuration != journal.Configuration || journal.Generation != receipt.CreateAttempt.Generation {
+			return nil
+		}
 	}
 
 	setupCtx := context.WithValue(ctx, databaseSetupContextKey{}, true)
@@ -171,7 +175,25 @@ func (c *checkpointConnector) recoverPendingCreate(ctx context.Context, mg xpres
 	}
 
 	before := current.DeepCopyObject().(client.Object)
-	meta.SetExternalCreateSucceeded(current, meta.GetExternalCreatePending(current))
+	if receipt.Rejected {
+		// Fence any SDK retry of this attempt before releasing Crossplane's
+		// guard. A competing dispatch must claim the same Secret version.
+		if journal.ClosedCreateAttempt != receipt.CreateAttempt.ID {
+			journal.ClosedCreateAttempt = receipt.CreateAttempt.ID
+			data, err := json.Marshal(journal)
+			if err != nil {
+				return err
+			}
+			secret.Data[databaseJournalKey] = data
+			if err := c.kube.Update(ctx, secret); err != nil {
+				return err
+			}
+		}
+		meta.RemoveAnnotations(current, databaseCreateAttemptAnnotation)
+		meta.SetExternalCreateFailed(current, meta.GetExternalCreatePending(current))
+	} else {
+		meta.SetExternalCreateSucceeded(current, meta.GetExternalCreatePending(current))
+	}
 	if externalName != "" {
 		meta.SetExternalName(current, externalName)
 	}
@@ -192,13 +214,23 @@ func recoverableDatabaseCreate(tr resource.Terraformed, journal *databaseJournal
 		return nil, ""
 	}
 	annotations := tr.GetAnnotations()
+	rejected := len(checkpointData) == 0 && journal.allRejected()
 	for _, entry := range journal.Requests {
-		if !entry.acceptedCreate() || !entry.CreateAttempt.matchesRecovery(tr) {
+		if entry == nil || !entry.CreateAttempt.matchesMetadata(tr) {
+			continue
+		}
+		if !rejected && (!entry.acceptedCreate() || !entry.CreateAttempt.matchesRecoveryGeneration(tr)) {
 			continue
 		}
 		attempt := entry.CreateAttempt
 		if annotations[meta.AnnotationKeyExternalCreateSucceeded] != attempt.Succeeded ||
 			annotations[meta.AnnotationKeyExternalCreateFailed] != attempt.Failed {
+			return nil, ""
+		}
+		if rejected {
+			if meta.GetExternalName(tr) == attempt.ExternalName && tr.GetGeneration() >= attempt.Generation {
+				return entry, ""
+			}
 			return nil, ""
 		}
 		if len(checkpointData) > 0 && entry.Checkpoint != nil {

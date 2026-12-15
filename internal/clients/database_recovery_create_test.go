@@ -59,6 +59,131 @@ func TestIncompleteDatabaseCreateRecoversFastCompletion(t *testing.T) {
 	}
 }
 
+func TestIncompleteDatabaseCreateRecoversRejection(t *testing.T) {
+	for _, tr := range []resource.Terraformed{&cluster.DistributedDatabase{}, &namespaced.DistributedDatabase{}} {
+		t.Run(fmt.Sprintf("%T", tr), func(t *testing.T) {
+			f := newPendingCreateFixture(t, tr)
+			if err := f.submit(t, tr, http.StatusBadRequest); err == nil || !strings.Contains(err.Error(), "HTTP 400") {
+				t.Fatalf("expected a rejected create, got %v", err)
+			}
+			// The user corrects the invalid input before the controller restarts.
+			if err := tr.SetParameters(map[string]any{"display_name": "corrected"}); err != nil {
+				t.Fatal(err)
+			}
+			tr.SetGeneration(tr.GetGeneration() + 1)
+			if err := f.c.kube.Update(t.Context(), tr); err != nil {
+				t.Fatal(err)
+			}
+			if err := f.c.recoverPendingCreate(t.Context(), tr); err != nil {
+				t.Fatal(err)
+			}
+			if err := f.c.get(t.Context(), tr); err != nil {
+				t.Fatal(err)
+			}
+			if meta.ExternalCreateIncomplete(tr) || !meta.GetExternalCreateFailed(tr).Equal(meta.GetExternalCreatePending(tr)) ||
+				!meta.GetExternalCreateSucceeded(tr).IsZero() || meta.GetExternalName(tr) != "" || f.mutations != 1 {
+				t.Fatal("restart did not acknowledge only the rejected create")
+			}
+			f.accept(t, tr)
+			if f.mutations != 2 {
+				t.Fatalf("corrected create made %d total submissions, want 2", f.mutations)
+			}
+		})
+	}
+}
+
+func TestIncompleteDatabaseCreateRejectionRequiresDefinitiveMatchingReceipt(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		status int
+	}{
+		{"timeout", http.StatusRequestTimeout},
+		{"server error", http.StatusServiceUnavailable},
+		{"unrelated attempt", http.StatusBadRequest},
+		{"additional unresolved request", http.StatusBadRequest},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tr := &cluster.DistributedDatabase{}
+			f := newPendingCreateFixture(t, tr)
+			if err := f.submit(t, tr, tc.status); err == nil || f.mutations != 1 {
+				t.Fatalf("expected a single failed submission, got %v", err)
+			}
+			switch tc.name {
+			case "unrelated attempt":
+				meta.AddAnnotations(tr, map[string]string{databaseCreateAttemptAnnotation: "newer"})
+				if err := f.c.kube.Update(t.Context(), tr); err != nil {
+					t.Fatal(err)
+				}
+			case "additional unresolved request":
+				op := &databaseOperation{connector: f.c, resource: tr, binding: f.binding}
+				if err := op.readJournal(t.Context()); err != nil {
+					t.Fatal(err)
+				}
+				op.journal.Requests = append(op.journal.Requests, &databaseRequest{Fingerprint: "other-request"})
+				if err := op.save(t.Context()); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := f.c.recoverPendingCreate(t.Context(), tr); err != nil || !meta.ExternalCreateIncomplete(tr) {
+				t.Fatalf("restart cleared an unresolved create or failed: %v", err)
+			}
+		})
+	}
+}
+
+func TestIncompleteDatabaseCreateRejectionFencesSDKRetryAcrossRestart(t *testing.T) {
+	tr := &cluster.DistributedDatabase{}
+	f := newPendingCreateFixture(t, tr)
+	if err := f.submit(t, tr, http.StatusBadRequest); err == nil || f.mutations != 1 {
+		t.Fatalf("expected a rejected create, got %v", err)
+	}
+	retry := &databaseOperation{connector: f.c, resource: tr, binding: f.binding,
+		data: schema.TestResourceDataRaw(t, f.c.cfg.TerraformResource.Schema, nil)}
+	if err := retry.readJournal(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	retry.createAttempt = retry.journal.Requests[0].CreateAttempt
+	ctx := context.WithValue(t.Context(), databaseOperationContextKey{}, retry)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://database.example/distributedDatabases", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := retry.before(req); err != nil {
+		t.Fatal(err)
+	}
+
+	// Stop after the journal has been fenced, before Crossplane's managed
+	// resource annotation can be persisted. The old SDK callback is still alive.
+	kube := f.c.kube
+	interrupted := errors.New("interrupted annotation patch")
+	f.c.kube = interceptor.NewClient(kube.(client.WithWatch), interceptor.Funcs{
+		Patch: func(context.Context, client.WithWatch, client.Object, client.Patch, ...client.PatchOption) error {
+			return interrupted
+		},
+	})
+	if err := f.c.recoverPendingCreate(t.Context(), tr); !errors.Is(err, interrupted) || !meta.ExternalCreateIncomplete(tr) {
+		t.Fatalf("expected an interrupted acknowledgment, got %v", err)
+	}
+	f.c.kube = kube
+	dispatcher := databaseDispatcher{next: databaseDispatchFunc(func(*http.Request) (*http.Response, error) {
+		t.Fatal("a retry of the closed create reached OCI")
+		return nil, nil
+	})}
+	if _, err := dispatcher.Do(req); !errors.Is(err, errDatabaseJournalChanged) {
+		t.Fatalf("prepared retry did not conflict with the closed attempt: %v", err)
+	}
+	if err := retry.readJournal(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := retry.before(req); err == nil {
+		t.Fatal("reloading the journal let the SDK retry the closed attempt")
+	}
+	if err := f.c.recoverPendingCreate(t.Context(), tr); err != nil || meta.ExternalCreateIncomplete(tr) {
+		t.Fatalf("restart did not finish closing the rejected attempt: %v", err)
+	}
+	f.accept(t, tr)
+}
+
 func TestIncompleteDatabaseCreateRecoversCompletedGDSAction(t *testing.T) {
 	tr := &cluster.DistributedDatabasesAddGdsControlNode{}
 	f := newPendingCreateFixture(t, tr)
@@ -578,9 +703,24 @@ func newPendingCreateFixture(t *testing.T, tr resource.Terraformed) *pendingCrea
 
 func (f *pendingCreateFixture) accept(t *testing.T, tr resource.Terraformed) {
 	t.Helper()
+	if err := f.submit(t, tr, http.StatusAccepted); err != nil {
+		t.Fatal(err)
+	}
+	op := &databaseOperation{connector: f.c, resource: tr, binding: f.binding}
+	if err := op.readJournal(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if len(op.journal.Requests) != 1 || op.journal.Requests[0].CreateAttempt == nil ||
+		!op.journal.Requests[0].CreateAttempt.matches(tr) || op.revision.checkpoint == "" {
+		t.Fatal("fast SDK Create discarded its only trusted receipt")
+	}
+}
+
+func (f *pendingCreateFixture) submit(t *testing.T, tr resource.Terraformed, status int) error {
+	t.Helper()
 	// Connect takes its resource snapshot before Crossplane publishes pending.
 	snapshot := tr.DeepCopyObject().(resource.Terraformed)
-	meta.SetExternalCreatePending(tr, time.Unix(200, 0))
+	meta.SetExternalCreatePending(tr, time.Unix(200+int64(f.mutations), 0))
 	if err := f.c.kube.Update(t.Context(), tr); err != nil {
 		t.Fatal(err)
 	}
@@ -599,6 +739,9 @@ func (f *pendingCreateFixture) accept(t *testing.T, tr resource.Terraformed) {
 			}
 			dispatcher := databaseDispatcher{next: databaseDispatchFunc(func(*http.Request) (*http.Response, error) {
 				f.mutations++
+				if status != http.StatusAccepted {
+					return &http.Response{StatusCode: status, Body: http.NoBody}, nil
+				}
 				return &http.Response{StatusCode: http.StatusAccepted, Header: http.Header{"Opc-Work-Request-Id": {"create-work"}},
 					Body: io.NopCloser(strings.NewReader(`{"id":"database-ocid"}`))}, nil
 			})}
@@ -607,6 +750,9 @@ func (f *pendingCreateFixture) accept(t *testing.T, tr resource.Terraformed) {
 				return diag.FromErr(err)
 			}
 			resp.Body.Close()
+			if resp.StatusCode != http.StatusAccepted {
+				return diag.Errorf("create returned HTTP %d", resp.StatusCode)
+			}
 			if _, gds := databaseGDSControlNodeAction(tr.GetTerraformResourceType()); gds {
 				data.SetId("DistributedDatabaseGdsControlNodeAction-fixture")
 			}
@@ -618,18 +764,9 @@ func (f *pendingCreateFixture) accept(t *testing.T, tr resource.Terraformed) {
 		}
 		return managed.ExternalCreation{}, nil
 	}}
-	if _, err := external.Create(t.Context(), tr); err != nil {
-		t.Fatal(err)
+	_, err := external.Create(t.Context(), tr)
+	if getErr := f.c.get(t.Context(), tr); getErr != nil {
+		t.Fatal(getErr)
 	}
-	if err := f.c.get(t.Context(), tr); err != nil {
-		t.Fatal(err)
-	}
-	op := &databaseOperation{connector: f.c, resource: tr, binding: f.binding}
-	if err := op.readJournal(t.Context()); err != nil {
-		t.Fatal(err)
-	}
-	if len(op.journal.Requests) != 1 || op.journal.Requests[0].CreateAttempt == nil ||
-		!op.journal.Requests[0].CreateAttempt.matches(tr) || op.revision.checkpoint == "" {
-		t.Fatal("fast SDK Create discarded its only trusted receipt")
-	}
+	return err
 }
