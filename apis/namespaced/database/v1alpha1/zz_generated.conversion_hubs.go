@@ -64,6 +64,9 @@ func (tr *AutonomousExadataInfrastructure) Hub() {}
 func (tr *AutonomousVmCluster) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *AutonomousVmClusterKmsManagement) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *AutonomousVmClusterOrdsCertificateManagement) Hub() {}
 
 // Hub marks this type as a conversion hub.
@@ -82,6 +85,9 @@ func (tr *BackupDestination) Hub() {}
 func (tr *CloudAutonomousVmCluster) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *CloudAutonomousVmClusterKmsManagement) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *CloudDatabaseManagement) Hub() {}
 
 // Hub marks this type as a conversion hub.
@@ -98,6 +104,9 @@ func (tr *CloudVmClusterIormConfig) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *Database) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *DatabaseSnapshot) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *DatabaseSnapshotStandby) Hub() {}

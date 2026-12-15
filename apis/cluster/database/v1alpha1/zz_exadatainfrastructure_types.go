@@ -205,6 +205,9 @@ type ExadataInfrastructureInitParameters struct {
 	// (Updatable) The list of NTP server IP addresses. Maximum of 3 allowed.
 	NtpServer []*string `json:"ntpServer,omitempty" tf:"ntp_server,omitempty"`
 
+	// SSL inspection configuration for the Exadata infrastructure.
+	SSLInspectionConfiguration []SSLInspectionConfigurationInitParameters `json:"sslInspectionConfiguration,omitempty" tf:"ssl_inspection_configuration,omitempty"`
+
 	// The shape of the Exadata infrastructure. The shape determines the amount of CPU, storage, and memory resources allocated to the instance.
 	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
 
@@ -539,6 +542,9 @@ type ExadataInfrastructureObservation struct {
 	// The serial number for the Exadata infrastructure.
 	RackSerialNumber *string `json:"rackSerialNumber,omitempty" tf:"rack_serial_number,omitempty"`
 
+	// SSL inspection configuration for the Exadata infrastructure.
+	SSLInspectionConfiguration []SSLInspectionConfigurationObservation `json:"sslInspectionConfiguration,omitempty" tf:"ssl_inspection_configuration,omitempty"`
+
 	// The shape of the Exadata infrastructure. The shape determines the amount of CPU, storage, and memory resources allocated to the instance.
 	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
 
@@ -678,6 +684,10 @@ type ExadataInfrastructureParameters struct {
 	// +kubebuilder:validation:Optional
 	NtpServer []*string `json:"ntpServer,omitempty" tf:"ntp_server,omitempty"`
 
+	// SSL inspection configuration for the Exadata infrastructure.
+	// +kubebuilder:validation:Optional
+	SSLInspectionConfiguration []SSLInspectionConfigurationParameters `json:"sslInspectionConfiguration,omitempty" tf:"ssl_inspection_configuration,omitempty"`
+
 	// The shape of the Exadata infrastructure. The shape determines the amount of CPU, storage, and memory resources allocated to the instance.
 	// +kubebuilder:validation:Optional
 	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
@@ -732,6 +742,55 @@ type NetworkBondingModeDetailsParameters struct {
 	// (Updatable) The network bonding mode for the Exadata infrastructure.
 	// +kubebuilder:validation:Optional
 	DrNetworkBondingMode *string `json:"drNetworkBondingMode,omitempty" tf:"dr_network_bonding_mode,omitempty"`
+}
+
+type SSLInspectionConfigurationInitParameters struct {
+
+	// The OCID of the certificate authority.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/certificatesmanagement/v1alpha1.CertificateAuthority
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	CertificateAuthorityID *string `json:"certificateAuthorityId,omitempty" tf:"certificate_authority_id,omitempty"`
+
+	// Reference to a CertificateAuthority in certificatesmanagement to populate certificateAuthorityId.
+	// +kubebuilder:validation:Optional
+	CertificateAuthorityIDRef *v1.Reference `json:"certificateAuthorityIdRef,omitempty" tf:"-"`
+
+	// Selector for a CertificateAuthority in certificatesmanagement to populate certificateAuthorityId.
+	// +kubebuilder:validation:Optional
+	CertificateAuthorityIDSelector *v1.Selector `json:"certificateAuthorityIdSelector,omitempty" tf:"-"`
+
+	// Indicates whether SSL inspection is enabled for the Exadata infrastructure.
+	IsEnabled *bool `json:"isEnabled,omitempty" tf:"is_enabled,omitempty"`
+}
+
+type SSLInspectionConfigurationObservation struct {
+
+	// The OCID of the certificate authority.
+	CertificateAuthorityID *string `json:"certificateAuthorityId,omitempty" tf:"certificate_authority_id,omitempty"`
+
+	// Indicates whether SSL inspection is enabled for the Exadata infrastructure.
+	IsEnabled *bool `json:"isEnabled,omitempty" tf:"is_enabled,omitempty"`
+}
+
+type SSLInspectionConfigurationParameters struct {
+
+	// The OCID of the certificate authority.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/certificatesmanagement/v1alpha1.CertificateAuthority
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
+	// +kubebuilder:validation:Optional
+	CertificateAuthorityID *string `json:"certificateAuthorityId,omitempty" tf:"certificate_authority_id,omitempty"`
+
+	// Reference to a CertificateAuthority in certificatesmanagement to populate certificateAuthorityId.
+	// +kubebuilder:validation:Optional
+	CertificateAuthorityIDRef *v1.Reference `json:"certificateAuthorityIdRef,omitempty" tf:"-"`
+
+	// Selector for a CertificateAuthority in certificatesmanagement to populate certificateAuthorityId.
+	// +kubebuilder:validation:Optional
+	CertificateAuthorityIDSelector *v1.Selector `json:"certificateAuthorityIdSelector,omitempty" tf:"-"`
+
+	// Indicates whether SSL inspection is enabled for the Exadata infrastructure.
+	// +kubebuilder:validation:Optional
+	IsEnabled *bool `json:"isEnabled" tf:"is_enabled,omitempty"`
 }
 
 // ExadataInfrastructureSpec defines the desired state of ExadataInfrastructure

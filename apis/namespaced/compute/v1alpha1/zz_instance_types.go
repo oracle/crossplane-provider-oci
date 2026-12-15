@@ -525,6 +525,10 @@ type InstanceInitParameters struct {
 	// (Updatable) Whether to enable AI enterprise on the instance.
 	IsAIEnterpriseEnabled *bool `json:"isAiEnterpriseEnabled,omitempty" tf:"is_ai_enterprise_enabled,omitempty"`
 
+	// (Updatable) Acknowledges permanent loss of all local NVMe data during diagnostic reboot migration of a supported DenseIO VM. Defaults to false. Applies only to state = "DIAGNOSTICREBOOT". DenseIO requests with false or omitted acknowledgement are rejected. Back up required data before setting this to true. Other migration eligibility and service availability checks still apply.
+	// Acknowledges permanent loss of all local NVMe data during diagnostic reboot migration of a supported DenseIO VM. Applies to state DIAGNOSTICREBOOT. Back up required data before setting this to true.
+	IsLocalNvmeDataLossAcknowledged *bool `json:"isLocalNvmeDataLossAcknowledged,omitempty" tf:"is_local_nvme_data_loss_acknowledged,omitempty"`
+
 	// Whether to enable in-transit encryption for the data volume's paravirtualized attachment. The default value is false. Use this field only during create. To update use is_pv_encryption_in_transit_enabled under launch_options instead.
 	IsPvEncryptionInTransitEnabled *bool `json:"isPvEncryptionInTransitEnabled,omitempty" tf:"is_pv_encryption_in_transit_enabled,omitempty"`
 
@@ -568,7 +572,7 @@ type InstanceInitParameters struct {
 	// (Updatable)
 	SourceDetails []SourceDetailsInitParameters `json:"sourceDetails,omitempty" tf:"source_details,omitempty"`
 
-	// (Updatable) The target state for the instance. Could be set to RUNNING or STOPPED.
+	// (Updatable) Selects RUNNING (START), STOPPED (STOP), or DIAGNOSTICREBOOT (diagnostic reboot).
 	State *string `json:"state,omitempty" tf:"state,omitempty"`
 
 	// The OCID of the subnet to create the VNIC in. When launching an instance, use this subnetId instead of the deprecated subnetId in LaunchInstanceDetails. At least one of them is required; if you provide both, the values must match.
@@ -733,6 +737,10 @@ type InstanceObservation struct {
 	// Whether the instance’s OCPUs and memory are distributed across multiple NUMA nodes.
 	IsCrossNumaNode *bool `json:"isCrossNumaNode,omitempty" tf:"is_cross_numa_node,omitempty"`
 
+	// (Updatable) Acknowledges permanent loss of all local NVMe data during diagnostic reboot migration of a supported DenseIO VM. Defaults to false. Applies only to state = "DIAGNOSTICREBOOT". DenseIO requests with false or omitted acknowledgement are rejected. Back up required data before setting this to true. Other migration eligibility and service availability checks still apply.
+	// Acknowledges permanent loss of all local NVMe data during diagnostic reboot migration of a supported DenseIO VM. Applies to state DIAGNOSTICREBOOT. Back up required data before setting this to true.
+	IsLocalNvmeDataLossAcknowledged *bool `json:"isLocalNvmeDataLossAcknowledged,omitempty" tf:"is_local_nvme_data_loss_acknowledged,omitempty"`
+
 	// Whether to enable in-transit encryption for the data volume's paravirtualized attachment. The default value is false. Use this field only during create. To update use is_pv_encryption_in_transit_enabled under launch_options instead.
 	IsPvEncryptionInTransitEnabled *bool `json:"isPvEncryptionInTransitEnabled,omitempty" tf:"is_pv_encryption_in_transit_enabled,omitempty"`
 
@@ -791,7 +799,7 @@ type InstanceObservation struct {
 	// (Updatable)
 	SourceDetails []SourceDetailsObservation `json:"sourceDetails,omitempty" tf:"source_details,omitempty"`
 
-	// (Updatable) The target state for the instance. Could be set to RUNNING or STOPPED.
+	// (Updatable) Selects RUNNING (START), STOPPED (STOP), or DIAGNOSTICREBOOT (diagnostic reboot).
 	State *string `json:"state,omitempty" tf:"state,omitempty"`
 
 	// The OCID of the subnet to create the VNIC in. When launching an instance, use this subnetId instead of the deprecated subnetId in LaunchInstanceDetails. At least one of them is required; if you provide both, the values must match.
@@ -966,6 +974,11 @@ type InstanceParameters struct {
 	// +kubebuilder:validation:Optional
 	IsAIEnterpriseEnabled *bool `json:"isAiEnterpriseEnabled,omitempty" tf:"is_ai_enterprise_enabled,omitempty"`
 
+	// (Updatable) Acknowledges permanent loss of all local NVMe data during diagnostic reboot migration of a supported DenseIO VM. Defaults to false. Applies only to state = "DIAGNOSTICREBOOT". DenseIO requests with false or omitted acknowledgement are rejected. Back up required data before setting this to true. Other migration eligibility and service availability checks still apply.
+	// Acknowledges permanent loss of all local NVMe data during diagnostic reboot migration of a supported DenseIO VM. Applies to state DIAGNOSTICREBOOT. Back up required data before setting this to true.
+	// +kubebuilder:validation:Optional
+	IsLocalNvmeDataLossAcknowledged *bool `json:"isLocalNvmeDataLossAcknowledged,omitempty" tf:"is_local_nvme_data_loss_acknowledged,omitempty"`
+
 	// Whether to enable in-transit encryption for the data volume's paravirtualized attachment. The default value is false. Use this field only during create. To update use is_pv_encryption_in_transit_enabled under launch_options instead.
 	// +kubebuilder:validation:Optional
 	IsPvEncryptionInTransitEnabled *bool `json:"isPvEncryptionInTransitEnabled,omitempty" tf:"is_pv_encryption_in_transit_enabled,omitempty"`
@@ -1023,7 +1036,7 @@ type InstanceParameters struct {
 	// +kubebuilder:validation:Optional
 	SourceDetails []SourceDetailsParameters `json:"sourceDetails,omitempty" tf:"source_details,omitempty"`
 
-	// (Updatable) The target state for the instance. Could be set to RUNNING or STOPPED.
+	// (Updatable) Selects RUNNING (START), STOPPED (STOP), or DIAGNOSTICREBOOT (diagnostic reboot).
 	// +kubebuilder:validation:Optional
 	State *string `json:"state,omitempty" tf:"state,omitempty"`
 

@@ -236,6 +236,9 @@ type PluggableDatabaseInitParameters struct {
 
 	// The existing TDE wallet password of the CDB.
 	TdeWalletPasswordSecretRef *v1.SecretKeySelector `json:"tdeWalletPasswordSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) The Workload Identity Configuration details to enable on the DB layer.
+	WorkloadIdentityConfig []WorkloadIdentityConfigInitParameters `json:"workloadIdentityConfig,omitempty" tf:"workload_identity_config,omitempty"`
 }
 
 type PluggableDatabaseManagementConfigInitParameters struct {
@@ -327,6 +330,9 @@ type PluggableDatabaseObservation struct {
 
 	// The date and time the pluggable database was created.
 	TimeCreated *string `json:"timeCreated,omitempty" tf:"time_created,omitempty"`
+
+	// (Updatable) The Workload Identity Configuration details to enable on the DB layer.
+	WorkloadIdentityConfig []WorkloadIdentityConfigObservation `json:"workloadIdentityConfig,omitempty" tf:"workload_identity_config,omitempty"`
 }
 
 type PluggableDatabaseParameters struct {
@@ -409,6 +415,39 @@ type PluggableDatabaseParameters struct {
 	// The existing TDE wallet password of the CDB.
 	// +kubebuilder:validation:Optional
 	TdeWalletPasswordSecretRef *v1.SecretKeySelector `json:"tdeWalletPasswordSecretRef,omitempty" tf:"-"`
+
+	// (Updatable) The Workload Identity Configuration details to enable on the DB layer.
+	// +kubebuilder:validation:Optional
+	WorkloadIdentityConfig []WorkloadIdentityConfigParameters `json:"workloadIdentityConfig,omitempty" tf:"workload_identity_config,omitempty"`
+}
+
+type ProviderConfigsInitParameters struct {
+
+	// (Updatable) Whether workload identity configuration must be enabled or not.
+	DesiredState *string `json:"desiredState,omitempty" tf:"desired_state,omitempty"`
+
+	// (Updatable) Cloud provider for the workload identity configuration.
+	PluggableDatabaseProvider *string `json:"pluggableDatabaseProvider,omitempty" tf:"pluggable_database_provider,omitempty"`
+}
+
+type ProviderConfigsObservation struct {
+
+	// (Updatable) Whether workload identity configuration must be enabled or not.
+	DesiredState *string `json:"desiredState,omitempty" tf:"desired_state,omitempty"`
+
+	// (Updatable) Cloud provider for the workload identity configuration.
+	PluggableDatabaseProvider *string `json:"pluggableDatabaseProvider,omitempty" tf:"pluggable_database_provider,omitempty"`
+}
+
+type ProviderConfigsParameters struct {
+
+	// (Updatable) Whether workload identity configuration must be enabled or not.
+	// +kubebuilder:validation:Optional
+	DesiredState *string `json:"desiredState" tf:"desired_state,omitempty"`
+
+	// (Updatable) Cloud provider for the workload identity configuration.
+	// +kubebuilder:validation:Optional
+	PluggableDatabaseProvider *string `json:"pluggableDatabaseProvider" tf:"pluggable_database_provider,omitempty"`
 }
 
 type RefreshableCloneConfigInitParameters struct {
@@ -442,6 +481,25 @@ type RefreshableCloneDetailsParameters struct {
 	IsRefreshableClone *bool `json:"isRefreshableClone,omitempty" tf:"is_refreshable_clone,omitempty"`
 }
 
+type WorkloadIdentityConfigInitParameters struct {
+
+	// (Updatable) Zero or more cloud provider workload identity configurations for this PDB.
+	ProviderConfigs []ProviderConfigsInitParameters `json:"providerConfigs,omitempty" tf:"provider_configs,omitempty"`
+}
+
+type WorkloadIdentityConfigObservation struct {
+
+	// (Updatable) Zero or more cloud provider workload identity configurations for this PDB.
+	ProviderConfigs []ProviderConfigsObservation `json:"providerConfigs,omitempty" tf:"provider_configs,omitempty"`
+}
+
+type WorkloadIdentityConfigParameters struct {
+
+	// (Updatable) Zero or more cloud provider workload identity configurations for this PDB.
+	// +kubebuilder:validation:Optional
+	ProviderConfigs []ProviderConfigsParameters `json:"providerConfigs,omitempty" tf:"provider_configs,omitempty"`
+}
+
 // PluggableDatabaseSpec defines the desired state of PluggableDatabase
 type PluggableDatabaseSpec struct {
 	v1.ResourceSpec `json:",inline"`
@@ -469,7 +527,7 @@ type PluggableDatabaseStatus struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:storageversion
 
-// PluggableDatabase is the Schema for the PluggableDatabases API. Provides the Pluggable Database resource in Oracle Cloud Infrastructure Database service
+// PluggableDatabase is the Schema for the PluggableDatabases API. Provides the Pluggable Database resource in Oracle Cloud Infrastructure Database service.
 // +kubebuilder:printcolumn:name="SYNCED",type="string",JSONPath=".status.conditions[?(@.type=='Synced')].status"
 // +kubebuilder:printcolumn:name="READY",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
 // +kubebuilder:printcolumn:name="EXTERNAL-NAME",type="string",JSONPath=".metadata.annotations.crossplane\\.io/external-name"

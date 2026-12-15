@@ -1,0 +1,15 @@
+apiVersion: distributeddatabase.oci.m.upbound.io/v1alpha1
+kind: DistributedDatabasesConfigureSharding
+metadata:
+  annotations:
+    meta.upbound.io/example-id: distributeddatabase/v1alpha1/distributeddatabasesconfiguresharding
+  labels:
+    testing.upbound.io/example-name: test_distributed_databases_configure_sharding
+  name: test-distributed-databases-configure-sharding
+  namespace: upbound-system
+spec:
+  forProvider:
+    distributedDatabaseIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_distributed_database
+    isRebalanceRequired: ${var.distributed_databases_configure_sharding_is_rebalance_required}

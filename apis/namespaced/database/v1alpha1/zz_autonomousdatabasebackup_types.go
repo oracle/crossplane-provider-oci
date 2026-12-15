@@ -28,7 +28,7 @@ type AutonomousContainerDatabaseCustomerContactsParameters struct {
 
 type AutonomousDatabaseBackupBackupDestinationDetailsInitParameters struct {
 
-	// Defines the automatic and manual backup retention policy for the Autonomous Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
+	// Defines the automatic and manual backup retention policy for the Autonomous AI Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
 	BackupRetentionPolicyOnTerminate *string `json:"backupRetentionPolicyOnTerminate,omitempty" tf:"backup_retention_policy_on_terminate,omitempty"`
 
 	// The OCID of the backup destination.
@@ -58,7 +58,7 @@ type AutonomousDatabaseBackupBackupDestinationDetailsInitParameters struct {
 
 type AutonomousDatabaseBackupBackupDestinationDetailsObservation struct {
 
-	// Defines the automatic and manual backup retention policy for the Autonomous Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
+	// Defines the automatic and manual backup retention policy for the Autonomous AI Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
 	BackupRetentionPolicyOnTerminate *string `json:"backupRetentionPolicyOnTerminate,omitempty" tf:"backup_retention_policy_on_terminate,omitempty"`
 
 	// The OCID of the backup destination.
@@ -85,7 +85,7 @@ type AutonomousDatabaseBackupBackupDestinationDetailsObservation struct {
 
 type AutonomousDatabaseBackupBackupDestinationDetailsParameters struct {
 
-	// Defines the automatic and manual backup retention policy for the Autonomous Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
+	// Defines the automatic and manual backup retention policy for the Autonomous AI Database termination.  The retention policy set on the Autonomous Container Database is not applicable for cross region remote backups and backups hosted on recovery Appliance backup destination. Options are 'RETAIN_PER_RETENTION_WINDOW' or 'RETAIN_FOR_72_HOURS'.The default value is 'RETAIN_FOR_72_HOURS'.
 	// +kubebuilder:validation:Optional
 	BackupRetentionPolicyOnTerminate *string `json:"backupRetentionPolicyOnTerminate,omitempty" tf:"backup_retention_policy_on_terminate,omitempty"`
 
@@ -208,7 +208,7 @@ type AutonomousDatabaseBackupObservation struct {
 	// The backup size in terrabytes (TB).
 	SizeInTbs *float64 `json:"sizeInTbs,omitempty" tf:"size_in_tbs,omitempty"`
 
-	// Source Autonomous Database details.
+	// Source Autonomous AI Database details.
 	SourceDatabaseDetails []SourceDatabaseDetailsObservation `json:"sourceDatabaseDetails,omitempty" tf:"source_database_details,omitempty"`
 
 	// The current state of the backup.
@@ -291,16 +291,16 @@ type SourceDatabaseDetailsObservation struct {
 	// Autonomous Container Database name.
 	AutonomousContainerDatabaseName *string `json:"autonomousContainerDatabaseName,omitempty" tf:"autonomous_container_database_name,omitempty"`
 
-	// Customer Contacts for the Autonomous Database.
+	// Customer Contacts for the Autonomous AI Database.
 	AutonomousDatabaseCustomerContacts []SourceDatabaseDetailsAutonomousDatabaseCustomerContactsObservation `json:"autonomousDatabaseCustomerContacts,omitempty" tf:"autonomous_database_customer_contacts,omitempty"`
 
-	// Autonomous Database's name.
+	// Autonomous AI Database's name.
 	AutonomousDatabaseName *string `json:"autonomousDatabaseName,omitempty" tf:"autonomous_database_name,omitempty"`
 
 	// Autonomous VM cluster's user-friendly name.
 	AutonomousVMClusterDisplayName *string `json:"autonomousVmClusterDisplayName,omitempty" tf:"autonomous_vm_cluster_display_name,omitempty"`
 
-	// The Autonomous Database workload type. The following values are valid:
+	// The Autonomous AI Database workload type. The following values are valid:
 	DBWorkload *string `json:"dbWorkload,omitempty" tf:"db_workload,omitempty"`
 }
 

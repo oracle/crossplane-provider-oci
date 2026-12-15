@@ -13,6 +13,35 @@ import (
 	v1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
 )
 
+type AutoscalingPolicyInitParameters struct {
+
+	// (Updatable) Specifies whether autoscaling policy evaluation is enabled for the database system.
+	IsEnabled *bool `json:"isEnabled,omitempty" tf:"is_enabled,omitempty"`
+
+	// (Updatable) Autoscaling targets configured for the database system. The service supports the READ_REPLICAS scaling target.
+	Targets []TargetsInitParameters `json:"targets,omitempty" tf:"targets,omitempty"`
+}
+
+type AutoscalingPolicyObservation struct {
+
+	// (Updatable) Specifies whether autoscaling policy evaluation is enabled for the database system.
+	IsEnabled *bool `json:"isEnabled,omitempty" tf:"is_enabled,omitempty"`
+
+	// (Updatable) Autoscaling targets configured for the database system. The service supports the READ_REPLICAS scaling target.
+	Targets []TargetsObservation `json:"targets,omitempty" tf:"targets,omitempty"`
+}
+
+type AutoscalingPolicyParameters struct {
+
+	// (Updatable) Specifies whether autoscaling policy evaluation is enabled for the database system.
+	// +kubebuilder:validation:Optional
+	IsEnabled *bool `json:"isEnabled" tf:"is_enabled,omitempty"`
+
+	// (Updatable) Autoscaling targets configured for the database system. The service supports the READ_REPLICAS scaling target.
+	// +kubebuilder:validation:Optional
+	Targets []TargetsParameters `json:"targets" tf:"targets,omitempty"`
+}
+
 type BackupCredentialsInitParameters struct {
 
 	// The OCID of the secret where the Kerberos keytab file is stored as base64 text.
@@ -121,6 +150,35 @@ type BackupPolicyParameters struct {
 	RetentionDays *float64 `json:"retentionDays,omitempty" tf:"retention_days,omitempty"`
 }
 
+type CapacityInitParameters struct {
+
+	// (Updatable) The maximum read replica capacity used for future autoscaling actions. A database system may already have more read replicas than this value; in that case, autoscaling does not add replicas while the current count is at or above the maximum. Scale-in removes only autoscaling-created replicas and never removes customer-created replicas.
+	MaximumCount *float64 `json:"maximumCount,omitempty" tf:"maximum_count,omitempty"`
+
+	// (Updatable) The minimum read replica count for this target. Autoscaling does not scale in below this count.
+	MinimumCount *float64 `json:"minimumCount,omitempty" tf:"minimum_count,omitempty"`
+}
+
+type CapacityObservation struct {
+
+	// (Updatable) The maximum read replica capacity used for future autoscaling actions. A database system may already have more read replicas than this value; in that case, autoscaling does not add replicas while the current count is at or above the maximum. Scale-in removes only autoscaling-created replicas and never removes customer-created replicas.
+	MaximumCount *float64 `json:"maximumCount,omitempty" tf:"maximum_count,omitempty"`
+
+	// (Updatable) The minimum read replica count for this target. Autoscaling does not scale in below this count.
+	MinimumCount *float64 `json:"minimumCount,omitempty" tf:"minimum_count,omitempty"`
+}
+
+type CapacityParameters struct {
+
+	// (Updatable) The maximum read replica capacity used for future autoscaling actions. A database system may already have more read replicas than this value; in that case, autoscaling does not add replicas while the current count is at or above the maximum. Scale-in removes only autoscaling-created replicas and never removes customer-created replicas.
+	// +kubebuilder:validation:Optional
+	MaximumCount *float64 `json:"maximumCount" tf:"maximum_count,omitempty"`
+
+	// (Updatable) The minimum read replica count for this target. Autoscaling does not scale in below this count.
+	// +kubebuilder:validation:Optional
+	MinimumCount *float64 `json:"minimumCount" tf:"minimum_count,omitempty"`
+}
+
 type CopyPolicyInitParameters struct {
 
 	// (Updatable) The OCID of the compartment that contains the database system.
@@ -197,6 +255,35 @@ type CredentialsParameters struct {
 	// The database system administrator username.
 	// +kubebuilder:validation:Optional
 	Username *string `json:"username" tf:"username,omitempty"`
+}
+
+type ExecutionScheduleInitParameters struct {
+
+	// (Updatable) A Quartz cron expression that defines when the scheduled policy fires.
+	Expression *string `json:"expression,omitempty" tf:"expression,omitempty"`
+
+	// (Applicable when policy_type=SCHEDULED) (Updatable) The IANA time zone identifier used to evaluate the expression. Defaults to UTC on creation. When omitted on update, retains the existing timezone for a policy uniquely matched by type and display name. Specify it explicitly when adding, renaming, or reordering policies that cannot be uniquely matched.
+	Timezone *string `json:"timezone,omitempty" tf:"timezone,omitempty"`
+}
+
+type ExecutionScheduleObservation struct {
+
+	// (Updatable) A Quartz cron expression that defines when the scheduled policy fires.
+	Expression *string `json:"expression,omitempty" tf:"expression,omitempty"`
+
+	// (Applicable when policy_type=SCHEDULED) (Updatable) The IANA time zone identifier used to evaluate the expression. Defaults to UTC on creation. When omitted on update, retains the existing timezone for a policy uniquely matched by type and display name. Specify it explicitly when adding, renaming, or reordering policies that cannot be uniquely matched.
+	Timezone *string `json:"timezone,omitempty" tf:"timezone,omitempty"`
+}
+
+type ExecutionScheduleParameters struct {
+
+	// (Updatable) A Quartz cron expression that defines when the scheduled policy fires.
+	// +kubebuilder:validation:Optional
+	Expression *string `json:"expression,omitempty" tf:"expression,omitempty"`
+
+	// (Applicable when policy_type=SCHEDULED) (Updatable) The IANA time zone identifier used to evaluate the expression. Defaults to UTC on creation. When omitted on update, retains the existing timezone for a policy uniquely matched by type and display name. Specify it explicitly when adding, renaming, or reordering policies that cannot be uniquely matched.
+	// +kubebuilder:validation:Optional
+	Timezone *string `json:"timezone,omitempty" tf:"timezone,omitempty"`
 }
 
 type InstancesDetailsInitParameters struct {
@@ -351,6 +438,9 @@ type KerberosAuthDetailsParameters struct {
 
 type ManagementPolicyInitParameters struct {
 
+	// (Updatable) Autoscaling configuration for the database system. Autoscaling evaluates only when this policy and the applicable target policy are enabled. Disabling this policy preserves the configured targets and target policies. The database system reader endpoint must already be enabled or be enabled in the same create or update request before autoscaling can be enabled. When supplied in an update, this object replaces the existing autoscaling configuration.
+	AutoscalingPolicy []AutoscalingPolicyInitParameters `json:"autoscalingPolicy,omitempty" tf:"autoscaling_policy,omitempty"`
+
 	// (Updatable) PostgreSQL database system backup policy.
 	BackupPolicy []BackupPolicyInitParameters `json:"backupPolicy,omitempty" tf:"backup_policy,omitempty"`
 
@@ -362,6 +452,9 @@ type ManagementPolicyInitParameters struct {
 }
 
 type ManagementPolicyObservation struct {
+
+	// (Updatable) Autoscaling configuration for the database system. Autoscaling evaluates only when this policy and the applicable target policy are enabled. Disabling this policy preserves the configured targets and target policies. The database system reader endpoint must already be enabled or be enabled in the same create or update request before autoscaling can be enabled. When supplied in an update, this object replaces the existing autoscaling configuration.
+	AutoscalingPolicy []AutoscalingPolicyObservation `json:"autoscalingPolicy,omitempty" tf:"autoscaling_policy,omitempty"`
 
 	// (Updatable) PostgreSQL database system backup policy.
 	BackupPolicy []BackupPolicyObservation `json:"backupPolicy,omitempty" tf:"backup_policy,omitempty"`
@@ -375,6 +468,10 @@ type ManagementPolicyObservation struct {
 
 type ManagementPolicyParameters struct {
 
+	// (Updatable) Autoscaling configuration for the database system. Autoscaling evaluates only when this policy and the applicable target policy are enabled. Disabling this policy preserves the configured targets and target policies. The database system reader endpoint must already be enabled or be enabled in the same create or update request before autoscaling can be enabled. When supplied in an update, this object replaces the existing autoscaling configuration.
+	// +kubebuilder:validation:Optional
+	AutoscalingPolicy []AutoscalingPolicyParameters `json:"autoscalingPolicy,omitempty" tf:"autoscaling_policy,omitempty"`
+
 	// (Updatable) PostgreSQL database system backup policy.
 	// +kubebuilder:validation:Optional
 	BackupPolicy []BackupPolicyParameters `json:"backupPolicy,omitempty" tf:"backup_policy,omitempty"`
@@ -386,6 +483,35 @@ type ManagementPolicyParameters struct {
 	// (Updatable) Point-in-time recovery policy.
 	// +kubebuilder:validation:Optional
 	PitrPolicy []PitrPolicyParameters `json:"pitrPolicy,omitempty" tf:"pitr_policy,omitempty"`
+}
+
+type MetricInitParameters struct {
+
+	// (Updatable) The predefined read replica metric evaluated by the threshold policy.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// (Updatable) The metric source. Currently supports only PREDEFINED, meaning a service-defined PostgreSQL metric.
+	Source *string `json:"source,omitempty" tf:"source,omitempty"`
+}
+
+type MetricObservation struct {
+
+	// (Updatable) The predefined read replica metric evaluated by the threshold policy.
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// (Updatable) The metric source. Currently supports only PREDEFINED, meaning a service-defined PostgreSQL metric.
+	Source *string `json:"source,omitempty" tf:"source,omitempty"`
+}
+
+type MetricParameters struct {
+
+	// (Updatable) The predefined read replica metric evaluated by the threshold policy.
+	// +kubebuilder:validation:Optional
+	Name *string `json:"name,omitempty" tf:"name,omitempty"`
+
+	// (Updatable) The metric source. Currently supports only PREDEFINED, meaning a service-defined PostgreSQL metric.
+	// +kubebuilder:validation:Optional
+	Source *string `json:"source,omitempty" tf:"source,omitempty"`
 }
 
 type NetworkDetailsInitParameters struct {
@@ -669,7 +795,90 @@ type PitrPolicyParameters struct {
 	RestoreDays *float64 `json:"restoreDays,omitempty" tf:"restore_days,omitempty"`
 }
 
+type PoliciesInitParameters struct {
+
+	// (Updatable) A user-friendly display name for the database system. Avoid entering confidential information.
+	DisplayName *string `json:"displayName,omitempty" tf:"display_name,omitempty"`
+
+	// (Updatable) The cron schedule for a point-in-time autoscaling action.
+	ExecutionSchedule []ExecutionScheduleInitParameters `json:"executionSchedule,omitempty" tf:"execution_schedule,omitempty"`
+
+	// (Updatable) Specifies whether autoscaling policy evaluation is enabled for the database system.
+	IsEnabled *bool `json:"isEnabled,omitempty" tf:"is_enabled,omitempty"`
+
+	// (Updatable) A service-defined read replica metric evaluated by a threshold autoscaling policy.
+	Metric []MetricInitParameters `json:"metric,omitempty" tf:"metric,omitempty"`
+
+	// (Updatable) The type of autoscaling policy: SCHEDULED or THRESHOLD.
+	PolicyType *string `json:"policyType,omitempty" tf:"policy_type,omitempty"`
+
+	// (Updatable) Direction-specific threshold rules for this policy. Exactly one SCALE_OUT rule is required and one SCALE_IN rule is optional. Duplicate directions are not allowed. When both rules are present, the SCALE_IN threshold must be strictly less than the SCALE_OUT threshold. Scheduled policies do not use rules.
+	Rules []RulesInitParameters `json:"rules,omitempty" tf:"rules,omitempty"`
+
+	// (Updatable) The read replica count applied when this policy fires. The value must be within the target's configured minimumCount and maximumCount, inclusive.
+	TargetCapacity *float64 `json:"targetCapacity,omitempty" tf:"target_capacity,omitempty"`
+}
+
+type PoliciesObservation struct {
+
+	// (Updatable) A user-friendly display name for the database system. Avoid entering confidential information.
+	DisplayName *string `json:"displayName,omitempty" tf:"display_name,omitempty"`
+
+	// (Updatable) The cron schedule for a point-in-time autoscaling action.
+	ExecutionSchedule []ExecutionScheduleObservation `json:"executionSchedule,omitempty" tf:"execution_schedule,omitempty"`
+
+	// (Updatable) Specifies whether autoscaling policy evaluation is enabled for the database system.
+	IsEnabled *bool `json:"isEnabled,omitempty" tf:"is_enabled,omitempty"`
+
+	// (Updatable) A service-defined read replica metric evaluated by a threshold autoscaling policy.
+	Metric []MetricObservation `json:"metric,omitempty" tf:"metric,omitempty"`
+
+	// (Updatable) The type of autoscaling policy: SCHEDULED or THRESHOLD.
+	PolicyType *string `json:"policyType,omitempty" tf:"policy_type,omitempty"`
+
+	// (Updatable) Direction-specific threshold rules for this policy. Exactly one SCALE_OUT rule is required and one SCALE_IN rule is optional. Duplicate directions are not allowed. When both rules are present, the SCALE_IN threshold must be strictly less than the SCALE_OUT threshold. Scheduled policies do not use rules.
+	Rules []RulesObservation `json:"rules,omitempty" tf:"rules,omitempty"`
+
+	// (Updatable) The read replica count applied when this policy fires. The value must be within the target's configured minimumCount and maximumCount, inclusive.
+	TargetCapacity *float64 `json:"targetCapacity,omitempty" tf:"target_capacity,omitempty"`
+}
+
+type PoliciesParameters struct {
+
+	// (Updatable) A user-friendly display name for the database system. Avoid entering confidential information.
+	// +kubebuilder:validation:Optional
+	DisplayName *string `json:"displayName,omitempty" tf:"display_name,omitempty"`
+
+	// (Updatable) The cron schedule for a point-in-time autoscaling action.
+	// +kubebuilder:validation:Optional
+	ExecutionSchedule []ExecutionScheduleParameters `json:"executionSchedule,omitempty" tf:"execution_schedule,omitempty"`
+
+	// (Updatable) Specifies whether autoscaling policy evaluation is enabled for the database system.
+	// +kubebuilder:validation:Optional
+	IsEnabled *bool `json:"isEnabled,omitempty" tf:"is_enabled,omitempty"`
+
+	// (Updatable) A service-defined read replica metric evaluated by a threshold autoscaling policy.
+	// +kubebuilder:validation:Optional
+	Metric []MetricParameters `json:"metric,omitempty" tf:"metric,omitempty"`
+
+	// (Updatable) The type of autoscaling policy: SCHEDULED or THRESHOLD.
+	// +kubebuilder:validation:Optional
+	PolicyType *string `json:"policyType" tf:"policy_type,omitempty"`
+
+	// (Updatable) Direction-specific threshold rules for this policy. Exactly one SCALE_OUT rule is required and one SCALE_IN rule is optional. Duplicate directions are not allowed. When both rules are present, the SCALE_IN threshold must be strictly less than the SCALE_OUT threshold. Scheduled policies do not use rules.
+	// +kubebuilder:validation:Optional
+	Rules []RulesParameters `json:"rules,omitempty" tf:"rules,omitempty"`
+
+	// (Updatable) The read replica count applied when this policy fires. The value must be within the target's configured minimumCount and maximumCount, inclusive.
+	// +kubebuilder:validation:Optional
+	TargetCapacity *float64 `json:"targetCapacity,omitempty" tf:"target_capacity,omitempty"`
+}
+
 type PsqlDbSystemInitParameters struct {
+
+	// (Updatable) Whether to allow in-place major version upgrades. Defaults to false. When this flag is known to be true at plan time, changing db_version to a higher major version upgrades the existing database system; a downgrade is rejected. If the flag is omitted, false, or unknown, a db_version change forces replacement. The flag can remain true for subsequent upgrades. Changing the flag alone does not upgrade the database system, and setting it on creation does not run a separate upgrade operation.
+	// Allow in-place upgrades when db_version changes to a higher major version. When false, changing db_version replaces the database system. This setting has no effect during creation.
+	AllowMajorVersionUpgrade *bool `json:"allowMajorVersionUpgrade,omitempty" tf:"allow_major_version_upgrade,omitempty"`
 
 	// Specify change mode to apply when converting from warm standby to standalone. It can be set to 'IMMEDIATELY' or 'REPLAY_PENDING_UPDATES'. If source.primary_db_system_id is disabled, REPLAY_PENDING_UPDATES is used by default.
 	ApplyChangeModeToStandAlone *string `json:"applyChangeModeToStandAlone,omitempty" tf:"apply_change_mode_to_stand_alone,omitempty"`
@@ -689,7 +898,7 @@ type PsqlDbSystemInitParameters struct {
 	// +kubebuilder:validation:Optional
 	CompartmentIDSelector *v1.Selector `json:"compartmentIdSelector,omitempty" tf:"-"`
 
-	// The OCID of the configuration associated with the database system.
+	// (Updatable) The OCID of the configuration associated with the database system. For an in-place major version upgrade (allow_major_version_upgrade = true), you must specify this field if the database system currently uses a custom configuration. It may be omitted if the database system currently uses a default configuration. Any configuration specified for an upgrade must be compatible with the target major version and is applied as part of the upgrade.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/apmconfig/v1alpha1.Config
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	ConfigID *string `json:"configId,omitempty" tf:"config_id,omitempty"`
@@ -705,7 +914,7 @@ type PsqlDbSystemInitParameters struct {
 	// Initial database system credentials that the database system will be provisioned with. The password details are not visible on any subsequent operation, such as GET /dbSystems/{dbSystemId}.
 	Credentials []CredentialsInitParameters `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
-	// Version of database system software.
+	// (Conditionally updatable) The major version of the database system software, for example "17". To upgrade an existing database system in place, set a higher major version with allow_major_version_upgrade = true. A downgrade with the flag set to true is rejected. If the flag is omitted, false, or unknown at plan time, changing db_version forces replacement. On creation, the database system is provisioned directly at this version.
 	DBVersion *string `json:"dbVersion,omitempty" tf:"db_version,omitempty"`
 
 	// (Updatable) Defined tags for this resource. Each key is predefined and scoped to a namespace. Example: {"foo-namespace.bar-key": "value"}
@@ -722,7 +931,7 @@ type PsqlDbSystemInitParameters struct {
 	// +mapType=granular
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
 
-	// Count of database instances nodes to be created in the database system.
+	// Total number of database instances to create, including the primary and read replicas. For autoscaling, see Read replica autoscaling.
 	InstanceCount *float64 `json:"instanceCount,omitempty" tf:"instance_count,omitempty"`
 
 	// (Updatable) The total amount of memory available to each database instance node, in gigabytes.
@@ -746,7 +955,7 @@ type PsqlDbSystemInitParameters struct {
 	// (Updatable) ODSP Insight details for the database system.
 	OdspInsightDetails []OdspInsightDetailsInitParameters `json:"odspInsightDetails,omitempty" tf:"odsp_insight_details,omitempty"`
 
-	// (Updatable) For adding and removing from read replica database instances. Please remove the patch_operations after it is applied. Update the instance_count arrodrandly. Cannot be specified when creating the resource.
+	// (Updatable) Adds or removes read replica instances. Update instance_count accordingly and remove patch_operations after applying. instance_count must not be in lifecycle.ignore_changes. Cannot be specified when creating the resource.
 	PatchOperations []PatchOperationsInitParameters `json:"patchOperations,omitempty" tf:"patch_operations,omitempty"`
 
 	// (Updatable) Details of the replication configuration that is applicable when database system gets the  PRIMARY_DB_SYSTEM role.
@@ -755,7 +964,7 @@ type PsqlDbSystemInitParameters struct {
 	// (Updatable) The name of the shape for the database instance node. Use the /shapes API for accepted shapes. Example: VM.Standard.E4.Flex
 	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
 
-	// The source of the database system.
+	// (Updatable) The metric source. Currently supports only PREDEFINED, meaning a service-defined PostgreSQL metric.
 	Source []SourceInitParameters `json:"source,omitempty" tf:"source,omitempty"`
 
 	// (Updatable) The target state for the Db System. Could be set to ACTIVE or INACTIVE.
@@ -766,12 +975,20 @@ type PsqlDbSystemInitParameters struct {
 
 	// Type of the database system.
 	SystemType *string `json:"systemType,omitempty" tf:"system_type,omitempty"`
+
+	// (Updatable) List of post-upgrade operations to run when db_version changes with allow_major_version_upgrade = true. Accepted values are RUN_POST_UPGRADE_VERIFICATION and RUN_POST_UPGRADE_VACUUM. Verification and vacuum are each skipped unless their option is included. If omitted or empty, both are skipped. Changing this list alone does not trigger an upgrade. These options are not used when creating or replacing a database system.
+	// Optional post-upgrade operations, applied only when db_version changes and allow_major_version_upgrade is true. If omitted or empty, verification and vacuum are skipped.
+	UpgradeOptions []*string `json:"upgradeOptions,omitempty" tf:"upgrade_options,omitempty"`
 }
 
 type PsqlDbSystemObservation struct {
 
 	// The database system administrator username.
 	AdminUsername *string `json:"adminUsername,omitempty" tf:"admin_username,omitempty"`
+
+	// (Updatable) Whether to allow in-place major version upgrades. Defaults to false. When this flag is known to be true at plan time, changing db_version to a higher major version upgrades the existing database system; a downgrade is rejected. If the flag is omitted, false, or unknown, a db_version change forces replacement. The flag can remain true for subsequent upgrades. Changing the flag alone does not upgrade the database system, and setting it on creation does not run a separate upgrade operation.
+	// Allow in-place upgrades when db_version changes to a higher major version. When false, changing db_version replaces the database system. This setting has no effect during creation.
+	AllowMajorVersionUpgrade *bool `json:"allowMajorVersionUpgrade,omitempty" tf:"allow_major_version_upgrade,omitempty"`
 
 	// Specify change mode to apply when converting from warm standby to standalone. It can be set to 'IMMEDIATELY' or 'REPLAY_PENDING_UPDATES'. If source.primary_db_system_id is disabled, REPLAY_PENDING_UPDATES is used by default.
 	ApplyChangeModeToStandAlone *string `json:"applyChangeModeToStandAlone,omitempty" tf:"apply_change_mode_to_stand_alone,omitempty"`
@@ -782,13 +999,13 @@ type PsqlDbSystemObservation struct {
 	// (Updatable) The OCID of the compartment that contains the database system.
 	CompartmentID *string `json:"compartmentId,omitempty" tf:"compartment_id,omitempty"`
 
-	// The OCID of the configuration associated with the database system.
+	// (Updatable) The OCID of the configuration associated with the database system. For an in-place major version upgrade (allow_major_version_upgrade = true), you must specify this field if the database system currently uses a custom configuration. It may be omitted if the database system currently uses a default configuration. Any configuration specified for an upgrade must be compatible with the target major version and is applied as part of the upgrade.
 	ConfigID *string `json:"configId,omitempty" tf:"config_id,omitempty"`
 
 	// Initial database system credentials that the database system will be provisioned with. The password details are not visible on any subsequent operation, such as GET /dbSystems/{dbSystemId}.
 	Credentials []CredentialsObservation `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
-	// Version of database system software.
+	// (Conditionally updatable) The major version of the database system software, for example "17". To upgrade an existing database system in place, set a higher major version with allow_major_version_upgrade = true. A downgrade with the flag set to true is rejected. If the flag is omitted, false, or unknown at plan time, changing db_version forces replacement. On creation, the database system is provisioned directly at this version.
 	DBVersion *string `json:"dbVersion,omitempty" tf:"db_version,omitempty"`
 
 	// (Updatable) Defined tags for this resource. Each key is predefined and scoped to a namespace. Example: {"foo-namespace.bar-key": "value"}
@@ -808,7 +1025,7 @@ type PsqlDbSystemObservation struct {
 	// A unique identifier for the database system. Immutable on creation.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// Count of database instances nodes to be created in the database system.
+	// Total number of database instances to create, including the primary and read replicas. For autoscaling, see Read replica autoscaling.
 	InstanceCount *float64 `json:"instanceCount,omitempty" tf:"instance_count,omitempty"`
 
 	// (Updatable) The total amount of memory available to each database instance node, in gigabytes.
@@ -838,7 +1055,7 @@ type PsqlDbSystemObservation struct {
 	// (Updatable) ODSP Insight details for the database system.
 	OdspInsightDetails []OdspInsightDetailsObservation `json:"odspInsightDetails,omitempty" tf:"odsp_insight_details,omitempty"`
 
-	// (Updatable) For adding and removing from read replica database instances. Please remove the patch_operations after it is applied. Update the instance_count arrodrandly. Cannot be specified when creating the resource.
+	// (Updatable) Adds or removes read replica instances. Update instance_count accordingly and remove patch_operations after applying. instance_count must not be in lifecycle.ignore_changes. Cannot be specified when creating the resource.
 	PatchOperations []PatchOperationsObservation `json:"patchOperations,omitempty" tf:"patch_operations,omitempty"`
 
 	// (Updatable) Details of the replication configuration that is applicable when database system gets the  PRIMARY_DB_SYSTEM role.
@@ -847,7 +1064,7 @@ type PsqlDbSystemObservation struct {
 	// (Updatable) The name of the shape for the database instance node. Use the /shapes API for accepted shapes. Example: VM.Standard.E4.Flex
 	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
 
-	// The source of the database system.
+	// (Updatable) The metric source. Currently supports only PREDEFINED, meaning a service-defined PostgreSQL metric.
 	Source []SourceObservation `json:"source,omitempty" tf:"source,omitempty"`
 
 	// (Updatable) The target state for the Db System. Could be set to ACTIVE or INACTIVE.
@@ -871,9 +1088,18 @@ type PsqlDbSystemObservation struct {
 
 	// The date and time that the database instance node was updated, expressed in RFC 3339 timestamp format.  Example: 2016-08-25T21:10:29.600Z
 	TimeUpdated *string `json:"timeUpdated,omitempty" tf:"time_updated,omitempty"`
+
+	// (Updatable) List of post-upgrade operations to run when db_version changes with allow_major_version_upgrade = true. Accepted values are RUN_POST_UPGRADE_VERIFICATION and RUN_POST_UPGRADE_VACUUM. Verification and vacuum are each skipped unless their option is included. If omitted or empty, both are skipped. Changing this list alone does not trigger an upgrade. These options are not used when creating or replacing a database system.
+	// Optional post-upgrade operations, applied only when db_version changes and allow_major_version_upgrade is true. If omitted or empty, verification and vacuum are skipped.
+	UpgradeOptions []*string `json:"upgradeOptions,omitempty" tf:"upgrade_options,omitempty"`
 }
 
 type PsqlDbSystemParameters struct {
+
+	// (Updatable) Whether to allow in-place major version upgrades. Defaults to false. When this flag is known to be true at plan time, changing db_version to a higher major version upgrades the existing database system; a downgrade is rejected. If the flag is omitted, false, or unknown, a db_version change forces replacement. The flag can remain true for subsequent upgrades. Changing the flag alone does not upgrade the database system, and setting it on creation does not run a separate upgrade operation.
+	// Allow in-place upgrades when db_version changes to a higher major version. When false, changing db_version replaces the database system. This setting has no effect during creation.
+	// +kubebuilder:validation:Optional
+	AllowMajorVersionUpgrade *bool `json:"allowMajorVersionUpgrade,omitempty" tf:"allow_major_version_upgrade,omitempty"`
 
 	// Specify change mode to apply when converting from warm standby to standalone. It can be set to 'IMMEDIATELY' or 'REPLAY_PENDING_UPDATES'. If source.primary_db_system_id is disabled, REPLAY_PENDING_UPDATES is used by default.
 	// +kubebuilder:validation:Optional
@@ -896,7 +1122,7 @@ type PsqlDbSystemParameters struct {
 	// +kubebuilder:validation:Optional
 	CompartmentIDSelector *v1.Selector `json:"compartmentIdSelector,omitempty" tf:"-"`
 
-	// The OCID of the configuration associated with the database system.
+	// (Updatable) The OCID of the configuration associated with the database system. For an in-place major version upgrade (allow_major_version_upgrade = true), you must specify this field if the database system currently uses a custom configuration. It may be omitted if the database system currently uses a default configuration. Any configuration specified for an upgrade must be compatible with the target major version and is applied as part of the upgrade.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/apmconfig/v1alpha1.Config
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -914,7 +1140,7 @@ type PsqlDbSystemParameters struct {
 	// +kubebuilder:validation:Optional
 	Credentials []CredentialsParameters `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
-	// Version of database system software.
+	// (Conditionally updatable) The major version of the database system software, for example "17". To upgrade an existing database system in place, set a higher major version with allow_major_version_upgrade = true. A downgrade with the flag set to true is rejected. If the flag is omitted, false, or unknown at plan time, changing db_version forces replacement. On creation, the database system is provisioned directly at this version.
 	// +kubebuilder:validation:Optional
 	DBVersion *string `json:"dbVersion,omitempty" tf:"db_version,omitempty"`
 
@@ -936,7 +1162,7 @@ type PsqlDbSystemParameters struct {
 	// +mapType=granular
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
 
-	// Count of database instances nodes to be created in the database system.
+	// Total number of database instances to create, including the primary and read replicas. For autoscaling, see Read replica autoscaling.
 	// +kubebuilder:validation:Optional
 	InstanceCount *float64 `json:"instanceCount,omitempty" tf:"instance_count,omitempty"`
 
@@ -968,7 +1194,7 @@ type PsqlDbSystemParameters struct {
 	// +kubebuilder:validation:Optional
 	OdspInsightDetails []OdspInsightDetailsParameters `json:"odspInsightDetails,omitempty" tf:"odsp_insight_details,omitempty"`
 
-	// (Updatable) For adding and removing from read replica database instances. Please remove the patch_operations after it is applied. Update the instance_count arrodrandly. Cannot be specified when creating the resource.
+	// (Updatable) Adds or removes read replica instances. Update instance_count accordingly and remove patch_operations after applying. instance_count must not be in lifecycle.ignore_changes. Cannot be specified when creating the resource.
 	// +kubebuilder:validation:Optional
 	PatchOperations []PatchOperationsParameters `json:"patchOperations,omitempty" tf:"patch_operations,omitempty"`
 
@@ -980,7 +1206,7 @@ type PsqlDbSystemParameters struct {
 	// +kubebuilder:validation:Optional
 	Shape *string `json:"shape,omitempty" tf:"shape,omitempty"`
 
-	// The source of the database system.
+	// (Updatable) The metric source. Currently supports only PREDEFINED, meaning a service-defined PostgreSQL metric.
 	// +kubebuilder:validation:Optional
 	Source []SourceParameters `json:"source,omitempty" tf:"source,omitempty"`
 
@@ -995,6 +1221,11 @@ type PsqlDbSystemParameters struct {
 	// Type of the database system.
 	// +kubebuilder:validation:Optional
 	SystemType *string `json:"systemType,omitempty" tf:"system_type,omitempty"`
+
+	// (Updatable) List of post-upgrade operations to run when db_version changes with allow_major_version_upgrade = true. Accepted values are RUN_POST_UPGRADE_VERIFICATION and RUN_POST_UPGRADE_VACUUM. Verification and vacuum are each skipped unless their option is included. If omitted or empty, both are skipped. Changing this list alone does not trigger an upgrade. These options are not used when creating or replacing a database system.
+	// Optional post-upgrade operations, applied only when db_version changes and allow_major_version_upgrade is true. If omitted or empty, verification and vacuum are skipped.
+	// +kubebuilder:validation:Optional
+	UpgradeOptions []*string `json:"upgradeOptions,omitempty" tf:"upgrade_options,omitempty"`
 }
 
 type ReplicationConfigInitParameters struct {
@@ -1024,6 +1255,75 @@ type ReplicationConfigParameters struct {
 	// (Updatable) Specifies the Recovery point objective (RPO) in seconds that will be enforced, if the  isRpoEnforced flag is true.
 	// +kubebuilder:validation:Optional
 	RpoInSeconds *string `json:"rpoInSeconds,omitempty" tf:"rpo_in_seconds,omitempty"`
+}
+
+type RulesInitParameters struct {
+
+	// (Updatable) The number of read replicas to add or remove when this rule fires.
+	AdjustmentCount *float64 `json:"adjustmentCount,omitempty" tf:"adjustment_count,omitempty"`
+
+	// (Applicable when policy_type=THRESHOLD) (Updatable) The direction-specific interval after a successful scaling workflow during which this rule cannot trigger another action. Cooldown in one direction does not block the other direction, and scheduled policies do not use cooldown.
+	CoolDownInSeconds *float64 `json:"coolDownInSeconds,omitempty" tf:"cool_down_in_seconds,omitempty"`
+
+	// (Updatable) The direction in which read replica capacity changes when this rule fires.
+	Direction *string `json:"direction,omitempty" tf:"direction,omitempty"`
+
+	// (Applicable when policy_type=THRESHOLD) (Updatable) The duration for which the threshold condition must remain true before the rule is eligible to fire. This duration maps to the Oracle Cloud Infrastructure Monitoring alarm pending duration.
+	EvaluationWindowInSeconds *float64 `json:"evaluationWindowInSeconds,omitempty" tf:"evaluation_window_in_seconds,omitempty"`
+
+	// (Updatable) The comparison applied between the metric value and threshold.
+	Operator *string `json:"operator,omitempty" tf:"operator,omitempty"`
+
+	// (Updatable) The metric value at which this rule becomes eligible to fire.
+	Threshold *float64 `json:"threshold,omitempty" tf:"threshold,omitempty"`
+}
+
+type RulesObservation struct {
+
+	// (Updatable) The number of read replicas to add or remove when this rule fires.
+	AdjustmentCount *float64 `json:"adjustmentCount,omitempty" tf:"adjustment_count,omitempty"`
+
+	// (Applicable when policy_type=THRESHOLD) (Updatable) The direction-specific interval after a successful scaling workflow during which this rule cannot trigger another action. Cooldown in one direction does not block the other direction, and scheduled policies do not use cooldown.
+	CoolDownInSeconds *float64 `json:"coolDownInSeconds,omitempty" tf:"cool_down_in_seconds,omitempty"`
+
+	// (Updatable) The direction in which read replica capacity changes when this rule fires.
+	Direction *string `json:"direction,omitempty" tf:"direction,omitempty"`
+
+	// (Applicable when policy_type=THRESHOLD) (Updatable) The duration for which the threshold condition must remain true before the rule is eligible to fire. This duration maps to the Oracle Cloud Infrastructure Monitoring alarm pending duration.
+	EvaluationWindowInSeconds *float64 `json:"evaluationWindowInSeconds,omitempty" tf:"evaluation_window_in_seconds,omitempty"`
+
+	// (Updatable) The comparison applied between the metric value and threshold.
+	Operator *string `json:"operator,omitempty" tf:"operator,omitempty"`
+
+	// (Updatable) The metric value at which this rule becomes eligible to fire.
+	Threshold *float64 `json:"threshold,omitempty" tf:"threshold,omitempty"`
+}
+
+type RulesParameters struct {
+
+	// (Updatable) The number of read replicas to add or remove when this rule fires.
+	// +kubebuilder:validation:Optional
+	AdjustmentCount *float64 `json:"adjustmentCount,omitempty" tf:"adjustment_count,omitempty"`
+
+	// (Applicable when policy_type=THRESHOLD) (Updatable) The direction-specific interval after a successful scaling workflow during which this rule cannot trigger another action. Cooldown in one direction does not block the other direction, and scheduled policies do not use cooldown.
+	// +kubebuilder:validation:Optional
+	CoolDownInSeconds *float64 `json:"coolDownInSeconds,omitempty" tf:"cool_down_in_seconds,omitempty"`
+
+	// (Updatable) The direction in which read replica capacity changes when this rule fires.
+	// +kubebuilder:validation:Optional
+	Direction *string `json:"direction,omitempty" tf:"direction,omitempty"`
+
+	// (Applicable when policy_type=THRESHOLD) (Updatable) The duration for which the threshold condition must remain true before the rule is eligible to fire. This duration maps to the Oracle Cloud Infrastructure Monitoring alarm pending duration.
+	// +kubebuilder:validation:Optional
+	EvaluationWindowInSeconds *float64 `json:"evaluationWindowInSeconds,omitempty" tf:"evaluation_window_in_seconds,omitempty"`
+
+	// (Updatable) The comparison applied between the metric value and threshold.
+	// +kubebuilder:validation:Optional
+	Operator *string `json:"operator,omitempty" tf:"operator,omitempty"`
+
+	// (Updatable) The metric value at which this rule becomes eligible to fire.
+	// +kubebuilder:validation:Optional
+	Threshold *float64 `json:"threshold,omitempty" tf:"threshold,omitempty"`
 }
 
 type SourceInitParameters struct {
@@ -1232,6 +1532,45 @@ type StorageDetailsParameters struct {
 	// Type of the database system.
 	// +kubebuilder:validation:Optional
 	SystemType *string `json:"systemType" tf:"system_type,omitempty"`
+}
+
+type TargetsInitParameters struct {
+
+	// (Updatable) Minimum and maximum read replica capacity for an autoscaling target. All read replicas, including customer-created replicas, count toward these bounds. The minimum count must not exceed the maximum count.
+	Capacity []CapacityInitParameters `json:"capacity,omitempty" tf:"capacity,omitempty"`
+
+	// (Updatable) Threshold and scheduled policies for this target. Each supported metric (CPU_UTILIZATION or DATABASE_CONNECTIONS) can have one threshold policy. On update, this list replaces the existing policies. Remove all policies blocks from the configured target to clear its policies and stop scaling actions.
+	Policies []PoliciesInitParameters `json:"policies,omitempty" tf:"policies,omitempty"`
+
+	// (Updatable) The database system resource dimension that is autoscaled.
+	ScalingTarget *string `json:"scalingTarget,omitempty" tf:"scaling_target,omitempty"`
+}
+
+type TargetsObservation struct {
+
+	// (Updatable) Minimum and maximum read replica capacity for an autoscaling target. All read replicas, including customer-created replicas, count toward these bounds. The minimum count must not exceed the maximum count.
+	Capacity []CapacityObservation `json:"capacity,omitempty" tf:"capacity,omitempty"`
+
+	// (Updatable) Threshold and scheduled policies for this target. Each supported metric (CPU_UTILIZATION or DATABASE_CONNECTIONS) can have one threshold policy. On update, this list replaces the existing policies. Remove all policies blocks from the configured target to clear its policies and stop scaling actions.
+	Policies []PoliciesObservation `json:"policies,omitempty" tf:"policies,omitempty"`
+
+	// (Updatable) The database system resource dimension that is autoscaled.
+	ScalingTarget *string `json:"scalingTarget,omitempty" tf:"scaling_target,omitempty"`
+}
+
+type TargetsParameters struct {
+
+	// (Updatable) Minimum and maximum read replica capacity for an autoscaling target. All read replicas, including customer-created replicas, count toward these bounds. The minimum count must not exceed the maximum count.
+	// +kubebuilder:validation:Optional
+	Capacity []CapacityParameters `json:"capacity" tf:"capacity,omitempty"`
+
+	// (Updatable) Threshold and scheduled policies for this target. Each supported metric (CPU_UTILIZATION or DATABASE_CONNECTIONS) can have one threshold policy. On update, this list replaces the existing policies. Remove all policies blocks from the configured target to clear its policies and stop scaling actions.
+	// +kubebuilder:validation:Optional
+	Policies []PoliciesParameters `json:"policies,omitempty" tf:"policies,omitempty"`
+
+	// (Updatable) The database system resource dimension that is autoscaled.
+	// +kubebuilder:validation:Optional
+	ScalingTarget *string `json:"scalingTarget" tf:"scaling_target,omitempty"`
 }
 
 // PsqlDbSystemSpec defines the desired state of PsqlDbSystem

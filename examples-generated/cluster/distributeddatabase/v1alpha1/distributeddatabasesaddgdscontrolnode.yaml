@@ -1,0 +1,17 @@
+apiVersion: distributeddatabase.oci.upbound.io/v1alpha1
+kind: DistributedDatabasesAddGdsControlNode
+metadata:
+  annotations:
+    meta.upbound.io/example-id: distributeddatabase/v1alpha1/distributeddatabasesaddgdscontrolnode
+  labels:
+    testing.upbound.io/example-name: test_distributed_databases_add_gds_control_node
+  name: test-distributed-databases-add-gds-control-node
+spec:
+  forProvider:
+    distributedDatabaseIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_distributed_database
+    publicSshKey: ${var.distributed_databases_add_gds_control_node_public_ssh_key}
+    subnetIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_subnet

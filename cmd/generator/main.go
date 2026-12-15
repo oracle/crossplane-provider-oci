@@ -5,31 +5,62 @@ Copyright 2021 Upbound Inc.
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"go/format"
+	"io"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
+	"errors"
+
 	"github.com/crossplane/upjet/v2/pkg/pipeline"
 	"github.com/crossplane/upjet/v2/pkg/pipeline/templates"
-
 	"github.com/oracle/provider-oci/config"
 	"github.com/oracle/provider-oci/hack"
+	"golang.org/x/sys/unix"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	yamlutil "k8s.io/apimachinery/pkg/util/yaml"
+	"sigs.k8s.io/yaml"
 )
 
 func main() {
 	if len(os.Args) < 2 || os.Args[1] == "" {
 		panic("root directory is required to be given as argument")
 	}
+	if len(os.Args) > 2 && (os.Args[2] == "docs-cache-lock" || os.Args[2] == "docs-cache-read") {
+		var err error
+		if os.Args[2] == "docs-cache-lock" {
+			err = runDocsCache(os.Args[3:])
+		} else {
+			err = runDocsCacheReader(os.Args[3:])
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	rootDir := os.Args[1]
 	absRootDir, err := filepath.Abs(rootDir)
 	if err != nil {
 		panic(fmt.Sprintf("cannot calculate the absolute path with %s", rootDir))
 	}
+	if len(os.Args) > 2 && os.Args[2] == "child-tenancy-crds" {
+		if err := configureChildTenancyCRDs(absRootDir); err != nil {
+			panic(fmt.Sprintf("cannot configure ChildTenancy CRDs: %v", err))
+		}
+		return
+	}
+	templates.ControllerTemplate = controllerTemplateWithDatabaseRecovery(templates.ControllerTemplate)
+	templates.ControllerTemplate = controllerTemplateWithChildTenancyPolicies(templates.ControllerTemplate)
+
 	if len(os.Args) > 2 && os.Args[2] == "runtime-schemes" {
 		if err := generateServiceAPISchemePackages(absRootDir); err != nil {
 			panic(fmt.Sprintf("cannot generate service-scoped API schemes: %v", err))
@@ -46,6 +77,9 @@ func main() {
 	}
 	if err := generateProviderConfigMain(absRootDir); err != nil {
 		panic(fmt.Sprintf("cannot generate lightweight ProviderConfig main: %v", err))
+	}
+	if err := configureDNSExamples(absRootDir); err != nil {
+		panic(fmt.Sprintf("cannot configure DNS examples: %v", err))
 	}
 }
 
@@ -364,6 +398,218 @@ func generateProviderConfigMain(rootDir string) error {
 	return os.WriteFile(filepath.Join(rootDir, "cmd", "provider", "config", "zz_main.go"), formatted, 0o644)
 }
 
+const childTenancyRetention = "Deleting this managed resource retains the child tenancy in OCI."
+
+// Both ChildTenancy controllers must honor their CRDs' retention policies when
+// the provider-wide management policies flag is disabled.
+func controllerTemplateWithChildTenancyPolicies(t string) string {
+	const childTenancy = "{{ if eq .ResourceType \"oci_tenantmanagercontrolplane_child_tenancy\" }}"
+	const flag = "o.Features.Enabled({{ .FeaturesPackageAlias }}EnableBetaManagementPolicies)"
+	const appendOption = "opts = append(opts, managed.WithManagementPolicies())"
+	const flagBlock = "if " + flag + " {\n\t\t" + appendOption + "\n\t}"
+	const sdkPolicy = "WithTerraformPluginSDKAsyncManagementPolicies(" + flag + ")"
+	if strings.Count(t, flagBlock) != 1 || strings.Count(t, sdkPolicy) != 1 {
+		panic("unexpected Upjet management policies template")
+	}
+	t = strings.Replace(t, flagBlock, childTenancy+appendOption+"{{ else }}"+flagBlock+"{{ end }}", 1)
+	return strings.Replace(t, sdkPolicy,
+		"WithTerraformPluginSDKAsyncManagementPolicies("+childTenancy+"true{{ else }}"+flag+"{{ end }})", 1)
+}
+
+// ChildTenancy embeds Crossplane's common spec types. Apply its defaults and
+// validation after controller-gen so the shared types and other CRDs are intact.
+func configureChildTenancyCRDs(rootDir string) error {
+	for _, scope := range []struct {
+		group  string
+		legacy bool
+	}{
+		{group: "tenantmanagercontrolplane.oci.upbound.io", legacy: true},
+		{group: "tenantmanagercontrolplane.oci.m.upbound.io"},
+	} {
+		path := filepath.Join(rootDir, "package", "crds", scope.group+"_childtenancies.yaml")
+		if err := configureChildTenancyCRD(path, scope.legacy); err != nil {
+			return fmt.Errorf("%s: %w", path, err)
+		}
+	}
+	return nil
+}
+
+func configureChildTenancyCRD(path string, legacy bool) error {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var manifest map[string]any
+	if err := yaml.Unmarshal(data, &manifest); err != nil {
+		return err
+	}
+
+	versions, found, err := unstructured.NestedSlice(manifest, "spec", "versions")
+	if err != nil || !found || len(versions) == 0 {
+		return fmt.Errorf("expected versioned ChildTenancy schemas: %v", err)
+	}
+	for _, value := range versions {
+		version, ok := value.(map[string]any)
+		if !ok {
+			return fmt.Errorf("expected a ChildTenancy version, got %T", value)
+		}
+		path := []string{"schema", "openAPIV3Schema", "properties", "spec", "properties"}
+		properties, found, err := unstructured.NestedMap(version, path...)
+		if err != nil || !found {
+			return fmt.Errorf("expected ChildTenancy spec properties: %v", err)
+		}
+		if err := configureChildTenancyPolicies(properties, legacy); err != nil {
+			return err
+		}
+		// Crossplane's additional creation policies also require create inputs.
+		rulesPath := []string{"schema", "openAPIV3Schema", "properties", "spec", "x-kubernetes-validations"}
+		rules, found, err := unstructured.NestedSlice(version, rulesPath...)
+		if err != nil || !found {
+			return fmt.Errorf("expected ChildTenancy validation rules: %v", err)
+		}
+		for _, value := range rules {
+			rule := value.(map[string]any)
+			expression := rule["rule"].(string)
+			if strings.Contains(expression, "'MustCreate' in self.managementPolicies") {
+				continue
+			}
+			rule["rule"] = strings.ReplaceAll(expression, "'Create' in self.managementPolicies", "'Create' in self.managementPolicies || 'MustCreate' in self.managementPolicies || 'Orphan' in self.managementPolicies")
+		}
+		if err := unstructured.SetNestedSlice(version, rules, rulesPath...); err != nil {
+			return err
+		}
+		if err := unstructured.SetNestedMap(version, properties, path...); err != nil {
+			return err
+		}
+	}
+	if err := unstructured.SetNestedSlice(manifest, versions, "spec", "versions"); err != nil {
+		return err
+	}
+	data, err = yaml.Marshal(manifest)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append([]byte("---\n"), data...), 0o644)
+}
+
+func configureChildTenancyPolicies(properties map[string]any, legacy bool) error {
+	management, ok := properties["managementPolicies"].(map[string]any)
+	if !ok {
+		return fmt.Errorf("expected a managementPolicies schema")
+	}
+	items, ok := management["items"].(map[string]any)
+	if !ok {
+		return fmt.Errorf("expected managementPolicies items")
+	}
+	actions, ok := items["enum"].([]any)
+	if !ok {
+		return fmt.Errorf("expected managementPolicies actions")
+	}
+	items["enum"] = slices.DeleteFunc(actions, func(action any) bool {
+		return action == "Delete" || action == "*"
+	})
+	management["default"] = []any{"Observe", "Create"}
+	management["description"] = "The actions Crossplane may take for the child tenancy. " + childTenancyRetention
+
+	if legacy {
+		deletion, ok := properties["deletionPolicy"].(map[string]any)
+		if !ok {
+			return fmt.Errorf("expected a deletionPolicy schema")
+		}
+		deletion["default"] = "Orphan"
+		deletion["enum"] = []any{"Orphan"}
+		deletion["description"] = childTenancyRetention
+	}
+	return nil
+}
+
+// Limit the partial-state workaround to the Distributed Database SDK controllers.
+func controllerTemplateWithDatabaseRecovery(t string) string {
+	const constructor = "tjcontroller.NewTerraformPluginSDKAsyncConnector(mgr.GetClient(), "
+	const imports = "{{ .Imports }}"
+	const policies = "tjcontroller.WithTerraformPluginSDKAsyncManagementPolicies(o.Features.Enabled({{ .FeaturesPackageAlias }}EnableBetaManagementPolicies))"
+	const initializer = "var initializers managed.InitializerChain"
+	if strings.Count(t, constructor) != 1 || strings.Count(t, imports) != 1 || strings.Count(t, policies) != 1 || strings.Count(t, initializer) != 1 {
+		panic("unexpected Upjet async SDK constructor")
+	}
+	// Checkpoint action resources and the main database resources that run actions.
+	var condition strings.Builder
+	condition.WriteString("{{ if or")
+	for _, name := range config.DatabaseRecoveryResourceNames() {
+		fmt.Fprintf(&condition, " (eq .ResourceType %q)", name)
+	}
+	condition.WriteString(" }}")
+	resource := condition.String()
+	t = strings.Replace(t, imports, resource+`ociclients "github.com/oracle/provider-oci/internal/clients"`+"{{ end }}\n\t{{ .Imports }}", 1)
+	t = strings.Replace(t, initializer, initializer+resource+"\n\tinitializers = append(initializers, ociclients.NewDatabaseCreateRecoveryInitializer(mgr.GetClient(), mgr.GetAPIReader(), o.SetupFn, o.Features.Enabled(features.EnableBetaManagementPolicies))){{ end }}", 1)
+	const finalizer = "tjcontroller.NewOperationTrackerFinalizer(o.OperationTrackerStore, xpresource.NewAPIFinalizer(mgr.GetClient(), managed.FinalizerName))"
+	if strings.Count(t, finalizer) != 1 {
+		panic("unexpected Upjet operation tracker finalizer")
+	}
+	t = strings.Replace(t, finalizer, resource+"ociclients.NewDatabaseRecoveryFinalizer(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), "+finalizer+"){{ else }}"+finalizer+"{{ end }}", 1)
+	t = strings.Replace(t, policies, resource+"{{ else }}"+policies+"{{ end }}", 1)
+	return strings.Replace(t, constructor, resource+"ociclients.NewCheckpointingSDKConnector(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), {{ else }}"+constructor+"{{ end }}", 1)
+}
+
+// The VCN already owns a resolver. Its Terraform data source has no managed
+// Crossplane Resolver that an example selector could find.
+func configureDNSExamples(root string) error {
+	for _, scope := range []string{"cluster", "namespaced"} {
+		for _, kind := range []string{"resolver", "resolverendpoint"} {
+			path := filepath.Join(root, "examples-generated", scope, "dns", "v1alpha1", kind+".yaml")
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			decoder := yamlutil.NewYAMLOrJSONDecoder(bytes.NewReader(data), 4096)
+			var output bytes.Buffer
+			documents := 0
+			for {
+				var example map[string]any
+				if err := decoder.Decode(&example); err == io.EOF {
+					break
+				} else if err != nil {
+					return err
+				}
+				if len(example) == 0 {
+					continue
+				}
+				kind, _ := example["kind"].(string)
+				if kind == "Resolver" || kind == "ResolverEndpoint" {
+					spec, ok := example["spec"].(map[string]any)
+					if !ok {
+						return fmt.Errorf("missing spec in %s", path)
+					}
+					parameters, ok := spec["forProvider"].(map[string]any)
+					if !ok {
+						return fmt.Errorf("missing forProvider in %s", path)
+					}
+					delete(parameters, "resolverIdSelector")
+					delete(parameters, "resolverIdRef")
+					parameters["resolverId"] = "${var.existing_vcn_resolver_ocid}"
+				}
+
+				encoded, err := yaml.Marshal(example)
+				if err != nil {
+					return err
+				}
+				if documents > 0 {
+					output.WriteString("---\n")
+				}
+				output.Write(encoded)
+				documents++
+			}
+			if documents == 0 {
+				return fmt.Errorf("no DNS examples in %s", path)
+			}
+			if err := os.WriteFile(path, output.Bytes(), 0o644); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 // controllerTemplateWithManagedMetricRecorder makes each Terraform in-process
 // metric recorder a controller-runtime Runnable. Upjet's v2.2.0 template
 // constructs the recorder inline, so its delete-event cleanup loop is never
@@ -390,4 +636,95 @@ func controllerTemplateWithManagedMetricRecorder(t string) string {
 
 	t = strings.ReplaceAll(t, constructor, "metricRecorder")
 	return strings.Replace(t, optsAnchor, managedRecorder, 1)
+}
+
+// Share the same locked open-file description with the shell and its workers.
+// Killing the generator must not unlock a Git process that is still running.
+// Never unlink the lock file: replacing its inode permits concurrent owners.
+func runDocsCache(args []string) error {
+	if len(args) != 4 {
+		return fmt.Errorf("docs-cache-lock requires cache, repository, release, and docs path")
+	}
+	command := exec.Command("bash", append([]string{"-eu", "-o", "pipefail", "-c", os.Getenv("OCI_PULL_DOCS_SCRIPT"), "--"}, args...)...)
+	return runWithDocsCacheLock(args[0], unix.LOCK_EX, command)
+}
+
+func runWithDocsCacheLock(cache string, mode int, command *exec.Cmd) error {
+	if err := os.MkdirAll(filepath.Dir(cache), 0755); err != nil {
+		return err
+	}
+	lock, err := os.OpenFile(cache+".lock", os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		return err
+	}
+	// Close our reference, rather than explicitly unlocking the shared description.
+	defer lock.Close()
+	if err := unix.Flock(int(lock.Fd()), mode|unix.LOCK_NB); err != nil {
+		if errors.Is(err, unix.EWOULDBLOCK) {
+			return fmt.Errorf("docs cache is in use: %s", cache)
+		}
+		return err
+	}
+	command.ExtraFiles = []*os.File{lock}
+	command.Stdout, command.Stderr = os.Stdout, os.Stderr
+	return command.Run()
+}
+
+// Verify the tagged inputs while holding the lock through the scrape.
+func runDocsCacheReader(args []string) error {
+	if len(args) < 5 || args[0] == "" || args[1] == "" || args[2] == "" || args[2] == "v" {
+		return fmt.Errorf("docs-cache-read requires a cache directory, repository, release, docs path, and command")
+	}
+	docsPath := filepath.Clean(args[3])
+	if !filepath.IsLocal(docsPath) || docsPath == "." {
+		return fmt.Errorf("docs-cache-read requires a docs path within the cache")
+	}
+	const script = `
+cache=$1
+repository=$2
+release=$3
+docs_path=$4
+shift 4
+cache_root=$(cd "$cache" && pwd -P)
+git_root=$(git -C "$cache" rev-parse --show-toplevel)
+git_root=$(cd "$git_root" && pwd -P)
+if [[ "$cache_root" != "$git_root" ]]; then
+    printf 'Docs cache is not its own Git checkout: %s\n' "$cache" >&2
+    exit 1
+fi
+origin=$(git -C "$cache" config --get remote.origin.url)
+head=$(git -C "$cache" rev-parse HEAD)
+expected=$(git -C "$cache" rev-parse --verify "refs/tags/${release}^{commit}")
+if [[ "$origin" != "$repository" || "$head" != "$expected" ]]; then
+    printf 'Docs cache does not match the requested origin and release: %s\n' "$cache" >&2
+    exit 1
+fi
+if [[ ! -d "$cache/$docs_path" ]]; then
+    printf 'Docs input directory is missing: %s/%s\n' "$cache" "$docs_path" >&2
+    exit 1
+fi
+docs_root=$(cd "$cache/$docs_path" && pwd -P)
+if [[ "$docs_root" != "$cache_root/$docs_path" || "$(git -C "$cache" cat-file -t "$expected:$docs_path")" != tree ]]; then
+    printf 'Docs input is not a tagged directory in the cache: %s/%s\n' "$cache" "$docs_path" >&2
+    exit 1
+fi
+pathspec=":(top,literal)$docs_path"
+# Require materialized regular files that Git compares with the working tree.
+entries=$(git -C "$cache" ls-files -v --stage -- "$pathspec")
+if [[ -z "$entries" ]] || grep -qvE '^H (100644|100755) ' <<< "$entries"; then
+    printf 'Docs input contains unsupported or unmaterialized index entries: %s/%s\n' "$cache" "$docs_path" >&2
+    exit 1
+fi
+# The scraper walks the filesystem, including files Git normally ignores.
+changes=$(git -C "$cache" status --porcelain=v1 --untracked-files=all --ignored -- "$pathspec")
+if [[ -n "$changes" ]]; then
+    printf 'Docs input differs from the tagged checkout: %s/%s\n%s\n' "$cache" "$docs_path" "$changes" >&2
+    exit 1
+fi
+exec "$@"
+`
+	commandArgs := []string{"-eu", "-o", "pipefail", "-c", script, "--", args[0], args[1], args[2], docsPath}
+	command := exec.Command("bash", append(commandArgs, args[4:]...)...)
+	// Scrapers also share an output file inside this checkout.
+	return runWithDocsCacheLock(args[0], unix.LOCK_EX, command)
 }

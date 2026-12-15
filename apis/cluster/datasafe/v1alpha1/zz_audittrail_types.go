@@ -120,8 +120,11 @@ type AuditTrailObservation struct {
 	// +mapType=granular
 	SystemTags map[string]*string `json:"systemTags,omitempty" tf:"system_tags,omitempty"`
 
-	// The OCID of the Data Safe target for which the audit trail is created.
+	// The OCID of the target database or target database group for which the audit trail is created.
 	TargetID *string `json:"targetId,omitempty" tf:"target_id,omitempty"`
+
+	// The resource type that is represented by the audit trail.
+	TargetType *string `json:"targetType,omitempty" tf:"target_type,omitempty"`
 
 	// The date and time the audit trail was created, in the format defined by RFC3339.
 	TimeCreated *string `json:"timeCreated,omitempty" tf:"time_created,omitempty"`

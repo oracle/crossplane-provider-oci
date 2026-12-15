@@ -466,6 +466,12 @@ Crossplane v2 adds `spec.managementPolicies` to every managed resource so you ca
 > [!IMPORTANT]
 > `managementPolicies` always overrides `deletionPolicy`. If `Delete` is absent, the external resource is orphaned even when `deletionPolicy: Delete` is set. Conversely, including `Delete` forces cleanup even when `deletionPolicy: Orphan` is specified.
 
+ChildTenancy is a retention-only exception in both scopes. It defaults to
+`[Observe, Create]` and rejects `*` and `Delete`. The legacy
+`deletionPolicy` accepts only `Orphan`, so deleting the managed resource
+retains the OCI child tenancy.
+
+
 Pair observe-only policies with the `metadata.annotations["crossplane.io/external-name"]` selector (and any compartment / region fields) so the controller can resolve the existing OCI object.
 
 ### Example: Observe-only import of an existing KMS Vault
@@ -584,3 +590,101 @@ If exists, delete the duplicated family provider by
 ```bash
 kubectl delete providers/<duplicate-provider-name>
 ```
+
+
+## Distributed Database action ordering
+
+Create Insert and ConfigureSharding actions in sequence. Use a fresh Kubernetes
+name for each action and a single action per manifest. From this repository, run
+
+```sh
+make configure-sharding-after-insert \
+  INSERT_MANIFEST=insert.yaml \
+  CONFIGURE_MANIFEST=configure-sharding.yaml
+```
+
+For namespaced resources, also set `KUBECTL_ARGS="--namespace=my-namespace"`.
+The target waits for Insert to be Synced, Ready, and no longer pending before
+creating ConfigureSharding. A failed create or wait stops the sequence.
+Every subsequent Insert requires another ConfigureSharding action or an explicit
+invocation through the main database resource's configure-sharding trigger.
+
+If the wait is interrupted after Insert was accepted, keep the existing Insert
+and its submitted manifest. Resume the same sequence without creating another
+Insert by adding `RESUME_INSERT=true`:
+
+```sh
+make configure-sharding-after-insert \
+  INSERT_MANIFEST=insert.yaml \
+  CONFIGURE_MANIFEST=configure-sharding.yaml \
+  RESUME_INSERT=true
+```
+
+Use the same namespace and Kubernetes context as the original run. This checks
+that Insert exists and waits for its current Synced, Ready, and actionPending
+conditions before creating ConfigureSharding. If ConfigureSharding already
+exists, inspect and wait on that action; do not create replacement actions to
+retry an interrupted wait. Applying both manifests together does not establish
+an ordering dependency between their controllers.
+
+### Distributed Database recovery permissions
+
+Run the provider in an administrator-controlled namespace. For the
+`provider-oci-distributeddatabase` package (or the monolithic package), bind this
+Role to the ServiceAccount used by the provider pod. Set the namespace in both
+objects to the provider pod's namespace and replace `provider-runtime` with the
+pod's `spec.serviceAccountName`. Tenant workloads and operators should have no
+Secret access in this namespace.
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: oci-database-operation-recovery
+  namespace: crossplane-system
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "create", "update", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: oci-database-operation-recovery
+  namespace: crossplane-system
+subjects:
+  - kind: ServiceAccount
+    name: provider-runtime
+    namespace: crossplane-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: oci-database-operation-recovery
+```
+
+Both managed resource scopes use this namespace for their recovery journals.
+The provider must be able to read its projected ServiceAccount namespace file.
+Keep the same provider namespace, ProviderConfig, OCI principal, and endpoint
+until the operation settles.
+
+If the provider reports an unknown submission outcome, preserve the resource
+and its recovery Secret. Use the resource's events and the OCI work-request ID
+to inspect the operation in OCI. If there is no ID, ask an OCI administrator
+to correlate the target, caller, and submission time in OCI Audit. For
+resources with legacy recovery annotations, have the administrator verify the
+outcome before removing those annotations. A replacement resource can submit
+the operation again.
+
+For a standalone `AddGdsControlNode` action, keep the original managed resource
+while OCI processes the work request. After a controller restart, the provider
+checks that work request and the parent database before marking the action
+complete. If OCI reports `FAILED` or `CANCELED`, inspect the work request and
+the database before creating a new action for an intentional retry.
+
+When a Distributed Database resource is orphaned with an outstanding operation,
+the controller releases its Kubernetes finalizer and retains its recovery Secret
+in the provider namespace for operator inspection. The Secret name is
+`oci-db-recovery-` followed by the first 40 hexadecimal characters of the
+SHA-256 digest of the managed resource UID. Record the UID before orphaning the
+resource. An administrator can delete the retained Secret after verifying the
+operation's outcome in OCI.

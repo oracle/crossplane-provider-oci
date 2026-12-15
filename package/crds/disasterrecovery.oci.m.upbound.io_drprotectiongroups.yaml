@@ -547,11 +547,13 @@ spec:
                                 type: array
                               replicateImages:
                                 description: (Applicable when member_type=OKE_CLUSTER)
-                                  (Updatable) Controls the behaviour of image replication
-                                  across regions. Image replication is enabled by
-                                  default for DR Protection Groups with a primary
-                                  role. This property applies to the OKE cluster member
-                                  in primary region.
+                                  (Updatable) Controls the behavior of image replication
+                                  across regions.  Image replication is enabled by
+                                  default for DR Protection Groups.  This setting
+                                  applies to the OKE cluster member in the primary
+                                  region, and to the standby region  only if the image
+                                  replication secret is stored in a vault instead
+                                  of using the default secret.
                                 type: string
                             type: object
                           type: array
@@ -1963,6 +1965,329 @@ spec:
                                   type: string
                               type: object
                           type: object
+                        drDrillProperties:
+                          description: (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                            (Updatable) Create properties for DR drill-specific settings.
+                            Use these when the properties for DR drills differ from
+                            the properties used for DR operations such as switchover
+                            and failover.
+                          items:
+                            properties:
+                              vnicMappings:
+                                description: (Updatable) A list of compute instance
+                                  VNIC mappings to use for DR drills.
+                                items:
+                                  properties:
+                                    destinationNsgIdList:
+                                      description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) A list of OCIDs of network security
+                                        groups (NSG) in the destination region which
+                                        should be assigned to the source VNIC.  Example:
+                                        [ ocid1.networksecuritygroup.oc1..uniqueID,
+                                        ocid1.networksecuritygroup.oc1..uniqueID ]'
+                                      items:
+                                        type: string
+                                      type: array
+                                    destinationPrimaryPrivateIpAddress:
+                                      description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) Deprecated. Use the ''destinationReservedPrimaryPrivateIpId''
+                                        attribute instead of this. The private IP
+                                        address to be assigned as the VNIC''s primary
+                                        IP address in the destination subnet. This
+                                        must be a valid IP address in the destination
+                                        subnet and the IP address must be available.  Example:
+                                        10.0.3.3'
+                                      type: string
+                                    destinationPrimaryPrivateIpHostnameLabel:
+                                      description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) Deprecated. Use the ''destinationReservedPrimaryPrivateIpId''
+                                        attribute instead of this. The hostname label
+                                        to be assigned in the destination subnet for
+                                        the primary private IP of the source VNIC.
+                                        This label is the hostname portion of the
+                                        private IP''s fully qualified domain name
+                                        (FQDN)  (for example, ''myhost1'' in the FQDN
+                                        ''myhost1.subnet123.vcn1.oraclevcn.com'').  Example:
+                                        myhost1'
+                                      type: string
+                                    destinationReservedPrimaryPrivateIpId:
+                                      description: (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) The OCID of the reserved private
+                                        IP (IPv4) to be assigned to the compute instance
+                                        in the destination region. Do not specify
+                                        this attribute together with destinationPrimaryPrivateIpAddress,
+                                        destinationPrimaryPrivateIpHostnameLabel,
+                                        or the FsdrDestinationReservedPrimaryPrivateIpId
+                                        freeform tag on the source VNIC.
+                                      type: string
+                                    destinationReservedPrimaryPrivateIpIdRef:
+                                      description: Reference to a PrivateIp in networking
+                                        to populate destinationReservedPrimaryPrivateIpId.
+                                      properties:
+                                        name:
+                                          description: Name of the referenced object.
+                                          type: string
+                                        namespace:
+                                          description: Namespace of the referenced
+                                            object
+                                          type: string
+                                        policy:
+                                          description: Policies for referencing.
+                                          properties:
+                                            resolution:
+                                              default: Required
+                                              description: |-
+                                                Resolution specifies whether resolution of this reference is required.
+                                                The default is 'Required', which means the reconcile will fail if the
+                                                reference cannot be resolved. 'Optional' means this reference will be
+                                                a no-op if it cannot be resolved.
+                                              enum:
+                                              - Required
+                                              - Optional
+                                              type: string
+                                            resolve:
+                                              description: |-
+                                                Resolve specifies when this reference should be resolved. The default
+                                                is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                the corresponding field is not present. Use 'Always' to resolve the
+                                                reference on every reconcile.
+                                              enum:
+                                              - Always
+                                              - IfNotPresent
+                                              type: string
+                                          type: object
+                                      required:
+                                      - name
+                                      type: object
+                                    destinationReservedPrimaryPrivateIpIdSelector:
+                                      description: Selector for a PrivateIp in networking
+                                        to populate destinationReservedPrimaryPrivateIpId.
+                                      properties:
+                                        matchControllerRef:
+                                          description: |-
+                                            MatchControllerRef ensures an object with the same controller reference
+                                            as the selecting object is selected.
+                                          type: boolean
+                                        matchLabels:
+                                          additionalProperties:
+                                            type: string
+                                          description: MatchLabels ensures an object
+                                            with matching labels is selected.
+                                          type: object
+                                        namespace:
+                                          description: Namespace for the selector
+                                          type: string
+                                        policy:
+                                          description: Policies for selection.
+                                          properties:
+                                            resolution:
+                                              default: Required
+                                              description: |-
+                                                Resolution specifies whether resolution of this reference is required.
+                                                The default is 'Required', which means the reconcile will fail if the
+                                                reference cannot be resolved. 'Optional' means this reference will be
+                                                a no-op if it cannot be resolved.
+                                              enum:
+                                              - Required
+                                              - Optional
+                                              type: string
+                                            resolve:
+                                              description: |-
+                                                Resolve specifies when this reference should be resolved. The default
+                                                is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                the corresponding field is not present. Use 'Always' to resolve the
+                                                reference on every reconcile.
+                                              enum:
+                                              - Always
+                                              - IfNotPresent
+                                              type: string
+                                          type: object
+                                      type: object
+                                    destinationReservedPublicIpId:
+                                      description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) The OCID of the reserved public
+                                        IP address to be assigned to the compute instance
+                                        in the destination region.  Example: ocid1.publicip.oc1..uniqueID'
+                                      type: string
+                                    destinationReservedPublicIpIdRef:
+                                      description: Reference to a PublicIp in networking
+                                        to populate destinationReservedPublicIpId.
+                                      properties:
+                                        name:
+                                          description: Name of the referenced object.
+                                          type: string
+                                        namespace:
+                                          description: Namespace of the referenced
+                                            object
+                                          type: string
+                                        policy:
+                                          description: Policies for referencing.
+                                          properties:
+                                            resolution:
+                                              default: Required
+                                              description: |-
+                                                Resolution specifies whether resolution of this reference is required.
+                                                The default is 'Required', which means the reconcile will fail if the
+                                                reference cannot be resolved. 'Optional' means this reference will be
+                                                a no-op if it cannot be resolved.
+                                              enum:
+                                              - Required
+                                              - Optional
+                                              type: string
+                                            resolve:
+                                              description: |-
+                                                Resolve specifies when this reference should be resolved. The default
+                                                is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                the corresponding field is not present. Use 'Always' to resolve the
+                                                reference on every reconcile.
+                                              enum:
+                                              - Always
+                                              - IfNotPresent
+                                              type: string
+                                          type: object
+                                      required:
+                                      - name
+                                      type: object
+                                    destinationReservedPublicIpIdSelector:
+                                      description: Selector for a PublicIp in networking
+                                        to populate destinationReservedPublicIpId.
+                                      properties:
+                                        matchControllerRef:
+                                          description: |-
+                                            MatchControllerRef ensures an object with the same controller reference
+                                            as the selecting object is selected.
+                                          type: boolean
+                                        matchLabels:
+                                          additionalProperties:
+                                            type: string
+                                          description: MatchLabels ensures an object
+                                            with matching labels is selected.
+                                          type: object
+                                        namespace:
+                                          description: Namespace for the selector
+                                          type: string
+                                        policy:
+                                          description: Policies for selection.
+                                          properties:
+                                            resolution:
+                                              default: Required
+                                              description: |-
+                                                Resolution specifies whether resolution of this reference is required.
+                                                The default is 'Required', which means the reconcile will fail if the
+                                                reference cannot be resolved. 'Optional' means this reference will be
+                                                a no-op if it cannot be resolved.
+                                              enum:
+                                              - Required
+                                              - Optional
+                                              type: string
+                                            resolve:
+                                              description: |-
+                                                Resolve specifies when this reference should be resolved. The default
+                                                is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                the corresponding field is not present. Use 'Always' to resolve the
+                                                reference on every reconcile.
+                                              enum:
+                                              - Always
+                                              - IfNotPresent
+                                              type: string
+                                          type: object
+                                      type: object
+                                    destinationSubnetId:
+                                      description: '(Updatable) The OCID of the destination
+                                        subnet to which the source VNIC should connect.  Example:
+                                        ocid1.subnet.oc1..uniqueID'
+                                      type: string
+                                    destinationSubnetIdRef:
+                                      description: Reference to a Subnet in networking
+                                        to populate destinationSubnetId.
+                                      properties:
+                                        name:
+                                          description: Name of the referenced object.
+                                          type: string
+                                        namespace:
+                                          description: Namespace of the referenced
+                                            object
+                                          type: string
+                                        policy:
+                                          description: Policies for referencing.
+                                          properties:
+                                            resolution:
+                                              default: Required
+                                              description: |-
+                                                Resolution specifies whether resolution of this reference is required.
+                                                The default is 'Required', which means the reconcile will fail if the
+                                                reference cannot be resolved. 'Optional' means this reference will be
+                                                a no-op if it cannot be resolved.
+                                              enum:
+                                              - Required
+                                              - Optional
+                                              type: string
+                                            resolve:
+                                              description: |-
+                                                Resolve specifies when this reference should be resolved. The default
+                                                is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                the corresponding field is not present. Use 'Always' to resolve the
+                                                reference on every reconcile.
+                                              enum:
+                                              - Always
+                                              - IfNotPresent
+                                              type: string
+                                          type: object
+                                      required:
+                                      - name
+                                      type: object
+                                    destinationSubnetIdSelector:
+                                      description: Selector for a Subnet in networking
+                                        to populate destinationSubnetId.
+                                      properties:
+                                        matchControllerRef:
+                                          description: |-
+                                            MatchControllerRef ensures an object with the same controller reference
+                                            as the selecting object is selected.
+                                          type: boolean
+                                        matchLabels:
+                                          additionalProperties:
+                                            type: string
+                                          description: MatchLabels ensures an object
+                                            with matching labels is selected.
+                                          type: object
+                                        namespace:
+                                          description: Namespace for the selector
+                                          type: string
+                                        policy:
+                                          description: Policies for selection.
+                                          properties:
+                                            resolution:
+                                              default: Required
+                                              description: |-
+                                                Resolution specifies whether resolution of this reference is required.
+                                                The default is 'Required', which means the reconcile will fail if the
+                                                reference cannot be resolved. 'Optional' means this reference will be
+                                                a no-op if it cannot be resolved.
+                                              enum:
+                                              - Required
+                                              - Optional
+                                              type: string
+                                            resolve:
+                                              description: |-
+                                                Resolve specifies when this reference should be resolved. The default
+                                                is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                the corresponding field is not present. Use 'Always' to resolve the
+                                                reference on every reconcile.
+                                              enum:
+                                              - Always
+                                              - IfNotPresent
+                                              type: string
+                                          type: object
+                                      type: object
+                                    sourceVnicId:
+                                      description: '(Updatable) The OCID of the source
+                                        VNIC.  Example: ocid1.vnic.oc1..uniqueID'
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
                         exportMappings:
                           description: (Applicable when member_type=FILE_SYSTEM) (Updatable)
                             A list of mappings between file system exports in the
@@ -2981,9 +3306,11 @@ spec:
                               type: object
                           type: object
                         peerDbSystemId:
-                          description: '(Applicable when member_type=MYSQL_DB_SYSTEM)
-                            (Updatable) The OCID of the peer HeatWave MySQL DB System
-                            from the peer region.  Example: ocid1.mysqldbsystem.oc1..uniqueID'
+                          description: '(Applicable when member_type=MYSQL_DB_SYSTEM
+                            | POSTGRESQL_DB_SYSTEM) (Updatable) The OCID of the peer
+                            HeatWave MySQL DB System or Oracle Cloud Infrastructure
+                            Database with PostgreSQL from the peer region.  Example:
+                            ocid1.mysqldbsystem.oc1..uniqueID or ocid1.postgresqldbsystem.oc1..uniqueID'
                           type: string
                         peerDbSystemIdRef:
                           description: Reference to a DbSystem in database to populate
@@ -3076,7 +3403,7 @@ spec:
                             properties:
                               configMap:
                                 description: '(Updatable) The name of the config map
-                                  containing resource modification details. Example:
+                                  containing resource modification details.  Example:
                                   resource-modifier'
                                 type: string
                               namespace:
@@ -3581,7 +3908,7 @@ spec:
                           items:
                             properties:
                               destinationNsgIdList:
-                                description: '(Applicable when member_type=COMPUTE_INSTANCE)
+                                description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
                                   (Updatable) A list of OCIDs of network security
                                   groups (NSG) in the destination region which should
                                   be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID,
@@ -3591,7 +3918,7 @@ spec:
                                 type: array
                               destinationSubnetId:
                                 description: '(Updatable) The OCID of the destination
-                                  subnet to which this source VNIC should connect.  Example:
+                                  subnet to which the source VNIC should connect.  Example:
                                   ocid1.subnet.oc1..uniqueID'
                                 type: string
                               destinationSubnetIdRef:
@@ -3677,18 +4004,18 @@ spec:
                                     type: object
                                 type: object
                               sourceVnicId:
-                                description: '(Updatable) The OCID of the VNIC.  Example:
+                                description: '(Updatable) The OCID of the source VNIC.  Example:
                                   ocid1.vnic.oc1..uniqueID'
                                 type: string
                             type: object
                           type: array
                         vnicMappings:
-                          description: (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
-                            (Updatable) A list of compute instance VNIC mappings.
+                          description: (Updatable) A list of compute instance VNIC
+                            mappings to use for DR drills.
                           items:
                             properties:
                               destinationNsgIdList:
-                                description: '(Applicable when member_type=COMPUTE_INSTANCE)
+                                description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
                                   (Updatable) A list of OCIDs of network security
                                   groups (NSG) in the destination region which should
                                   be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID,
@@ -3697,21 +4024,117 @@ spec:
                                   type: string
                                 type: array
                               destinationPrimaryPrivateIpAddress:
-                                description: '(Applicable when member_type=COMPUTE_INSTANCE)
-                                  (Updatable) The primary private IP address to be
-                                  assigned to the VNIC in the destination region.  This
-                                  address must belong to the destination subnet.  Example:
-                                  10.0.3.3'
+                                description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                  (Updatable) Deprecated. Use the ''destinationReservedPrimaryPrivateIpId''
+                                  attribute instead of this. The private IP address
+                                  to be assigned as the VNIC''s primary IP address
+                                  in the destination subnet. This must be a valid
+                                  IP address in the destination subnet and the IP
+                                  address must be available.  Example: 10.0.3.3'
                                 type: string
                               destinationPrimaryPrivateIpHostnameLabel:
-                                description: '(Applicable when member_type=COMPUTE_INSTANCE)
-                                  (Updatable) The hostname label to be assigned in
-                                  the destination subnet for the primary private IP
-                                  of the source VNIC. This label is the hostname portion
-                                  of the private IP''s fully qualified domain name
-                                  (FQDN)  (for example, ''myhost1'' in the FQDN ''myhost1.subnet123.vcn1.oraclevcn.com'').  Example:
+                                description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                  (Updatable) Deprecated. Use the ''destinationReservedPrimaryPrivateIpId''
+                                  attribute instead of this. The hostname label to
+                                  be assigned in the destination subnet for the primary
+                                  private IP of the source VNIC. This label is the
+                                  hostname portion of the private IP''s fully qualified
+                                  domain name (FQDN)  (for example, ''myhost1'' in
+                                  the FQDN ''myhost1.subnet123.vcn1.oraclevcn.com'').  Example:
                                   myhost1'
                                 type: string
+                              destinationReservedPrimaryPrivateIpId:
+                                description: (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                  (Updatable) The OCID of the reserved private IP
+                                  (IPv4) to be assigned to the compute instance in
+                                  the destination region. Do not specify this attribute
+                                  together with destinationPrimaryPrivateIpAddress,
+                                  destinationPrimaryPrivateIpHostnameLabel, or the
+                                  FsdrDestinationReservedPrimaryPrivateIpId freeform
+                                  tag on the source VNIC.
+                                type: string
+                              destinationReservedPrimaryPrivateIpIdRef:
+                                description: Reference to a PrivateIp in networking
+                                  to populate destinationReservedPrimaryPrivateIpId.
+                                properties:
+                                  name:
+                                    description: Name of the referenced object.
+                                    type: string
+                                  namespace:
+                                    description: Namespace of the referenced object
+                                    type: string
+                                  policy:
+                                    description: Policies for referencing.
+                                    properties:
+                                      resolution:
+                                        default: Required
+                                        description: |-
+                                          Resolution specifies whether resolution of this reference is required.
+                                          The default is 'Required', which means the reconcile will fail if the
+                                          reference cannot be resolved. 'Optional' means this reference will be
+                                          a no-op if it cannot be resolved.
+                                        enum:
+                                        - Required
+                                        - Optional
+                                        type: string
+                                      resolve:
+                                        description: |-
+                                          Resolve specifies when this reference should be resolved. The default
+                                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                                          the corresponding field is not present. Use 'Always' to resolve the
+                                          reference on every reconcile.
+                                        enum:
+                                        - Always
+                                        - IfNotPresent
+                                        type: string
+                                    type: object
+                                required:
+                                - name
+                                type: object
+                              destinationReservedPrimaryPrivateIpIdSelector:
+                                description: Selector for a PrivateIp in networking
+                                  to populate destinationReservedPrimaryPrivateIpId.
+                                properties:
+                                  matchControllerRef:
+                                    description: |-
+                                      MatchControllerRef ensures an object with the same controller reference
+                                      as the selecting object is selected.
+                                    type: boolean
+                                  matchLabels:
+                                    additionalProperties:
+                                      type: string
+                                    description: MatchLabels ensures an object with
+                                      matching labels is selected.
+                                    type: object
+                                  namespace:
+                                    description: Namespace for the selector
+                                    type: string
+                                  policy:
+                                    description: Policies for selection.
+                                    properties:
+                                      resolution:
+                                        default: Required
+                                        description: |-
+                                          Resolution specifies whether resolution of this reference is required.
+                                          The default is 'Required', which means the reconcile will fail if the
+                                          reference cannot be resolved. 'Optional' means this reference will be
+                                          a no-op if it cannot be resolved.
+                                        enum:
+                                        - Required
+                                        - Optional
+                                        type: string
+                                      resolve:
+                                        description: |-
+                                          Resolve specifies when this reference should be resolved. The default
+                                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                                          the corresponding field is not present. Use 'Always' to resolve the
+                                          reference on every reconcile.
+                                        enum:
+                                        - Always
+                                        - IfNotPresent
+                                        type: string
+                                    type: object
+                                type: object
                               destinationReservedPublicIpId:
                                 description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
                                   (Updatable) The OCID of the reserved public IP address
@@ -3802,7 +4225,7 @@ spec:
                                 type: object
                               destinationSubnetId:
                                 description: '(Updatable) The OCID of the destination
-                                  subnet to which this source VNIC should connect.  Example:
+                                  subnet to which the source VNIC should connect.  Example:
                                   ocid1.subnet.oc1..uniqueID'
                                 type: string
                               destinationSubnetIdRef:
@@ -3888,7 +4311,7 @@ spec:
                                     type: object
                                 type: object
                               sourceVnicId:
-                                description: '(Updatable) The OCID of the VNIC.  Example:
+                                description: '(Updatable) The OCID of the source VNIC.  Example:
                                   ocid1.vnic.oc1..uniqueID'
                                 type: string
                             type: object
@@ -4396,11 +4819,13 @@ spec:
                                 type: array
                               replicateImages:
                                 description: (Applicable when member_type=OKE_CLUSTER)
-                                  (Updatable) Controls the behaviour of image replication
-                                  across regions. Image replication is enabled by
-                                  default for DR Protection Groups with a primary
-                                  role. This property applies to the OKE cluster member
-                                  in primary region.
+                                  (Updatable) Controls the behavior of image replication
+                                  across regions.  Image replication is enabled by
+                                  default for DR Protection Groups.  This setting
+                                  applies to the OKE cluster member in the primary
+                                  region, and to the standby region  only if the image
+                                  replication secret is stored in a vault instead
+                                  of using the default secret.
                                 type: string
                             type: object
                           type: array
@@ -5812,6 +6237,329 @@ spec:
                                   type: string
                               type: object
                           type: object
+                        drDrillProperties:
+                          description: (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                            (Updatable) Create properties for DR drill-specific settings.
+                            Use these when the properties for DR drills differ from
+                            the properties used for DR operations such as switchover
+                            and failover.
+                          items:
+                            properties:
+                              vnicMappings:
+                                description: (Updatable) A list of compute instance
+                                  VNIC mappings to use for DR drills.
+                                items:
+                                  properties:
+                                    destinationNsgIdList:
+                                      description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) A list of OCIDs of network security
+                                        groups (NSG) in the destination region which
+                                        should be assigned to the source VNIC.  Example:
+                                        [ ocid1.networksecuritygroup.oc1..uniqueID,
+                                        ocid1.networksecuritygroup.oc1..uniqueID ]'
+                                      items:
+                                        type: string
+                                      type: array
+                                    destinationPrimaryPrivateIpAddress:
+                                      description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) Deprecated. Use the ''destinationReservedPrimaryPrivateIpId''
+                                        attribute instead of this. The private IP
+                                        address to be assigned as the VNIC''s primary
+                                        IP address in the destination subnet. This
+                                        must be a valid IP address in the destination
+                                        subnet and the IP address must be available.  Example:
+                                        10.0.3.3'
+                                      type: string
+                                    destinationPrimaryPrivateIpHostnameLabel:
+                                      description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) Deprecated. Use the ''destinationReservedPrimaryPrivateIpId''
+                                        attribute instead of this. The hostname label
+                                        to be assigned in the destination subnet for
+                                        the primary private IP of the source VNIC.
+                                        This label is the hostname portion of the
+                                        private IP''s fully qualified domain name
+                                        (FQDN)  (for example, ''myhost1'' in the FQDN
+                                        ''myhost1.subnet123.vcn1.oraclevcn.com'').  Example:
+                                        myhost1'
+                                      type: string
+                                    destinationReservedPrimaryPrivateIpId:
+                                      description: (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) The OCID of the reserved private
+                                        IP (IPv4) to be assigned to the compute instance
+                                        in the destination region. Do not specify
+                                        this attribute together with destinationPrimaryPrivateIpAddress,
+                                        destinationPrimaryPrivateIpHostnameLabel,
+                                        or the FsdrDestinationReservedPrimaryPrivateIpId
+                                        freeform tag on the source VNIC.
+                                      type: string
+                                    destinationReservedPrimaryPrivateIpIdRef:
+                                      description: Reference to a PrivateIp in networking
+                                        to populate destinationReservedPrimaryPrivateIpId.
+                                      properties:
+                                        name:
+                                          description: Name of the referenced object.
+                                          type: string
+                                        namespace:
+                                          description: Namespace of the referenced
+                                            object
+                                          type: string
+                                        policy:
+                                          description: Policies for referencing.
+                                          properties:
+                                            resolution:
+                                              default: Required
+                                              description: |-
+                                                Resolution specifies whether resolution of this reference is required.
+                                                The default is 'Required', which means the reconcile will fail if the
+                                                reference cannot be resolved. 'Optional' means this reference will be
+                                                a no-op if it cannot be resolved.
+                                              enum:
+                                              - Required
+                                              - Optional
+                                              type: string
+                                            resolve:
+                                              description: |-
+                                                Resolve specifies when this reference should be resolved. The default
+                                                is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                the corresponding field is not present. Use 'Always' to resolve the
+                                                reference on every reconcile.
+                                              enum:
+                                              - Always
+                                              - IfNotPresent
+                                              type: string
+                                          type: object
+                                      required:
+                                      - name
+                                      type: object
+                                    destinationReservedPrimaryPrivateIpIdSelector:
+                                      description: Selector for a PrivateIp in networking
+                                        to populate destinationReservedPrimaryPrivateIpId.
+                                      properties:
+                                        matchControllerRef:
+                                          description: |-
+                                            MatchControllerRef ensures an object with the same controller reference
+                                            as the selecting object is selected.
+                                          type: boolean
+                                        matchLabels:
+                                          additionalProperties:
+                                            type: string
+                                          description: MatchLabels ensures an object
+                                            with matching labels is selected.
+                                          type: object
+                                        namespace:
+                                          description: Namespace for the selector
+                                          type: string
+                                        policy:
+                                          description: Policies for selection.
+                                          properties:
+                                            resolution:
+                                              default: Required
+                                              description: |-
+                                                Resolution specifies whether resolution of this reference is required.
+                                                The default is 'Required', which means the reconcile will fail if the
+                                                reference cannot be resolved. 'Optional' means this reference will be
+                                                a no-op if it cannot be resolved.
+                                              enum:
+                                              - Required
+                                              - Optional
+                                              type: string
+                                            resolve:
+                                              description: |-
+                                                Resolve specifies when this reference should be resolved. The default
+                                                is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                the corresponding field is not present. Use 'Always' to resolve the
+                                                reference on every reconcile.
+                                              enum:
+                                              - Always
+                                              - IfNotPresent
+                                              type: string
+                                          type: object
+                                      type: object
+                                    destinationReservedPublicIpId:
+                                      description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) The OCID of the reserved public
+                                        IP address to be assigned to the compute instance
+                                        in the destination region.  Example: ocid1.publicip.oc1..uniqueID'
+                                      type: string
+                                    destinationReservedPublicIpIdRef:
+                                      description: Reference to a PublicIp in networking
+                                        to populate destinationReservedPublicIpId.
+                                      properties:
+                                        name:
+                                          description: Name of the referenced object.
+                                          type: string
+                                        namespace:
+                                          description: Namespace of the referenced
+                                            object
+                                          type: string
+                                        policy:
+                                          description: Policies for referencing.
+                                          properties:
+                                            resolution:
+                                              default: Required
+                                              description: |-
+                                                Resolution specifies whether resolution of this reference is required.
+                                                The default is 'Required', which means the reconcile will fail if the
+                                                reference cannot be resolved. 'Optional' means this reference will be
+                                                a no-op if it cannot be resolved.
+                                              enum:
+                                              - Required
+                                              - Optional
+                                              type: string
+                                            resolve:
+                                              description: |-
+                                                Resolve specifies when this reference should be resolved. The default
+                                                is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                the corresponding field is not present. Use 'Always' to resolve the
+                                                reference on every reconcile.
+                                              enum:
+                                              - Always
+                                              - IfNotPresent
+                                              type: string
+                                          type: object
+                                      required:
+                                      - name
+                                      type: object
+                                    destinationReservedPublicIpIdSelector:
+                                      description: Selector for a PublicIp in networking
+                                        to populate destinationReservedPublicIpId.
+                                      properties:
+                                        matchControllerRef:
+                                          description: |-
+                                            MatchControllerRef ensures an object with the same controller reference
+                                            as the selecting object is selected.
+                                          type: boolean
+                                        matchLabels:
+                                          additionalProperties:
+                                            type: string
+                                          description: MatchLabels ensures an object
+                                            with matching labels is selected.
+                                          type: object
+                                        namespace:
+                                          description: Namespace for the selector
+                                          type: string
+                                        policy:
+                                          description: Policies for selection.
+                                          properties:
+                                            resolution:
+                                              default: Required
+                                              description: |-
+                                                Resolution specifies whether resolution of this reference is required.
+                                                The default is 'Required', which means the reconcile will fail if the
+                                                reference cannot be resolved. 'Optional' means this reference will be
+                                                a no-op if it cannot be resolved.
+                                              enum:
+                                              - Required
+                                              - Optional
+                                              type: string
+                                            resolve:
+                                              description: |-
+                                                Resolve specifies when this reference should be resolved. The default
+                                                is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                the corresponding field is not present. Use 'Always' to resolve the
+                                                reference on every reconcile.
+                                              enum:
+                                              - Always
+                                              - IfNotPresent
+                                              type: string
+                                          type: object
+                                      type: object
+                                    destinationSubnetId:
+                                      description: '(Updatable) The OCID of the destination
+                                        subnet to which the source VNIC should connect.  Example:
+                                        ocid1.subnet.oc1..uniqueID'
+                                      type: string
+                                    destinationSubnetIdRef:
+                                      description: Reference to a Subnet in networking
+                                        to populate destinationSubnetId.
+                                      properties:
+                                        name:
+                                          description: Name of the referenced object.
+                                          type: string
+                                        namespace:
+                                          description: Namespace of the referenced
+                                            object
+                                          type: string
+                                        policy:
+                                          description: Policies for referencing.
+                                          properties:
+                                            resolution:
+                                              default: Required
+                                              description: |-
+                                                Resolution specifies whether resolution of this reference is required.
+                                                The default is 'Required', which means the reconcile will fail if the
+                                                reference cannot be resolved. 'Optional' means this reference will be
+                                                a no-op if it cannot be resolved.
+                                              enum:
+                                              - Required
+                                              - Optional
+                                              type: string
+                                            resolve:
+                                              description: |-
+                                                Resolve specifies when this reference should be resolved. The default
+                                                is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                the corresponding field is not present. Use 'Always' to resolve the
+                                                reference on every reconcile.
+                                              enum:
+                                              - Always
+                                              - IfNotPresent
+                                              type: string
+                                          type: object
+                                      required:
+                                      - name
+                                      type: object
+                                    destinationSubnetIdSelector:
+                                      description: Selector for a Subnet in networking
+                                        to populate destinationSubnetId.
+                                      properties:
+                                        matchControllerRef:
+                                          description: |-
+                                            MatchControllerRef ensures an object with the same controller reference
+                                            as the selecting object is selected.
+                                          type: boolean
+                                        matchLabels:
+                                          additionalProperties:
+                                            type: string
+                                          description: MatchLabels ensures an object
+                                            with matching labels is selected.
+                                          type: object
+                                        namespace:
+                                          description: Namespace for the selector
+                                          type: string
+                                        policy:
+                                          description: Policies for selection.
+                                          properties:
+                                            resolution:
+                                              default: Required
+                                              description: |-
+                                                Resolution specifies whether resolution of this reference is required.
+                                                The default is 'Required', which means the reconcile will fail if the
+                                                reference cannot be resolved. 'Optional' means this reference will be
+                                                a no-op if it cannot be resolved.
+                                              enum:
+                                              - Required
+                                              - Optional
+                                              type: string
+                                            resolve:
+                                              description: |-
+                                                Resolve specifies when this reference should be resolved. The default
+                                                is 'IfNotPresent', which will attempt to resolve the reference only when
+                                                the corresponding field is not present. Use 'Always' to resolve the
+                                                reference on every reconcile.
+                                              enum:
+                                              - Always
+                                              - IfNotPresent
+                                              type: string
+                                          type: object
+                                      type: object
+                                    sourceVnicId:
+                                      description: '(Updatable) The OCID of the source
+                                        VNIC.  Example: ocid1.vnic.oc1..uniqueID'
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
                         exportMappings:
                           description: (Applicable when member_type=FILE_SYSTEM) (Updatable)
                             A list of mappings between file system exports in the
@@ -6830,9 +7578,11 @@ spec:
                               type: object
                           type: object
                         peerDbSystemId:
-                          description: '(Applicable when member_type=MYSQL_DB_SYSTEM)
-                            (Updatable) The OCID of the peer HeatWave MySQL DB System
-                            from the peer region.  Example: ocid1.mysqldbsystem.oc1..uniqueID'
+                          description: '(Applicable when member_type=MYSQL_DB_SYSTEM
+                            | POSTGRESQL_DB_SYSTEM) (Updatable) The OCID of the peer
+                            HeatWave MySQL DB System or Oracle Cloud Infrastructure
+                            Database with PostgreSQL from the peer region.  Example:
+                            ocid1.mysqldbsystem.oc1..uniqueID or ocid1.postgresqldbsystem.oc1..uniqueID'
                           type: string
                         peerDbSystemIdRef:
                           description: Reference to a DbSystem in database to populate
@@ -6925,7 +7675,7 @@ spec:
                             properties:
                               configMap:
                                 description: '(Updatable) The name of the config map
-                                  containing resource modification details. Example:
+                                  containing resource modification details.  Example:
                                   resource-modifier'
                                 type: string
                               namespace:
@@ -7430,7 +8180,7 @@ spec:
                           items:
                             properties:
                               destinationNsgIdList:
-                                description: '(Applicable when member_type=COMPUTE_INSTANCE)
+                                description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
                                   (Updatable) A list of OCIDs of network security
                                   groups (NSG) in the destination region which should
                                   be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID,
@@ -7440,7 +8190,7 @@ spec:
                                 type: array
                               destinationSubnetId:
                                 description: '(Updatable) The OCID of the destination
-                                  subnet to which this source VNIC should connect.  Example:
+                                  subnet to which the source VNIC should connect.  Example:
                                   ocid1.subnet.oc1..uniqueID'
                                 type: string
                               destinationSubnetIdRef:
@@ -7526,18 +8276,18 @@ spec:
                                     type: object
                                 type: object
                               sourceVnicId:
-                                description: '(Updatable) The OCID of the VNIC.  Example:
+                                description: '(Updatable) The OCID of the source VNIC.  Example:
                                   ocid1.vnic.oc1..uniqueID'
                                 type: string
                             type: object
                           type: array
                         vnicMappings:
-                          description: (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
-                            (Updatable) A list of compute instance VNIC mappings.
+                          description: (Updatable) A list of compute instance VNIC
+                            mappings to use for DR drills.
                           items:
                             properties:
                               destinationNsgIdList:
-                                description: '(Applicable when member_type=COMPUTE_INSTANCE)
+                                description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
                                   (Updatable) A list of OCIDs of network security
                                   groups (NSG) in the destination region which should
                                   be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID,
@@ -7546,21 +8296,117 @@ spec:
                                   type: string
                                 type: array
                               destinationPrimaryPrivateIpAddress:
-                                description: '(Applicable when member_type=COMPUTE_INSTANCE)
-                                  (Updatable) The primary private IP address to be
-                                  assigned to the VNIC in the destination region.  This
-                                  address must belong to the destination subnet.  Example:
-                                  10.0.3.3'
+                                description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                  (Updatable) Deprecated. Use the ''destinationReservedPrimaryPrivateIpId''
+                                  attribute instead of this. The private IP address
+                                  to be assigned as the VNIC''s primary IP address
+                                  in the destination subnet. This must be a valid
+                                  IP address in the destination subnet and the IP
+                                  address must be available.  Example: 10.0.3.3'
                                 type: string
                               destinationPrimaryPrivateIpHostnameLabel:
-                                description: '(Applicable when member_type=COMPUTE_INSTANCE)
-                                  (Updatable) The hostname label to be assigned in
-                                  the destination subnet for the primary private IP
-                                  of the source VNIC. This label is the hostname portion
-                                  of the private IP''s fully qualified domain name
-                                  (FQDN)  (for example, ''myhost1'' in the FQDN ''myhost1.subnet123.vcn1.oraclevcn.com'').  Example:
+                                description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                  (Updatable) Deprecated. Use the ''destinationReservedPrimaryPrivateIpId''
+                                  attribute instead of this. The hostname label to
+                                  be assigned in the destination subnet for the primary
+                                  private IP of the source VNIC. This label is the
+                                  hostname portion of the private IP''s fully qualified
+                                  domain name (FQDN)  (for example, ''myhost1'' in
+                                  the FQDN ''myhost1.subnet123.vcn1.oraclevcn.com'').  Example:
                                   myhost1'
                                 type: string
+                              destinationReservedPrimaryPrivateIpId:
+                                description: (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                  (Updatable) The OCID of the reserved private IP
+                                  (IPv4) to be assigned to the compute instance in
+                                  the destination region. Do not specify this attribute
+                                  together with destinationPrimaryPrivateIpAddress,
+                                  destinationPrimaryPrivateIpHostnameLabel, or the
+                                  FsdrDestinationReservedPrimaryPrivateIpId freeform
+                                  tag on the source VNIC.
+                                type: string
+                              destinationReservedPrimaryPrivateIpIdRef:
+                                description: Reference to a PrivateIp in networking
+                                  to populate destinationReservedPrimaryPrivateIpId.
+                                properties:
+                                  name:
+                                    description: Name of the referenced object.
+                                    type: string
+                                  namespace:
+                                    description: Namespace of the referenced object
+                                    type: string
+                                  policy:
+                                    description: Policies for referencing.
+                                    properties:
+                                      resolution:
+                                        default: Required
+                                        description: |-
+                                          Resolution specifies whether resolution of this reference is required.
+                                          The default is 'Required', which means the reconcile will fail if the
+                                          reference cannot be resolved. 'Optional' means this reference will be
+                                          a no-op if it cannot be resolved.
+                                        enum:
+                                        - Required
+                                        - Optional
+                                        type: string
+                                      resolve:
+                                        description: |-
+                                          Resolve specifies when this reference should be resolved. The default
+                                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                                          the corresponding field is not present. Use 'Always' to resolve the
+                                          reference on every reconcile.
+                                        enum:
+                                        - Always
+                                        - IfNotPresent
+                                        type: string
+                                    type: object
+                                required:
+                                - name
+                                type: object
+                              destinationReservedPrimaryPrivateIpIdSelector:
+                                description: Selector for a PrivateIp in networking
+                                  to populate destinationReservedPrimaryPrivateIpId.
+                                properties:
+                                  matchControllerRef:
+                                    description: |-
+                                      MatchControllerRef ensures an object with the same controller reference
+                                      as the selecting object is selected.
+                                    type: boolean
+                                  matchLabels:
+                                    additionalProperties:
+                                      type: string
+                                    description: MatchLabels ensures an object with
+                                      matching labels is selected.
+                                    type: object
+                                  namespace:
+                                    description: Namespace for the selector
+                                    type: string
+                                  policy:
+                                    description: Policies for selection.
+                                    properties:
+                                      resolution:
+                                        default: Required
+                                        description: |-
+                                          Resolution specifies whether resolution of this reference is required.
+                                          The default is 'Required', which means the reconcile will fail if the
+                                          reference cannot be resolved. 'Optional' means this reference will be
+                                          a no-op if it cannot be resolved.
+                                        enum:
+                                        - Required
+                                        - Optional
+                                        type: string
+                                      resolve:
+                                        description: |-
+                                          Resolve specifies when this reference should be resolved. The default
+                                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                                          the corresponding field is not present. Use 'Always' to resolve the
+                                          reference on every reconcile.
+                                        enum:
+                                        - Always
+                                        - IfNotPresent
+                                        type: string
+                                    type: object
+                                type: object
                               destinationReservedPublicIpId:
                                 description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
                                   (Updatable) The OCID of the reserved public IP address
@@ -7651,7 +8497,7 @@ spec:
                                 type: object
                               destinationSubnetId:
                                 description: '(Updatable) The OCID of the destination
-                                  subnet to which this source VNIC should connect.  Example:
+                                  subnet to which the source VNIC should connect.  Example:
                                   ocid1.subnet.oc1..uniqueID'
                                 type: string
                               destinationSubnetIdRef:
@@ -7737,7 +8583,7 @@ spec:
                                     type: object
                                 type: object
                               sourceVnicId:
-                                description: '(Updatable) The OCID of the VNIC.  Example:
+                                description: '(Updatable) The OCID of the source VNIC.  Example:
                                   ocid1.vnic.oc1..uniqueID'
                                 type: string
                             type: object
@@ -7993,11 +8839,13 @@ spec:
                                 type: array
                               replicateImages:
                                 description: (Applicable when member_type=OKE_CLUSTER)
-                                  (Updatable) Controls the behaviour of image replication
-                                  across regions. Image replication is enabled by
-                                  default for DR Protection Groups with a primary
-                                  role. This property applies to the OKE cluster member
-                                  in primary region.
+                                  (Updatable) Controls the behavior of image replication
+                                  across regions.  Image replication is enabled by
+                                  default for DR Protection Groups.  This setting
+                                  applies to the OKE cluster member in the primary
+                                  region, and to the standby region  only if the image
+                                  replication secret is stored in a vault instead
+                                  of using the default secret.
                                 type: string
                             type: object
                           type: array
@@ -8234,6 +9082,80 @@ spec:
                             the file system after it moves to the destination region.  Example:
                             ocid1.filesystemsnapshotpolicy.oc1..uniqueID'
                           type: string
+                        drDrillProperties:
+                          description: (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                            (Updatable) Create properties for DR drill-specific settings.
+                            Use these when the properties for DR drills differ from
+                            the properties used for DR operations such as switchover
+                            and failover.
+                          items:
+                            properties:
+                              vnicMappings:
+                                description: (Updatable) A list of compute instance
+                                  VNIC mappings to use for DR drills.
+                                items:
+                                  properties:
+                                    destinationNsgIdList:
+                                      description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) A list of OCIDs of network security
+                                        groups (NSG) in the destination region which
+                                        should be assigned to the source VNIC.  Example:
+                                        [ ocid1.networksecuritygroup.oc1..uniqueID,
+                                        ocid1.networksecuritygroup.oc1..uniqueID ]'
+                                      items:
+                                        type: string
+                                      type: array
+                                    destinationPrimaryPrivateIpAddress:
+                                      description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) Deprecated. Use the ''destinationReservedPrimaryPrivateIpId''
+                                        attribute instead of this. The private IP
+                                        address to be assigned as the VNIC''s primary
+                                        IP address in the destination subnet. This
+                                        must be a valid IP address in the destination
+                                        subnet and the IP address must be available.  Example:
+                                        10.0.3.3'
+                                      type: string
+                                    destinationPrimaryPrivateIpHostnameLabel:
+                                      description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) Deprecated. Use the ''destinationReservedPrimaryPrivateIpId''
+                                        attribute instead of this. The hostname label
+                                        to be assigned in the destination subnet for
+                                        the primary private IP of the source VNIC.
+                                        This label is the hostname portion of the
+                                        private IP''s fully qualified domain name
+                                        (FQDN)  (for example, ''myhost1'' in the FQDN
+                                        ''myhost1.subnet123.vcn1.oraclevcn.com'').  Example:
+                                        myhost1'
+                                      type: string
+                                    destinationReservedPrimaryPrivateIpId:
+                                      description: (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) The OCID of the reserved private
+                                        IP (IPv4) to be assigned to the compute instance
+                                        in the destination region. Do not specify
+                                        this attribute together with destinationPrimaryPrivateIpAddress,
+                                        destinationPrimaryPrivateIpHostnameLabel,
+                                        or the FsdrDestinationReservedPrimaryPrivateIpId
+                                        freeform tag on the source VNIC.
+                                      type: string
+                                    destinationReservedPublicIpId:
+                                      description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                        (Updatable) The OCID of the reserved public
+                                        IP address to be assigned to the compute instance
+                                        in the destination region.  Example: ocid1.publicip.oc1..uniqueID'
+                                      type: string
+                                    destinationSubnetId:
+                                      description: '(Updatable) The OCID of the destination
+                                        subnet to which the source VNIC should connect.  Example:
+                                        ocid1.subnet.oc1..uniqueID'
+                                      type: string
+                                    sourceVnicId:
+                                      description: '(Updatable) The OCID of the source
+                                        VNIC.  Example: ocid1.vnic.oc1..uniqueID'
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
                         exportMappings:
                           description: (Applicable when member_type=FILE_SYSTEM) (Updatable)
                             A list of mappings between file system exports in the
@@ -8416,9 +9338,11 @@ spec:
                             and standby region.   Example: ocid1.cluster.oc1..uniqueID'
                           type: string
                         peerDbSystemId:
-                          description: '(Applicable when member_type=MYSQL_DB_SYSTEM)
-                            (Updatable) The OCID of the peer HeatWave MySQL DB System
-                            from the peer region.  Example: ocid1.mysqldbsystem.oc1..uniqueID'
+                          description: '(Applicable when member_type=MYSQL_DB_SYSTEM
+                            | POSTGRESQL_DB_SYSTEM) (Updatable) The OCID of the peer
+                            HeatWave MySQL DB System or Oracle Cloud Infrastructure
+                            Database with PostgreSQL from the peer region.  Example:
+                            ocid1.mysqldbsystem.oc1..uniqueID or ocid1.postgresqldbsystem.oc1..uniqueID'
                           type: string
                         resourceModifierMappings:
                           description: (Applicable when member_type=OKE_CLUSTER) (Updatable)
@@ -8429,7 +9353,7 @@ spec:
                             properties:
                               configMap:
                                 description: '(Updatable) The name of the config map
-                                  containing resource modification details. Example:
+                                  containing resource modification details.  Example:
                                   resource-modifier'
                                 type: string
                               namespace:
@@ -8522,7 +9446,7 @@ spec:
                           items:
                             properties:
                               destinationNsgIdList:
-                                description: '(Applicable when member_type=COMPUTE_INSTANCE)
+                                description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
                                   (Updatable) A list of OCIDs of network security
                                   groups (NSG) in the destination region which should
                                   be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID,
@@ -8532,22 +9456,22 @@ spec:
                                 type: array
                               destinationSubnetId:
                                 description: '(Updatable) The OCID of the destination
-                                  subnet to which this source VNIC should connect.  Example:
+                                  subnet to which the source VNIC should connect.  Example:
                                   ocid1.subnet.oc1..uniqueID'
                                 type: string
                               sourceVnicId:
-                                description: '(Updatable) The OCID of the VNIC.  Example:
+                                description: '(Updatable) The OCID of the source VNIC.  Example:
                                   ocid1.vnic.oc1..uniqueID'
                                 type: string
                             type: object
                           type: array
                         vnicMappings:
-                          description: (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
-                            (Updatable) A list of compute instance VNIC mappings.
+                          description: (Updatable) A list of compute instance VNIC
+                            mappings to use for DR drills.
                           items:
                             properties:
                               destinationNsgIdList:
-                                description: '(Applicable when member_type=COMPUTE_INSTANCE)
+                                description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
                                   (Updatable) A list of OCIDs of network security
                                   groups (NSG) in the destination region which should
                                   be assigned to the source VNIC.  Example: [ ocid1.networksecuritygroup.oc1..uniqueID,
@@ -8556,20 +9480,34 @@ spec:
                                   type: string
                                 type: array
                               destinationPrimaryPrivateIpAddress:
-                                description: '(Applicable when member_type=COMPUTE_INSTANCE)
-                                  (Updatable) The primary private IP address to be
-                                  assigned to the VNIC in the destination region.  This
-                                  address must belong to the destination subnet.  Example:
-                                  10.0.3.3'
+                                description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                  (Updatable) Deprecated. Use the ''destinationReservedPrimaryPrivateIpId''
+                                  attribute instead of this. The private IP address
+                                  to be assigned as the VNIC''s primary IP address
+                                  in the destination subnet. This must be a valid
+                                  IP address in the destination subnet and the IP
+                                  address must be available.  Example: 10.0.3.3'
                                 type: string
                               destinationPrimaryPrivateIpHostnameLabel:
-                                description: '(Applicable when member_type=COMPUTE_INSTANCE)
-                                  (Updatable) The hostname label to be assigned in
-                                  the destination subnet for the primary private IP
-                                  of the source VNIC. This label is the hostname portion
-                                  of the private IP''s fully qualified domain name
-                                  (FQDN)  (for example, ''myhost1'' in the FQDN ''myhost1.subnet123.vcn1.oraclevcn.com'').  Example:
+                                description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                  (Updatable) Deprecated. Use the ''destinationReservedPrimaryPrivateIpId''
+                                  attribute instead of this. The hostname label to
+                                  be assigned in the destination subnet for the primary
+                                  private IP of the source VNIC. This label is the
+                                  hostname portion of the private IP''s fully qualified
+                                  domain name (FQDN)  (for example, ''myhost1'' in
+                                  the FQDN ''myhost1.subnet123.vcn1.oraclevcn.com'').  Example:
                                   myhost1'
+                                type: string
+                              destinationReservedPrimaryPrivateIpId:
+                                description: (Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
+                                  (Updatable) The OCID of the reserved private IP
+                                  (IPv4) to be assigned to the compute instance in
+                                  the destination region. Do not specify this attribute
+                                  together with destinationPrimaryPrivateIpAddress,
+                                  destinationPrimaryPrivateIpHostnameLabel, or the
+                                  FsdrDestinationReservedPrimaryPrivateIpId freeform
+                                  tag on the source VNIC.
                                 type: string
                               destinationReservedPublicIpId:
                                 description: '(Applicable when member_type=COMPUTE_INSTANCE_MOVABLE)
@@ -8579,11 +9517,11 @@ spec:
                                 type: string
                               destinationSubnetId:
                                 description: '(Updatable) The OCID of the destination
-                                  subnet to which this source VNIC should connect.  Example:
+                                  subnet to which the source VNIC should connect.  Example:
                                   ocid1.subnet.oc1..uniqueID'
                                 type: string
                               sourceVnicId:
-                                description: '(Updatable) The OCID of the VNIC.  Example:
+                                description: '(Updatable) The OCID of the source VNIC.  Example:
                                   ocid1.vnic.oc1..uniqueID'
                                 type: string
                             type: object

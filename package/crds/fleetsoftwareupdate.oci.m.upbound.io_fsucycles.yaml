@@ -470,6 +470,13 @@ spec:
                             homes have the least number of databases, then a home
                             will be selected at random.'
                           type: string
+                        isOlderVersionAcknowledged:
+                          description: (Updatable) Indicates whether the customer
+                            acknowledged the risk of selecting an older eligible software
+                            version for this Exadata Fleet Update Cycle. This value
+                            is used for downstream Database service APIs that requires
+                            older-version acknowledgement.
+                          type: boolean
                         newHomePrefix:
                           description: '(Applicable when component_type=GI) (Updatable)
                             Prefix name used for new DB home resources created as
@@ -1080,6 +1087,13 @@ spec:
                             homes have the least number of databases, then a home
                             will be selected at random.'
                           type: string
+                        isOlderVersionAcknowledged:
+                          description: (Updatable) Indicates whether the customer
+                            acknowledged the risk of selecting an older eligible software
+                            version for this Exadata Fleet Update Cycle. This value
+                            is used for downstream Database service APIs that requires
+                            older-version acknowledgement.
+                          type: boolean
                         newHomePrefix:
                           description: '(Applicable when component_type=GI) (Updatable)
                             Prefix name used for new DB home resources created as
@@ -1512,6 +1526,13 @@ spec:
                             homes have the least number of databases, then a home
                             will be selected at random.'
                           type: string
+                        isOlderVersionAcknowledged:
+                          description: (Updatable) Indicates whether the customer
+                            acknowledged the risk of selecting an older eligible software
+                            version for this Exadata Fleet Update Cycle. This value
+                            is used for downstream Database service APIs that requires
+                            older-version acknowledgement.
+                          type: boolean
                         newHomePrefix:
                           description: '(Applicable when component_type=GI) (Updatable)
                             Prefix name used for new DB home resources created as

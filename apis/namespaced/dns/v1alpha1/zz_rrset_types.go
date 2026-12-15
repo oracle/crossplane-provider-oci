@@ -89,8 +89,7 @@ type RrsetInitParameters struct {
 	// The target fully-qualified domain name (FQDN) within the target zone.
 	Domain *string `json:"domain,omitempty" tf:"domain,omitempty"`
 
-	// (Updatable)
-	// NOTE Omitting items at time of create will delete any existing records in the RRSet
+	// The records to manage in this RRSet. Import an existing populated RRSet before managing it. Creating over an existing populated RRSet returns HTTP 409, including when items is omitted. Updates replace the record set with the configured items. Removing an item removes that record. Keep the desired records explicit in configuration.
 	Items []ItemsInitParameters `json:"items,omitempty" tf:"items,omitempty"`
 
 	// The type of DNS record, such as A or CNAME. For more information, see Resource Record (RR) TYPEs.
@@ -136,8 +135,7 @@ type RrsetObservation struct {
 
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// (Updatable)
-	// NOTE Omitting items at time of create will delete any existing records in the RRSet
+	// The records to manage in this RRSet. Import an existing populated RRSet before managing it. Creating over an existing populated RRSet returns HTTP 409, including when items is omitted. Updates replace the record set with the configured items. Removing an item removes that record. Keep the desired records explicit in configuration.
 	Items []ItemsObservation `json:"items,omitempty" tf:"items,omitempty"`
 
 	// The type of DNS record, such as A or CNAME. For more information, see Resource Record (RR) TYPEs.
@@ -172,8 +170,7 @@ type RrsetParameters struct {
 	// +kubebuilder:validation:Optional
 	Domain *string `json:"domain,omitempty" tf:"domain,omitempty"`
 
-	// (Updatable)
-	// NOTE Omitting items at time of create will delete any existing records in the RRSet
+	// The records to manage in this RRSet. Import an existing populated RRSet before managing it. Creating over an existing populated RRSet returns HTTP 409, including when items is omitted. Updates replace the record set with the configured items. Removing an item removes that record. Keep the desired records explicit in configuration.
 	// +kubebuilder:validation:Optional
 	Items []ItemsParameters `json:"items,omitempty" tf:"items,omitempty"`
 

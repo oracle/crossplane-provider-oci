@@ -34,6 +34,9 @@ type CapacityParameters struct {
 
 type DedicatedAiClusterInitParameters struct {
 
+	// The OCID of the capacity reservation.
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
+
 	// (Updatable) The compartment OCID to create the dedicated AI cluster in.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/identity/v1alpha1.Compartment
 	CompartmentID *string `json:"compartmentId,omitempty" tf:"compartment_id,omitempty"`
@@ -74,6 +77,9 @@ type DedicatedAiClusterObservation struct {
 
 	// The total capacity for a dedicated AI cluster.
 	Capacity []CapacityObservation `json:"capacity,omitempty" tf:"capacity,omitempty"`
+
+	// The OCID of the capacity reservation.
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
 
 	// (Updatable) The compartment OCID to create the dedicated AI cluster in.
 	CompartmentID *string `json:"compartmentId,omitempty" tf:"compartment_id,omitempty"`
@@ -122,6 +128,10 @@ type DedicatedAiClusterObservation struct {
 }
 
 type DedicatedAiClusterParameters struct {
+
+	// The OCID of the capacity reservation.
+	// +kubebuilder:validation:Optional
+	CapacityReservationID *string `json:"capacityReservationId,omitempty" tf:"capacity_reservation_id,omitempty"`
 
 	// (Updatable) The compartment OCID to create the dedicated AI cluster in.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/identity/v1alpha1.Compartment

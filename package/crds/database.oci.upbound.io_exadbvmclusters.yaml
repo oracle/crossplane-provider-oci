@@ -489,6 +489,12 @@ spec:
                       and  can contain alphanumeric characters and hyphens (-). For
                       Exadata systems, the maximum length of the hostname is 12 characters.
                     type: string
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database/GI version for the Exadata
+                      VM Cluster. This value is used for downstream Database service
+                      APIs that requires older-version acknowledgement.
+                    type: boolean
                   licenseModel:
                     description: (Updatable) The Oracle license model that applies
                       to the Exadata VM cluster on Exascale Infrastructure. The default
@@ -1178,6 +1184,12 @@ spec:
                       and  can contain alphanumeric characters and hyphens (-). For
                       Exadata systems, the maximum length of the hostname is 12 characters.
                     type: string
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database/GI version for the Exadata
+                      VM Cluster. This value is used for downstream Database service
+                      APIs that requires older-version acknowledgement.
+                    type: boolean
                   licenseModel:
                     description: (Updatable) The Oracle license model that applies
                       to the Exadata VM cluster on Exascale Infrastructure. The default
@@ -1722,6 +1734,12 @@ spec:
                           type: string
                       type: object
                     type: array
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible database/GI version for the Exadata
+                      VM Cluster. This value is used for downstream Database service
+                      APIs that requires older-version acknowledgement.
+                    type: boolean
                   lastUpdateHistoryEntryId:
                     description: The OCID of the last maintenance update history entry.
                       This value is updated when a maintenance update starts.

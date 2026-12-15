@@ -158,9 +158,12 @@ spec:
                       the target zone.
                     type: string
                   items:
-                    description: |-
-                      (Updatable)
-                      NOTE Omitting items at time of create will delete any existing records in the RRSet
+                    description: The records to manage in this RRSet. Import an existing
+                      populated RRSet before managing it. Creating over an existing
+                      populated RRSet returns HTTP 409, including when items is omitted.
+                      Updates replace the record set with the configured items. Removing
+                      an item removes that record. Keep the desired records explicit
+                      in configuration.
                     items:
                       properties:
                         domain:
@@ -446,9 +449,12 @@ spec:
                       the target zone.
                     type: string
                   items:
-                    description: |-
-                      (Updatable)
-                      NOTE Omitting items at time of create will delete any existing records in the RRSet
+                    description: The records to manage in this RRSet. Import an existing
+                      populated RRSet before managing it. Creating over an existing
+                      populated RRSet returns HTTP 409, including when items is omitted.
+                      Updates replace the record set with the configured items. Removing
+                      an item removes that record. Keep the desired records explicit
+                      in configuration.
                     items:
                       properties:
                         domain:
@@ -749,9 +755,12 @@ spec:
                   id:
                     type: string
                   items:
-                    description: |-
-                      (Updatable)
-                      NOTE Omitting items at time of create will delete any existing records in the RRSet
+                    description: The records to manage in this RRSet. Import an existing
+                      populated RRSet before managing it. Creating over an existing
+                      populated RRSet returns HTTP 409, including when items is omitted.
+                      Updates replace the record set with the configured items. Removing
+                      an item removes that record. Keep the desired records explicit
+                      in configuration.
                     items:
                       properties:
                         domain:

@@ -79,6 +79,9 @@ type AuditProfileManagementAuditTrailsObservation struct {
 	// The OCID of the target database or target database group for which the audit profile is created.
 	TargetID *string `json:"targetId,omitempty" tf:"target_id,omitempty"`
 
+	// The resource type that is represented by the audit profile.
+	TargetType *string `json:"targetType,omitempty" tf:"target_type,omitempty"`
+
 	// The date and time the audit trail was created, in the format defined by RFC3339.
 	TimeCreated *string `json:"timeCreated,omitempty" tf:"time_created,omitempty"`
 
@@ -132,10 +135,13 @@ type AuditProfileManagementInitParameters struct {
 	// +mapType=granular
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
 
-	// Indicates whether audit paid usage settings specified at the target database level override both the global and the target database group level paid usage settings. Enabling paid usage continues the collection of audit records beyond the free limit of one million audit records per month per target database, potentially incurring additional charges. For more information, see Data Safe Price List.
+	// (Updatable) Indicates whether audit collection should continue on a target database audit trail after the target database is removed from this target database group. This property applies only to target database group audit profiles.
+	IsAuditTrailCollectionContinuedAfterMemberRemoval *bool `json:"isAuditTrailCollectionContinuedAfterMemberRemoval,omitempty" tf:"is_audit_trail_collection_continued_after_member_removal,omitempty"`
+
+	// (Updatable) Indicates whether audit paid usage settings specified at the target database level override both the global and the target database group level paid usage settings. Enabling paid usage continues the collection of audit records beyond the free limit of one million audit records per month per target database, potentially incurring additional charges. For more information, see Data Safe Price List.
 	IsOverrideGlobalPaidUsage *bool `json:"isOverrideGlobalPaidUsage,omitempty" tf:"is_override_global_paid_usage,omitempty"`
 
-	// Indicates whether audit retention settings like online and offline months set at the  target level override both the global settings and the target group level audit retention settings.
+	// Indicates whether audit retention settings specified at the target database or target database group level override the global retention settings. Target database group level retention settings will only override the target database level retention settings if isOverrideGlobalRetentionSetting is not set at target database level.
 	IsOverrideGlobalRetentionSetting *bool `json:"isOverrideGlobalRetentionSetting,omitempty" tf:"is_override_global_retention_setting,omitempty"`
 
 	// (Updatable) Indicates if you want to continue collecting audit records beyond the free limit of one million audit records per month per target database, potentially incurring additional charges. The default value is inherited from the global settings.  You can change at the global level or at the target level.
@@ -195,10 +201,13 @@ type AuditProfileManagementObservation struct {
 	// The OCID of the audit trail.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// Indicates whether audit paid usage settings specified at the target database level override both the global and the target database group level paid usage settings. Enabling paid usage continues the collection of audit records beyond the free limit of one million audit records per month per target database, potentially incurring additional charges. For more information, see Data Safe Price List.
+	// (Updatable) Indicates whether audit collection should continue on a target database audit trail after the target database is removed from this target database group. This property applies only to target database group audit profiles.
+	IsAuditTrailCollectionContinuedAfterMemberRemoval *bool `json:"isAuditTrailCollectionContinuedAfterMemberRemoval,omitempty" tf:"is_audit_trail_collection_continued_after_member_removal,omitempty"`
+
+	// (Updatable) Indicates whether audit paid usage settings specified at the target database level override both the global and the target database group level paid usage settings. Enabling paid usage continues the collection of audit records beyond the free limit of one million audit records per month per target database, potentially incurring additional charges. For more information, see Data Safe Price List.
 	IsOverrideGlobalPaidUsage *bool `json:"isOverrideGlobalPaidUsage,omitempty" tf:"is_override_global_paid_usage,omitempty"`
 
-	// Indicates whether audit retention settings like online and offline months set at the  target level override both the global settings and the target group level audit retention settings.
+	// Indicates whether audit retention settings specified at the target database or target database group level override the global retention settings. Target database group level retention settings will only override the target database level retention settings if isOverrideGlobalRetentionSetting is not set at target database level.
 	IsOverrideGlobalRetentionSetting *bool `json:"isOverrideGlobalRetentionSetting,omitempty" tf:"is_override_global_retention_setting,omitempty"`
 
 	// (Updatable) Indicates if you want to continue collecting audit records beyond the free limit of one million audit records per month per target database, potentially incurring additional charges. The default value is inherited from the global settings.  You can change at the global level or at the target level.
@@ -279,11 +288,15 @@ type AuditProfileManagementParameters struct {
 	// +mapType=granular
 	FreeformTags map[string]*string `json:"freeformTags,omitempty" tf:"freeform_tags,omitempty"`
 
-	// Indicates whether audit paid usage settings specified at the target database level override both the global and the target database group level paid usage settings. Enabling paid usage continues the collection of audit records beyond the free limit of one million audit records per month per target database, potentially incurring additional charges. For more information, see Data Safe Price List.
+	// (Updatable) Indicates whether audit collection should continue on a target database audit trail after the target database is removed from this target database group. This property applies only to target database group audit profiles.
+	// +kubebuilder:validation:Optional
+	IsAuditTrailCollectionContinuedAfterMemberRemoval *bool `json:"isAuditTrailCollectionContinuedAfterMemberRemoval,omitempty" tf:"is_audit_trail_collection_continued_after_member_removal,omitempty"`
+
+	// (Updatable) Indicates whether audit paid usage settings specified at the target database level override both the global and the target database group level paid usage settings. Enabling paid usage continues the collection of audit records beyond the free limit of one million audit records per month per target database, potentially incurring additional charges. For more information, see Data Safe Price List.
 	// +kubebuilder:validation:Optional
 	IsOverrideGlobalPaidUsage *bool `json:"isOverrideGlobalPaidUsage,omitempty" tf:"is_override_global_paid_usage,omitempty"`
 
-	// Indicates whether audit retention settings like online and offline months set at the  target level override both the global settings and the target group level audit retention settings.
+	// Indicates whether audit retention settings specified at the target database or target database group level override the global retention settings. Target database group level retention settings will only override the target database level retention settings if isOverrideGlobalRetentionSetting is not set at target database level.
 	// +kubebuilder:validation:Optional
 	IsOverrideGlobalRetentionSetting *bool `json:"isOverrideGlobalRetentionSetting,omitempty" tf:"is_override_global_retention_setting,omitempty"`
 

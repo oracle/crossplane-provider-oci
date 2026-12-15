@@ -256,10 +256,10 @@ func newProviderMetaCacheWithMetrics(maxEntries int, metrics *providerMetaCacheM
 	}
 }
 
-func (c *providerMetaCache) getOrCreate(ctx context.Context, uid, configHash string, create func() (any, error)) (any, error) {
+func (c *providerMetaCache) getOrCreate(ctx context.Context, cacheKey, configHash string, create func() (any, error)) (any, error) {
 	for {
 		c.mu.Lock()
-		if entry, ok := c.entries[uid]; ok && entry.configHash == configHash {
+		if entry, ok := c.entries[cacheKey]; ok && entry.configHash == configHash {
 			c.recency.MoveToFront(entry.recency)
 			c.metrics.hits.Inc()
 			meta := entry.meta
@@ -267,7 +267,7 @@ func (c *providerMetaCache) getOrCreate(ctx context.Context, uid, configHash str
 			return meta, nil
 		}
 
-		if call, ok := c.inflight[uid]; ok {
+		if call, ok := c.inflight[cacheKey]; ok {
 			sameConfiguration := call.configHash == configHash
 			c.mu.Unlock()
 			c.metrics.waiting.Inc()
@@ -292,12 +292,12 @@ func (c *providerMetaCache) getOrCreate(ctx context.Context, uid, configHash str
 		}
 
 		missReason := "absent"
-		if _, ok := c.entries[uid]; ok {
+		if _, ok := c.entries[cacheKey]; ok {
 			missReason = "configuration_changed"
 		}
 		c.metrics.misses.WithLabelValues(missReason).Inc()
 		call := &providerMetaCacheCall{configHash: configHash, done: make(chan struct{})}
-		c.inflight[uid] = call
+		c.inflight[cacheKey] = call
 		c.metrics.inflight.Set(float64(len(c.inflight)))
 		c.mu.Unlock()
 
@@ -312,21 +312,21 @@ func (c *providerMetaCache) getOrCreate(ctx context.Context, uid, configHash str
 
 		c.mu.Lock()
 		if call.err == nil {
-			if entry, ok := c.entries[uid]; ok {
+			if entry, ok := c.entries[cacheKey]; ok {
 				entry.configHash = configHash
 				entry.meta = call.meta
 				c.recency.MoveToFront(entry.recency)
 			} else {
-				c.entries[uid] = &providerMetaCacheEntry{
+				c.entries[cacheKey] = &providerMetaCacheEntry{
 					configHash: configHash,
 					meta:       call.meta,
-					recency:    c.recency.PushFront(uid),
+					recency:    c.recency.PushFront(cacheKey),
 				}
 			}
 			c.evictOverflow()
 			c.metrics.entries.Set(float64(len(c.entries)))
 		}
-		delete(c.inflight, uid)
+		delete(c.inflight, cacheKey)
 		c.metrics.inflight.Set(float64(len(c.inflight)))
 		close(call.done)
 		c.mu.Unlock()

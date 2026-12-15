@@ -191,6 +191,23 @@ spec:
                         name:
                           description: Name of the service managed fleet.
                           type: string
+                        reservation:
+                          description: Reservation selection for initial provisioning
+                            of a fleet.
+                          items:
+                            properties:
+                              capacityReservationIds:
+                                description: Compute capacity reservation OCIDs used
+                                  for initial fleet provisioning.
+                                items:
+                                  type: string
+                                type: array
+                              type:
+                                description: Type of reservation. Discriminator for
+                                  reservation subtypes.
+                                type: string
+                            type: object
+                          type: array
                         shape:
                           description: Shape of the fleet. For SERVICE_MANAGED_FLEET,
                             provide the CPU fleet shape fields. For SERVICE_MANAGED_GPU_FLEET,
@@ -213,16 +230,14 @@ spec:
                                 description: The name of the shape.
                                 type: string
                               type:
-                                description: Type of the GPU fleet shape. Required
-                                  when fleets.type=SERVICE_MANAGED_GPU_FLEET. Also
-                                  serves as a discriminator for sub-entities.
+                                description: Type of reservation. Discriminator for
+                                  reservation subtypes.
                                 type: string
                             type: object
                           type: array
                         type:
-                          description: Type of the GPU fleet shape. Required when
-                            fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as
-                            a discriminator for sub-entities.
+                          description: Type of reservation. Discriminator for reservation
+                            subtypes.
                           type: string
                       type: object
                     type: array
@@ -424,9 +439,8 @@ spec:
                               type: object
                           type: object
                         type:
-                          description: Type of the GPU fleet shape. Required when
-                            fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as
-                            a discriminator for sub-entities.
+                          description: Type of reservation. Discriminator for reservation
+                            subtypes.
                           type: string
                       type: object
                     type: array
@@ -658,6 +672,23 @@ spec:
                         name:
                           description: Name of the service managed fleet.
                           type: string
+                        reservation:
+                          description: Reservation selection for initial provisioning
+                            of a fleet.
+                          items:
+                            properties:
+                              capacityReservationIds:
+                                description: Compute capacity reservation OCIDs used
+                                  for initial fleet provisioning.
+                                items:
+                                  type: string
+                                type: array
+                              type:
+                                description: Type of reservation. Discriminator for
+                                  reservation subtypes.
+                                type: string
+                            type: object
+                          type: array
                         shape:
                           description: Shape of the fleet. For SERVICE_MANAGED_FLEET,
                             provide the CPU fleet shape fields. For SERVICE_MANAGED_GPU_FLEET,
@@ -680,16 +711,14 @@ spec:
                                 description: The name of the shape.
                                 type: string
                               type:
-                                description: Type of the GPU fleet shape. Required
-                                  when fleets.type=SERVICE_MANAGED_GPU_FLEET. Also
-                                  serves as a discriminator for sub-entities.
+                                description: Type of reservation. Discriminator for
+                                  reservation subtypes.
                                 type: string
                             type: object
                           type: array
                         type:
-                          description: Type of the GPU fleet shape. Required when
-                            fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as
-                            a discriminator for sub-entities.
+                          description: Type of reservation. Discriminator for reservation
+                            subtypes.
                           type: string
                       type: object
                     type: array
@@ -891,9 +920,8 @@ spec:
                               type: object
                           type: object
                         type:
-                          description: Type of the GPU fleet shape. Required when
-                            fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as
-                            a discriminator for sub-entities.
+                          description: Type of reservation. Discriminator for reservation
+                            subtypes.
                           type: string
                       type: object
                     type: array
@@ -1142,6 +1170,23 @@ spec:
                         name:
                           description: Name of the service managed fleet.
                           type: string
+                        reservation:
+                          description: Reservation selection for initial provisioning
+                            of a fleet.
+                          items:
+                            properties:
+                              capacityReservationIds:
+                                description: Compute capacity reservation OCIDs used
+                                  for initial fleet provisioning.
+                                items:
+                                  type: string
+                                type: array
+                              type:
+                                description: Type of reservation. Discriminator for
+                                  reservation subtypes.
+                                type: string
+                            type: object
+                          type: array
                         shape:
                           description: Shape of the fleet. For SERVICE_MANAGED_FLEET,
                             provide the CPU fleet shape fields. For SERVICE_MANAGED_GPU_FLEET,
@@ -1164,9 +1209,8 @@ spec:
                                 description: The name of the shape.
                                 type: string
                               type:
-                                description: Type of the GPU fleet shape. Required
-                                  when fleets.type=SERVICE_MANAGED_GPU_FLEET. Also
-                                  serves as a discriminator for sub-entities.
+                                description: Type of reservation. Discriminator for
+                                  reservation subtypes.
                                 type: string
                             type: object
                           type: array
@@ -1175,9 +1219,8 @@ spec:
                             Context. Could be set to ACTIVE or INACTIVE.
                           type: string
                         type:
-                          description: Type of the GPU fleet shape. Required when
-                            fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as
-                            a discriminator for sub-entities.
+                          description: Type of reservation. Discriminator for reservation
+                            subtypes.
                           type: string
                       type: object
                     type: array
@@ -1237,9 +1280,8 @@ spec:
                           description: The OCID of the log.
                           type: string
                         type:
-                          description: Type of the GPU fleet shape. Required when
-                            fleets.type=SERVICE_MANAGED_GPU_FLEET. Also serves as
-                            a discriminator for sub-entities.
+                          description: Type of reservation. Discriminator for reservation
+                            subtypes.
                           type: string
                       type: object
                     type: array
