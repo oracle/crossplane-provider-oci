@@ -79,6 +79,7 @@ func lookupPsqlPrimaryDbInstanceID(ctx context.Context, dbSystemID string, meta 
 	// An optional lookup must not affect native reads through the shared breaker.
 	lookupClient := *client
 	lookupClient.Configuration.CircuitBreaker = nil
+	// The deadline bounds HTTP requests and retry waits. Credential signing can outlast it.
 	lookupCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
@@ -106,8 +107,12 @@ func requestPsqlPrimaryDbInstanceID(ctx context.Context, client *psql.Postgresql
 	if err != nil {
 		return "", false
 	}
-	// The SDK retry wrapper races when cancellation overlaps request completion.
-	httpResponse, err := client.CallWithServiceAndOperationName(ctx, &httpRequest, "postgresql", "GetPrimaryDbInstance")
+	// The SDK retry paths can race on cancellation or sleep after a 401.
+	httpResponse, err := client.CallWithDetails(ctx, &httpRequest, common.ClientCallDetails{
+		Signer:        client.Signer,
+		ServiceName:   "postgresql",
+		OperationName: "GetPrimaryDbInstance",
+	})
 	defer common.CloseBodyIfValid(httpResponse)
 	if httpResponse != nil {
 		status := httpResponse.StatusCode

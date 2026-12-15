@@ -7,6 +7,8 @@ package config
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/rsa"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -29,6 +31,12 @@ import (
 type psqlTestSigner struct{}
 
 func (psqlTestSigner) Sign(*http.Request) error { return nil }
+
+type psqlRefreshableTestKey struct{ key *rsa.PrivateKey }
+
+func (k psqlRefreshableTestKey) PrivateRSAKey() (*rsa.PrivateKey, error) { return k.key, nil }
+func (psqlRefreshableTestKey) KeyID() (string, error)                    { return "test-key", nil }
+func (psqlRefreshableTestKey) Refreshable() bool                         { return true }
 
 type psqlTestDispatcher func(*http.Request) (*http.Response, error)
 
@@ -261,6 +269,46 @@ func TestPsqlPrimaryLookupIsolation(t *testing.T) {
 	}
 	if counts := breaker.Cb.Counts(); nativeCalls != 1 || counts.Requests != 1 || counts.TotalSuccesses != 1 {
 		t.Errorf("native calls = %d, breaker counts = %+v", nativeCalls, counts)
+	}
+}
+
+func TestPsqlPrimaryLookupRefreshableUnauthorized(t *testing.T) {
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+	signer := common.DefaultRequestSigner(psqlRefreshableTestKey{key: key})
+	client := &psql.PostgresqlClient{BaseClient: common.DefaultBaseClientWithSigner(signer)}
+	client.Host = "https://example.com"
+	if !client.IsRefreshableAuthType() {
+		t.Fatal("the OCI SDK must recognize the test credentials as refreshable")
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	calls := 0
+	client.HTTPClient = psqlTestDispatcher(func(r *http.Request) (*http.Response, error) {
+		calls++
+		if err := r.Context().Err(); err != nil {
+			return nil, err
+		}
+		if r.Header.Get("Authorization") == "" {
+			t.Error("the primary lookup request was unsigned")
+		}
+		// Cancel with the first response to exercise the 401 path without waiting for a deadline.
+		cancel()
+		return &http.Response{
+			StatusCode: http.StatusUnauthorized,
+			Header:     http.Header{"Content-Type": []string{"application/json"}},
+			Body:       io.NopCloser(strings.NewReader(`{"code":"NotAuthenticated","message":"credentials rejected"}`)),
+			Request:    r,
+		}, nil
+	})
+	if id := lookupPsqlPrimaryDbInstanceID(ctx, "db-system", psqlTestClients{client}); id != "" {
+		t.Errorf("lookup returned primary ID %q after a 401", id)
+	}
+	if calls != 1 {
+		t.Errorf("primary lookup sent %d requests, want 1", calls)
 	}
 }
 
