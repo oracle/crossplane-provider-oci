@@ -1146,15 +1146,15 @@ type RemoteSourcesInitParameters struct {
 	CABundleIDSelector *v1.Selector `json:"caBundleIdSelector,omitempty" tf:"-"`
 
 	// (Updatable) Deprecated Alias for ca_bundle_id; use ca_bundle_id instead. The value must be an OCI Certificates service CA bundle OCID, not a certificate OCID. Existing configurations remain supported during the deprecation period; removal requires a major provider release.
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/apigateway/v1alpha1.Certificate
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/certificatesmanagement/v1alpha1.CaBundle
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	CertificateID *string `json:"certificateId,omitempty" tf:"certificate_id"`
 
-	// Reference to a Certificate in apigateway to populate certificateId.
+	// Reference to a CaBundle in certificatesmanagement to populate certificateId.
 	// +kubebuilder:validation:Optional
 	CertificateIDRef *v1.Reference `json:"certificateIdRef,omitempty" tf:"-"`
 
-	// Selector for a Certificate in apigateway to populate certificateId.
+	// Selector for a CaBundle in certificatesmanagement to populate certificateId.
 	// +kubebuilder:validation:Optional
 	CertificateIDSelector *v1.Selector `json:"certificateIdSelector,omitempty" tf:"-"`
 
@@ -1197,16 +1197,16 @@ type RemoteSourcesParameters struct {
 	CABundleIDSelector *v1.Selector `json:"caBundleIdSelector,omitempty" tf:"-"`
 
 	// (Updatable) Deprecated Alias for ca_bundle_id; use ca_bundle_id instead. The value must be an OCI Certificates service CA bundle OCID, not a certificate OCID. Existing configurations remain supported during the deprecation period; removal requires a major provider release.
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/apigateway/v1alpha1.Certificate
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/certificatesmanagement/v1alpha1.CaBundle
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	CertificateID *string `json:"certificateId,omitempty" tf:"certificate_id"`
 
-	// Reference to a Certificate in apigateway to populate certificateId.
+	// Reference to a CaBundle in certificatesmanagement to populate certificateId.
 	// +kubebuilder:validation:Optional
 	CertificateIDRef *v1.Reference `json:"certificateIdRef,omitempty" tf:"-"`
 
-	// Selector for a Certificate in apigateway to populate certificateId.
+	// Selector for a CaBundle in certificatesmanagement to populate certificateId.
 	// +kubebuilder:validation:Optional
 	CertificateIDSelector *v1.Selector `json:"certificateIdSelector,omitempty" tf:"-"`
 

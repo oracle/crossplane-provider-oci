@@ -751,7 +751,7 @@ spec:
                                   provider release.
                                 type: string
                               certificateIdRef:
-                                description: Reference to a Certificate in apigateway
+                                description: Reference to a CaBundle in certificatesmanagement
                                   to populate certificateId.
                                 properties:
                                   name:
@@ -789,7 +789,7 @@ spec:
                                 - name
                                 type: object
                               certificateIdSelector:
-                                description: Selector for a Certificate in apigateway
+                                description: Selector for a CaBundle in certificatesmanagement
                                   to populate certificateId.
                                 properties:
                                   matchControllerRef:
@@ -2211,7 +2211,7 @@ spec:
                                   provider release.
                                 type: string
                               certificateIdRef:
-                                description: Reference to a Certificate in apigateway
+                                description: Reference to a CaBundle in certificatesmanagement
                                   to populate certificateId.
                                 properties:
                                   name:
@@ -2249,7 +2249,7 @@ spec:
                                 - name
                                 type: object
                               certificateIdSelector:
-                                description: Selector for a Certificate in apigateway
+                                description: Selector for a CaBundle in certificatesmanagement
                                   to populate certificateId.
                                 properties:
                                   matchControllerRef:
