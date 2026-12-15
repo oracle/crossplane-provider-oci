@@ -56,26 +56,54 @@ type providerAuthentication struct {
 // Failed SDK configurations never reach the provider metadata cache. Keep
 // retry state across setup calls without retaining their JWTs or OCI clients.
 type serviceAccountRetryCache struct {
-	mu      sync.Mutex
-	entries *lru.Cache
+	mu       sync.Mutex
+	failures *lru.Cache
+	active   map[string]*serviceAccountRetry
 }
 
 func newServiceAccountRetryCache(size int) *serviceAccountRetryCache {
-	return &serviceAccountRetryCache{entries: lru.New(max(1, size))}
+	return &serviceAccountRetryCache{
+		failures: lru.New(max(1, size)),
+		active:   make(map[string]*serviceAccountRetry),
+	}
 }
 
-func (c *serviceAccountRetryCache) forIdentity(identity string) *serviceAccountRetry {
+// Count waiters before taking the identity lock. Another identity can evict
+// idle failure history, but cannot split a request and its waiters across locks.
+func (c *serviceAccountRetryCache) acquire(identity string) *serviceAccountRetry {
 	c.mu.Lock()
-	defer c.mu.Unlock()
-	if retry, ok := c.entries.Get(identity); ok {
-		return retry.(*serviceAccountRetry)
+	retry := c.active[identity]
+	if retry == nil {
+		if previous, ok := c.failures.Get(identity); ok {
+			retry = previous.(*serviceAccountRetry)
+			c.failures.Remove(identity)
+		} else {
+			retry = &serviceAccountRetry{}
+		}
+		c.active[identity] = retry
 	}
-	retry := &serviceAccountRetry{}
-	c.entries.Add(identity, retry)
+	retry.users++
+	c.mu.Unlock()
+
+	retry.mu.Lock()
 	return retry
 }
 
+func (c *serviceAccountRetryCache) release(identity string, retry *serviceAccountRetry) {
+	c.mu.Lock()
+	retry.users--
+	if retry.users == 0 {
+		delete(c.active, identity)
+		if retry.lastError != nil {
+			c.failures.Add(identity, retry)
+		}
+	}
+	retry.mu.Unlock()
+	c.mu.Unlock()
+}
+
 type serviceAccountRetry struct {
+	users       int // protected by the cache mutex
 	mu          sync.Mutex
 	nextAttempt time.Time
 	backoff     time.Duration
@@ -144,7 +172,7 @@ func (s serviceAccountCredentials) configuration(ctx context.Context, pc resolve
 		return nil, providerAuthentication{}, err
 	}
 	p := &serviceAccountTokenProvider{
-		credentials: s, key: key, uid: sa.UID, now: time.Now, retry: s.retries.forIdentity(identity),
+		credentials: s, key: key, uid: sa.UID, identity: identity, now: time.Now,
 		jitter: func() float64 { return rand.Float64() },
 	}
 	return map[string]any{credentialKeyAuth: "OKEWorkloadIdentity", credentialKeyRegion: pc.spec.Region},
@@ -159,15 +187,16 @@ type serviceAccountTokenProvider struct {
 	uid         types.UID
 	now         func() time.Time
 	jitter      func() float64
-	retry       *serviceAccountRetry
+	mu          sync.Mutex
+	identity    string
 	token       string
 	refreshAt   time.Time
 	expiresAt   time.Time
 }
 
 func (p *serviceAccountTokenProvider) ServiceAccountToken() (string, error) {
-	p.retry.mu.Lock()
-	defer p.retry.mu.Unlock()
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	if err := p.credentials.lifetime.Err(); err != nil {
 		return "", fmt.Errorf("ServiceAccount token provider is shutting down")
 	}
@@ -175,16 +204,18 @@ func (p *serviceAccountTokenProvider) ServiceAccountToken() (string, error) {
 	if p.token != "" && now.Before(p.refreshAt) && now.Before(p.expiresAt) {
 		return p.token, nil
 	}
-	if now.Before(p.retry.nextAttempt) {
-		return "", p.retry.lastError
+	retry := p.credentials.retries.acquire(p.identity)
+	defer p.credentials.retries.release(p.identity, retry)
+	if p.now().Before(retry.nextAttempt) {
+		return "", retry.lastError
 	}
 	token, expiry, err := p.requestToken()
 	if err != nil {
 		// Fail closed, including when a refresh fails while the previous token
 		// remains valid. Bound repeated failures without retaining API bodies.
-		p.retry.backoff = min(max(p.retry.backoff*2, time.Second), 30*time.Second)
-		p.retry.nextAttempt = p.now().Add(p.retry.backoff)
-		p.retry.lastError = err
+		retry.backoff = min(max(retry.backoff*2, time.Second), 30*time.Second)
+		retry.nextAttempt = p.now().Add(retry.backoff)
+		retry.lastError = err
 		return "", err
 	}
 	now = p.now()
@@ -193,7 +224,7 @@ func (p *serviceAccountTokenProvider) ServiceAccountToken() (string, error) {
 	// Refresh between 70 and 80 percent of the granted lifetime. OCI renewal
 	// may ask later; requestToken then obtains a new JWT before the exchange.
 	p.refreshAt = now.Add(time.Duration(float64(lifetime) * (0.7 + 0.1*p.jitter())))
-	p.retry.nextAttempt, p.retry.backoff, p.retry.lastError = time.Time{}, 0, nil
+	retry.nextAttempt, retry.backoff, retry.lastError = time.Time{}, 0, nil
 	return token, nil
 }
 

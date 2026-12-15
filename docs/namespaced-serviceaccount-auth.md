@@ -134,10 +134,11 @@ client are coalesced; refresh is lazy when OCI needs a token and starts between
 
 Failed TokenRequests back off from one to thirty seconds, including during initial
 SDK setup. Resources using the same ProviderConfig and ServiceAccount UIDs share
-the retry deadline. Each provider runtime retains retry state for up to its
-provider metadata cache capacity. A recreated account starts with its own
-retry state. An old JWT
-is not returned after a refresh failure. Previously issued OCI credentials can
+the retry deadline whenever they need a token, including clients created before
+a cache eviction. Active requests for an identity stay serialized. The runtime
+keeps idle failure history up to its provider metadata cache capacity. Evicting
+that history permits a new attempt. A recreated account has its own retry state.
+A failed refresh returns an error and an empty token. Previously issued OCI credentials can
 remain valid until the OCI SDK renews them. Removing RBAC does not immediately
 revoke issued JWTs or OCI session credentials.
 

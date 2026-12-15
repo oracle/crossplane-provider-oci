@@ -28,6 +28,7 @@ import (
 	kubetesting "k8s.io/client-go/testing"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	clientfake "sigs.k8s.io/controller-runtime/pkg/client/fake"
+	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
 	namespacedv1beta1 "github.com/oracle/provider-oci/apis/namespaced/v1beta1"
 )
@@ -174,6 +175,99 @@ func TestServiceAccountTokenRenewalCoalescesRequests(t *testing.T) {
 	if _, err := p.ServiceAccountToken(); err != nil || requests.Load() != 3 {
 		t.Fatalf("lazy renewal after expiry failed: %v", err)
 	}
+}
+
+func TestServiceAccountBackoffAfterEviction(t *testing.T) {
+	s, tokens, kube := serviceAccountFixture(t)
+	s.retries = newServiceAccountRetryCache(1)
+	now := time.Now().Truncate(time.Second)
+	supplier := func(namespace string) *serviceAccountTokenProvider {
+		t.Helper()
+		_, auth, err := s.configuration(t.Context(), serviceAccountConfig(namespace))
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := auth.options.OKEWorkloadIdentityTokenProvider.(*serviceAccountTokenProvider)
+		p.now = func() time.Time { return now }
+		return p
+	}
+	retained := supplier("tenant-a")
+	requests := 0
+	tokens.PrependReactor("create", "serviceaccounts", func(kubetesting.Action) (bool, runtime.Object, error) {
+		requests++
+		if requests == 1 {
+			expiry := now.Add(time.Hour)
+			return true, &authenticationv1.TokenRequest{Status: authenticationv1.TokenRequestStatus{
+				Token: tokenForAccount(t, retained.key, retained.uid, expiry), ExpirationTimestamp: metav1.NewTime(expiry),
+			}}, nil
+		}
+		return true, nil, apierrors.NewTooManyRequests("throttled", 0)
+	})
+	if token, err := retained.ServiceAccountToken(); err != nil || token == "" {
+		t.Fatalf("could not prime retained supplier: %v", err)
+	}
+	now = now.Add(2 * time.Hour)
+	checkDenied := func(p *serviceAccountTokenProvider, wantRequests int) {
+		t.Helper()
+		if token, err := p.ServiceAccountToken(); err == nil || token != "" {
+			t.Fatal("throttled supplier returned credentials or no error")
+		}
+		if requests != wantRequests {
+			t.Fatalf("got %d TokenRequests, want %d", requests, wantRequests)
+		}
+	}
+	checkDenied(retained, 2)
+	checkDenied(supplier("tenant-b"), 3) // Evict tenant A's failure history.
+	current := supplier("tenant-a")
+	now = now.Add(time.Second)
+	checkDenied(retained, 4)
+	checkDenied(current, 4) // The retained supplier established a new deadline for A.
+	now = now.Add(2 * time.Second)
+	checkDenied(current, 5)
+	checkDenied(retained, 5)
+
+	// Hold A's next renewal inside its uncached read while B makes a request.
+	// B must be able to proceed, and A's resulting failure must reach all its suppliers.
+	now = now.Add(30 * time.Second)
+	started, resume := make(chan struct{}), make(chan struct{})
+	resumeRead := sync.OnceFunc(func() { close(resume) })
+	defer resumeRead()
+	retained.credentials.reader = interceptor.NewClient(kube.(client.WithWatch), interceptor.Funcs{
+		Get: func(ctx context.Context, c client.WithWatch, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
+			close(started)
+			select {
+			case <-resume:
+				return c.Get(ctx, key, obj, opts...)
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		},
+	})
+	result := make(chan error, 1)
+	go func() {
+		_, err := retained.ServiceAccountToken()
+		result <- err
+	}()
+	select {
+	case <-started:
+	case err := <-result:
+		t.Fatalf("renewal returned before reading the ServiceAccount: %v", err)
+	}
+	checkDenied(supplier("tenant-b"), 6)
+	calling := make(chan struct{})
+	go func() {
+		close(calling)
+		_, err := current.ServiceAccountToken()
+		result <- err
+	}()
+	<-calling
+	resumeRead()
+	for range 2 {
+		if err := <-result; err == nil {
+			t.Fatal("throttled renewal succeeded")
+		}
+	}
+	checkDenied(current, 7)
 }
 
 func TestServiceAccountTokenFailuresAreClosedAndSanitized(t *testing.T) {
