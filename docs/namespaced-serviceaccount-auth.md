@@ -132,7 +132,11 @@ bounded by both the API response and JWT expiry. Concurrent refreshes on a cache
 client are coalesced; refresh is lazy when OCI needs a token and starts between
 70 and 80 percent of the granted lifetime if requested before expiry.
 
-Refresh failures fail closed and back off from one to thirty seconds. An old JWT
+Failed TokenRequests back off from one to thirty seconds, including during initial
+SDK setup. Resources using the same ProviderConfig and ServiceAccount UIDs share
+the retry deadline. Each provider runtime retains retry state for up to its
+provider metadata cache capacity. A recreated account starts with its own
+retry state. An old JWT
 is not returned after a refresh failure. Previously issued OCI credentials can
 remain valid until the OCI SDK renews them. Removing RBAC does not immediately
 revoke issued JWTs or OCI session credentials.

@@ -61,7 +61,8 @@ func serviceAccountFixture(t *testing.T) (serviceAccountCredentials, *kubefake.C
 	}
 	reader := clientfake.NewClientBuilder().WithScheme(scheme).WithObjects(objects...).Build()
 	tokens := kubefake.NewClientset()
-	return serviceAccountCredentials{lifetime: t.Context(), reader: reader, tokens: tokens.CoreV1()}, tokens, reader
+	options := newSetupOptions(WithServiceAccountCredentials(t.Context(), reader, tokens.CoreV1()))
+	return options.serviceAccounts, tokens, reader
 }
 
 func TestServiceAccountConfigurationIsolation(t *testing.T) {

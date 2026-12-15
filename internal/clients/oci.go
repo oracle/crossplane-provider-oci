@@ -108,6 +108,9 @@ func newSetupOptions(opts ...SetupOption) setupOptions {
 	for _, opt := range opts {
 		opt(&options)
 	}
+	if options.serviceAccounts.tokens != nil {
+		options.serviceAccounts.retries = newServiceAccountRetryCache(options.providerMetaCacheSize)
+	}
 	return options
 }
 

@@ -18,20 +18,25 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	xpv1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/resource/fake"
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
+	upjetterraform "github.com/crossplane/upjet/v2/pkg/terraform"
 	fwprovider "github.com/hashicorp/terraform-plugin-framework/provider"
 	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
 	fwschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
+	kubefake "k8s.io/client-go/kubernetes/fake"
 	kubetesting "k8s.io/client-go/testing"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	namespacedv1beta1 "github.com/oracle/provider-oci/apis/namespaced/v1beta1"
 )
@@ -79,7 +84,8 @@ func (routingFrameworkResource) Schema(_ context.Context, _ fwresource.SchemaReq
 	resp.Schema = fwschema.Schema{Attributes: map[string]fwschema.Attribute{"id": fwschema.StringAttribute{Computed: true}}}
 }
 
-func TestServiceAccountSetupRequiresEmbeddedExecutionRoute(t *testing.T) {
+func newServiceAccountRoutingFixture(t *testing.T) (upjetterraform.SetupFn, *routedManaged, *kubefake.Clientset, client.Client) {
+	t.Helper()
 	isolateRoutingCredentialEnvironment(t)
 	// Initialize the SDK's OKE environment, but deny TokenRequest below. No OCI
 	// endpoint is contacted, and no developer's local OCI credentials are used.
@@ -109,10 +115,52 @@ func TestServiceAccountSetupRequiresEmbeddedExecutionRoute(t *testing.T) {
 	if err := kube.Create(t.Context(), pc); err != nil {
 		t.Fatal(err)
 	}
-	lifetime, cancel := context.WithCancel(t.Context())
-	defer cancel()
-	setup := TerraformSetupBuilder(WithServiceAccountCredentials(lifetime, s.reader, s.tokens), WithResourceConfiguration(testMixedResourceConfiguration()))
+	setup := TerraformSetupBuilder(WithServiceAccountCredentials(t.Context(), s.reader, s.tokens), WithResourceConfiguration(testMixedResourceConfiguration()))
 	mg := &routedManaged{ModernManaged: fake.ModernManaged{ObjectMeta: metav1.ObjectMeta{Namespace: "tenant-a", Name: "resource", UID: types.UID("cnpm2805-" + rand.Text())}, TypedProviderConfigReferencer: fake.TypedProviderConfigReferencer{Ref: &xpv1.ProviderConfigReference{Name: pc.Name, Kind: "ProviderConfig"}}}}
+	return setup, mg, tokens, kube
+}
+
+func TestServiceAccountSDKSetupBackoff(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		setup, mg, tokens, kube := newServiceAccountRoutingFixture(t)
+		mg.tfType = "oci_sdk"
+		tokens.PrependReactor("create", "serviceaccounts", func(kubetesting.Action) (bool, runtime.Object, error) {
+			return true, nil, apierrors.NewTooManyRequests("token service throttled", 0)
+		})
+		checkDenied := func(wantRequests int) {
+			t.Helper()
+			if _, err := setup(t.Context(), kube, mg); err == nil || !strings.Contains(err.Error(), "cannot get or init OCI provider") {
+				t.Fatalf("expected SDKv2 setup failure, got %v", err)
+			}
+			if got := len(tokens.Actions()); got != wantRequests {
+				t.Fatalf("got %d TokenRequests, want %d", got, wantRequests)
+			}
+		}
+		checkDenied(1)
+		checkDenied(1)
+		time.Sleep(time.Second)
+		checkDenied(2)
+		time.Sleep(time.Second)
+		checkDenied(2)
+		time.Sleep(time.Second)
+		checkDenied(3)
+
+		// Recreating the account under the same name starts a different identity.
+		account := &corev1.ServiceAccount{ObjectMeta: metav1.ObjectMeta{Namespace: mg.GetNamespace(), Name: "oci-access"}}
+		if err := kube.Delete(t.Context(), account); err != nil {
+			t.Fatal(err)
+		}
+		replacement := &corev1.ServiceAccount{ObjectMeta: metav1.ObjectMeta{Namespace: mg.GetNamespace(), Name: "oci-access", UID: "replacement"}}
+		if err := kube.Create(t.Context(), replacement); err != nil {
+			t.Fatal(err)
+		}
+		checkDenied(4)
+		checkDenied(4)
+	})
+}
+
+func TestServiceAccountSetupRequiresEmbeddedExecutionRoute(t *testing.T) {
+	setup, mg, tokens, kube := newServiceAccountRoutingFixture(t)
 	workspace := filepath.Join(os.TempDir(), string(mg.GetUID()))
 	defer os.RemoveAll(workspace)
 
