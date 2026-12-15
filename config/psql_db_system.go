@@ -109,6 +109,9 @@ func configurePsqlDbSystem(resource *schema.Resource) {
 			}
 		}
 		if passwordChanged {
+			if revision != nil {
+				ctx = revision.WithResetRetryToken(ctx, data.Id())
+			}
 			return applyPsqlCredentials(ctx, data, provider, revision, update)
 		}
 		return update(ctx, data, provider)

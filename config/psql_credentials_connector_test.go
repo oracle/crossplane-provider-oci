@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 
@@ -41,6 +42,8 @@ func (psqlTestSigner) Sign(*http.Request) error { return nil }
 func TestPsqlCredentialsConnector(t *testing.T) {
 	ctx := context.Background()
 	var resets atomic.Int64
+	var appliedResets atomic.Int64
+	var acceptedResetTokens sync.Map
 	var failReset atomic.Bool
 	var currentAdmin atomic.Value
 	currentAdmin.Store("admin")
@@ -116,6 +119,15 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 				fmt.Fprint(w, `{"code":"InvalidParameter","message":"reset failed"}`)
 				return
 			}
+			token := r.Header.Get("opc-retry-token")
+			if token == "" {
+				t.Error("password reset did not carry a retry token")
+			}
+			if _, seen := acceptedResetTokens.LoadOrStore(token, struct{}{}); !seen {
+				appliedResets.Add(1)
+			}
+			w.Header().Set("opc-work-request-id", "work")
+			w.WriteHeader(http.StatusAccepted)
 			fmt.Fprint(w, `{}`)
 		default:
 			t.Errorf("unexpected OCI request: %s %s", r.Method, r.URL.Path)
@@ -128,18 +140,26 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		t.Fatal(err)
 	}
 	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(key)})
-	provider := terraformSDKProvider([]string{"oci_psql_db_system"})
-	providerData := schema.TestResourceDataRaw(t, provider.Schema, map[string]interface{}{
-		"auth": "ApiKey", "region": "us-ashburn-1", "tenancy_ocid": "tenancy", "user_ocid": "user", "fingerprint": "fingerprint", "private_key": string(keyPEM),
-	})
-	clientMeta, err := provider.ConfigureFunc(providerData)
-	if err != nil {
-		t.Fatal(err)
+	newClientMeta := func(t *testing.T) any {
+		t.Helper()
+		provider := terraformSDKProvider([]string{"oci_psql_db_system"})
+		providerData := schema.TestResourceDataRaw(t, provider.Schema, map[string]interface{}{
+			"auth": "ApiKey", "region": "us-ashburn-1", "tenancy_ocid": "tenancy", "user_ocid": "user", "fingerprint": "fingerprint", "private_key": string(keyPEM),
+		})
+		clientMeta, err := provider.ConfigureFunc(providerData)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := psqlruntime.ConfigureResetRetryToken(clientMeta); err != nil {
+			t.Fatal(err)
+		}
+		oci := clientMeta.(interface{ PostgresqlClient() *psql.PostgresqlClient }).PostgresqlClient()
+		oci.Host, oci.HTTPClient, oci.Signer = server.URL, server.Client(), psqlTestSigner{}
+		noRetry := common.NoRetryPolicy()
+		oci.Configuration.RetryPolicy = &noRetry
+		return clientMeta
 	}
-	oci := clientMeta.(interface{ PostgresqlClient() *psql.PostgresqlClient }).PostgresqlClient()
-	oci.Host, oci.HTTPClient, oci.Signer = server.URL, server.Client(), psqlTestSigner{}
-	noRetry := common.NoRetryPolicy()
-	oci.Configuration.RetryPolicy = &noRetry
+	clientMeta := newClientMeta(t)
 	kubeScheme := runtime.NewScheme()
 	if err := corev1.AddToScheme(kubeScheme); err != nil {
 		t.Fatal(err)
@@ -172,7 +192,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		}
 	})
 	var afterCredentialSnapshot func()
-	newConnector := func() *ujcontroller.TerraformPluginSDKConnector {
+	newConnectorWithMeta := func(clientMeta any) *ujcontroller.TerraformPluginSDKConnector {
 		return ujcontroller.NewTerraformPluginSDKConnector(kube, func(ctx context.Context, kube client.Client, mg xpresource.Managed) (terraform.Setup, error) {
 			setup, err := psqlruntime.TrackCredentialRevision(ctx, kube, mg, terraform.Setup{Meta: clientMeta})
 			if err == nil && afterCredentialSnapshot != nil {
@@ -180,6 +200,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			}
 			return setup, err
 		}, cfg, ujcontroller.NewOperationStore(logging.NewNopLogger()), ujcontroller.WithTerraformPluginSDKLogger(logging.NewNopLogger()), ujcontroller.WithTerraformPluginSDKManagementPolicies(true))
+	}
+	newConnector := func() *ujcontroller.TerraformPluginSDKConnector {
+		return newConnectorWithMeta(clientMeta)
 	}
 	connector := newConnector()
 	obj := &api.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Name: "db", Namespace: "default", UID: types.UID("db")}}
@@ -390,6 +413,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			t.Helper()
 			expectVaultReset.Store(useVault)
 			item.Spec.ForProvider.Credentials[0].PasswordDetails[0] = details
+			item.Generation++
 			external, err := c.Connect(ctx, item)
 			if err != nil {
 				t.Fatal(err)
@@ -398,8 +422,8 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			if err != nil || observation.ResourceUpToDate {
 				t.Fatalf("credential mode change reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
 			}
-			before := resets.Load()
-			if _, err := external.Update(ctx, item); err != nil || resets.Load() != before+1 {
+			before, appliedBefore := resets.Load(), appliedResets.Load()
+			if _, err := external.Update(ctx, item); err != nil || resets.Load() != before+1 || appliedResets.Load() != appliedBefore+1 {
 				t.Fatalf("credential mode update returned %v after %d reset requests", err, resets.Load()-before)
 			}
 		}
@@ -695,6 +719,77 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		value, ok := item["value"].(map[string]interface{})
 		if !ok || value["displayName"] != "replica" {
 			t.Fatalf("replica patch value changed: %v", item["value"])
+		}
+	})
+
+	t.Run("restart after OCI accepts reset", func(t *testing.T) {
+		secret.Data["password"] = []byte("rotation-before-crash")
+		expectedPassword.Store("rotation-before-crash")
+		if err := kube.Update(ctx, secret); err != nil {
+			t.Fatal(err)
+		}
+
+		persisted := obj.DeepCopy()
+		first := persisted.DeepCopy()
+		external, err := newConnector().Connect(ctx, first)
+		if err != nil {
+			t.Fatal(err)
+		}
+		observation, err := external.Observe(ctx, first)
+		if err != nil || observation.ResourceUpToDate {
+			t.Fatalf("rotation before crash reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		}
+		attemptsBefore, appliedBefore := resets.Load(), appliedResets.Load()
+		if _, err := external.Update(ctx, first); err != nil {
+			t.Fatal(err)
+		}
+		if resets.Load() != attemptsBefore+1 || appliedResets.Load() != appliedBefore+1 {
+			t.Fatal("OCI did not accept the first reset")
+		}
+
+		// A crash discards the tracker and status changes that have not reached Kubernetes.
+		restarted := newConnectorWithMeta(newClientMeta(t))
+		external, err = restarted.Connect(ctx, persisted)
+		if err != nil {
+			t.Fatal(err)
+		}
+		observation, err = external.Observe(ctx, persisted)
+		if err != nil || observation.ResourceUpToDate || len(observation.ConnectionDetails) != 0 {
+			t.Fatalf("restart accepted the unapplied status revision: up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		}
+		if _, err := external.Update(ctx, persisted); err != nil {
+			t.Fatal(err)
+		}
+		if attempts, applied := resets.Load()-attemptsBefore, appliedResets.Load()-appliedBefore; attempts != 2 || applied != 1 {
+			t.Fatalf("got %d reset requests and %d applied resets, want 2 requests and 1 applied reset", attempts, applied)
+		}
+		external, err = newConnector().Connect(ctx, persisted)
+		if err != nil {
+			t.Fatal(err)
+		}
+		observation, err = external.Observe(ctx, persisted)
+		if err != nil || !observation.ResourceUpToDate || resets.Load() != attemptsBefore+2 {
+			t.Fatalf("observation after saving status reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		}
+
+		secret.Data["password"] = []byte("next-rotation")
+		expectedPassword.Store("next-rotation")
+		if err := kube.Update(ctx, secret); err != nil {
+			t.Fatal(err)
+		}
+		external, err = newConnector().Connect(ctx, persisted)
+		if err != nil {
+			t.Fatal(err)
+		}
+		observation, err = external.Observe(ctx, persisted)
+		if err != nil || observation.ResourceUpToDate {
+			t.Fatalf("next rotation reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		}
+		if _, err := external.Update(ctx, persisted); err != nil {
+			t.Fatal(err)
+		}
+		if appliedResets.Load() != appliedBefore+2 {
+			t.Fatal("a new Secret revision reused the previous reset token")
 		}
 	})
 

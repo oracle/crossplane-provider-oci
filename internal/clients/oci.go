@@ -150,7 +150,9 @@ func TerraformSetupBuilder(opts ...SetupOption) upjetterraform.SetupFn {
 			return ps, fmt.Errorf("ProviderConfig has empty UID")
 		}
 
-		providerMeta, err := providerMetaCache.getOrConfigureProviderMeta(ctx, pc.uid, cfg)
+		typed, _ := mg.(terraformResourceTyper)
+		psqlDbSystem := typed != nil && typed.GetTerraformResourceType() == "oci_psql_db_system"
+		providerMeta, err := providerMetaCache.getOrConfigureProviderMeta(ctx, pc.uid, cfg, psqlDbSystem)
 		if err != nil {
 			return ps, fmt.Errorf("cannot get or init OCI provider: %w", err)
 		}

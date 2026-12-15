@@ -90,7 +90,7 @@ func TestInProcessProviderTLSNegotiation(t *testing.T) {
 						}
 						t.Setenv("custom_cert_location", bundlePath)
 					}
-					meta, err := newProviderMetaCache(1).getOrConfigureProviderMeta(context.Background(), "pqc-test", cfg)
+					meta, err := newProviderMetaCache(1).getOrConfigureProviderMeta(context.Background(), "pqc-test", cfg, false)
 					if err != nil {
 						t.Fatalf("configure embedded provider: %v", err)
 					}
