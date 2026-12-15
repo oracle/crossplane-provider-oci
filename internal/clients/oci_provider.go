@@ -685,7 +685,6 @@ func (r *databaseRequest) unresolved() bool {
 
 type databaseJournal struct {
 	ClosedCreateAttempt string             `json:"closedCreateAttempt,omitempty"`
-	Generation          int64              `json:"generation"`
 	Configuration       string             `json:"configuration"`
 	Requests            []*databaseRequest `json:"requests"`
 }
@@ -960,7 +959,7 @@ func (op *databaseOperation) before(req *http.Request) error {
 				return errors.New("previous OCI operation is unresolved; restore its submitted spec before changing it")
 			}
 		}
-		journal = databaseJournal{Generation: op.resource.GetGeneration(), Configuration: configuration}
+		journal = databaseJournal{Configuration: configuration}
 	}
 	var body []byte
 	if req.Body != nil {
@@ -999,8 +998,16 @@ func (op *databaseOperation) before(req *http.Request) error {
 		}
 	}
 	if saved == nil {
-		if len(journal.Requests) >= 32 {
-			return errors.New("too many OCI operations in one reconciliation")
+		const requestLimit = 32
+		if len(journal.Requests) >= requestLimit {
+			// Keep unresolved and accepted requests. Only replace proven
+			// rejections when claiming a new signed request in the journal.
+			journal.Requests = slices.DeleteFunc(journal.Requests, func(entry *databaseRequest) bool {
+				return entry.Rejected
+			})
+			if len(journal.Requests) >= requestLimit {
+				return errors.New("too many OCI operations in one reconciliation")
+			}
 		}
 		saved = &databaseRequest{Fingerprint: fingerprint, Token: req.Header.Get("opc-retry-token"), Started: time.Now().UTC()}
 		if creatingWithoutID {

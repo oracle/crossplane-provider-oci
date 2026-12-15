@@ -49,12 +49,6 @@ func (a *databaseCreateAttempt) matches(obj client.Object) bool {
 	return a.matchesMetadata(obj) && a.Generation == obj.GetGeneration()
 }
 
-func (a *databaseCreateAttempt) matchesRecoveryGeneration(obj client.Object) bool {
-	return a.Generation == obj.GetGeneration() ||
-		(obj.GetGeneration() == a.Generation+1 && obj.GetDeletionTimestamp() != nil &&
-			!obj.GetDeletionTimestamp().Time.Before(meta.GetExternalCreatePending(obj)))
-}
-
 func (a *databaseCreateAttempt) matchesMetadata(obj client.Object) bool {
 	annotations := obj.GetAnnotations()
 	return a != nil && a.ID != "" && a.UID != "" && a.Pending != "" &&
@@ -135,33 +129,14 @@ func (c *checkpointConnector) recoverPendingCreate(ctx context.Context, mg xpres
 	if receipt == nil {
 		return nil
 	}
-	// A rejection describes the old attempt even if the user has already
-	// corrected the spec. Only adopt an accepted create for its original inputs.
+	// Only accepting a receipt can attach the managed resource to OCI state.
+	// A proven rejection closes the old attempt even when its credentials
+	// are no longer usable.
 	if !receipt.Rejected {
-		parameters, err := current.GetMergedParameters(c.managementPoliciesEnabled)
-		if err != nil {
+		matches, err := c.matchesAcceptedCreate(ctx, current, journal.Configuration, string(secret.Data[databaseIdentityKey]))
+		if err != nil || !matches {
 			return err
 		}
-		configuration, err := providerConfigurationHash(parameters)
-		if err != nil {
-			return err
-		}
-		if configuration != journal.Configuration || journal.Generation != receipt.CreateAttempt.Generation {
-			return nil
-		}
-	}
-
-	setupCtx := context.WithValue(ctx, databaseSetupContextKey{}, true)
-	setupCtx = context.WithValue(setupCtx, databaseConfigBindingKey{}, &op.binding)
-	resolved, err := c.setup(setupCtx, c.kube, current)
-	if err != nil {
-		return err
-	}
-	if err := op.binding.resolve(setupCtx, resolved.Meta, current.GetTerraformResourceType()); err != nil {
-		return err
-	}
-	if !op.binding.matches(string(secret.Data[databaseIdentityKey])) {
-		return nil
 	}
 	latest := secret.DeepCopy()
 	if err := c.get(ctx, latest); err != nil {
@@ -205,6 +180,29 @@ func (c *checkpointConnector) recoverPendingCreate(ctx context.Context, mg xpres
 	return nil
 }
 
+func (c *checkpointConnector) matchesAcceptedCreate(ctx context.Context, tr resource.Terraformed, configuration, identity string) (bool, error) {
+	parameters, err := tr.GetMergedParameters(c.managementPoliciesEnabled)
+	if err != nil {
+		return false, err
+	}
+	currentConfiguration, err := providerConfigurationHash(parameters)
+	if err != nil || currentConfiguration != configuration {
+		return false, err
+	}
+
+	var binding databaseIdentity
+	setupCtx := context.WithValue(ctx, databaseSetupContextKey{}, true)
+	setupCtx = context.WithValue(setupCtx, databaseConfigBindingKey{}, &binding)
+	resolved, err := c.setup(setupCtx, c.kube, tr)
+	if err != nil {
+		return false, err
+	}
+	if err := binding.resolve(setupCtx, resolved.Meta, tr.GetTerraformResourceType()); err != nil {
+		return false, err
+	}
+	return binding.matches(identity), nil
+}
+
 func databaseCreateRecoveryConflict(tr resource.Terraformed) error {
 	return apierrors.NewConflict(schema.GroupResource{Group: tr.GetObjectKind().GroupVersionKind().Group, Resource: tr.GetObjectKind().GroupVersionKind().Kind}, tr.GetName(), errDatabaseJournalChanged)
 }
@@ -219,16 +217,18 @@ func recoverableDatabaseCreate(tr resource.Terraformed, journal *databaseJournal
 		if entry == nil || !entry.CreateAttempt.matchesMetadata(tr) {
 			continue
 		}
-		if !rejected && (!entry.acceptedCreate() || !entry.CreateAttempt.matchesRecoveryGeneration(tr)) {
+		attempt := entry.CreateAttempt
+		// The attempt identifies the dispatch. A later generation may restore
+		// the submitted inputs, which are checked before acknowledging acceptance.
+		if tr.GetGeneration() < attempt.Generation || (!rejected && !entry.acceptedCreate()) {
 			continue
 		}
-		attempt := entry.CreateAttempt
 		if annotations[meta.AnnotationKeyExternalCreateSucceeded] != attempt.Succeeded ||
 			annotations[meta.AnnotationKeyExternalCreateFailed] != attempt.Failed {
 			return nil, ""
 		}
 		if rejected {
-			if meta.GetExternalName(tr) == attempt.ExternalName && tr.GetGeneration() >= attempt.Generation {
+			if meta.GetExternalName(tr) == attempt.ExternalName {
 				return entry, ""
 			}
 			return nil, ""

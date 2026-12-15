@@ -1410,7 +1410,7 @@ func TestDatabaseResponseCheckpointMatchesOfficialSchemas(t *testing.T) {
 			if err := op.readJournal(t.Context()); err != nil {
 				t.Fatal(err)
 			}
-			op.journal = &databaseJournal{Configuration: mustDatabaseConfiguration(t, tr), Generation: 1, Requests: []*databaseRequest{saved}}
+			op.journal = &databaseJournal{Configuration: mustDatabaseConfiguration(t, tr), Requests: []*databaseRequest{saved}}
 			if err := op.save(t.Context()); err != nil {
 				t.Fatal(err)
 			}
@@ -2020,6 +2020,40 @@ func TestSecretRotationCannotReuseAnOlderRejectedIdentity(t *testing.T) {
 	}
 	if calls != 2 {
 		t.Fatal("submitted another create while the corrected request was unresolved")
+	}
+}
+
+func TestDatabaseRejectedInputsDoNotFillJournal(t *testing.T) {
+	c, tr, data := databaseRecoveryFixture(t, false)
+	mutations := 0
+	rejected := databaseDispatcher{next: databaseDispatchFunc(func(*http.Request) (*http.Response, error) {
+		mutations++
+		return &http.Response{StatusCode: http.StatusBadRequest, Body: http.NoBody}, nil
+	})}
+	// Changes to a referenced password alter the request without changing
+	// the merged resource parameters or the journal's configuration hash.
+	for i := range 35 {
+		op := &databaseOperation{connector: c, resource: tr, data: data}
+		ctx := context.WithValue(t.Context(), databaseOperationContextKey{}, op)
+		body := fmt.Sprintf(`{"password":"fixture-%d"}`, i)
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://database.example/databases", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := op.before(req); err != nil {
+			t.Fatalf("cannot try new input after %d definite rejections: %v", mutations, err)
+		}
+		resp, err := rejected.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if !op.journal.allRejected() {
+			t.Fatal("test did not record a definitive rejection")
+		}
+	}
+	if mutations != 35 {
+		t.Fatalf("got %d submissions, want 35", mutations)
 	}
 }
 

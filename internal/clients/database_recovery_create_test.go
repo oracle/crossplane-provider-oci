@@ -92,13 +92,96 @@ func TestIncompleteDatabaseCreateRecoversRejection(t *testing.T) {
 	}
 }
 
+func TestIncompleteDatabaseCreateRecoversRejectionAfterProviderConfigChange(t *testing.T) {
+	for _, tr := range []resource.Terraformed{&cluster.DistributedDatabase{}, &namespaced.DistributedDatabase{}} {
+		t.Run(fmt.Sprintf("%T", tr), func(t *testing.T) {
+			f := newPendingCreateFixture(t, tr)
+			if err := f.submit(t, tr, http.StatusForbidden); err == nil || !strings.Contains(err.Error(), "HTTP 403") {
+				t.Fatalf("expected a rejected create, got %v", err)
+			}
+			f.configUID = "corrected-providerconfig"
+			f.binding.configUID = f.configUID
+			tr.SetGeneration(tr.GetGeneration() + 1)
+			if err := f.c.kube.Update(t.Context(), tr); err != nil {
+				t.Fatal(err)
+			}
+			if err := f.c.recoverPendingCreate(t.Context(), tr); err != nil {
+				t.Fatal(err)
+			}
+			if meta.ExternalCreateIncomplete(tr) || !meta.GetExternalCreateFailed(tr).Equal(meta.GetExternalCreatePending(tr)) ||
+				!meta.GetExternalCreateSucceeded(tr).IsZero() || f.mutations != 1 {
+				t.Fatal("restart did not acknowledge the rejected create after replacing its ProviderConfig")
+			}
+			f.accept(t, tr)
+			if f.mutations != 2 {
+				t.Fatalf("corrected credentials made %d total submissions, want 2", f.mutations)
+			}
+		})
+	}
+}
+
+func TestIncompleteDatabaseCreateRecoversAcceptanceAfterRestoringSpec(t *testing.T) {
+	for _, tr := range []resource.Terraformed{&cluster.DistributedDatabase{}, &namespaced.DistributedDatabase{}} {
+		t.Run(fmt.Sprintf("%T", tr), func(t *testing.T) {
+			f := newPendingCreateFixture(t, tr)
+			update := func(name string) {
+				t.Helper()
+				if err := tr.SetParameters(map[string]any{"display_name": name}); err != nil {
+					t.Fatal(err)
+				}
+				tr.SetGeneration(tr.GetGeneration() + 1)
+				if err := f.c.kube.Update(t.Context(), tr); err != nil {
+					t.Fatal(err)
+				}
+			}
+			update("original")
+			f.accept(t, tr)
+			update("changed")
+			if err := f.c.recoverPendingCreate(t.Context(), tr); err != nil || !meta.ExternalCreateIncomplete(tr) {
+				t.Fatalf("recovery used the changed inputs: %v", err)
+			}
+			update("original")
+			if err := f.c.recoverPendingCreate(t.Context(), tr); err != nil {
+				t.Fatal(err)
+			}
+			if meta.ExternalCreateIncomplete(tr) || meta.GetExternalName(tr) != "database-ocid" || f.mutations != 1 {
+				t.Fatal("restoring the original spec did not recover the same accepted create")
+			}
+		})
+	}
+}
+
+func TestIncompleteDatabaseCreateRecoversNewAcceptanceWithSameInputs(t *testing.T) {
+	tr := &cluster.DistributedDatabase{}
+	f := newPendingCreateFixture(t, tr)
+	if err := f.submit(t, tr, http.StatusBadRequest); err == nil || !strings.Contains(err.Error(), "HTTP 400") {
+		t.Fatalf("expected a rejected create, got %v", err)
+	}
+	if err := f.c.recoverPendingCreate(t.Context(), tr); err != nil || meta.ExternalCreateIncomplete(tr) {
+		t.Fatalf("expected rejection to be acknowledged: %v", err)
+	}
+	// The Kubernetes generation can change without changing the Terraform
+	// inputs, for example when editing a connection details reference.
+	tr.SetGeneration(tr.GetGeneration() + 1)
+	if err := f.c.kube.Update(t.Context(), tr); err != nil {
+		t.Fatal(err)
+	}
+	f.accept(t, tr)
+	if err := f.c.recoverPendingCreate(t.Context(), tr); err != nil {
+		t.Fatal(err)
+	}
+	if meta.ExternalCreateIncomplete(tr) || meta.GetExternalName(tr) != "database-ocid" || f.mutations != 2 {
+		t.Fatal("the accepted retry was tied to the rejected attempt's generation")
+	}
+}
+
 func TestIncompleteDatabaseCreateRejectionRequiresDefinitiveMatchingReceipt(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		status int
 	}{
 		{"timeout", http.StatusRequestTimeout},
-		{"server error", http.StatusServiceUnavailable},
+		{"server error with replaced ProviderConfig", http.StatusServiceUnavailable},
 		{"unrelated attempt", http.StatusBadRequest},
 		{"additional unresolved request", http.StatusBadRequest},
 	} {
@@ -109,6 +192,8 @@ func TestIncompleteDatabaseCreateRejectionRequiresDefinitiveMatchingReceipt(t *t
 				t.Fatalf("expected a single failed submission, got %v", err)
 			}
 			switch tc.name {
+			case "server error with replaced ProviderConfig":
+				f.configUID = "replacement-config"
 			case "unrelated attempt":
 				meta.AddAnnotations(tr, map[string]string{databaseCreateAttemptAnnotation: "newer"})
 				if err := f.c.kube.Update(t.Context(), tr); err != nil {
@@ -555,7 +640,7 @@ func TestIncompleteDatabaseCreateRetryBindsCurrentAttemptWithOriginalToken(t *te
 }
 
 func TestIncompleteDatabaseCreateRejectsDifferentAttemptOrIdentity(t *testing.T) {
-	for _, kind := range []string{"new marker in same second", "new pending time", "generation", "replaced UID", "provider", "old update", "forged metadata"} {
+	for _, kind := range []string{"new marker in same second", "new pending time", "older generation", "replaced UID", "provider", "old update", "forged metadata"} {
 		t.Run(kind, func(t *testing.T) {
 			tr := &cluster.DistributedDatabase{}
 			f := newPendingCreateFixture(t, tr)
@@ -573,8 +658,8 @@ func TestIncompleteDatabaseCreateRejectsDifferentAttemptOrIdentity(t *testing.T)
 					meta.AddAnnotations(tr, map[string]string{databaseCreateAttemptAnnotation: "different"})
 				case "new pending time":
 					meta.SetExternalCreatePending(tr, time.Unix(400, 0))
-				case "generation":
-					tr.SetGeneration(tr.GetGeneration() + 1)
+				case "older generation":
+					tr.SetGeneration(tr.GetGeneration() - 1)
 				case "replaced UID":
 					tr.SetUID("replacement-database")
 				case "provider":
