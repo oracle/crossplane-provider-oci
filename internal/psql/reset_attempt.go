@@ -7,15 +7,12 @@ package psql
 
 import (
 	"context"
-	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	xpv1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
-	"github.com/crossplane/crossplane-runtime/v2/pkg/fieldpath"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/meta"
 	ujresource "github.com/crossplane/upjet/v2/pkg/resource"
 	"github.com/oracle/oci-go-sdk/v65/common"
@@ -27,7 +24,6 @@ import (
 )
 
 const (
-	legacyResetAnnotation  = "psql.oci.upbound.io/password-reset-attempt"
 	resetRecordedCondition = xpv1.ConditionType("PasswordResetRecorded")
 	resetAccepted          = "ACCEPTED"
 	resetSucceeded         = "SUCCEEDED"
@@ -63,7 +59,6 @@ type resetResource interface {
 type resetIntent struct {
 	revision *CredentialRevision
 	database string
-	digest   string
 	receipt  *resetAttempt
 }
 
@@ -78,28 +73,9 @@ type preparedReset struct {
 	fresh   bool
 }
 
-func (r *CredentialRevision) resetIntent(dbID string) (string, error) {
-	if !strings.HasPrefix(r.revision, vaultRevisionPrefix) {
-		return r.AppliedTo(dbID), nil
-	}
-	params, err := r.resource.GetParameters()
-	if err != nil {
-		return "", err
-	}
-	fields := fieldpath.Pave(params)
-	vaultID, _ := fields.GetString("credentials[0].password_details[0].secret_id")
-	vaultVersion, _ := fields.GetString("credentials[0].password_details[0].secret_version")
-	// OCI uses the Vault version even when other values in the Kubernetes Secret change.
-	return fmt.Sprintf("%x", sha256.Sum256([]byte(vaultRevisionPrefix+dbID+"\x00"+vaultID+"\x00"+vaultVersion))), nil
-}
-
 // WithResetAttempt ties the native Terraform reset to its Kubernetes attempt record.
-func (r *CredentialRevision) WithResetAttempt(ctx context.Context, dbID string) (context.Context, error) {
-	digest, err := r.resetIntent(dbID)
-	if err != nil {
-		return ctx, err
-	}
-	return context.WithValue(ctx, resetIntentKey{}, &resetIntent{revision: r, database: dbID, digest: digest}), nil
+func (r *CredentialRevision) WithResetAttempt(ctx context.Context, dbID string) context.Context {
+	return context.WithValue(ctx, resetIntentKey{}, &resetIntent{revision: r, database: dbID})
 }
 
 func readResetAttempt(obj resetResource) (*resetAttempt, error) {
@@ -135,19 +111,6 @@ func readResetAttempt(obj resetResource) (*resetAttempt, error) {
 		return nil, fmt.Errorf("invalid PostgreSQL password reset outcome in status")
 	}
 	return &attempt, nil
-}
-
-func checkLegacyReset(obj resetResource, attempt *resetAttempt) error {
-	raw := obj.GetAnnotations()[legacyResetAnnotation]
-	if raw == "" {
-		return nil
-	}
-	var legacy resetAttempt
-	if attempt == nil || (json.Unmarshal([]byte(raw), &legacy) == nil &&
-		legacy.Database == meta.GetExternalName(obj) && legacy.Token != "") {
-		return fmt.Errorf("stop older PostgreSQL controllers and verify the legacy password reset in OCI before removing %s", legacyResetAnnotation)
-	}
-	return nil
 }
 
 func resetWasRecorded(obj resetResource) bool {
@@ -200,41 +163,36 @@ func (r *CredentialRevision) getResetResource(ctx context.Context) (resetResourc
 	return obj, nil
 }
 
-func (r *CredentialRevision) currentResetResource(ctx context.Context, database string) (resetResource, error) {
+// Recheck the live resource and Secret together before using an attempt.
+func (r *CredentialRevision) currentAttempt(ctx context.Context, database string) (resetResource, *resetAttempt, error) {
 	obj, err := r.getResetResource(ctx)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if meta.IsPaused(obj) {
-		return nil, fmt.Errorf("PostgreSQL managed resource is paused")
+		return nil, nil, fmt.Errorf("PostgreSQL managed resource is paused")
 	}
 	if obj.GetUID() != r.resource.GetUID() || obj.GetGeneration() != r.resource.GetGeneration() ||
 		!obj.GetDeletionTimestamp().IsZero() || meta.GetExternalName(obj) != meta.GetExternalName(r.resource) ||
 		(database != "" && meta.GetExternalName(obj) != database) {
-		return nil, fmt.Errorf("PostgreSQL managed resource changed during password reconciliation")
+		return nil, nil, fmt.Errorf("PostgreSQL managed resource changed during password reconciliation")
 	}
-	return obj, nil
+	if err := r.Verify(ctx); err != nil {
+		return nil, nil, err
+	}
+	attempt, err := readResetAttempt(obj)
+	return obj, attempt, err
 }
 
 func (i *resetIntent) prepare(ctx context.Context, oci *psql.PostgresqlClient) (*preparedReset, error) {
-	r := i.revision
-	obj, err := r.currentResetResource(ctx, i.database)
+	obj, prior, err := i.revision.currentAttempt(ctx, i.database)
 	if err != nil {
 		return nil, err
 	}
-	if err := r.Verify(ctx); err != nil {
-		return nil, err
-	}
-	prior, err := readResetAttempt(obj)
-	if err != nil {
-		return nil, err
-	}
-	if err := checkLegacyReset(obj, prior); err != nil {
-		return nil, err
-	}
+	digest := i.revision.resetIntent(i.database)
 	prepared := &preparedReset{intent: i, object: obj, attempt: prior}
 	if prior != nil && prior.Database == i.database {
-		if prior.Intent == i.digest {
+		if prior.Intent == digest {
 			if prior.Work == "" && prior.Outcome == "" && !prior.Replayed {
 				prior.Replayed = true
 				if err := prepared.save(ctx, prior); err != nil {
@@ -262,7 +220,7 @@ func (i *resetIntent) prepare(ctx context.Context, oci *psql.PostgresqlClient) (
 	prepared.fresh = true
 	prepared.prior = prior
 	prepared.attempt = &resetAttempt{
-		Owner: string(obj.GetUID()), Database: i.database, Intent: i.digest, Token: common.RetryToken(), Started: time.Now().UTC(),
+		Owner: string(obj.GetUID()), Database: i.database, Intent: digest, Token: common.RetryToken(), Started: time.Now().UTC(),
 	}
 	if err := prepared.save(ctx, prepared.attempt); err != nil {
 		return nil, err
@@ -318,16 +276,9 @@ func (p *preparedReset) rollback(ctx context.Context) error {
 	})
 }
 
-func (i *resetIntent) currentAttempt(ctx context.Context, expected *resetAttempt) (resetResource, *resetAttempt, error) {
-	obj, err := i.revision.currentResetResource(ctx, i.database)
+func (i *resetIntent) verifyAttempt(ctx context.Context, expected *resetAttempt) (resetResource, *resetAttempt, error) {
+	obj, current, err := i.revision.currentAttempt(ctx, i.database)
 	if err != nil {
-		return nil, nil, err
-	}
-	current, err := readResetAttempt(obj)
-	if err != nil {
-		return nil, nil, err
-	}
-	if err := checkLegacyReset(obj, current); err != nil {
 		return nil, nil, err
 	}
 	if current == nil {
@@ -336,9 +287,6 @@ func (i *resetIntent) currentAttempt(ctx context.Context, expected *resetAttempt
 	if !sameResetAttempt(current, expected) {
 		return nil, nil, fmt.Errorf("PostgreSQL password reset attempt changed during reconciliation")
 	}
-	if err := i.revision.Verify(ctx); err != nil {
-		return nil, nil, err
-	}
 	return obj, current, nil
 }
 
@@ -346,7 +294,7 @@ func (i *resetIntent) currentAttempt(ctx context.Context, expected *resetAttempt
 // Verify the typed record first so an old CRD cannot leave a false record of a submission.
 func (p *preparedReset) recordBeforeDispatch(ctx context.Context) error {
 	return retry.RetryOnConflict(retry.DefaultRetry, func() error {
-		obj, current, err := p.intent.currentAttempt(ctx, p.attempt)
+		obj, current, err := p.intent.verifyAttempt(ctx, p.attempt)
 		if err != nil {
 			return err
 		}
@@ -356,7 +304,7 @@ func (p *preparedReset) recordBeforeDispatch(ctx context.Context) error {
 			if err := p.intent.revision.patchResetStatus(ctx, obj, next); err != nil {
 				return err
 			}
-			obj, current, err = p.intent.currentAttempt(ctx, p.attempt)
+			obj, current, err = p.intent.verifyAttempt(ctx, p.attempt)
 			if err != nil {
 				return err
 			}
@@ -379,7 +327,7 @@ func ConfirmReset(ctx context.Context) error {
 }
 
 func (i *resetIntent) confirmReceipt(ctx context.Context, receipt *resetAttempt) error {
-	obj, current, err := i.currentAttempt(ctx, receipt)
+	obj, current, err := i.verifyAttempt(ctx, receipt)
 	if err != nil {
 		return err
 	}

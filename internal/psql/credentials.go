@@ -32,6 +32,7 @@ var errCredentialSecret = errors.New("credential Secret is missing, empty, or ch
 type CredentialRevision struct {
 	ProviderMeta any
 	revision     string
+	vaultKey     string
 	kube         client.Client
 	resource     resetResource
 }
@@ -77,12 +78,23 @@ func TrackCredentialRevision(ctx context.Context, kube client.Client, mg xpresou
 	if err != nil || revision == "" {
 		return setup, err
 	}
-	setup.Meta = &CredentialRevision{
+	tracked := &CredentialRevision{
 		ProviderMeta: setup.Meta,
 		revision:     revision,
 		kube:         kube,
 		resource:     tr.DeepCopyObject().(resetResource),
 	}
+	if strings.HasPrefix(revision, vaultRevisionPrefix) {
+		params, err := tr.GetParameters()
+		if err != nil {
+			return setup, err
+		}
+		fields := fieldpath.Pave(params)
+		id, _ := fields.GetString("credentials[0].password_details[0].secret_id")
+		version, _ := fields.GetString("credentials[0].password_details[0].secret_version")
+		tracked.vaultKey = id + "\x00" + version
+	}
+	setup.Meta = tracked
 	return setup, nil
 }
 
@@ -95,6 +107,14 @@ func (r *CredentialRevision) AppliedTo(id string) string {
 	return digest
 }
 
+// Only the Vault ID and version identify a Vault reset.
+func (r *CredentialRevision) resetIntent(id string) string {
+	if r.vaultKey != "" {
+		return fmt.Sprintf("%x", sha256.Sum256([]byte(vaultRevisionPrefix+id+"\x00"+r.vaultKey)))
+	}
+	return r.AppliedTo(id)
+}
+
 // NeedsReset detects a changed plaintext Secret or a switch from plaintext to Vault.
 // When Vault is already in use, Terraform tracks changes to its Secret ID and version.
 func (r *CredentialRevision) NeedsReset(ctx context.Context, id, applied string) (bool, error) {
@@ -103,25 +123,13 @@ func (r *CredentialRevision) NeedsReset(ctx context.Context, id, applied string)
 		// Upjet discovers and saves the external name during observation after async creation.
 		database = ""
 	}
-	obj, err := r.currentResetResource(ctx, database)
+	_, attempt, err := r.currentAttempt(ctx, database)
 	if err != nil {
 		return false, err
 	}
-	attempt, err := readResetAttempt(obj)
-	if err != nil {
-		return false, err
-	}
-	if err := checkLegacyReset(obj, attempt); err != nil {
-		return false, err
-	}
-	if attempt != nil && attempt.Database == id {
-		intent, err := r.resetIntent(id)
-		if err != nil {
-			return false, err
-		}
-		if attempt.Intent != intent || (attempt.Outcome != resetSucceeded && attempt.Outcome != resetAccepted) {
-			return true, nil
-		}
+	if attempt != nil && attempt.Database == id &&
+		(attempt.Intent != r.resetIntent(id) || (attempt.Outcome != resetSucceeded && attempt.Outcome != resetAccepted)) {
+		return true, nil
 	}
 	desired := r.AppliedTo(id)
 	return applied != desired && (!strings.HasPrefix(desired, vaultRevisionPrefix) ||
@@ -157,7 +165,6 @@ func psqlCredentialRevision(ctx context.Context, kube client.Reader, tr ujresour
 		return "", errCredentialSecret
 	}
 	if reader.vaultTypes[kind] {
-		// OCI ignores the optional plaintext password reference in Vault mode.
 		return vaultRevisionPrefix + kind, nil
 	}
 	if password, err := paved.GetString("credentials[0].password_details[0].password"); err != nil || password == "" {

@@ -16,79 +16,47 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 )
 
-func TestPsqlCredentialsCreatePasswordType(t *testing.T) {
-	for _, tc := range []struct {
-		name        string
-		credentials []interface{}
-		wantCreate  bool
-	}{
-		{"no credentials", nil, true},
-		{"no password details", []interface{}{map[string]interface{}{}}, true},
-		{"plain text", []interface{}{map[string]interface{}{"password_details": []interface{}{map[string]interface{}{"password_type": "pLaIn_TeXt"}}}}, true},
-		{"vault secret", []interface{}{map[string]interface{}{"password_details": []interface{}{map[string]interface{}{"password_type": "vAuLt_SeCrEt"}}}}, true},
-		{"invalid", []interface{}{map[string]interface{}{"password_details": []interface{}{map[string]interface{}{"password_type": "synthetic-sensitive-type"}}}}, false},
-		{"missing type", []interface{}{map[string]interface{}{"password_details": []interface{}{map[string]interface{}{}}}}, false},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			called := false
-			r := &schema.Resource{Schema: map[string]*schema.Schema{
-				"credentials": {Type: schema.TypeList, Optional: true, Elem: &schema.Resource{Schema: map[string]*schema.Schema{
-					"password_details": {Type: schema.TypeList, Optional: true, Elem: &schema.Resource{Schema: map[string]*schema.Schema{
-						"password_type": {Type: schema.TypeString, Optional: true},
-					}}},
-				}}},
-			}, CreateContext: func(context.Context, *schema.ResourceData, interface{}) diag.Diagnostics {
-				called = true
-				return nil
-			}}
-			configurePsqlCredentials(r)
-			d := schema.TestResourceDataRaw(t, r.Schema, map[string]interface{}{"credentials": tc.credentials})
-			diagnostics := r.CreateContext(context.Background(), d, nil)
-			if called != tc.wantCreate || diagnostics.HasError() == tc.wantCreate || strings.Contains(fmt.Sprint(diagnostics), "synthetic-sensitive-type") {
-				t.Fatalf("create called = %t, diagnostics = %v", called, diagnostics)
-			}
-		})
+func TestPsqlCredentialsPasswordType(t *testing.T) {
+	// Use the provider schema with stub callbacks so invalid inputs cannot reach OCI.
+	fields := GetProviderForRuntime("psql").Resources["oci_psql_db_system"].TerraformResource.Schema
+	credentials := func(mode string) []any {
+		return []any{map[string]any{"username": "admin", "password_details": []any{map[string]any{"password_type": mode}}}}
 	}
-}
-
-func TestPsqlCredentialsUpdatePasswordType(t *testing.T) {
 	for _, tc := range []struct {
-		name, passwordType, admin string
-		wantUpdate                bool
+		name, admin            string
+		credentials            []any
+		wantCreate, wantUpdate bool
 	}{
-		{"plain text", "pLaIn_TeXt", "admin", true},
-		{"vault secret", "vAuLt_SeCrEt", "admin", true},
-		{"invalid", "synthetic-sensitive-type", "admin", false},
-		{"wrong administrator", "PLAIN_TEXT", "other", false},
+		{"no credentials", "admin", nil, true, true},
+		{"no password details", "admin", []any{map[string]any{"username": "admin"}}, true, true},
+		{"plain text", "admin", credentials("pLaIn_TeXt"), true, true},
+		{"vault secret", "admin", credentials("vAuLt_SeCrEt"), true, true},
+		{"invalid", "admin", credentials("synthetic-sensitive-type"), false, false},
+		{"missing type", "admin", credentials(""), false, false},
+		{"wrong administrator", "other", credentials("PLAIN_TEXT"), true, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			called := false
-			r := &schema.Resource{Schema: map[string]*schema.Schema{
-				"admin_username": {Type: schema.TypeString, Optional: true},
-				"credentials": {Type: schema.TypeList, Optional: true, Elem: &schema.Resource{Schema: map[string]*schema.Schema{
-					"username": {Type: schema.TypeString, Optional: true},
-					"password_details": {Type: schema.TypeList, Optional: true, Elem: &schema.Resource{Schema: map[string]*schema.Schema{
-						"password_type": {Type: schema.TypeString, Optional: true},
-					}}},
-				}}},
-				"patch_operations": {Type: schema.TypeList, Optional: true, Elem: &schema.Schema{Type: schema.TypeString}},
-				"instance_count":   {Type: schema.TypeInt, Optional: true},
-			}, UpdateContext: func(context.Context, *schema.ResourceData, interface{}) diag.Diagnostics {
+			apply := func(context.Context, *schema.ResourceData, any) diag.Diagnostics {
 				called = true
 				return nil
-			}}
+			}
+			r := &schema.Resource{Schema: fields, CreateContext: apply, UpdateContext: apply}
 			configurePsqlCredentials(r)
-			d := schema.TestResourceDataRaw(t, r.Schema, map[string]interface{}{
-				"admin_username": tc.admin,
-				"credentials":    []interface{}{map[string]interface{}{"username": "admin", "password_details": []interface{}{map[string]interface{}{"password_type": tc.passwordType}}}},
-			})
-			diagnostics := r.UpdateContext(context.Background(), d, nil)
-			if called != tc.wantUpdate || diagnostics.HasError() == tc.wantUpdate {
-				t.Fatalf("update called = %t, diagnostics = %v", called, diagnostics)
+			params := map[string]any{"credentials": tc.credentials}
+			check := func(operation string, want bool, diagnostics diag.Diagnostics) {
+				t.Helper()
+				if called != want || diagnostics.HasError() == want || strings.Contains(fmt.Sprint(diagnostics), "synthetic-sensitive-type") {
+					t.Fatalf("%s called = %t, diagnostics = %v", operation, called, diagnostics)
+				}
 			}
-			if !tc.wantUpdate && strings.Contains(fmt.Sprint(diagnostics), tc.passwordType) {
-				t.Fatal("diagnostic exposed the password type")
+			d := schema.TestResourceDataRaw(t, fields, params)
+			check("create", tc.wantCreate, r.CreateContext(context.Background(), d, nil))
+			called = false
+			if err := d.Set("admin_username", tc.admin); err != nil {
+				t.Fatal(err)
 			}
+			check("update", tc.wantUpdate, r.UpdateContext(context.Background(), d, nil))
 		})
 	}
 }

@@ -19,6 +19,7 @@ import (
 	xpv1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/logging"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/meta"
+	"github.com/crossplane/crossplane-runtime/v2/pkg/reconciler/managed"
 	xpresource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 	ujcontroller "github.com/crossplane/upjet/v2/pkg/controller"
 	"github.com/crossplane/upjet/v2/pkg/terraform"
@@ -52,7 +53,6 @@ func (c psqlStaleSecretClient) Get(ctx context.Context, key client.ObjectKey, ob
 }
 
 func TestPsqlCredentialsConnector(t *testing.T) {
-	const resetAttemptAnnotation = "psql.oci.upbound.io/password-reset-attempt"
 	ctx := context.Background()
 	var resets atomic.Int64
 	var appliedResets atomic.Int64
@@ -223,19 +223,14 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 					if err != nil {
 						return err
 					}
-					var update map[string]json.RawMessage
+					var update struct {
+						Metadata json.RawMessage            `json:"metadata"`
+						Status   map[string]json.RawMessage `json:"status"`
+					}
 					if err := json.Unmarshal(raw, &update); err != nil {
 						return err
 					}
-					var status map[string]json.RawMessage
-					if err := json.Unmarshal(update["status"], &status); err != nil {
-						return err
-					}
-					delete(status, "passwordResetAttempt")
-					update["status"], err = json.Marshal(status)
-					if err != nil {
-						return err
-					}
+					delete(update.Status, "passwordResetAttempt")
 					raw, err = json.Marshal(update)
 					if err != nil {
 						return err
@@ -293,7 +288,6 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		item.SetName(string(item.UID))
 		stored := &api.PsqlDbSystem{}
 		if err := kube.Get(ctx, client.ObjectKeyFromObject(item), stored); apierrors.IsNotFound(err) {
-			delete(item.Annotations, resetAttemptAnnotation)
 			item.SetPasswordResetAttempt("")
 			return kube.Create(ctx, item.DeepCopy())
 		} else if err != nil {
@@ -326,6 +320,31 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	newConnector := func() *ujcontroller.TerraformPluginSDKConnector {
 		return newConnectorWithMeta(clientMeta)
 	}
+	connect := func(t *testing.T, c *ujcontroller.TerraformPluginSDKConnector, item *api.PsqlDbSystem) managed.ExternalClient {
+		t.Helper()
+		e, err := c.Connect(ctx, item)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return e
+	}
+	observe := func(t *testing.T, c *ujcontroller.TerraformPluginSDKConnector, item *api.PsqlDbSystem) (managed.ExternalClient, managed.ExternalObservation) {
+		t.Helper()
+		e := connect(t, c, item)
+		observation, err := e.Observe(ctx, item)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return e, observation
+	}
+	rotate := func(t *testing.T, value string) {
+		t.Helper()
+		secret.Data["password"] = []byte(value)
+		expectedPassword.Store(value)
+		if err := kube.Update(ctx, secret); err != nil {
+			t.Fatal(err)
+		}
+	}
 	connector := newConnector()
 	obj := &api.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Name: "db", Namespace: "default", UID: types.UID("db")}}
 	meta.SetExternalName(obj, "db")
@@ -341,15 +360,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		}
 		item := obj.DeepCopy()
 		item.UID = types.UID("invalid-type")
-		e, err := newConnector().Connect(ctx, item)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := e.Observe(ctx, item); err != nil {
-			t.Fatal(err)
-		}
+		e, _ := observe(t, newConnector(), item)
 		before := updates.Load() + patches.Load() + resets.Load()
-		_, err = e.Update(ctx, item)
+		_, err := e.Update(ctx, item)
 		if err == nil || !strings.Contains(err.Error(), "unsupported credentials password type") || strings.Contains(err.Error(), "synthetic-sensitive-type") || updates.Load()+patches.Load()+resets.Load() != before {
 			t.Fatal("invalid password type was not rejected safely")
 		}
@@ -358,14 +371,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	external, err := connector.Connect(ctx, obj)
-	if err != nil {
-		t.Fatal(err)
-	}
-	observation, err := external.Observe(ctx, obj)
-	if err != nil {
-		t.Fatal(err)
-	}
+	external, observation := observe(t, connector, obj)
 	if !observation.ResourceExists || observation.ResourceUpToDate {
 		t.Fatalf("unexpected initial observation: %+v", observation)
 	}
@@ -375,14 +381,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	if resets.Load() != 1 {
 		t.Fatalf("got %d password resets, want 1", resets.Load())
 	}
-	external, err = connector.Connect(ctx, obj)
-	if err != nil {
-		t.Fatal(err)
-	}
-	observation, err = external.Observe(ctx, obj)
-	if err != nil {
-		t.Fatal(err)
-	}
+	external, observation = observe(t, connector, obj)
 	if !observation.ResourceUpToDate || resets.Load() != 1 {
 		t.Fatalf("no-op observation = %+v, resets = %d", observation, resets.Load())
 	}
@@ -395,10 +394,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		}
 		defer func() { afterCredentialSnapshot = nil }()
 		cold := obj.DeepCopy()
-		external, err := newConnector().Connect(ctx, cold)
-		if err != nil {
-			t.Fatal(err)
-		}
+		external := connect(t, newConnector(), cold)
 		observation, err := external.Observe(ctx, cold)
 		if err == nil || !strings.Contains(err.Error(), "credential Secret is missing, empty, or changed") {
 			t.Fatalf("expected stale revision error, got %v", err)
@@ -443,20 +439,12 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	if err := kube.Get(ctx, client.ObjectKeyFromObject(secret), secret); err != nil {
 		t.Fatal(err)
 	}
-	secret.Data["password"] = []byte("rotated")
-	expectedPassword.Store("rotated")
-	if err := kube.Update(ctx, secret); err != nil {
-		t.Fatal(err)
-	}
+	rotate(t, "rotated")
 	obj = obj.DeepCopy()
 	connector = newConnector()
-	external, err = connector.Connect(ctx, obj)
-	if err != nil {
-		t.Fatal(err)
-	}
-	observation, err = external.Observe(ctx, obj)
-	if err != nil || observation.ResourceUpToDate {
-		t.Fatalf("rotation after restart reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+	external, observation = observe(t, connector, obj)
+	if observation.ResourceUpToDate {
+		t.Fatalf("rotation after restart reports up to date = %t", observation.ResourceUpToDate)
 	}
 	if len(observation.ConnectionDetails) != 0 {
 		t.Fatal("observe published credentials before applying the rotated Secret")
@@ -469,13 +457,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		t.Fatalf("update after a concurrent Secret change returned %v after %d reset requests", err, resets.Load())
 	}
 	connector = newConnector()
-	external, err = connector.Connect(ctx, obj)
-	if err != nil {
-		t.Fatal(err)
-	}
-	observation, err = external.Observe(ctx, obj)
-	if err != nil || observation.ResourceUpToDate {
-		t.Fatalf("retry after a concurrent Secret change reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+	external, observation = observe(t, connector, obj)
+	if observation.ResourceUpToDate {
+		t.Fatalf("retry after a concurrent Secret change reports up to date = %t", observation.ResourceUpToDate)
 	}
 	failReset.Store(true)
 	if _, err := external.Update(ctx, obj); err == nil {
@@ -484,13 +468,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	failReset.Store(false)
 	obj = obj.DeepCopy()
 	connector = newConnector()
-	external, err = connector.Connect(ctx, obj)
-	if err != nil {
-		t.Fatal(err)
-	}
-	observation, err = external.Observe(ctx, obj)
-	if err != nil || observation.ResourceUpToDate {
-		t.Fatalf("retry after failed reset reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+	external, observation = observe(t, connector, obj)
+	if observation.ResourceUpToDate {
+		t.Fatalf("retry after failed reset reports up to date = %t", observation.ResourceUpToDate)
 	}
 	if _, err := external.Update(ctx, obj); err != nil {
 		t.Fatal(err)
@@ -502,13 +482,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		t.Fatalf("database system ID changed to %q", obj.GetID())
 	}
 	obj = obj.DeepCopy()
-	external, err = newConnector().Connect(ctx, obj)
-	if err != nil {
-		t.Fatal(err)
-	}
-	observation, err = external.Observe(ctx, obj)
-	if err != nil || !observation.ResourceUpToDate {
-		t.Fatalf("observation after successful retry and restart reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+	external, observation = observe(t, newConnector(), obj)
+	if !observation.ResourceUpToDate {
+		t.Fatalf("observation after successful retry and restart reports up to date = %t", observation.ResourceUpToDate)
 	}
 
 	t.Run("return to Vault after restart", func(t *testing.T) {
@@ -536,13 +512,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			expectVaultReset.Store(useVault)
 			item.Spec.ForProvider.Credentials[0].PasswordDetails[0] = details
 			item.Generation++
-			external, err := c.Connect(ctx, item)
-			if err != nil {
-				t.Fatal(err)
-			}
-			observation, err := external.Observe(ctx, item)
-			if err != nil || observation.ResourceUpToDate {
-				t.Fatalf("credential mode change reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+			external, observation := observe(t, c, item)
+			if observation.ResourceUpToDate {
+				t.Fatalf("credential mode change reports up to date = %t", observation.ResourceUpToDate)
 			}
 			before, appliedBefore := resets.Load(), appliedResets.Load()
 			if _, err := external.Update(ctx, item); err != nil || resets.Load() != before+1 || appliedResets.Load() != appliedBefore+1 {
@@ -562,13 +534,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		}
 		for _, connector := range []*ujcontroller.TerraformPluginSDKConnector{c, newConnector()} {
 			observedItem := item.DeepCopy()
-			e, err := connector.Connect(ctx, observedItem)
-			if err != nil {
-				t.Fatal(err)
-			}
-			observation, err := e.Observe(ctx, observedItem)
-			if err != nil || !observation.ResourceUpToDate {
-				t.Fatalf("unused Vault password change reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+			_, observation := observe(t, connector, observedItem)
+			if !observation.ResourceUpToDate {
+				t.Fatalf("unused Vault password change reports up to date = %t", observation.ResourceUpToDate)
 			}
 			if len(observation.ConnectionDetails["attribute.credentials.0.password_details.0.password"]) != 0 {
 				t.Fatal("observe published an unused Vault password")
@@ -590,13 +558,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		item.Spec.ForProvider.Credentials = nil
 		name := "renamed"
 		item.Spec.ForProvider.DisplayName = &name
-		e, err := newConnector().Connect(ctx, item)
-		if err != nil {
-			t.Fatal(err)
-		}
-		observation, err := e.Observe(ctx, item)
-		if err != nil || observation.ResourceUpToDate {
-			t.Fatalf("display name update reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		e, observation := observe(t, newConnector(), item)
+		if observation.ResourceUpToDate {
+			t.Fatalf("display name update reports up to date = %t", observation.ResourceUpToDate)
 		}
 		if len(item.Spec.ForProvider.Credentials) != 0 {
 			t.Fatal("late initialization copied bootstrap credentials into forProvider")
@@ -617,73 +581,37 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			meta.SetExternalName(item, "db")
 			item.Spec.ForProvider.Credentials = []api.CredentialsParameters{{Username: &username, PasswordDetails: []api.PasswordDetailsParameters{{PasswordSecretRef: &password, PasswordTypeSecretRef: kind}}}}
 			c := newConnector()
-			e, err := c.Connect(ctx, item)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, err := e.Observe(ctx, item); err != nil {
-				t.Fatal(err)
-			}
+			e, _ := observe(t, c, item)
 			if _, err := e.Update(ctx, item); err != nil {
 				t.Fatal(err)
 			}
 			beforeRecovery := resets.Load()
 			currentAdmin.Store(freshAdmin)
-			e, err = c.Connect(ctx, item)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, err := e.Observe(ctx, item); err != nil {
-				t.Fatal(err)
-			}
+			observe(t, c, item)
 			currentAdmin.Store("admin")
-			e, err = c.Connect(ctx, item)
-			if err != nil {
-				t.Fatal(err)
-			}
-			recovered, err := e.Observe(ctx, item)
-			if err != nil || !recovered.ResourceUpToDate || resets.Load() != beforeRecovery {
-				t.Fatalf("unchanged credentials after recovery: observation = %+v, error = %v, resets = %d", recovered, err, resets.Load()-beforeRecovery)
+			_, recovered := observe(t, c, item)
+			if !recovered.ResourceUpToDate || resets.Load() != beforeRecovery {
+				t.Fatalf("unchanged credentials after recovery: observation = %+v, resets = %d", recovered, resets.Load()-beforeRecovery)
 			}
 			if err := kube.Get(ctx, client.ObjectKeyFromObject(secret), secret); err != nil {
 				t.Fatal(err)
 			}
-			secret.Data["password"] = []byte("warm-rotation")
-			expectedPassword.Store("warm-rotation")
-			if err := kube.Update(ctx, secret); err != nil {
-				t.Fatal(err)
-			}
+			rotate(t, "warm-rotation")
 			currentAdmin.Store(freshAdmin)
-			e, err = c.Connect(ctx, item)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, err := e.Observe(ctx, item); err != nil {
-				t.Fatal(err)
-			}
+			e, _ = observe(t, c, item)
 			before := resets.Load()
 			if _, err := e.Update(ctx, item); err == nil || resets.Load() != before {
 				t.Fatalf("unverified rotation: error = %v, resets = %d", err, resets.Load()-before)
 			}
 			currentAdmin.Store("admin")
-			e, err = c.Connect(ctx, item)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, err := e.Observe(ctx, item); err != nil {
-				t.Fatal(err)
-			}
+			e, _ = observe(t, c, item)
 			if _, err := e.Update(ctx, item); err != nil || resets.Load() != before+1 {
 				t.Fatalf("verified rotation: error = %v, resets = %d", err, resets.Load()-before)
 			}
 			if err := kube.Get(ctx, client.ObjectKeyFromObject(secret), secret); err != nil {
 				t.Fatal(err)
 			}
-			secret.Data["password"] = []byte("rotated")
-			expectedPassword.Store("rotated")
-			if err := kube.Update(ctx, secret); err != nil {
-				t.Fatal(err)
-			}
+			rotate(t, "rotated")
 		})
 	}
 
@@ -726,13 +654,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 				defer noWorkID.Store(false)
 				writesBefore := updates.Load() + patches.Load() + resets.Load()
 				item.Spec.ManagementPolicies = xpv1.ManagementPolicies{xpv1.ManagementActionObserve}
-				e, err := c.Connect(ctx, item)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if _, err := e.Observe(ctx, item); err != nil {
-					t.Fatal(err)
-				}
+				observe(t, c, item)
 				if updates.Load()+patches.Load()+resets.Load() != writesBefore {
 					t.Fatal("observe-only sent a mutation request")
 				}
@@ -740,14 +662,8 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 				c = newConnector()
 			}
 			item.Spec.ForProvider.Credentials = []api.CredentialsParameters{{Username: &tc.username, PasswordDetails: []api.PasswordDetailsParameters{{PasswordSecretRef: &password, PasswordTypeSecretRef: kind}}}}
-			e, err := c.Connect(ctx, item)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, err := e.Observe(ctx, item); err != nil {
-				t.Fatal(err)
-			}
-			_, err = e.Update(ctx, item)
+			e, _ := observe(t, c, item)
+			_, err := e.Update(ctx, item)
 			if tc.wantUpdate && (err != nil || resets.Load() != before+1) {
 				t.Fatalf("update error = %v, resets = %d", err, resets.Load()-before)
 			}
@@ -765,27 +681,17 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		meta.SetExternalName(item, "db")
 		item.Spec.ForProvider.Credentials = []api.CredentialsParameters{{Username: &username, PasswordDetails: []api.PasswordDetailsParameters{{PasswordSecretRef: &password, PasswordTypeSecretRef: kind}}}}
 		c := newConnector()
-		e, err := c.Connect(ctx, item)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := e.Observe(ctx, item); err != nil {
-			t.Fatal(err)
-		}
+		e, _ := observe(t, c, item)
 		before := resets.Load()
 		failReset.Store(true)
-		_, err = e.Update(ctx, item)
+		_, err := e.Update(ctx, item)
 		failReset.Store(false)
 		if err == nil || resets.Load() != before+1 {
 			t.Fatalf("failed reset: error = %v, attempts = %d", err, resets.Load()-before)
 		}
-		e, err = c.Connect(ctx, item)
-		if err != nil {
-			t.Fatal(err)
-		}
-		observation, err := e.Observe(ctx, item)
-		if err != nil || observation.ResourceUpToDate {
-			t.Fatalf("retry observation = %+v, error = %v", observation, err)
+		e, observation := observe(t, c, item)
+		if observation.ResourceUpToDate {
+			t.Fatalf("retry observation = %+v", observation)
 		}
 		if _, err := e.Update(ctx, item); err != nil || resets.Load() != before+2 {
 			t.Fatalf("retry: error = %v, attempts = %d", err, resets.Load()-before)
@@ -797,14 +703,8 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		item := &api.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Name: "no-credentials", Namespace: "default", UID: types.UID("no-credentials")}}
 		meta.SetExternalName(item, "db")
 		item.Spec.ForProvider.InstancesDetails = []api.InstancesDetailsParameters{{DisplayName: &detail}}
-		e, err := newConnector().Connect(ctx, item)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := e.Observe(ctx, item); err != nil {
-			t.Fatal(err)
-		}
-		_, err = e.Update(ctx, item)
+		e, _ := observe(t, newConnector(), item)
+		_, err := e.Update(ctx, item)
 		if err == nil || !strings.Contains(err.Error(), "instances_details") {
 			t.Fatalf("replacement guard error = %v", err)
 		}
@@ -855,19 +755,15 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		item.Status.AtProvider.AppliedCredentialRevision = nil
 		before := resets.Load()
 		for step := 0; step < 3; step++ {
-			e, err := newConnectorWithMeta(newClientMeta(t)).Connect(ctx, item)
-			if err != nil {
-				t.Fatal(err)
-			}
-			observation, err := e.Observe(ctx, item)
-			if err != nil || observation.ResourceUpToDate != (step == 2) {
-				t.Fatalf("step %d: up to date = %v, error = %v", step, observation.ResourceUpToDate, err)
+			e, observation := observe(t, newConnectorWithMeta(newClientMeta(t)), item)
+			if observation.ResourceUpToDate != (step == 2) {
+				t.Fatalf("step %d: up to date = %v", step, observation.ResourceUpToDate)
 			}
 			if step == 2 {
 				break
 			}
 			dbUpdating.Store(step == 0)
-			_, err = e.Update(ctx, item)
+			_, err := e.Update(ctx, item)
 			if step == 0 {
 				if err == nil || !strings.Contains(err.Error(), "UPDATING") || item.Status.AtProvider.AppliedCredentialRevision != nil {
 					t.Fatalf("expected a pending accepted reset, got %v", err)
@@ -888,21 +784,13 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		noWorkID.Store(true)
 		defer noWorkID.Store(false)
 		staleSecret := secret.DeepCopy()
-		secret.Data["password"] = []byte("rotation-before-crash")
-		expectedPassword.Store("rotation-before-crash")
-		if err := kube.Update(ctx, secret); err != nil {
-			t.Fatal(err)
-		}
+		rotate(t, "rotation-before-crash")
 
 		persisted := obj.DeepCopy()
 		first := persisted.DeepCopy()
-		external, err := newConnector().Connect(ctx, first)
-		if err != nil {
-			t.Fatal(err)
-		}
-		observation, err := external.Observe(ctx, first)
-		if err != nil || observation.ResourceUpToDate {
-			t.Fatalf("rotation before crash reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		external, observation := observe(t, newConnector(), first)
+		if observation.ResourceUpToDate {
+			t.Fatalf("rotation before crash reports up to date = %t", observation.ResourceUpToDate)
 		}
 		attemptsBefore, appliedBefore := resets.Load(), appliedResets.Load()
 		loseResetReceipt.Store(true)
@@ -921,11 +809,11 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		attempt := stored.GetPasswordResetAttempt()
 		stored.SetPasswordResetAttempt("")
 		meta.SetExternalName(stored, "db")
-		stored.Annotations[resetAttemptAnnotation] = "stale GitOps annotation"
+		stored.Annotations["gitops.example.com/revision"] = "old"
 		if err := kube.Update(ctx, stored); err != nil {
 			t.Fatal(err)
 		}
-		delete(stored.Annotations, resetAttemptAnnotation)
+		delete(stored.Annotations, "gitops.example.com/revision")
 		if err := kube.Update(ctx, stored); err != nil {
 			t.Fatal(err)
 		}
@@ -937,13 +825,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		persisted.Generation++
 		stale := psqlStaleSecretClient{Client: kube, secret: staleSecret}
 		restarted := newConnectorWithClient(psqlruntime.LiveClient(stale, kube), newClientMeta(t))
-		external, err = restarted.Connect(ctx, persisted)
-		if err != nil {
-			t.Fatal(err)
-		}
-		observation, err = external.Observe(ctx, persisted)
-		if err != nil || observation.ResourceUpToDate || len(observation.ConnectionDetails) != 0 {
-			t.Fatalf("restart accepted the unapplied status revision: up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		external, observation = observe(t, restarted, persisted)
+		if observation.ResourceUpToDate || len(observation.ConnectionDetails) != 0 {
+			t.Fatalf("restart accepted the unapplied status revision: up to date = %t", observation.ResourceUpToDate)
 		}
 		if _, err := external.Update(ctx, persisted); err != nil {
 			t.Fatal(err)
@@ -951,27 +835,15 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		if attempts, applied := resets.Load()-attemptsBefore, appliedResets.Load()-appliedBefore; attempts != 2 || applied != 1 {
 			t.Fatalf("got %d reset requests and %d applied resets, want 2 requests and 1 applied reset", attempts, applied)
 		}
-		external, err = newConnector().Connect(ctx, persisted)
-		if err != nil {
-			t.Fatal(err)
-		}
-		observation, err = external.Observe(ctx, persisted)
-		if err != nil || !observation.ResourceUpToDate || resets.Load() != attemptsBefore+2 {
-			t.Fatalf("observation after saving status reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		external, observation = observe(t, newConnector(), persisted)
+		if !observation.ResourceUpToDate || resets.Load() != attemptsBefore+2 {
+			t.Fatalf("observation after saving status reports up to date = %t", observation.ResourceUpToDate)
 		}
 
-		secret.Data["password"] = []byte("next-rotation")
-		expectedPassword.Store("next-rotation")
-		if err := kube.Update(ctx, secret); err != nil {
-			t.Fatal(err)
-		}
-		external, err = newConnector().Connect(ctx, persisted)
-		if err != nil {
-			t.Fatal(err)
-		}
-		observation, err = external.Observe(ctx, persisted)
-		if err != nil || observation.ResourceUpToDate {
-			t.Fatalf("next rotation reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		rotate(t, "next-rotation")
+		external, observation = observe(t, newConnector(), persisted)
+		if observation.ResourceUpToDate {
+			t.Fatalf("next rotation reports up to date = %t", observation.ResourceUpToDate)
 		}
 		if _, err := external.Update(ctx, persisted); err != nil {
 			t.Fatal(err)
@@ -995,25 +867,15 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 				ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 				defer cancel()
 				desired := "concurrent-" + strings.ReplaceAll(tc.name, " ", "-")
-				secret.Data["password"] = []byte(desired)
-				expectedPassword.Store(desired)
-				if err := kube.Update(ctx, secret); err != nil {
-					t.Fatal(err)
-				}
+				rotate(t, desired)
 				first, replay := obj.DeepCopy(), obj.DeepCopy()
-				initial, err := newConnectorWithMeta(newClientMeta(t)).Connect(ctx, first)
-				if err != nil {
-					t.Fatal(err)
+				initial, observation := observe(t, newConnectorWithMeta(newClientMeta(t)), first)
+				if observation.ResourceUpToDate {
+					t.Fatalf("first reconcile reports up to date = %t", observation.ResourceUpToDate)
 				}
-				if observation, err := initial.Observe(ctx, first); err != nil || observation.ResourceUpToDate {
-					t.Fatalf("first reconcile reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
-				}
-				concurrent, err := newConnectorWithMeta(newClientMeta(t)).Connect(ctx, replay)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if observation, err := concurrent.Observe(ctx, replay); err != nil || observation.ResourceUpToDate {
-					t.Fatalf("concurrent reconcile reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+				concurrent, observation := observe(t, newConnectorWithMeta(newClientMeta(t)), replay)
+				if observation.ResourceUpToDate {
+					t.Fatalf("concurrent reconcile reports up to date = %t", observation.ResourceUpToDate)
 				}
 
 				firstPost, replayPost := make(chan string, 1), make(chan string, 1)
@@ -1119,19 +981,12 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	})
 
 	t.Run("pruned status prevents OCI reset", func(t *testing.T) {
-		secret.Data["password"] = []byte("rotation-with-old-crd")
-		expectedPassword.Store("rotation-with-old-crd")
-		if err := kube.Update(ctx, secret); err != nil {
-			t.Fatal(err)
-		}
+		rotate(t, "rotation-with-old-crd")
 		item := obj.DeepCopy()
 		item.UID = types.UID("old-crd")
-		external, err := newConnector().Connect(ctx, item)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if observation, err := external.Observe(ctx, item); err != nil || observation.ResourceUpToDate {
-			t.Fatalf("old CRD reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		external, observation := observe(t, newConnector(), item)
+		if observation.ResourceUpToDate {
+			t.Fatalf("old CRD reports up to date = %t", observation.ResourceUpToDate)
 		}
 		before := resets.Load()
 		pruneResetStatus.Store(true)
@@ -1147,12 +1002,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			t.Fatal("the old CRD left a record of a submission that never happened")
 		}
 		pruneResetStatus.Store(false)
-		external, err = newConnectorWithMeta(newClientMeta(t)).Connect(ctx, item)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if observation, err := external.Observe(ctx, item); err != nil || observation.ResourceUpToDate {
-			t.Fatalf("upgraded CRD reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		external, observation = observe(t, newConnectorWithMeta(newClientMeta(t)), item)
+		if observation.ResourceUpToDate {
+			t.Fatalf("upgraded CRD reports up to date = %t", observation.ResourceUpToDate)
 		}
 		if _, err := external.Update(ctx, item); err != nil || resets.Load() != before+1 {
 			t.Fatalf("upgraded CRD did not resume the reset: %v", err)
@@ -1160,19 +1012,12 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	})
 
 	t.Run("older status writer cannot trigger another reset", func(t *testing.T) {
-		secret.Data["password"] = []byte("rotation-before-old-status-write")
-		expectedPassword.Store("rotation-before-old-status-write")
-		if err := kube.Update(ctx, secret); err != nil {
-			t.Fatal(err)
-		}
+		rotate(t, "rotation-before-old-status-write")
 		item := obj.DeepCopy()
 		item.UID = types.UID("old-status-writer")
-		external, err := newConnector().Connect(ctx, item)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if observation, err := external.Observe(ctx, item); err != nil || observation.ResourceUpToDate {
-			t.Fatalf("pending rotation reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		external, observation := observe(t, newConnector(), item)
+		if observation.ResourceUpToDate {
+			t.Fatalf("pending rotation reports up to date = %t", observation.ResourceUpToDate)
 		}
 		before := resets.Load()
 		loseResetReceipt.Store(true)
@@ -1186,24 +1031,6 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		if stored.GetCondition("PasswordResetRecorded").Status != corev1.ConditionTrue || stored.GetPasswordResetAttempt() == "" {
 			t.Fatal("the reset did not save its attempt and condition before sending")
 		}
-		meta.AddAnnotations(stored, map[string]string{resetAttemptAnnotation: stored.GetPasswordResetAttempt()})
-		if err := kube.Update(ctx, stored); err != nil {
-			t.Fatal(err)
-		}
-		external, err = newConnectorWithMeta(newClientMeta(t)).Connect(ctx, item.DeepCopy())
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := external.Observe(ctx, item); err == nil || !strings.Contains(err.Error(), "verify the legacy password reset") {
-			t.Fatalf("expected a concurrent legacy attempt to block recovery, got %v", err)
-		}
-		if err := kube.Get(ctx, client.ObjectKeyFromObject(item), stored); err != nil {
-			t.Fatal(err)
-		}
-		delete(stored.Annotations, resetAttemptAnnotation)
-		if err := kube.Update(ctx, stored); err != nil {
-			t.Fatal(err)
-		}
 		// Older typed clients preserve conditions and omit the field they do not know.
 		stored.SetConditions(xpv1.ReconcileSuccess())
 		stored.SetPasswordResetAttempt("")
@@ -1211,10 +1038,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			t.Fatal(err)
 		}
 		restarted := item.DeepCopy()
-		external, err = newConnectorWithMeta(newClientMeta(t)).Connect(ctx, restarted)
-		if err != nil {
-			t.Fatal(err)
-		}
+		external = connect(t, newConnectorWithMeta(newClientMeta(t)), restarted)
 		observation, err := external.Observe(ctx, restarted)
 		if err == nil || !strings.Contains(err.Error(), "previously recorded attempt is missing") ||
 			observation.ResourceUpToDate || len(observation.ConnectionDetails) != 0 || resets.Load() != before+1 {
@@ -1223,20 +1047,10 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	})
 
 	t.Run("rollout pause blocks new requests and preserves a late receipt", func(t *testing.T) {
-		secret.Data["password"] = []byte("rotation-while-pausing")
-		expectedPassword.Store("rotation-while-pausing")
-		if err := kube.Update(ctx, secret); err != nil {
-			t.Fatal(err)
-		}
+		rotate(t, "rotation-while-pausing")
 		item := obj.DeepCopy()
 		item.UID = types.UID("rollout-pause")
-		external, err := newConnector().Connect(ctx, item)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := external.Observe(ctx, item); err != nil {
-			t.Fatal(err)
-		}
+		external, _ := observe(t, newConnector(), item)
 		setPaused := func(ctx context.Context, paused bool) error {
 			stored := &api.PsqlDbSystem{}
 			if err := kube.Get(ctx, client.ObjectKeyFromObject(item), stored); err != nil {
@@ -1282,13 +1096,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			t.Fatal(err)
 		}
 		restarted := item.DeepCopy()
-		external, err = newConnectorWithMeta(newClientMeta(t)).Connect(ctx, restarted)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := external.Observe(ctx, restarted); err != nil {
-			t.Fatal(err)
-		}
+		external, _ = observe(t, newConnectorWithMeta(newClientMeta(t)), restarted)
 		if _, err := external.Update(ctx, restarted); err != nil || resets.Load() != before+1 {
 			t.Fatalf("resuming the recorded reset sent a second request: %v", err)
 		}
@@ -1308,21 +1116,14 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 				defer resetWorkStatus.Store("SUCCEEDED")
 				defer invalidateReset.Store(false)
 				password := "rotation-for-" + strings.ReplaceAll(tc.name, " ", "-")
-				secret.Data["password"] = []byte(password)
-				expectedPassword.Store(password)
-				if err := kube.Update(ctx, secret); err != nil {
-					t.Fatal(err)
-				}
+				rotate(t, password)
 				persisted := obj.DeepCopy()
 				persisted.UID = types.UID(strings.ReplaceAll(tc.name, " ", "-"))
 				persisted.Name = string(persisted.UID)
 				first := persisted.DeepCopy()
-				external, err := newConnector().Connect(ctx, first)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if observation, err := external.Observe(ctx, first); err != nil || observation.ResourceUpToDate {
-					t.Fatalf("new rotation reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+				external, observation := observe(t, newConnector(), first)
+				if observation.ResourceUpToDate {
+					t.Fatalf("new rotation reports up to date = %t", observation.ResourceUpToDate)
 				}
 				postsBefore, updatesBefore := resets.Load(), updates.Load()
 				if tc.workStatus == "" {
@@ -1359,22 +1160,18 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 
 				retry := func() error {
 					t.Helper()
-					external, err := newConnectorWithMeta(newClientMeta(t)).Connect(ctx, persisted)
-					if err != nil {
-						t.Fatal(err)
+					external, observation := observe(t, newConnectorWithMeta(newClientMeta(t)), persisted)
+					if observation.ResourceUpToDate || len(observation.ConnectionDetails) != 0 {
+						t.Fatalf("unconfirmed reset reports up to date = %t", observation.ResourceUpToDate)
 					}
-					observation, err := external.Observe(ctx, persisted)
-					if err != nil || observation.ResourceUpToDate || len(observation.ConnectionDetails) != 0 {
-						t.Fatalf("unconfirmed reset reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
-					}
-					_, err = external.Update(ctx, persisted)
+					_, err := external.Update(ctx, persisted)
 					return err
 				}
 				wantPosts := postsBefore + 1
 				if tc.invalidate {
 					wantPosts++
 				}
-				err = retry()
+				err := retry()
 				if tc.wantError == "" {
 					if err != nil || updates.Load() != updatesBefore {
 						t.Fatalf("verified reset did not resume the database update: %v", err)

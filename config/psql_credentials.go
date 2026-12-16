@@ -25,13 +25,8 @@ func configurePsqlCredentials(resource *schema.Resource) {
 	create := resource.CreateContext
 	resource.CreateContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
 		provider, revision := psqlProviderMeta(meta)
-		if credentials, exists := data.GetOkExists("credentials"); exists && len(credentials.([]interface{})) > 0 {
-			if details, exists := data.GetOkExists("credentials.0.password_details"); exists && len(details.([]interface{})) > 0 {
-				if diagnostics := validatePsqlPasswordType(data); diagnostics.HasError() {
-					return diagnostics
-				}
-				return applyPsqlCredentials(ctx, data, provider, revision, create)
-			}
+		if details, ok := data.GetOk("credentials.0.password_details"); ok && len(details.([]any)) > 0 {
+			return applyPsqlCredentials(ctx, data, provider, revision, create)
 		}
 		return create(ctx, data, provider)
 	}
@@ -55,9 +50,6 @@ func configurePsqlCredentials(resource *schema.Resource) {
 		}
 		var needsReset bool
 		if revision != nil {
-			if err := revision.Verify(ctx); err != nil {
-				return append(diagnostics, diag.FromErr(err)...)
-			}
 			var err error
 			needsReset, err = revision.NeedsReset(ctx, data.Id(), data.Get(psqlCredentialRevisionField).(string))
 			if err != nil {
@@ -89,34 +81,22 @@ func configurePsqlCredentials(resource *schema.Resource) {
 	update := resource.UpdateContext
 	resource.UpdateContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
 		provider, revision := psqlProviderMeta(meta)
-		var passwordChanged bool
-		if _, exists := data.GetOkExists("credentials"); exists && data.HasChange("credentials") {
-			admin, _ := data.Get("admin_username").(string)
-			username, _ := data.Get("credentials.0.username").(string)
-			if admin == "" || username != admin {
-				return diag.Errorf("credentials username does not match the observed administrator")
-			}
-			if _, exists := data.GetOkExists("credentials.0.password_details"); exists && data.HasChange("credentials.0.password_details") {
-				if diagnostics := validatePsqlPasswordType(data); diagnostics.HasError() {
-					return diagnostics
-				}
-				passwordChanged = true
-			}
-		}
 		operations, exists := data.GetOkExists("patch_operations")
 		hasOperations := exists && len(operations.([]interface{})) != 0
 		if hasOperations != data.HasChange("instance_count") {
 			return diag.Errorf("please update the instance count of the dbSystem while doing a patch operation to add/remove replica")
 		}
-		if passwordChanged {
-			if revision != nil {
-				var err error
-				ctx, err = revision.WithResetAttempt(ctx, data.Id())
-				if err != nil {
-					return diag.FromErr(err)
-				}
+		if _, exists := data.GetOkExists("credentials"); exists && data.HasChange("credentials") {
+			admin, _ := data.Get("admin_username").(string)
+			if admin == "" || data.Get("credentials.0.username") != admin {
+				return diag.Errorf("credentials username does not match the observed administrator")
 			}
-			return applyPsqlCredentials(ctx, data, provider, revision, update)
+			if _, exists := data.GetOkExists("credentials.0.password_details"); exists && data.HasChange("credentials.0.password_details") {
+				if revision != nil {
+					ctx = revision.WithResetAttempt(ctx, data.Id())
+				}
+				return applyPsqlCredentials(ctx, data, provider, revision, update)
+			}
 		}
 		return update(ctx, data, provider)
 	}
@@ -157,6 +137,9 @@ func psqlProviderMeta(meta any) (any, *psql.CredentialRevision) {
 }
 
 func applyPsqlCredentials(ctx context.Context, data *schema.ResourceData, provider any, revision *psql.CredentialRevision, apply func(context.Context, *schema.ResourceData, any) diag.Diagnostics) diag.Diagnostics {
+	if diagnostics := validatePsqlPasswordType(data); diagnostics.HasError() {
+		return diagnostics
+	}
 	if revision != nil {
 		if err := revision.Verify(ctx); err != nil {
 			return diag.FromErr(err)
