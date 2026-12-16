@@ -646,8 +646,8 @@ func psqlControllerTemplate(t string) string {
 		panic("missing Upjet async connector template")
 	}
 	t = strings.Replace(t, connector, `NewTerraformPluginSDKAsyncConnector({{ if eq .ResourceType "oci_psql_db_system" }}psql.LiveClient(mgr.GetClient(), mgr.GetAPIReader()){{ else }}mgr.GetClient(){{ end }},`, 1)
-	return strings.Replace(t, "{{ .Imports }}", `{{ if eq .ResourceType "oci_psql_db_system" }}"github.com/oracle/provider-oci/internal/psql"{{ end }}
-	{{ .Imports }}`, 1)
+	return strings.Replace(t, "{{ .Imports }}", `{{ if eq .ResourceType "oci_psql_db_system" }}"github.com/oracle/provider-oci/internal/psql"
+	{{ end }}{{ .Imports }}`, 1)
 }
 
 func psqlStatusTemplate(t string) string {
