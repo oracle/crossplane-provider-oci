@@ -29,9 +29,12 @@ def install(f):
 
 
 def test(f):
+    # ARGO_SERVER takes precedence over a private kubeconfig, even with an explicit context.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("ARGO_")}
+
     def argo(*args):
         return run("argo", "--kubeconfig", f.tmp / "kubeconfig", "--context", "kind-" + f.name,
-                   "-n", "default", *args)
+                   "-n", "default", *args, env=env)
 
     def reached(name, phase):
         status = json.loads(f.kubectl("get", "workflow", "psql-adoption", "-o", "json")).get("status", {})

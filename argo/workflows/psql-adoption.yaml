@@ -14,6 +14,8 @@ spec:
   templates:
     - name: adoption
       steps:
+        - [{name: before-permission-recovery, template: host}]
+        - [{name: permission-recovery, template: check}]
         - [{name: before-observe, template: host}]
         - [{name: observe, template: check}]
         - [{name: before-rejection, template: host}]
@@ -46,7 +48,10 @@ spec:
             set -o pipefail
             step=${STEP##*.}
             resource=takeover
-            case "$step" in adoption-*) resource=interrupted-adoption ;; esac
+            case "$step" in
+              permission-recovery) resource=denied ;;
+              adoption-*) resource=interrupted-adoption ;;
+            esac
             kubectl get psqldbsystems.psql.oci.m.upbound.io "$resource" -o json |
               jq -e --arg step "$step" --arg id "$DATABASE" '
                 (.status.passwordResetAttempt // "{}" | fromjson) as $a |
@@ -66,7 +71,7 @@ spec:
                     else
                       ($revision | length) > 0 and $revision == $a.intent and
                       ($a.outcome == "ACCEPTED" or $a.outcome == "SUCCEEDED") and
-                      (($a.replayed // false) == ($step != "adopted"))
+                      (($a.replayed // false) == ($step | endswith("-replay")))
                     end)
                  end)' >/dev/null
             echo "PASS $step"

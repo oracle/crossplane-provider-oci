@@ -530,6 +530,8 @@ Keep `Create` and `Delete` disabled during adoption. With `["Observe", "Update"]
 
 If adoption fails, pause reconciliation and check the actual login and database settings before retrying. A failed update can leave a changed password. Pausing does not cancel a request already sent to OCI. To abandon adoption, set the policy back to `["Observe"]` while paused. Verify that the live policy matches, remove the pause, then remove the managed resource. If you use GitOps, apply these changes in order. Removing the resource does not roll back changes already applied.
 
+If OCI denies the first reset request with HTTP 403, restore permission to reset the administrator password. The provider retries with the current Secret. If OCI denies a replay after an uncertain outcome, keep the Secret revision unchanged and restore permission so the provider can retry with the original token. If the Secret already changed, verify the previous outcome before clearing the pending attempt as described below.
+
 If OCI rejects a new reset with HTTP 400 and `InvalidParameter`, the provider records `INVALID_PARAMETER` in `status.passwordResetAttempt`. It stops sending that revision, including after a restart. Correct the Secret or Vault reference to resume. If OCI rejects a replay after an uncertain outcome, verify the earlier reset before clearing the attempt.
 
 OCI can accept a reset without returning a work request ID. In that case the provider records `ACCEPTED` in `status.passwordResetAttempt` and checks that the same database is `ACTIVE` before continuing. If OCI returns a work request ID, the provider waits for that request to succeed. The provider cannot read the password from OCI. To verify the new password, connect to PostgreSQL over TLS.

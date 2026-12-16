@@ -21,8 +21,8 @@ ROOT = Path(__file__).resolve().parents[3]
 ADMIN = "adopttest"
 
 
-def run(*args, data=None, timeout=180):
-    return subprocess.run(args, input=data, text=True, stdout=subprocess.PIPE,
+def run(*args, data=None, timeout=180, env=None):
+    return subprocess.run(args, env=env, input=data, text=True, stdout=subprocess.PIPE,
                           check=True, timeout=timeout).stdout.strip()
 
 

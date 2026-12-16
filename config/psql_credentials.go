@@ -91,12 +91,15 @@ func configurePsqlCredentials(resource *schema.Resource) {
 			if admin == "" || data.Get("credentials.0.username") != admin {
 				return diag.Errorf("credentials username does not match the observed administrator")
 			}
-			if _, exists := data.GetOkExists("credentials.0.password_details"); exists && data.HasChange("credentials.0.password_details") {
-				if revision != nil {
-					ctx = revision.WithResetAttempt(ctx, data.Id())
-				}
-				return applyPsqlCredentials(ctx, data, provider, revision, update)
+			// The native update sends a reset on any credentials change, even without a payload.
+			details, _ := data.Get("credentials.0.password_details").([]any)
+			if len(details) != 1 || !data.HasChange("credentials.0.password_details") {
+				return diag.Errorf("credential updates require new password details")
 			}
+			if revision != nil {
+				ctx = revision.WithResetAttempt(ctx, data.Id())
+			}
+			return applyPsqlCredentials(ctx, data, provider, revision, update)
 		}
 		return update(ctx, data, provider)
 	}

@@ -124,6 +124,12 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 			return nil, err
 		}
 		return d.confirm(ctx, prepared)
+	case response.StatusCode == http.StatusForbidden:
+		// A first denial rules out acceptance. A denied replay cannot settle the original request.
+		if err := prepared.rollback(ctx); err != nil {
+			response.Body.Close()
+			return nil, err
+		}
 	case response.StatusCode == http.StatusConflict || response.StatusCode == http.StatusBadRequest:
 		body, err := io.ReadAll(response.Body)
 		response.Body.Close()

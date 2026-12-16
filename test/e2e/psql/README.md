@@ -22,7 +22,8 @@ Set `KIND_IMAGE` to use an internal mirror of the Kind node image. Set `PSQL_TES
 
 The test seeds a table and compares the database OCID, primary login, sentinel row and OCI database settings before and after adoption. It ignores the service update timestamp. It checks that the previous password fails with SQLSTATE `28P01`.
 
-- Try the wrong administrator, a simulated reset denial, and a replacement-required instance change combined with a display name change. After each failure, remove the managed resource and verify that the original database, password, settings and data survived.
+- Try the wrong administrator and a replacement-required instance change combined with a display name change. After each failure, remove the managed resource and verify that the original database, password, settings and data survived.
+- Simulate HTTP 403 on the first reset and verify that the original password still works. Change the Secret, restart with permission to reset, and verify that the new password works on the same database.
 - Submit an invalid password. Verify that a restarted controller processes the rejection without sending another reset. Correct the Secret and check that exactly one new request succeeds.
 - After adoption, stop the controller, change the Secret and restart. Interrupt the reset immediately after HTTP 202. Repeat the interruption during a fresh adoption.
 - Verify that the pending attempt survives, the replay sends the same retry token, and the new login works. Token reuse cannot prove how many times OCI executed a reset internally.
@@ -39,9 +40,9 @@ Use the prerequisites and environment variables above. Enable the Docker engine 
 DOCKER_CONTEXT=rancher-desktop RUN_PSQL_E2E=1 python3 -Bu test/e2e/psql/argo_e2e.py
 ```
 
-The runner creates an isolated Kind cluster on the Rancher Desktop engine, installs Argo Workflows v3.7.6 and submits [the adoption workflow](../../../argo/workflows/psql-adoption.yaml). The runner uses a private kubeconfig. It leaves the current Kubernetes context alone. Run the Python entry point so that the workflow can coordinate with the local provider and TLS client.
+The runner creates an isolated Kind cluster on the Rancher Desktop engine, installs Argo Workflows v3.7.6 and submits [the adoption workflow](../../../argo/workflows/psql-adoption.yaml). The runner uses a private kubeconfig and strips inherited `ARGO_*` settings from Argo CLI calls. It leaves the current Kubernetes context alone. Run the Python entry point so that the workflow can coordinate with the local provider and TLS client.
 
-Argo checks the database ID and management policies at seven points. The checks cover observation, rejection after restart, corrected credentials, and the pending and recovered status for both crashes. The workflow service account can read PostgreSQL resources and report task results. It cannot read Secrets or modify the database. The host stops the provider after HTTP 202 and waits for Argo to check the pending attempt before it starts the replacement process. The final step waits for the host to verify that the database and data survived removal of the managed resource.
+Argo checks the database ID and management policies at eight points. The checks cover permission recovery, observation, rejection after restart, corrected credentials, and the pending and recovered status for both crashes. The workflow service account can read PostgreSQL resources and report task results. It cannot read Secrets or modify the database. The host stops the provider after HTTP 202 and waits for Argo to check the pending attempt before it starts the replacement process. The final step waits for the host to verify that the database and data survived removal of the managed resource.
 
 The runner prints the Argo result before it deletes the cluster. Save stdout and stderr to retain the results. A successful run requires both a successful workflow and a zero exit code from the runner, including cleanup.
 

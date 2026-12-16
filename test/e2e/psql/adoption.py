@@ -19,11 +19,14 @@ POLICIES = ["Observe", "Update"]
 # Only the test binary can inject a denial or exit between the HTTP response
 # and the Kubernetes status patch. Record token digests, never credentials.
 HOOK = r'''
+    var response *http.Response
+    var err error
     if os.Getenv("E2E_RESET") == "deny" {
-        return &http.Response{Request: req, StatusCode: 403, Status: "403 Forbidden", Header: http.Header{"Content-Type": {"application/json"}},
-            Body: io.NopCloser(strings.NewReader(`{"code":"NotAuthorized","message":"E2E reset denied"}`))}, nil
+        response = &http.Response{Request: req, StatusCode: 403, Status: "403 Forbidden", Header: http.Header{"Content-Type": {"application/json"}},
+            Body: io.NopCloser(strings.NewReader(`{"code":"NotAuthorized","message":"E2E reset denied"}`))}
+    } else {
+        response, err = d.upstream.Do(req)
     }
-    response, err := d.upstream.Do(req)
     if err == nil && (response.StatusCode == http.StatusAccepted || response.StatusCode == http.StatusBadRequest) {
         token := req.Header.Get("opc-retry-token")
         if token == "" { panic("missing retry token") }
@@ -210,32 +213,46 @@ def exercise(f, checkpoint=lambda step: None):
     f.tunnel()
     f.sql(f.initial, seed=True)
     baseline = settings(f)
-    for name, mode, expected, value, changes in [
-        ("wrong-user", "normal", "credentials.0.username", password(), dict(username="wrongadmin")),
-        ("denied", "deny", "E2E reset denied", password(), {}),
-        ("drift", "normal", "instances_details", password(),
+    for name, expected, changes in [
+        ("wrong-user", "credentials.0.username", dict(username="wrongadmin")),
+        ("drift", "instances_details",
          dict(instancesDetails=[dict(displayName="replacement")], displayName="unwanted-change")),
     ]:
         print("Testing", name)
-        with controller(f, mode):
+        with controller(f):
             observe(f, name)
-            adopt(f, name, value, **changes)
+            adopt(f, name, password(), **changes)
             failure(f, name, expected)
             verify(f, baseline, f.initial)
             abandon(f, name)
             verify(f, baseline, f.initial)
         print("PASS", name, "rejected and abandoned, original login, data and configuration preserved")
 
+    with controller(f, "deny"):
+        observe(f, "denied")
+        adopt(f, "denied", password())
+        failure(f, "denied", "E2E reset denied")
+        verify(f, baseline, f.initial)
+    corrected = password()
+    secret(f, "denied", corrected)
+    with controller(f):
+        applied(f, "denied")
+        verify(f, baseline, corrected, f.initial)
+        checkpoint("permission-recovery")
+        abandon(f, "denied")
+    verify(f, baseline, corrected)
+    print("PASS permission restored after Secret change and restart, data and configuration preserved")
+
     adopted, rotated, recovered = password(), password(), password()
     with controller(f, "invalid"):
         observe(f, "takeover")
-        verify(f, baseline, f.initial)
+        verify(f, baseline, corrected)
         checkpoint("observe")
         adopt(f, "takeover", "short")
         failure(f, "takeover", "InvalidParameter")
         record = json.loads(status(f, "takeover")["passwordResetAttempt"])
         check(record.get("outcome") == "INVALID_PARAMETER", "Missing durable rejection")
-        verify(f, baseline, f.initial)
+        verify(f, baseline, corrected)
     with controller(f, "retry"):
         wait("restarted controller recognized rejection", (f.tmp / "trace.blocked").exists)
         digest = hashlib.sha256(record["token"].encode()).hexdigest()
@@ -244,10 +261,10 @@ def exercise(f, checkpoint=lambda step: None):
         print("PASS invalid password rejected exactly once across restart")
         secret(f, "takeover", adopted)
         receipt = applied(f, "takeover")
-        corrected = hashlib.sha256(receipt["token"].encode()).hexdigest()
-        check(corrected != digest and (f.tmp / "trace").read_text().splitlines() == [digest, corrected],
+        corrected_digest = hashlib.sha256(receipt["token"].encode()).hexdigest()
+        check(corrected_digest != digest and (f.tmp / "trace").read_text().splitlines() == [digest, corrected_digest],
               "Expected one new POST after Secret correction")
-        verify(f, baseline, adopted, f.initial)
+        verify(f, baseline, adopted, corrected)
         checkpoint("adopted")
     print("PASS adoption, new login works, old login rejected, data and configuration preserved")
     interrupted(f, "takeover", baseline, adopted, rotated, checkpoint)

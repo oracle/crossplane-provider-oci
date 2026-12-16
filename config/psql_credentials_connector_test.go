@@ -27,6 +27,7 @@ import (
 	tf "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/oracle/oci-go-sdk/v65/common"
 	"github.com/oracle/oci-go-sdk/v65/psql"
+	cluster "github.com/oracle/provider-oci/apis/cluster/psql/v1alpha1"
 	api "github.com/oracle/provider-oci/apis/namespaced/psql/v1alpha1"
 	psqlruntime "github.com/oracle/provider-oci/internal/psql"
 	corev1 "k8s.io/api/core/v1"
@@ -156,6 +157,10 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			}
 			if hook := resetResponseHook.Load(); hook != nil {
 				switch (*hook)(r) {
+				case http.StatusForbidden:
+					w.WriteHeader(http.StatusForbidden)
+					fmt.Fprint(w, `{"code":"NotAuthorized","message":"reset denied"}`)
+					return
 				case http.StatusBadRequest:
 					w.WriteHeader(http.StatusBadRequest)
 					fmt.Fprint(w, `{"code":"InvalidParameter","message":"first reset request rejected"}`)
@@ -281,8 +286,8 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	})
 	var afterCredentialSnapshot func()
 	saveManaged := func(ctx context.Context, mg xpresource.Managed) error {
-		item := mg.(*api.PsqlDbSystem)
-		if meta.WasDeleted(item) {
+		item, namespaced := mg.(*api.PsqlDbSystem)
+		if !namespaced || meta.WasDeleted(item) {
 			return nil
 		}
 		item.SetName(string(item.UID))
@@ -320,7 +325,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	newConnector := func() *ujcontroller.TerraformPluginSDKConnector {
 		return newConnectorWithMeta(clientMeta)
 	}
-	connect := func(t *testing.T, c *ujcontroller.TerraformPluginSDKConnector, item *api.PsqlDbSystem) managed.ExternalClient {
+	connect := func(t *testing.T, c *ujcontroller.TerraformPluginSDKConnector, item xpresource.Managed) managed.ExternalClient {
 		t.Helper()
 		e, err := c.Connect(ctx, item)
 		if err != nil {
@@ -328,7 +333,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		}
 		return e
 	}
-	observe := func(t *testing.T, c *ujcontroller.TerraformPluginSDKConnector, item *api.PsqlDbSystem) (managed.ExternalClient, managed.ExternalObservation) {
+	observe := func(t *testing.T, c *ujcontroller.TerraformPluginSDKConnector, item xpresource.Managed) (managed.ExternalClient, managed.ExternalObservation) {
 		t.Helper()
 		e := connect(t, c, item)
 		observation, err := e.Observe(ctx, item)
@@ -676,6 +681,82 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			}
 		})
 	}
+	t.Run("empty password details cannot trigger a reset", func(t *testing.T) {
+		currentAdmin.Store("admin")
+		item := obj.DeepCopy()
+		item.UID = "empty-details"
+		item.Spec.ForProvider.Credentials = nil
+		c := newConnector()
+		observe(t, c, item)
+		item.Spec.ForProvider.Credentials = []api.CredentialsParameters{{Username: &username, PasswordDetails: []api.PasswordDetailsParameters{}}}
+		item.Generation++
+		before := resets.Load()
+		e, _ := observe(t, c, item)
+		if _, err := e.Update(ctx, item); err == nil || !strings.Contains(err.Error(), "require new password details") || resets.Load() != before {
+			t.Fatalf("empty details: error = %v, reset requests = %d", err, resets.Load()-before)
+		}
+	})
+
+	t.Run("permission restored after Secret change and restart", func(t *testing.T) {
+		currentAdmin.Store("admin")
+		item := &api.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Namespace: "default", UID: "denied"}}
+		meta.SetExternalName(item, "db")
+		item.Spec.ForProvider.Credentials = obj.Spec.ForProvider.Credentials
+		before, accepted := resets.Load(), appliedResets.Load()
+		e, _ := observe(t, newConnector(), item)
+		deny := func(*http.Request) int { return http.StatusForbidden }
+		resetResponseHook.Store(&deny)
+		_, err := e.Update(ctx, item)
+		resetResponseHook.Store(nil)
+		if err == nil || !strings.Contains(err.Error(), "reset denied") || resets.Load() != before+1 || appliedResets.Load() != accepted {
+			t.Fatalf("denied reset: %v, attempts = %d", err, resets.Load()-before)
+		}
+		rotate(t, "after-denial")
+		e, obs := observe(t, newConnectorWithMeta(newClientMeta(t)), item)
+		if obs.ResourceUpToDate {
+			t.Fatal("unapplied Secret reported up to date")
+		}
+		if _, err := e.Update(ctx, item); err != nil || resets.Load() != before+2 || appliedResets.Load() != accepted+1 {
+			t.Fatalf("restored permissions: %v, attempts = %d", err, resets.Load()-before)
+		}
+	})
+
+	t.Run("cluster adoption uses explicit Secret namespace", func(t *testing.T) {
+		currentAdmin.Store("admin")
+		if err := cluster.AddToScheme(kubeScheme); err != nil {
+			t.Fatal(err)
+		}
+		ref := xpv1.SecretReference{Name: secret.Name, Namespace: "database-admin"}
+		other := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: ref.Name, Namespace: ref.Namespace},
+			Data: map[string][]byte{"password": []byte("cluster-password"), "type": []byte("PLAIN_TEXT")}}
+		item := &cluster.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Name: "cluster-db", UID: "cluster-db"}}
+		meta.SetExternalName(item, "db")
+		k := fake.NewClientBuilder().WithScheme(kubeScheme).WithStatusSubresource(item).WithObjects(item, other, secret.DeepCopy()).Build()
+		if err := k.Get(ctx, client.ObjectKeyFromObject(item), item); err != nil {
+			t.Fatal(err)
+		}
+		c := newConnectorWithClient(k, clientMeta)
+		observe(t, c, item)
+		item.Spec.ForProvider.Credentials = []cluster.CredentialsParameters{{Username: &username, PasswordDetails: []cluster.PasswordDetailsParameters{{
+			PasswordSecretRef:     &xpv1.SecretKeySelector{SecretReference: ref, Key: "password"},
+			PasswordTypeSecretRef: xpv1.SecretKeySelector{SecretReference: ref, Key: "type"},
+		}}}}
+		item.Generation++
+		if err := k.Update(ctx, item); err != nil {
+			t.Fatal(err)
+		}
+		defer expectedPassword.Store(expectedPassword.Load())
+		expectedPassword.Store("cluster-password")
+		before := resets.Load()
+		e, _ := observe(t, c, item)
+		if _, err := e.Update(ctx, item); err != nil || resets.Load() != before+1 {
+			t.Fatalf("cluster adoption: %v, attempts = %d", err, resets.Load()-before)
+		}
+		if err := k.Get(ctx, client.ObjectKeyFromObject(item), item); err != nil || item.GetPasswordResetAttempt() == "" {
+			t.Fatalf("cluster reset record missing: %v", err)
+		}
+	})
+
 	t.Run("invalid takeover waits for corrected Secret across restart", func(t *testing.T) {
 		currentAdmin.Store("admin")
 		item := &api.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Name: "retry", Namespace: "default", UID: types.UID("retry")}}
@@ -1115,11 +1196,12 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 
 	t.Run("resume or pause when a reset cannot be replayed", func(t *testing.T) {
 		for _, tc := range []struct {
-			name, workStatus, wantError string
-			expire, invalidate, reject  bool
+			name, workStatus, wantError      string
+			expire, invalidate, reject, deny bool
 		}{
 			{name: "expired token without work request", expire: true, wantError: "retry window ended"},
 			{name: "invalidated token", invalidate: true, wantError: "OCI invalidated its retry token"},
+			{name: "permission denied on replay", deny: true, wantError: "reset denied"},
 			{name: "validation failure on replay", reject: true, wantError: "rejected a replay with InvalidParameter"},
 			{name: "known work after token expiry", expire: true, workStatus: "SUCCEEDED"},
 			{name: "failed reset work", workStatus: "FAILED", wantError: "ended with status FAILED"},
@@ -1182,7 +1264,12 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 					return err
 				}
 				wantPosts := postsBefore + 1
-				if tc.invalidate || tc.reject {
+				if tc.deny {
+					deny := func(*http.Request) int { return http.StatusForbidden }
+					resetResponseHook.Store(&deny)
+					defer resetResponseHook.Store(nil)
+				}
+				if tc.invalidate || tc.reject || tc.deny {
 					wantPosts++
 				}
 				err := retry()
@@ -1200,7 +1287,11 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 						t.Fatalf("second restart did not preserve reset outcome: %v", err)
 					}
 				}
-				if tc.reject {
+				if tc.deny {
+					wantPosts++
+					resetResponseHook.Store(nil)
+				}
+				if tc.reject || tc.deny {
 					rotate(t, "changed-after-ambiguous-replay")
 					if err := retry(); err == nil || !strings.Contains(err.Error(), "unconfirmed reset") {
 						t.Fatalf("new credentials bypassed ambiguous replay: %v", err)

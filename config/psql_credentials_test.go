@@ -28,7 +28,7 @@ func TestPsqlCredentialsPasswordType(t *testing.T) {
 		wantCreate, wantUpdate bool
 	}{
 		{"no credentials", "admin", nil, true, true},
-		{"no password details", "admin", []any{map[string]any{"username": "admin"}}, true, true},
+		{"no password details", "admin", []any{map[string]any{"username": "admin"}}, true, false},
 		{"plain text", "admin", credentials("pLaIn_TeXt"), true, true},
 		{"vault secret", "admin", credentials("vAuLt_SeCrEt"), true, true},
 		{"invalid", "admin", credentials("synthetic-sensitive-type"), false, false},
