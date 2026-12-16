@@ -49,7 +49,14 @@ def layers(image, platform):
     return info["RootFS"]["Layers"]
 
 
-def verify_binary(image, platform):
+def sha256(path):
+    with path.open("rb") as binary:
+        return hashlib.file_digest(binary, "sha256").hexdigest()
+
+
+def verify_binary(image, platform, expected):
+    if not expected.is_file():
+        raise ValueError(f"{image}: missing {platform} build output {expected}")
     # Copy from a stopped container so no emulation or provider credentials are needed.
     container = docker("create", "--pull=never", "--platform", platform, image).decode().strip()
     try:
@@ -58,11 +65,15 @@ def verify_binary(image, platform):
             docker("cp", f"{container}:/usr/local/bin/provider", str(path))
             with path.open("rb") as binary:
                 header = binary.read(20)
+            machine = int.from_bytes(header[18:20], "little")
+            if header[:6] != b"\x7fELF\x02\x01" or machine != ELF_MACHINE[platform]:
+                raise ValueError(f"{image}: provider executable does not match {platform}")
+            # The family image already contains a provider at this path. Its
+            # architecture alone cannot tell us whether the service replaced it.
+            if sha256(path) != sha256(expected):
+                raise ValueError(f"{image}: {platform} provider SHA-256 does not match {expected}")
     finally:
         docker("rm", "-v", container)
-    machine = int.from_bytes(header[18:20], "little")
-    if header[:6] != b"\x7fELF\x02\x01" or machine != ELF_MACHINE[platform]:
-        raise ValueError(f"{image}: provider executable does not match {platform}")
 
 
 def pull(image, platform, digest):
@@ -73,7 +84,7 @@ def pull(image, platform, digest):
     return ref
 
 
-def verify(image, platforms, family_layers=None):
+def verify(image, platforms, binary_name, family_layers=None):
     digests = resolve(image, platforms)
     for platform, digest in digests.items():
         ref = pull(image, platform, digest)
@@ -82,7 +93,8 @@ def verify(image, platforms, family_layers=None):
             base = family_layers[platform]
             if actual[:len(base)] != base:
                 raise ValueError(f"{image}: wrong family layers for {platform}")
-        verify_binary(ref, platform)
+        expected = Path("_output/bin") / platform.replace("/", "_") / binary_name
+        verify_binary(ref, platform, expected)
         print(f"Verified {image} {platform} {digest}", flush=True)
     return digests
 
@@ -108,7 +120,7 @@ def main():
         prepare(family, platforms, json.loads(os.environ["FAMILY_DIGESTS"]))
         return
     if args.action == "family":
-        digests = verify(family, platforms)
+        digests = verify(family, platforms, "config")
         with open(os.environ["GITHUB_OUTPUT"], "a") as output:
             print(f"image={family}", file=output)
             print(f"digests={json.dumps(digests)}", file=output)
@@ -119,7 +131,7 @@ def main():
     for service in os.environ["PACKAGES_BATCH"].split(","):
         # Match the monolith repository override in build/makelib/subpackage.mk.
         repository = "provider-oci" if service == "monolith" else f"provider-oci-{service}"
-        verify(f"{registry}/{repository}:{version}", platforms, family_layers)
+        verify(f"{registry}/{repository}:{version}", platforms, service, family_layers)
 
 
 if __name__ == "__main__":
