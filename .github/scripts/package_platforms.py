@@ -117,7 +117,9 @@ def main():
     family_layers = {p: layers(f"{family}-{p.split('/')[1]}", p) for p in platforms}
     registry, version = family.rsplit("/", 1)[0], family.rsplit(":", 1)[1]
     for service in os.environ["PACKAGES_BATCH"].split(","):
-        verify(f"{registry}/provider-oci-{service}:{version}", platforms, family_layers)
+        # Match the monolith repository override in build/makelib/subpackage.mk.
+        repository = "provider-oci" if service == "monolith" else f"provider-oci-{service}"
+        verify(f"{registry}/{repository}:{version}", platforms, family_layers)
 
 
 if __name__ == "__main__":

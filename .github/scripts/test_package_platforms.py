@@ -20,6 +20,27 @@ def index(*architectures):
 
 @patch.object(packages, "docker")
 class PackagePlatformsTest(unittest.TestCase):
+    def test_monolith_and_service_use_their_published_repositories(self, docker):
+        env = {
+            "FAMILY_BASE_IMAGE": FAMILY,
+            "INPUT_PLATFORM": "linux_arm64",
+            "PACKAGES_BATCH": "monolith,objectstorage",
+        }
+        docker.return_value = b'[{"Os":"linux","Architecture":"arm64","RootFS":{"Layers":["arm"]}}]'
+        with (
+            patch.dict("os.environ", env),
+            patch("sys.argv", ["package_platforms.py", "services"]),
+            patch.object(packages, "verify") as verify,
+        ):
+            packages.main()
+
+        platforms = ["linux/arm64"]
+        layers = {"linux/arm64": ["arm"]}
+        self.assertEqual(verify.call_args_list, [
+            call("ghcr.io/oracle/provider-oci:v1", platforms, layers),
+            call("ghcr.io/oracle/provider-oci-objectstorage:v1", platforms, layers),
+        ])
+
     def test_tag_child_digests_even_when_index_order_is_reversed(self, docker):
         docker.return_value = index("arm64", "amd64")
         digests = packages.resolve(FAMILY, PLATFORMS)
