@@ -111,6 +111,9 @@ func (r *CredentialRevision) NeedsReset(ctx context.Context, id, applied string)
 	if err != nil {
 		return false, err
 	}
+	if err := checkLegacyReset(obj, attempt); err != nil {
+		return false, err
+	}
 	if attempt != nil && attempt.Database == id {
 		intent, err := r.resetIntent(id)
 		if err != nil {

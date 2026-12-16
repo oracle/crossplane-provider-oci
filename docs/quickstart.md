@@ -499,6 +499,18 @@ kubectl get vault.kms.oci.m.upbound.io vault1 -A
 
 This pattern delivers Kubernetes-level visibility into OCI resources provisioned outside Crossplane while preventing accidental mutation or deletion.
 
+## Upgrade a provider that manages PostgreSQL password rotation
+
+Use a rollout with one controller version at a time for `PsqlDbSystem` resources. A running older binary can send an OCI password reset or overwrite a newer status record. Leader election does not coordinate the PostgreSQL and monolith providers with each other.
+
+1. Suspend changes to PostgreSQL credential Secrets and Vault references. Add `crossplane.io/paused: "true"` to the affected managed resources. If GitOps manages them, set the pause in GitOps and preserve any existing `psql.oci.upbound.io/password-reset-attempt` annotation.
+2. Stop the older PostgreSQL and monolith controllers that can reconcile those resources. Wait for their pods to terminate. The paused condition does not cancel an update that already started.
+3. Check outstanding password reset work requests in OCI. Keep the resources paused until you know the outcome of any reset whose status record is missing or whose attempt is recorded in the legacy annotation. After verification, remove the legacy annotation from the live object and from GitOps.
+4. Install the updated `psqldbsystems.psql.oci.upbound.io` and `psqldbsystems.psql.oci.m.upbound.io` CRDs before resuming. If an older CRD drops the status field, the new controller stops before sending a reset.
+5. Start the new controllers and remove the pause after verification. Before a rollback, pause and drain again and resolve any outstanding reset. Keep the updated CRDs until that recovery is complete.
+
+When the `PasswordResetRecorded` condition is true and `status.passwordResetAttempt` is missing, the new controller pauses credential reconciliation. Verify the previous reset in OCI before clearing the condition and attempt through the status subresource. Clearing them allows a new reset.
+
 ## Delete the managed resource
 
 Remove the managed resources by using the matching manifest(s). Verify removal of the buckets afterwards.

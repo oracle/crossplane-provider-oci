@@ -217,7 +217,29 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		WithInterceptorFuncs(interceptor.Funcs{SubResourcePatch: func(ctx context.Context, kube client.Client, subresource string, obj client.Object, patch client.Patch, opts ...client.SubResourcePatchOption) error {
 			if item, ok := obj.(*api.PsqlDbSystem); ok && subresource == "status" {
 				if pruneResetStatus.Load() {
-					return nil // An old CRD can accept a patch and prune the unknown field.
+					// Model an older CRD that silently prunes just the unrecognized field.
+					raw, err := patch.Data(obj)
+					if err != nil {
+						return err
+					}
+					var update map[string]json.RawMessage
+					if err := json.Unmarshal(raw, &update); err != nil {
+						return err
+					}
+					var status map[string]json.RawMessage
+					if err := json.Unmarshal(update["status"], &status); err != nil {
+						return err
+					}
+					delete(status, "passwordResetAttempt")
+					update["status"], err = json.Marshal(status)
+					if err != nil {
+						return err
+					}
+					raw, err = json.Marshal(update)
+					if err != nil {
+						return err
+					}
+					patch = client.RawPatch(patch.Type(), raw)
 				}
 				if strings.Contains(item.GetPasswordResetAttempt(), `"work":"reset-work"`) && conflictOnReceipt.Swap(false) {
 					stored := &api.PsqlDbSystem{}
@@ -1067,8 +1089,161 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		before := resets.Load()
 		pruneResetStatus.Store(true)
 		defer pruneResetStatus.Store(false)
-		if _, err := external.Update(ctx, item); err == nil || !strings.Contains(err.Error(), "not saved in status") || resets.Load() != before {
+		if _, err := external.Update(ctx, item); err == nil || !strings.Contains(err.Error(), "Install the matching PsqlDbSystem CRD") || resets.Load() != before {
 			t.Fatalf("got update error %v and %d reset requests with an unsaved attempt", err, resets.Load()-before)
+		}
+		stored := &api.PsqlDbSystem{}
+		if err := kube.Get(ctx, client.ObjectKeyFromObject(item), stored); err != nil {
+			t.Fatal(err)
+		}
+		if stored.GetCondition("PasswordResetRecorded").Status == corev1.ConditionTrue {
+			t.Fatal("the old CRD left a record of a submission that never happened")
+		}
+		pruneResetStatus.Store(false)
+		external, err = newConnectorWithMeta(newClientMeta(t)).Connect(ctx, item)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if observation, err := external.Observe(ctx, item); err != nil || observation.ResourceUpToDate {
+			t.Fatalf("upgraded CRD reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		}
+		if _, err := external.Update(ctx, item); err != nil || resets.Load() != before+1 {
+			t.Fatalf("upgraded CRD did not resume the reset: %v", err)
+		}
+	})
+
+	t.Run("older status writer cannot trigger another reset", func(t *testing.T) {
+		secret.Data["password"] = []byte("rotation-before-old-status-write")
+		expectedPassword.Store("rotation-before-old-status-write")
+		if err := kube.Update(ctx, secret); err != nil {
+			t.Fatal(err)
+		}
+		item := obj.DeepCopy()
+		item.UID = types.UID("old-status-writer")
+		external, err := newConnector().Connect(ctx, item)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if observation, err := external.Observe(ctx, item); err != nil || observation.ResourceUpToDate {
+			t.Fatalf("pending rotation reports up to date = %t, error = %v", observation.ResourceUpToDate, err)
+		}
+		before := resets.Load()
+		loseResetReceipt.Store(true)
+		if _, err := external.Update(ctx, item); err == nil || !strings.Contains(err.Error(), "without a work request ID") || resets.Load() != before+1 {
+			t.Fatalf("expected OCI acceptance without a receipt, got %v", err)
+		}
+		stored := &api.PsqlDbSystem{}
+		if err := kube.Get(ctx, client.ObjectKeyFromObject(item), stored); err != nil {
+			t.Fatal(err)
+		}
+		if stored.GetCondition("PasswordResetRecorded").Status != corev1.ConditionTrue || stored.GetPasswordResetAttempt() == "" {
+			t.Fatal("the reset did not save its attempt and condition before sending")
+		}
+		meta.AddAnnotations(stored, map[string]string{resetAttemptAnnotation: stored.GetPasswordResetAttempt()})
+		if err := kube.Update(ctx, stored); err != nil {
+			t.Fatal(err)
+		}
+		external, err = newConnectorWithMeta(newClientMeta(t)).Connect(ctx, item.DeepCopy())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := external.Observe(ctx, item); err == nil || !strings.Contains(err.Error(), "verify the legacy password reset") {
+			t.Fatalf("expected a concurrent legacy attempt to block recovery, got %v", err)
+		}
+		if err := kube.Get(ctx, client.ObjectKeyFromObject(item), stored); err != nil {
+			t.Fatal(err)
+		}
+		delete(stored.Annotations, resetAttemptAnnotation)
+		if err := kube.Update(ctx, stored); err != nil {
+			t.Fatal(err)
+		}
+		// Older typed clients preserve conditions and omit the field they do not know.
+		stored.SetConditions(xpv1.ReconcileSuccess())
+		stored.SetPasswordResetAttempt("")
+		if err := kube.Status().Update(ctx, stored); err != nil {
+			t.Fatal(err)
+		}
+		restarted := item.DeepCopy()
+		external, err = newConnectorWithMeta(newClientMeta(t)).Connect(ctx, restarted)
+		if err != nil {
+			t.Fatal(err)
+		}
+		observation, err := external.Observe(ctx, restarted)
+		if err == nil || !strings.Contains(err.Error(), "previously recorded attempt is missing") ||
+			observation.ResourceUpToDate || len(observation.ConnectionDetails) != 0 || resets.Load() != before+1 {
+			t.Fatalf("lost status record was not held for verification: %v", err)
+		}
+	})
+
+	t.Run("rollout pause blocks new requests and preserves a late receipt", func(t *testing.T) {
+		secret.Data["password"] = []byte("rotation-while-pausing")
+		expectedPassword.Store("rotation-while-pausing")
+		if err := kube.Update(ctx, secret); err != nil {
+			t.Fatal(err)
+		}
+		item := obj.DeepCopy()
+		item.UID = types.UID("rollout-pause")
+		external, err := newConnector().Connect(ctx, item)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := external.Observe(ctx, item); err != nil {
+			t.Fatal(err)
+		}
+		setPaused := func(ctx context.Context, paused bool) error {
+			stored := &api.PsqlDbSystem{}
+			if err := kube.Get(ctx, client.ObjectKeyFromObject(item), stored); err != nil {
+				return err
+			}
+			if paused {
+				meta.AddAnnotations(stored, map[string]string{meta.AnnotationKeyReconciliationPaused: "true"})
+			} else {
+				delete(stored.Annotations, meta.AnnotationKeyReconciliationPaused)
+			}
+			return kube.Update(ctx, stored)
+		}
+		before := resets.Load()
+		if err := setPaused(ctx, true); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := external.Update(ctx, item); err == nil || !strings.Contains(err.Error(), "managed resource is paused") || resets.Load() != before {
+			t.Fatalf("the prepared reconcile was not stopped by the rollout pause: %v", err)
+		}
+		if err := setPaused(ctx, false); err != nil {
+			t.Fatal(err)
+		}
+		hook := func(req *http.Request) int {
+			if err := setPaused(req.Context(), true); err != nil {
+				t.Error(err)
+			}
+			return http.StatusAccepted
+		}
+		resetResponseHook.Store(&hook)
+		defer resetResponseHook.Store(nil)
+		if _, err := external.Update(ctx, item); err == nil || !strings.Contains(err.Error(), "managed resource is paused") || resets.Load() != before+1 {
+			t.Fatalf("the paused reconcile did not receive the accepted reset: %v", err)
+		}
+		resetResponseHook.Store(nil)
+		stored := &api.PsqlDbSystem{}
+		if err := kube.Get(ctx, client.ObjectKeyFromObject(item), stored); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(stored.GetPasswordResetAttempt(), `"work":"reset-work"`) {
+			t.Fatal("pausing discarded the request ID returned by OCI")
+		}
+		if err := setPaused(ctx, false); err != nil {
+			t.Fatal(err)
+		}
+		restarted := item.DeepCopy()
+		external, err = newConnectorWithMeta(newClientMeta(t)).Connect(ctx, restarted)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := external.Observe(ctx, restarted); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := external.Update(ctx, restarted); err != nil || resets.Load() != before+1 {
+			t.Fatalf("resuming the recorded reset sent a second request: %v", err)
 		}
 	})
 

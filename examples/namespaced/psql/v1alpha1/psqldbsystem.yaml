@@ -34,7 +34,7 @@ spec:
     # --from-literal=credentials='PLAIN_TEXT' \
     # -n crossplane-system
     # GitOps updates preserve the controller's reset record in status.
-    # If recovery pauses, verify the outcome in OCI before clearing the status record.
+    # If recovery pauses, see PostgreSQL password rotation in docs/quickstart.md.
     credentials:
       # Update with your preferred username to login into PSQL DB System
       - username: "adminUser"

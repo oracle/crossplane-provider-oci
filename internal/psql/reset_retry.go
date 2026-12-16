@@ -74,11 +74,13 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 		}
 		return d.upstream.Do(req)
 	}
-	attempt, err := prepared.intent.currentAttempt(ctx, prepared.attempt)
-	if err != nil {
+	if err := prepared.recordBeforeDispatch(ctx); err != nil {
+		if errors.Is(err, errResetStatusMissing) {
+			return nil, err
+		}
 		return nil, errors.Join(err, prepared.rollback(ctx))
 	}
-	prepared.attempt = attempt
+	attempt := prepared.attempt
 	if attempt.Outcome == resetInvalidated {
 		return nil, unresolvedReset("OCI invalidated its retry token")
 	}
