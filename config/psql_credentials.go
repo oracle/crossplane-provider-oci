@@ -91,6 +91,13 @@ func configurePsqlCredentials(resource *schema.Resource) {
 			if admin == "" || data.Get("credentials.0.username") != admin {
 				return diag.Errorf("credentials username does not match the observed administrator")
 			}
+			// Status can describe a previous database after the external name changes.
+			// Keep all credential resets separate from infrastructure updates.
+			for name, field := range resource.Schema {
+				if name != "credentials" && (field.Required || field.Optional) && data.HasChange(name) {
+					return diag.Errorf("cannot adopt credentials while changing %s. Match the existing database configuration first", name)
+				}
+			}
 			// The native update sends a reset on any credentials change, even without a payload.
 			details, _ := data.Get("credentials.0.password_details").([]any)
 			if len(details) != 1 || !data.HasChange("credentials.0.password_details") {

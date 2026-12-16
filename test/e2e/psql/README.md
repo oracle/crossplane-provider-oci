@@ -1,6 +1,6 @@
 # PostgreSQL adoption E2E test
 
-This opt-in test creates a **billable** PostgreSQL 17 database, a temporary OCI Bastion and port forwarding session, and a local Kind cluster. It never accepts an existing database ID. It uses the namespaced provider with `Observe` followed by `Observe` and `Update`. The test deletes the database through the OCI CLI after verifying that removing the Kubernetes resource preserved it.
+This opt-in test creates a **billable** PostgreSQL 17 database with a primary and one replica (2 OCPUs and 32 GB of memory per instance), a temporary OCI Bastion and port forwarding session, and a local Kind cluster. It never accepts an existing database ID. It uses the namespaced provider with `Observe` followed by `Observe` and `Update`. The test deletes the database through the OCI CLI after verifying that removing the Kubernetes resource preserved it.
 
 Use a dedicated test compartment in a commercial OCI region with PostgreSQL E5 Flex capacity. Supply a private subnet that permits the Bastion to reach PostgreSQL on TCP 5432. Allow SSH to the regional Bastion endpoint from your workstation. The test permits a single public IPv4 address for SSH.
 
@@ -22,6 +22,7 @@ Set `KIND_IMAGE` to use an internal mirror of the Kind node image. Set `PSQL_TES
 
 The test seeds a table and compares the database OCID, primary login, sentinel row and OCI database settings before and after adoption. It ignores the service update timestamp. It checks that the previous password fails with SQLSTATE `28P01`.
 
+- Combine credential adoption with replica removal, an OCPU reduction and a memory reduction in three separate attempts. Verify that the provider rejects each attempt before recording a reset and that the original password, data and database configuration still match.
 - Try the wrong administrator and a replacement-required instance change combined with a display name change. After each failure, remove the managed resource and verify that the original database, password, settings and data survived.
 - Simulate HTTP 403 on the first reset and verify that the original password still works. Change the Secret, restart with permission to reset, and verify that the new password works on the same database.
 - Submit an invalid password. Verify that a restarted controller processes the rejection without sending another reset. Correct the Secret and check that exactly one new request succeeds.
@@ -42,7 +43,7 @@ DOCKER_CONTEXT=rancher-desktop RUN_PSQL_E2E=1 python3 -Bu test/e2e/psql/argo_e2e
 
 The runner creates an isolated Kind cluster on the Rancher Desktop engine, installs Argo Workflows v3.7.6 and submits [the adoption workflow](../../../argo/workflows/psql-adoption.yaml). The runner uses a private kubeconfig and strips inherited `ARGO_*` settings from Argo CLI calls. It leaves the current Kubernetes context alone. Run the Python entry point so that the workflow can coordinate with the local provider and TLS client.
 
-Argo checks the database ID and management policies at eight points. The checks cover permission recovery, observation, rejection after restart, corrected credentials, and the pending and recovered status for both crashes. The workflow service account can read PostgreSQL resources and report task results. It cannot read Secrets or modify the database. The host stops the provider after HTTP 202 and waits for Argo to check the pending attempt before it starts the replacement process. The final step waits for the host to verify that the database and data survived removal of the managed resource.
+Argo checks the database ID and management policies at eleven points. The checks cover all three rejected scaling attempts, permission recovery, observation, rejection after restart, corrected credentials, and the pending and recovered status for both crashes. The workflow service account can read PostgreSQL resources and report task results. It cannot read Secrets or modify the database. The host stops the provider after HTTP 202 and waits for Argo to check the pending attempt before it starts the replacement process. The final step waits for the host to verify that the database and data survived removal of the managed resource.
 
 The runner prints the Argo result before it deletes the cluster. Save stdout and stderr to retain the results. A successful run requires both a successful workflow and a zero exit code from the runner, including cleanup.
 

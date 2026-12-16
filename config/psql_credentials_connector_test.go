@@ -58,7 +58,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	var resets atomic.Int64
 	var appliedResets atomic.Int64
 	var acceptedResetTokens sync.Map
-	var failReset atomic.Bool
+	var failReset, multiInstance atomic.Bool
 	var loseResetReceipt, noWorkID, dbUpdating atomic.Bool
 	var invalidateReset atomic.Bool
 	var resetResponseHook atomic.Pointer[func(*http.Request) int]
@@ -98,7 +98,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		case r.Method == http.MethodGet && r.URL.Path == "/20220915/dbSystems/db/primaryDbInstance":
 			fmt.Fprint(w, `{"dbInstanceId":"primary"}`)
 		case r.Method == http.MethodGet && r.URL.Path == "/20220915/dbSystems/db":
-			if dbUpdating.Load() {
+			if multiInstance.Load() {
+				fmt.Fprint(w, `{"id":"db","adminUsername":"admin","lifecycleState":"ACTIVE","instanceCount":2,"instanceOcpuCount":2,"instanceMemorySizeInGBs":32,"timeCreated":"2026-12-10T00:00:00Z","systemTags":{}}`)
+			} else if dbUpdating.Load() {
 				fmt.Fprint(w, `{"id":"db","adminUsername":"admin","lifecycleState":"UPDATING","timeCreated":"2026-12-10T00:00:00Z","systemTags":{}}`)
 			} else if currentAdmin := currentAdmin.Load().(string); currentAdmin != "" {
 				fmt.Fprintf(w, `{"id":"db","adminUsername":%q,"lifecycleState":"ACTIVE","timeCreated":"2026-12-10T00:00:00Z","systemTags":{}}`, currentAdmin)
@@ -681,6 +683,103 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			}
 		})
 	}
+	t.Run("credential adoption requires matching infrastructure", func(t *testing.T) {
+		multiInstance.Store(true)
+		defer multiInstance.Store(false)
+		one, two, small, memory := 1.0, 2.0, 16.0, 32.0
+		remove, replica := "REMOVE", "instances[?id == 'replica']"
+		for _, tc := range []struct {
+			name   string
+			change func(*api.PsqlDbSystemParameters)
+		}{
+			{"replica", func(p *api.PsqlDbSystemParameters) {
+				p.InstanceCount = &one
+				p.PatchOperations = []api.PatchOperationsParameters{{Operation: &remove, Selection: &replica}}
+			}},
+			{"cpu", func(p *api.PsqlDbSystemParameters) { p.InstanceOcpuCount = &one }},
+			{"memory", func(p *api.PsqlDbSystemParameters) { p.InstanceMemorySizeInGbs = &small }},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				item := &api.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Namespace: "default", UID: types.UID("guard-" + tc.name)}}
+				meta.SetExternalName(item, "db")
+				item.Spec.ManagementPolicies = xpv1.ManagementPolicies{xpv1.ManagementActionObserve}
+				item.Spec.ForProvider = api.PsqlDbSystemParameters{InstanceCount: &two, InstanceOcpuCount: &two, InstanceMemorySizeInGbs: &memory}
+				c := newConnector()
+				observe(t, c, item)
+				item.Spec.ManagementPolicies = append(item.Spec.ManagementPolicies, xpv1.ManagementActionUpdate)
+				item.Spec.ForProvider.Credentials = obj.Spec.ForProvider.Credentials
+				matching := item.Spec.ForProvider.DeepCopy()
+				tc.change(&item.Spec.ForProvider)
+				item.Generation++
+				before := updates.Load() + patches.Load() + resets.Load()
+				for _, connector := range []*ujcontroller.TerraformPluginSDKConnector{c, newConnector()} {
+					e, obs := observe(t, connector, item)
+					if obs.ResourceUpToDate {
+						t.Fatal("combined change reported up to date")
+					}
+					if _, err := e.Update(ctx, item); err == nil || !strings.Contains(err.Error(), "cannot adopt credentials while changing") {
+						t.Fatalf("expected adoption guard, got %v", err)
+					}
+					if updates.Load()+patches.Load()+resets.Load() != before {
+						t.Fatal("combined adoption sent a mutation to OCI")
+					}
+				}
+				item.Spec.ForProvider = *matching
+				item.Generation++
+				e, _ := observe(t, newConnector(), item)
+				previous := resets.Load()
+				if _, err := e.Update(ctx, item); err != nil || resets.Load() != previous+1 || updates.Load()+patches.Load()+resets.Load() != before+1 {
+					t.Fatalf("matching configuration should only reset credentials: %v", err)
+				}
+				observe(t, newConnector(), item)
+				if item.Status.AtProvider.AppliedCredentialRevision == nil {
+					t.Fatal("missing revision after successful adoption")
+				}
+				rotate(t, "rotate-with-"+tc.name)
+				tc.change(&item.Spec.ForProvider)
+				item.Generation++
+				e, _ = observe(t, newConnector(), item)
+				if _, err := e.Update(ctx, item); err == nil || !strings.Contains(err.Error(), "cannot adopt credentials while changing") ||
+					updates.Load()+patches.Load()+resets.Load() != before+1 {
+					t.Fatalf("expected rotation to reject the combined change without writes, got %v", err)
+				}
+			})
+		}
+	})
+
+	t.Run("previous database credentials cannot authorize a resize", func(t *testing.T) {
+		selector := xpv1.LocalSecretKeySelector{LocalSecretReference: xpv1.LocalSecretReference{Name: "retarget-type"}, Key: "type"}
+		if err := kube.Create(ctx, &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: selector.Name, Namespace: "default"},
+			Data: map[string][]byte{"type": []byte("VAULT_SECRET")}}); err != nil {
+			t.Fatal(err)
+		}
+		for _, mode := range []string{"plaintext", "vault"} {
+			t.Run(mode, func(t *testing.T) {
+				item := obj.DeepCopy()
+				item.UID = types.UID("retarget-" + mode)
+				oldID, oldRevision, reduced := "previous-db", "previous-revision", 1.0
+				item.Status.AtProvider.ID = &oldID
+				item.Status.AtProvider.AdminUsername = &username
+				item.Status.AtProvider.Credentials = []api.CredentialsObservation{{Username: &username}}
+				if mode == "vault" {
+					oldRevision = "vault:previous-revision"
+					item.Status.AtProvider.Credentials[0].PasswordDetails = []api.PasswordDetailsObservation{{SecretID: &vaultSecretID, SecretVersion: &vaultSecretVersion}}
+					item.Spec.ForProvider.Credentials[0].PasswordDetails = []api.PasswordDetailsParameters{{
+						PasswordTypeSecretRef: selector, SecretID: &vaultSecretID, SecretVersion: &vaultSecretVersion,
+					}}
+				}
+				item.Status.AtProvider.AppliedCredentialRevision = &oldRevision
+				item.Spec.ForProvider.InstanceOcpuCount = &reduced
+				meta.SetExternalName(item, "db")
+				for range 2 {
+					if _, err := newConnector().Connect(ctx, item); err == nil || !strings.Contains(err.Error(), "external name differs") {
+						t.Fatalf("expected retarget rejection before observation, got %v", err)
+					}
+				}
+			})
+		}
+	})
+
 	t.Run("empty password details cannot trigger a reset", func(t *testing.T) {
 		currentAdmin.Store("admin")
 		item := obj.DeepCopy()

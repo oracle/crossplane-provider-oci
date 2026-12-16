@@ -516,7 +516,7 @@ This pattern delivers Kubernetes-level visibility into OCI resources provisioned
 Adopting credentials **resets the administrator password**. OCI cannot return the current password for comparison. Coordinate the change with applications that use this account and keep an independent way to recover administrator access.
 
 1. Set `crossplane.io/external-name` to the existing database OCID. Start with `spec.managementPolicies: ["Observe"]` and omit credentials. Verify the OCID, primary instance, and `status.atProvider.adminUsername`.
-2. Compare the entire manifest with the live database. Match the database version, display name, shape, storage, network, and instance settings. The provider can apply other configuration changes during adoption.
+2. Compare the entire manifest with the live database. Match the database version, display name, shape, storage, network, instance count, OCPUs and memory. Omit replica patch operations. If the provider detects another configuration change during credential adoption, it rejects the update before sending a reset or changing the database. Correct the manifest to match OCI before retrying.
 3. Set `spec.forProvider.credentials` to the observed administrator username and the password Secret references. Enable only observation and updates in the same change.
 
    ```yaml
@@ -525,6 +525,10 @@ Adopting credentials **resets the administrator password**. OCI cannot return th
    ```
 
 4. Verify that the database OCID and configuration stayed the same, check `Ready` and `Synced`, and test a new TLS connection to the primary. Confirm that applications can reconnect and read their data.
+
+To manage a different database, create a separate resource with `Observe`. The provider rejects a change to the external name while credentials are configured and status identifies another database.
+
+The provider also rejects infrastructure changes combined with later password rotations. Complete the password change and verify the new login before changing infrastructure. With `Update` enabled, a separate infrastructure change can still resize the database.
 
 Keep `Create` and `Delete` disabled during adoption. With `["Observe", "Update"]`, removing the managed resource leaves the database in OCI. With `["*"]`, deleting the resource or pruning it through GitOps can delete the database.
 

@@ -60,7 +60,7 @@ class Fixture:
         self.cidr = str(ipaddress.IPv4Address(os.environ["BASTION_CLIENT_IP"])) + "/32"
         self.initial = password()
         self.spec = dict(compartmentId=self.compartment, displayName=self.name, dbVersion="17",
-                         instanceCount=1, instanceOcpuCount=1, instanceMemorySizeInGbs=16,
+                         instanceCount=2, instanceOcpuCount=2, instanceMemorySizeInGbs=32,
                          shape="PostgreSQL.VM.Standard.E5.Flex", systemType="OCI_OPTIMIZED_STORAGE",
                          freeformTags={"adoption-test": self.name},
                          storageDetails=[dict(isRegionallyDurable=True, systemType="OCI_OPTIMIZED_STORAGE")],

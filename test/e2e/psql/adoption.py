@@ -213,7 +213,15 @@ def exercise(f, checkpoint=lambda step: None):
     f.tunnel()
     f.sql(f.initial, seed=True)
     baseline = settings(f)
+    instances = {node["id"] for node in baseline["instances"]}
+    check(len(instances) == 2 and baseline["instance-ocpu-count"] == 2
+          and baseline["instance-memory-size-in-gbs"] == 32, "Unexpected test database size")
+    print("Verified two instances with 2 OCPUs and 32 GB each")
+    guard = "cannot adopt credentials while changing"
     for name, expected, changes in [
+        ("remove-replica", guard, dict(instanceCount=1)),
+        ("reduce-cpu", guard, dict(instanceOcpuCount=1)),
+        ("reduce-memory", guard, dict(instanceMemorySizeInGbs=16)),
         ("wrong-user", "credentials.0.username", dict(username="wrongadmin")),
         ("drift", "instances_details",
          dict(instancesDetails=[dict(displayName="replacement")], displayName="unwanted-change")),
@@ -221,9 +229,17 @@ def exercise(f, checkpoint=lambda step: None):
         print("Testing", name)
         with controller(f):
             observe(f, name)
+            if name == "remove-replica":
+                primary = status(f, name)["atProvider"]["primaryDbInstanceId"]
+                check(primary in instances, "Cannot identify the replica")
+                replica, = instances - {primary}
+                changes["patchOperations"] = [dict(operation="REMOVE", selection=f"instances[?id == '{replica}']")]
             adopt(f, name, password(), **changes)
             failure(f, name, expected)
             verify(f, baseline, f.initial)
+            if expected == guard:
+                check(not status(f, name).get("passwordResetAttempt"), "Unexpected reset attempt")
+                checkpoint(name)
             abandon(f, name)
             verify(f, baseline, f.initial)
         print("PASS", name, "rejected and abandoned, original login, data and configuration preserved")

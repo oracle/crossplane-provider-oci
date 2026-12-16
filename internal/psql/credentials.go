@@ -73,6 +73,10 @@ func TrackCredentialRevision(ctx context.Context, kube client.Client, mg xpresou
 			// Bootstrap credentials in initProvider apply only during creation.
 			return setup, nil
 		}
+		// Upjet can reconstruct the previous database's Vault credentials under the new ID.
+		if external := meta.GetExternalName(tr); external != "" && external != tr.GetID() {
+			return setup, errors.New("PostgreSQL external name differs from the observed database ID. Import the new database with a separate Observe-only resource")
+		}
 	}
 	revision, err := psqlCredentialRevision(ctx, kube, tr)
 	if err != nil || revision == "" {

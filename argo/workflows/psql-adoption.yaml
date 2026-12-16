@@ -14,6 +14,12 @@ spec:
   templates:
     - name: adoption
       steps:
+        - [{name: before-remove-replica, template: host}]
+        - [{name: remove-replica, template: check}]
+        - [{name: before-reduce-cpu, template: host}]
+        - [{name: reduce-cpu, template: check}]
+        - [{name: before-reduce-memory, template: host}]
+        - [{name: reduce-memory, template: check}]
         - [{name: before-permission-recovery, template: host}]
         - [{name: permission-recovery, template: check}]
         - [{name: before-observe, template: host}]
@@ -49,6 +55,7 @@ spec:
             step=${STEP##*.}
             resource=takeover
             case "$step" in
+              remove-replica|reduce-cpu|reduce-memory) resource=$step ;;
               permission-recovery) resource=denied ;;
               adoption-*) resource=interrupted-adoption ;;
             esac
@@ -62,7 +69,11 @@ spec:
                    .spec.managementPolicies == ["Observe"] and $revision == null and $a == {}
                  else
                    .spec.managementPolicies == ["Observe","Update"] and
-                   (if $step == "rejection" then
+                   (if $step == "remove-replica" or ($step | startswith("reduce-")) then
+                      $revision == null and $a == {} and
+                      any(.status.conditions[]; .status == "False" and
+                          (.message // "" | contains("cannot adopt credentials while changing")))
+                    elif $step == "rejection" then
                       $a.outcome == "INVALID_PARAMETER" and $revision == null
                     elif $step | endswith("-crash") then
                       ($a.token | length) > 0 and $a.intent != $revision and
