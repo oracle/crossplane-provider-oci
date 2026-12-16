@@ -100,6 +100,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608 # v4
 
+      - name: Test package platform checks
+        run: python3 -B -m unittest discover -s .github/scripts -p 'test_package_platforms.py'
+
       - id: calc
         env:
           INPUT_SUBPACKAGES: ${{ inputs.subpackages }}
@@ -240,6 +243,8 @@ jobs:
       packages: write
     outputs:
       version: ${{ steps.version.outputs.version }}
+      family_image: ${{ steps.verify-family.outputs.image }}
+      digests: ${{ steps.verify-family.outputs.digests }}
     steps:
       - name: Cleanup Disk
         if: ${{ inputs.cleanup-disk }}
@@ -350,6 +355,13 @@ jobs:
           df -h
           echo "Family publish completed in $(( $(date +%s) - started ))s"
 
+      - name: Verify published family platforms
+        id: verify-family
+        env:
+          FAMILY_BASE_IMAGE: ${{ env.CROSSPLANE_REGORG }}/provider-family-oci:${{ steps.version.outputs.version }}
+          INPUT_PLATFORM: ${{ inputs.platform }}
+        run: python3 .github/scripts/package_platforms.py family
+
   publish-services:
     if: ${{ needs.index.outputs.has_services == 'true' }}
     strategy:
@@ -361,6 +373,9 @@ jobs:
       - publish-family
       - warm-nofork-cache
     runs-on: ubuntu-latest
+    env:
+      FAMILY_BASE_IMAGE: ${{ needs.publish-family.outputs.family_image }}
+      INPUT_PLATFORM: ${{ inputs.platform }}
     permissions:
       contents: read
       packages: write
@@ -443,36 +458,17 @@ jobs:
           )
           echo "packages_batch=$PACKAGES_BATCH" >> "$GITHUB_OUTPUT"
 
-      - name: Pull Family Provider
-        id: family
+      - name: Prepare family images by platform digest
         env:
-          INPUT_PLATFORM: ${{ inputs.platform }}
-          REGISTRY_ORG: ${{ env.CROSSPLANE_REGORG }}
-          VERSION: ${{ needs.publish-family.outputs.version }}
-        run: |
-          set -euo pipefail
-
-          family_base_image="$REGISTRY_ORG/provider-family-oci:$VERSION"
-          family_manifest=$(docker buildx imagetools inspect "$family_base_image")
-          printf '%s\n' "$family_manifest"
-          for platform in $INPUT_PLATFORM; do
-            os="${platform%%_*}"
-            arch="${platform##*_}"
-            family_arch_image="$family_base_image-$arch"
-            docker pull --platform "$os/$arch" "$family_base_image"
-            docker tag "$family_base_image" "$family_arch_image"
-            docker image inspect "$family_arch_image"
-          done
-          echo "family_base_image=$family_base_image" >> "$GITHUB_OUTPUT"
+          FAMILY_DIGESTS: ${{ needs.publish-family.outputs.digests }}
+        run: python3 .github/scripts/package_platforms.py prepare
 
       - name: Publish Service Artifacts
         env:
           PACKAGES_BATCH: ${{ steps.packages.outputs.packages_batch }}
           INPUT_VERSION: ${{ needs.publish-family.outputs.version }}
-          INPUT_PLATFORM: ${{ inputs.platform }}
           INPUT_CONCURRENCY: ${{ inputs.concurrency }}
           REGISTRY_ORG: ${{ env.CROSSPLANE_REGORG }}
-          FAMILY_BASE_IMAGE: ${{ steps.family.outputs.family_base_image }}
           GOTMPDIR: ${{ runner.temp }}/go-build
           # We're using docker buildx, which doesn't actually load the images it
           # builds by default. Specifying --load does so.
@@ -499,3 +495,8 @@ jobs:
             publish-service-subpackages
           df -h
           echo "Service publish completed in $(( $(date +%s) - started ))s"
+
+      - name: Verify published service platforms
+        env:
+          PACKAGES_BATCH: ${{ steps.packages.outputs.packages_batch }}
+        run: python3 .github/scripts/package_platforms.py services
