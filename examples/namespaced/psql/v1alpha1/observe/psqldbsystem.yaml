@@ -1,0 +1,14 @@
+apiVersion: psql.oci.m.upbound.io/v1alpha1
+kind: PsqlDbSystem
+metadata:
+  name: existing-postgres
+  namespace: ${TARGET_NAMESPACE}
+  annotations:
+    crossplane.io/external-name: "${DB_SYSTEM_OCID}"
+spec:
+  managementPolicies: ["Observe"]
+  forProvider:
+    compartmentId: "${COMPARTMENT_OCID}"
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default

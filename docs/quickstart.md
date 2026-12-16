@@ -511,28 +511,37 @@ kubectl get vault.kms.oci.m.upbound.io vault1 -A
 
 This pattern delivers Kubernetes-level visibility into OCI resources provisioned outside Crossplane while preventing accidental mutation or deletion.
 
+## Import an existing PostgreSQL database
+
+Start with [the read-only example](../examples/namespaced/psql/v1alpha1/observe/psqldbsystem.yaml). With `Observe`, Crossplane reports the database configuration without changing the password, resizing the database or deleting it.
+
+Run from the repository root. Use a namespace with a `ProviderConfig` named `default`.
+
+```bash
+export TARGET_NAMESPACE='<namespace>'
+export DB_SYSTEM_OCID='<existing DB system OCID>'
+export COMPARTMENT_OCID='<database compartment OCID>'
+
+envsubst < examples/namespaced/psql/v1alpha1/observe/psqldbsystem.yaml | kubectl create -f -
+kubectl get psqldbsystems.psql.oci.m.upbound.io existing-postgres -n "$TARGET_NAMESPACE" -o yaml
+```
+
+Wait for `Ready` and `Synced`. In `status.atProvider`, verify `id`, `primaryDbInstanceId` and `adminUsername` against OCI. You can keep `Observe` indefinitely.
+
+**To manage infrastructure without rotating the password**, omit `credentials`. Match `spec.forProvider` to the live version, display name, shape, instance count, OCPUs, memory, storage and network. Omit `patchOperations`. Review the manifest before setting `managementPolicies: ["Observe", "Update"]`. Crossplane can now apply differences, including resizing.
+
+**To stop managing the database**, verify that the live policy is `["Observe"]` or `["Observe", "Update"]` before removing the Kubernetes resource. Both retain the database. With `["*"]`, GitOps pruning can delete it.
+
 ## Adopt PostgreSQL administrator credentials
 
-Adopting credentials **resets the administrator password**. OCI cannot return the current password for comparison. Coordinate the change with applications that use this account and keep an independent way to recover administrator access.
+**This optional step resets the administrator password.** Coordinate the change with applications and keep a separate way to recover access.
 
-1. Set `crossplane.io/external-name` to the existing database OCID. Start with `spec.managementPolicies: ["Observe"]` and omit credentials. Verify the OCID, primary instance, and `status.atProvider.adminUsername`.
-2. Compare the entire manifest with the live database. Match the database version, display name, shape, storage, network, instance count, OCPUs and memory. Omit replica patch operations. If the provider detects another configuration change during credential adoption, it rejects the update before sending a reset or changing the database. Correct the manifest to match OCI before retrying.
-3. Set `spec.forProvider.credentials` to the observed administrator username and the password Secret references. Enable only observation and updates in the same change.
+1. With `["Observe", "Update"]`, set `spec.forProvider.credentials` to the observed administrator and password Secret references. Apply infrastructure changes separately. The provider rejects combined changes during adoption and later rotations.
+2. Check `Ready` and `Synced`. Verify the new login over TLS on the primary and confirm applications can read their data.
 
-   ```yaml
-   spec:
-     managementPolicies: ["Observe", "Update"]
-   ```
+Use a separate `Observe` resource for another database. The provider rejects a different external name while managing credentials for the observed database.
 
-4. Verify that the database OCID and configuration stayed the same, check `Ready` and `Synced`, and test a new TLS connection to the primary. Confirm that applications can reconnect and read their data.
-
-To manage a different database, create a separate resource with `Observe`. The provider rejects a change to the external name while credentials are configured and status identifies another database.
-
-The provider also rejects infrastructure changes combined with later password rotations. Complete the password change and verify the new login before changing infrastructure. With `Update` enabled, a separate infrastructure change can still resize the database.
-
-Keep `Create` and `Delete` disabled during adoption. With `["Observe", "Update"]`, removing the managed resource leaves the database in OCI. With `["*"]`, deleting the resource or pruning it through GitOps can delete the database.
-
-If adoption fails, pause reconciliation and check the actual login and database settings before retrying. A failed update can leave a changed password. Pausing does not cancel a request already sent to OCI. To abandon adoption, set the policy back to `["Observe"]` while paused. Verify that the live policy matches, remove the pause, then remove the managed resource. If you use GitOps, apply these changes in order. Removing the resource does not roll back changes already applied.
+If adoption fails, pause reconciliation and verify the login and database settings. Pausing does not cancel requests already sent to OCI. Removing the resource does not undo changes.
 
 If OCI denies the first reset request with HTTP 403, restore permission to reset the administrator password. The provider retries with the current Secret. If OCI denies a replay after an uncertain outcome, keep the Secret revision unchanged and restore permission so the provider can retry with the original token. If the Secret already changed, verify the previous outcome before clearing the pending attempt as described below.
 
