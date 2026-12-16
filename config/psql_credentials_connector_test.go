@@ -38,10 +38,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 )
 
-type psqlTestSigner struct{}
-
-func (psqlTestSigner) Sign(*http.Request) error { return nil }
-
 type psqlStaleSecretClient struct {
 	client.Client
 	secret *corev1.Secret
@@ -62,7 +58,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	var appliedResets atomic.Int64
 	var acceptedResetTokens sync.Map
 	var failReset atomic.Bool
-	var loseResetReceipt atomic.Bool
+	var loseResetReceipt, noWorkID, dbUpdating atomic.Bool
 	var invalidateReset atomic.Bool
 	var resetResponseHook atomic.Pointer[func(*http.Request) int]
 	var pruneResetStatus atomic.Bool
@@ -98,8 +94,12 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			createPasswordType.Store(body.Credentials.PasswordDetails.PasswordType)
 			w.WriteHeader(http.StatusBadRequest)
 			fmt.Fprint(w, `{"code":"InvalidParameter","message":"synthetic create rejection"}`)
+		case r.Method == http.MethodGet && r.URL.Path == "/20220915/dbSystems/db/primaryDbInstance":
+			fmt.Fprint(w, `{"dbInstanceId":"primary"}`)
 		case r.Method == http.MethodGet && r.URL.Path == "/20220915/dbSystems/db":
-			if currentAdmin := currentAdmin.Load().(string); currentAdmin != "" {
+			if dbUpdating.Load() {
+				fmt.Fprint(w, `{"id":"db","adminUsername":"admin","lifecycleState":"UPDATING","timeCreated":"2026-12-10T00:00:00Z","systemTags":{}}`)
+			} else if currentAdmin := currentAdmin.Load().(string); currentAdmin != "" {
 				fmt.Fprintf(w, `{"id":"db","adminUsername":%q,"lifecycleState":"ACTIVE","timeCreated":"2026-12-10T00:00:00Z","systemTags":{}}`, currentAdmin)
 			} else {
 				fmt.Fprint(w, `{"id":"db","lifecycleState":"ACTIVE","timeCreated":"2026-12-10T00:00:00Z","systemTags":{}}`)
@@ -169,7 +169,8 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			if _, seen := acceptedResetTokens.LoadOrStore(token, struct{}{}); !seen {
 				appliedResets.Add(1)
 			}
-			if !loseResetReceipt.Swap(false) {
+			w.Header().Set("opc-request-id", "request")
+			if !noWorkID.Load() {
 				w.Header().Set("opc-work-request-id", "reset-work")
 			}
 			w.WriteHeader(http.StatusAccepted)
@@ -241,7 +242,11 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 					}
 					patch = client.RawPatch(patch.Type(), raw)
 				}
-				if strings.Contains(item.GetPasswordResetAttempt(), `"work":"reset-work"`) && conflictOnReceipt.Swap(false) {
+				receipt := item.GetPasswordResetAttempt()
+				if (strings.Contains(receipt, `"work":"reset-work"`) || strings.Contains(receipt, `"outcome":"ACCEPTED"`)) && loseResetReceipt.Swap(false) {
+					return fmt.Errorf("simulated crash before saving reset receipt")
+				}
+				if strings.Contains(receipt, `"work":"reset-work"`) && conflictOnReceipt.Swap(false) {
 					stored := &api.PsqlDbSystem{}
 					if err := kube.Get(ctx, client.ObjectKeyFromObject(item), stored); err != nil {
 						return err
@@ -717,6 +722,8 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			}
 			c := newConnector()
 			if tc.observeOnly {
+				noWorkID.Store(true)
+				defer noWorkID.Store(false)
 				writesBefore := updates.Load() + patches.Load() + resets.Load()
 				item.Spec.ManagementPolicies = xpv1.ManagementPolicies{xpv1.ManagementActionObserve}
 				e, err := c.Connect(ctx, item)
@@ -839,7 +846,47 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		}
 	})
 
+	t.Run("accepted without work ID waits for active database without resubmission", func(t *testing.T) {
+		noWorkID.Store(true)
+		defer noWorkID.Store(false)
+		defer dbUpdating.Store(false)
+		item := obj.DeepCopy()
+		item.UID = "no-work-id"
+		item.Status.AtProvider.AppliedCredentialRevision = nil
+		before := resets.Load()
+		for step := 0; step < 3; step++ {
+			e, err := newConnectorWithMeta(newClientMeta(t)).Connect(ctx, item)
+			if err != nil {
+				t.Fatal(err)
+			}
+			observation, err := e.Observe(ctx, item)
+			if err != nil || observation.ResourceUpToDate != (step == 2) {
+				t.Fatalf("step %d: up to date = %v, error = %v", step, observation.ResourceUpToDate, err)
+			}
+			if step == 2 {
+				break
+			}
+			dbUpdating.Store(step == 0)
+			_, err = e.Update(ctx, item)
+			if step == 0 {
+				if err == nil || !strings.Contains(err.Error(), "UPDATING") || item.Status.AtProvider.AppliedCredentialRevision != nil {
+					t.Fatalf("expected a pending accepted reset, got %v", err)
+				}
+				dbUpdating.Store(false)
+			} else if err != nil || item.Status.AtProvider.AppliedCredentialRevision == nil {
+				t.Fatalf("failed to resume accepted reset: %v", err)
+			}
+			item = item.DeepCopy()
+		}
+		if resets.Load() != before+1 {
+			t.Fatalf("sent %d resets for one accepted revision", resets.Load()-before)
+		}
+	})
+
 	t.Run("restart after OCI accepts reset", func(t *testing.T) {
+		// Staging returned 202 without a work ID for both the original request and the replay.
+		noWorkID.Store(true)
+		defer noWorkID.Store(false)
 		staleSecret := secret.DeepCopy()
 		secret.Data["password"] = []byte("rotation-before-crash")
 		expectedPassword.Store("rotation-before-crash")
@@ -859,7 +906,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		}
 		attemptsBefore, appliedBefore := resets.Load(), appliedResets.Load()
 		loseResetReceipt.Store(true)
-		if _, err := external.Update(ctx, first); err == nil || !strings.Contains(err.Error(), "without a work request ID") {
+		if _, err := external.Update(ctx, first); err == nil || !strings.Contains(err.Error(), "simulated crash before saving reset receipt") {
 			t.Fatalf("expected a lost reset receipt, got %v", err)
 		}
 		if resets.Load() != attemptsBefore+1 || appliedResets.Load() != appliedBefore+1 {
@@ -1129,7 +1176,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		}
 		before := resets.Load()
 		loseResetReceipt.Store(true)
-		if _, err := external.Update(ctx, item); err == nil || !strings.Contains(err.Error(), "without a work request ID") || resets.Load() != before+1 {
+		if _, err := external.Update(ctx, item); err == nil || !strings.Contains(err.Error(), "simulated crash before saving reset receipt") || resets.Load() != before+1 {
 			t.Fatalf("expected OCI acceptance without a receipt, got %v", err)
 		}
 		stored := &api.PsqlDbSystem{}
@@ -1329,7 +1376,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 				}
 				err = retry()
 				if tc.wantError == "" {
-					if err != nil || updates.Load() != updatesBefore+1 {
+					if err != nil || updates.Load() != updatesBefore {
 						t.Fatalf("verified reset did not resume the database update: %v", err)
 					}
 				} else {

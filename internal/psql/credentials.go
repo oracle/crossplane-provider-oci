@@ -119,7 +119,7 @@ func (r *CredentialRevision) NeedsReset(ctx context.Context, id, applied string)
 		if err != nil {
 			return false, err
 		}
-		if attempt.Outcome != resetSucceeded || attempt.Intent != intent {
+		if attempt.Intent != intent || (attempt.Outcome != resetSucceeded && attempt.Outcome != resetAccepted) {
 			return true, nil
 		}
 	}

@@ -370,6 +370,9 @@ type PipelineRunInitParameters struct {
 	// +kubebuilder:validation:Optional
 	PipelineIDSelector *v1.Selector `json:"pipelineIdSelector,omitempty" tf:"-"`
 
+	// Retention period in days for pipeline run.
+	PipelineRunRetentionPeriodInDaysOverride *float64 `json:"pipelineRunRetentionPeriodInDaysOverride,omitempty" tf:"pipeline_run_retention_period_in_days_override,omitempty"`
+
 	// The OCID of the project to associate the pipeline run with.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/datascience/v1alpha1.Project
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
@@ -460,6 +463,9 @@ type PipelineRunObservation struct {
 
 	// The OCID of the pipeline for which pipeline run is created.
 	PipelineID *string `json:"pipelineId,omitempty" tf:"pipeline_id,omitempty"`
+
+	// Retention period in days for pipeline run.
+	PipelineRunRetentionPeriodInDaysOverride *float64 `json:"pipelineRunRetentionPeriodInDaysOverride,omitempty" tf:"pipeline_run_retention_period_in_days_override,omitempty"`
 
 	// The OCID of the project to associate the pipeline run with.
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
@@ -559,6 +565,10 @@ type PipelineRunParameters struct {
 	// Selector for a Pipeline in datascience to populate pipelineId.
 	// +kubebuilder:validation:Optional
 	PipelineIDSelector *v1.Selector `json:"pipelineIdSelector,omitempty" tf:"-"`
+
+	// Retention period in days for pipeline run.
+	// +kubebuilder:validation:Optional
+	PipelineRunRetentionPeriodInDaysOverride *float64 `json:"pipelineRunRetentionPeriodInDaysOverride,omitempty" tf:"pipeline_run_retention_period_in_days_override,omitempty"`
 
 	// The OCID of the project to associate the pipeline run with.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/datascience/v1alpha1.Project

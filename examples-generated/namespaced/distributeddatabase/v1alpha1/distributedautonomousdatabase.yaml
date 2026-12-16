@@ -1,0 +1,423 @@
+apiVersion: distributeddatabase.oci.m.upbound.io/v1alpha1
+kind: DistributedAutonomousDatabase
+metadata:
+  annotations:
+    meta.upbound.io/example-id: distributeddatabase/v1alpha1/distributedautonomousdatabase
+  labels:
+    testing.upbound.io/example-name: test_distributed_autonomous_database
+  name: test-distributed-autonomous-database
+  namespace: upbound-system
+spec:
+  forProvider:
+    catalogDetails:
+    - dataGuardReplicas:
+      - database:
+        - adminPasswordSecretIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_secret
+          adminPasswordSecretRef:
+            key: example-key
+            name: example-secret
+          adminPasswordSecretVersionNumber: ${var.distributed_autonomous_database_catalog_details_data_guard_replicas_database_admin_password_secret_version_number}
+          cloudAutonomousVmClusterIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_cloud_autonomous_vm_cluster
+          computeCount: ${var.distributed_autonomous_database_catalog_details_data_guard_replicas_database_compute_count}
+          dataStorageSizeInGbs: ${var.distributed_autonomous_database_catalog_details_data_guard_replicas_database_data_storage_size_in_gbs}
+          fastStartFailOverLagLimitInSeconds: ${var.distributed_autonomous_database_catalog_details_data_guard_replicas_database_fast_start_fail_over_lag_limit_in_seconds}
+          isAutoScalingEnabled: ${var.distributed_autonomous_database_catalog_details_data_guard_replicas_database_is_auto_scaling_enabled}
+          kmsKeyIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key
+          kmsKeyVersionIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_version
+          okvEndPointGroupNameSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_group
+          okvKeyStoreIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_store
+          protectionMode: ${var.distributed_autonomous_database_catalog_details_data_guard_replicas_database_protection_mode}
+          source: ${var.distributed_autonomous_database_catalog_details_data_guard_replicas_database_source}
+          standbyMaintenanceBufferInDays: ${var.distributed_autonomous_database_catalog_details_data_guard_replicas_database_standby_maintenance_buffer_in_days}
+          vaultIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_vault
+        name: ${var.distributed_autonomous_database_catalog_details_data_guard_replicas_name}
+      originalReplica:
+      - database:
+        - adminPasswordSecretIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_secret
+          adminPasswordSecretRef:
+            key: example-key
+            name: example-secret
+          adminPasswordSecretVersionNumber: ${var.distributed_autonomous_database_catalog_details_original_replica_database_admin_password_secret_version_number}
+          cloudAutonomousVmClusterIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_cloud_autonomous_vm_cluster
+          computeCount: ${var.distributed_autonomous_database_catalog_details_original_replica_database_compute_count}
+          dataStorageSizeInGbs: ${var.distributed_autonomous_database_catalog_details_original_replica_database_data_storage_size_in_gbs}
+          fastStartFailOverLagLimitInSeconds: ${var.distributed_autonomous_database_catalog_details_original_replica_database_fast_start_fail_over_lag_limit_in_seconds}
+          isAutoScalingEnabled: ${var.distributed_autonomous_database_catalog_details_original_replica_database_is_auto_scaling_enabled}
+          kmsKeyIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key
+          kmsKeyVersionIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_version
+          okvEndPointGroupNameSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_group
+          okvKeyStoreIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_store
+          protectionMode: ${var.distributed_autonomous_database_catalog_details_original_replica_database_protection_mode}
+          source: ${var.distributed_autonomous_database_catalog_details_original_replica_database_source}
+          standbyMaintenanceBufferInDays: ${var.distributed_autonomous_database_catalog_details_original_replica_database_standby_maintenance_buffer_in_days}
+          vaultIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_vault
+        name: ${var.distributed_autonomous_database_catalog_details_original_replica_name}
+    characterSet: ${var.distributed_autonomous_database_character_set}
+    compartmentIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    compositeDataGuardShardSpaces:
+    - chunkCount: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_chunk_count}
+      dataGuardReplicas:
+      - databases:
+        - adminPasswordSecretIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_secret
+          adminPasswordSecretRef:
+            key: example-key
+            name: example-secret
+          adminPasswordSecretVersionNumber: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_data_guard_replicas_databases_admin_password_secret_version_number}
+          cloudAutonomousVmClusterIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_cloud_autonomous_vm_cluster
+          computeCount: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_data_guard_replicas_databases_compute_count}
+          dataStorageSizeInGbs: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_data_guard_replicas_databases_data_storage_size_in_gbs}
+          fastStartFailOverLagLimitInSeconds: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_data_guard_replicas_databases_fast_start_fail_over_lag_limit_in_seconds}
+          isAutoScalingEnabled: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_data_guard_replicas_databases_is_auto_scaling_enabled}
+          kmsKeyIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key
+          kmsKeyVersionIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_version
+          okvEndPointGroupNameSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_group
+          okvKeyStoreIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_store
+          protectionMode: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_data_guard_replicas_databases_protection_mode}
+          shardSpaceName: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_data_guard_replicas_databases_shard_space_name}
+          source: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_data_guard_replicas_databases_source}
+          standbyMaintenanceBufferInDays: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_data_guard_replicas_databases_standby_maintenance_buffer_in_days}
+          vaultIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_vault
+        name: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_data_guard_replicas_name}
+      name: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_name}
+      originalReplica:
+      - databases:
+        - adminPasswordSecretIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_secret
+          adminPasswordSecretRef:
+            key: example-key
+            name: example-secret
+          adminPasswordSecretVersionNumber: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_original_replica_databases_admin_password_secret_version_number}
+          cloudAutonomousVmClusterIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_cloud_autonomous_vm_cluster
+          computeCount: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_original_replica_databases_compute_count}
+          dataStorageSizeInGbs: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_original_replica_databases_data_storage_size_in_gbs}
+          fastStartFailOverLagLimitInSeconds: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_original_replica_databases_fast_start_fail_over_lag_limit_in_seconds}
+          isAutoScalingEnabled: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_original_replica_databases_is_auto_scaling_enabled}
+          kmsKeyIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key
+          kmsKeyVersionIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_version
+          okvEndPointGroupNameSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_group
+          okvKeyStoreIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_store
+          protectionMode: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_original_replica_databases_protection_mode}
+          shardSpaceName: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_original_replica_databases_shard_space_name}
+          source: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_original_replica_databases_source}
+          standbyMaintenanceBufferInDays: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_original_replica_databases_standby_maintenance_buffer_in_days}
+          vaultIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_vault
+        name: ${var.distributed_autonomous_database_composite_data_guard_shard_spaces_original_replica_name}
+    compositeRaftShardSpaces:
+    - chunkCount: ${var.distributed_autonomous_database_composite_raft_shard_spaces_chunk_count}
+      name: ${var.distributed_autonomous_database_composite_raft_shard_spaces_name}
+      raftClusters:
+      - databases:
+        - adminPasswordSecretIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_secret
+          adminPasswordSecretRef:
+            key: example-key
+            name: example-secret
+          adminPasswordSecretVersionNumber: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_databases_admin_password_secret_version_number}
+          cloudAutonomousVmClusterIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_cloud_autonomous_vm_cluster
+          computeCount: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_databases_compute_count}
+          dataStorageSizeInGbs: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_databases_data_storage_size_in_gbs}
+          fastStartFailOverLagLimitInSeconds: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_databases_fast_start_fail_over_lag_limit_in_seconds}
+          isAutoScalingEnabled: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_databases_is_auto_scaling_enabled}
+          kmsKeyIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key
+          kmsKeyVersionIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_version
+          okvEndPointGroupNameSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_group
+          okvKeyStoreIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_store
+          protectionMode: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_databases_protection_mode}
+          shardSpaceName: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_databases_shard_space_name}
+          source: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_databases_source}
+          standbyMaintenanceBufferInDays: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_databases_standby_maintenance_buffer_in_days}
+          vaultIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_vault
+        name: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_name}
+        replicationFactor: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_replication_factor}
+        ruMode: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_ru_mode}
+        witnessCount: ${var.distributed_autonomous_database_composite_raft_shard_spaces_raft_clusters_witness_count}
+      replicationUnitCount: ${var.distributed_autonomous_database_composite_raft_shard_spaces_replication_unit_count}
+    databaseVersion: ${var.distributed_autonomous_database_database_version}
+    dbBackupConfig:
+    - backupDestinationDetails:
+      - dbrsPolicyIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_policy
+        id: ${var.distributed_autonomous_database_db_backup_config_backup_destination_details_id}
+        internetProxy: ${var.distributed_autonomous_database_db_backup_config_backup_destination_details_internet_proxy}
+        isRemote: ${var.distributed_autonomous_database_db_backup_config_backup_destination_details_is_remote}
+        remoteRegion: ${var.distributed_autonomous_database_db_backup_config_backup_destination_details_remote_region}
+        type: ${var.distributed_autonomous_database_db_backup_config_backup_destination_details_type}
+      recoveryWindowInDays: ${var.distributed_autonomous_database_db_backup_config_recovery_window_in_days}
+    dbWorkloadType: ${var.distributed_autonomous_database_db_workload_type}
+    definedTags:
+      foo-namespace.bar-key: value
+    displayName: ${var.distributed_autonomous_database_display_name}
+    freeformTags:
+      bar-key: value
+    listenerPort: ${var.distributed_autonomous_database_listener_port}
+    listenerPortTls: ${var.distributed_autonomous_database_listener_port_tls}
+    ncharacterSet: ${var.distributed_autonomous_database_ncharacter_set}
+    notificationTopicIds: ${var.distributed_autonomous_database_notification_topic_ids}
+    onsPortLocal: ${var.distributed_autonomous_database_ons_port_local}
+    onsPortRemote: ${var.distributed_autonomous_database_ons_port_remote}
+    prefix: ${var.distributed_autonomous_database_prefix}
+    privateEndpointIds: ${var.distributed_autonomous_database_private_endpoint_ids}
+    systemChunkCount: ${var.distributed_autonomous_database_system_chunk_count}
+    systemDataGuardDatabases:
+    - dataGuardReplicas:
+      - databases:
+        - adminPasswordSecretIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_secret
+          adminPasswordSecretRef:
+            key: example-key
+            name: example-secret
+          adminPasswordSecretVersionNumber: ${var.distributed_autonomous_database_system_data_guard_databases_data_guard_replicas_databases_admin_password_secret_version_number}
+          cloudAutonomousVmClusterIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_cloud_autonomous_vm_cluster
+          computeCount: ${var.distributed_autonomous_database_system_data_guard_databases_data_guard_replicas_databases_compute_count}
+          dataStorageSizeInGbs: ${var.distributed_autonomous_database_system_data_guard_databases_data_guard_replicas_databases_data_storage_size_in_gbs}
+          fastStartFailOverLagLimitInSeconds: ${var.distributed_autonomous_database_system_data_guard_databases_data_guard_replicas_databases_fast_start_fail_over_lag_limit_in_seconds}
+          isAutoScalingEnabled: ${var.distributed_autonomous_database_system_data_guard_databases_data_guard_replicas_databases_is_auto_scaling_enabled}
+          kmsKeyIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key
+          kmsKeyVersionIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_version
+          okvEndPointGroupNameSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_group
+          okvKeyStoreIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_store
+          protectionMode: ${var.distributed_autonomous_database_system_data_guard_databases_data_guard_replicas_databases_protection_mode}
+          shardSpaceName: ${var.distributed_autonomous_database_system_data_guard_databases_data_guard_replicas_databases_shard_space_name}
+          source: ${var.distributed_autonomous_database_system_data_guard_databases_data_guard_replicas_databases_source}
+          standbyMaintenanceBufferInDays: ${var.distributed_autonomous_database_system_data_guard_databases_data_guard_replicas_databases_standby_maintenance_buffer_in_days}
+          vaultIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_vault
+        name: ${var.distributed_autonomous_database_system_data_guard_databases_data_guard_replicas_name}
+      originalReplica:
+      - databases:
+        - adminPasswordSecretIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_secret
+          adminPasswordSecretRef:
+            key: example-key
+            name: example-secret
+          adminPasswordSecretVersionNumber: ${var.distributed_autonomous_database_system_data_guard_databases_original_replica_databases_admin_password_secret_version_number}
+          cloudAutonomousVmClusterIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_cloud_autonomous_vm_cluster
+          computeCount: ${var.distributed_autonomous_database_system_data_guard_databases_original_replica_databases_compute_count}
+          dataStorageSizeInGbs: ${var.distributed_autonomous_database_system_data_guard_databases_original_replica_databases_data_storage_size_in_gbs}
+          fastStartFailOverLagLimitInSeconds: ${var.distributed_autonomous_database_system_data_guard_databases_original_replica_databases_fast_start_fail_over_lag_limit_in_seconds}
+          isAutoScalingEnabled: ${var.distributed_autonomous_database_system_data_guard_databases_original_replica_databases_is_auto_scaling_enabled}
+          kmsKeyIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key
+          kmsKeyVersionIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_version
+          okvEndPointGroupNameSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_group
+          okvKeyStoreIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_store
+          protectionMode: ${var.distributed_autonomous_database_system_data_guard_databases_original_replica_databases_protection_mode}
+          shardSpaceName: ${var.distributed_autonomous_database_system_data_guard_databases_original_replica_databases_shard_space_name}
+          source: ${var.distributed_autonomous_database_system_data_guard_databases_original_replica_databases_source}
+          standbyMaintenanceBufferInDays: ${var.distributed_autonomous_database_system_data_guard_databases_original_replica_databases_standby_maintenance_buffer_in_days}
+          vaultIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_vault
+        name: ${var.distributed_autonomous_database_system_data_guard_databases_original_replica_name}
+    systemRaftClusters:
+    - databases:
+      - adminPasswordSecretIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_secret
+        adminPasswordSecretRef:
+          key: example-key
+          name: example-secret
+        adminPasswordSecretVersionNumber: ${var.distributed_autonomous_database_system_raft_clusters_databases_admin_password_secret_version_number}
+        cloudAutonomousVmClusterIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_cloud_autonomous_vm_cluster
+        computeCount: ${var.distributed_autonomous_database_system_raft_clusters_databases_compute_count}
+        dataStorageSizeInGbs: ${var.distributed_autonomous_database_system_raft_clusters_databases_data_storage_size_in_gbs}
+        fastStartFailOverLagLimitInSeconds: ${var.distributed_autonomous_database_system_raft_clusters_databases_fast_start_fail_over_lag_limit_in_seconds}
+        isAutoScalingEnabled: ${var.distributed_autonomous_database_system_raft_clusters_databases_is_auto_scaling_enabled}
+        kmsKeyIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_key
+        kmsKeyVersionIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_key_version
+        okvEndPointGroupNameSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_group
+        okvKeyStoreIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_key_store
+        protectionMode: ${var.distributed_autonomous_database_system_raft_clusters_databases_protection_mode}
+        shardSpaceName: ${var.distributed_autonomous_database_system_raft_clusters_databases_shard_space_name}
+        source: ${var.distributed_autonomous_database_system_raft_clusters_databases_source}
+        standbyMaintenanceBufferInDays: ${var.distributed_autonomous_database_system_raft_clusters_databases_standby_maintenance_buffer_in_days}
+        vaultIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: test_vault
+      name: ${var.distributed_autonomous_database_system_raft_clusters_name}
+      replicationFactor: ${var.distributed_autonomous_database_system_raft_clusters_replication_factor}
+      ruMode: ${var.distributed_autonomous_database_system_raft_clusters_ru_mode}
+      witnessCount: ${var.distributed_autonomous_database_system_raft_clusters_witness_count}
+    systemRaftReplicationUnitCount: ${var.distributed_autonomous_database_system_raft_replication_unit_count}
+    userShardSpaces:
+    - dataGuardReplicas:
+      - database:
+        - adminPasswordSecretIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_secret
+          adminPasswordSecretRef:
+            key: example-key
+            name: example-secret
+          adminPasswordSecretVersionNumber: ${var.distributed_autonomous_database_user_shard_spaces_data_guard_replicas_database_admin_password_secret_version_number}
+          cloudAutonomousVmClusterIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_cloud_autonomous_vm_cluster
+          computeCount: ${var.distributed_autonomous_database_user_shard_spaces_data_guard_replicas_database_compute_count}
+          dataStorageSizeInGbs: ${var.distributed_autonomous_database_user_shard_spaces_data_guard_replicas_database_data_storage_size_in_gbs}
+          fastStartFailOverLagLimitInSeconds: ${var.distributed_autonomous_database_user_shard_spaces_data_guard_replicas_database_fast_start_fail_over_lag_limit_in_seconds}
+          isAutoScalingEnabled: ${var.distributed_autonomous_database_user_shard_spaces_data_guard_replicas_database_is_auto_scaling_enabled}
+          kmsKeyIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key
+          kmsKeyVersionIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_version
+          okvEndPointGroupNameSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_group
+          okvKeyStoreIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_store
+          protectionMode: ${var.distributed_autonomous_database_user_shard_spaces_data_guard_replicas_database_protection_mode}
+          shardSpaceName: ${var.distributed_autonomous_database_user_shard_spaces_data_guard_replicas_database_shard_space_name}
+          source: ${var.distributed_autonomous_database_user_shard_spaces_data_guard_replicas_database_source}
+          standbyMaintenanceBufferInDays: ${var.distributed_autonomous_database_user_shard_spaces_data_guard_replicas_database_standby_maintenance_buffer_in_days}
+          vaultIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_vault
+        name: ${var.distributed_autonomous_database_user_shard_spaces_data_guard_replicas_name}
+      name: ${var.distributed_autonomous_database_user_shard_spaces_name}
+      originalReplica:
+      - database:
+        - adminPasswordSecretIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_secret
+          adminPasswordSecretRef:
+            key: example-key
+            name: example-secret
+          adminPasswordSecretVersionNumber: ${var.distributed_autonomous_database_user_shard_spaces_original_replica_database_admin_password_secret_version_number}
+          cloudAutonomousVmClusterIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_cloud_autonomous_vm_cluster
+          computeCount: ${var.distributed_autonomous_database_user_shard_spaces_original_replica_database_compute_count}
+          dataStorageSizeInGbs: ${var.distributed_autonomous_database_user_shard_spaces_original_replica_database_data_storage_size_in_gbs}
+          fastStartFailOverLagLimitInSeconds: ${var.distributed_autonomous_database_user_shard_spaces_original_replica_database_fast_start_fail_over_lag_limit_in_seconds}
+          isAutoScalingEnabled: ${var.distributed_autonomous_database_user_shard_spaces_original_replica_database_is_auto_scaling_enabled}
+          kmsKeyIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key
+          kmsKeyVersionIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_version
+          okvEndPointGroupNameSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_group
+          okvKeyStoreIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_key_store
+          protectionMode: ${var.distributed_autonomous_database_user_shard_spaces_original_replica_database_protection_mode}
+          shardSpaceName: ${var.distributed_autonomous_database_user_shard_spaces_original_replica_database_shard_space_name}
+          source: ${var.distributed_autonomous_database_user_shard_spaces_original_replica_database_source}
+          standbyMaintenanceBufferInDays: ${var.distributed_autonomous_database_user_shard_spaces_original_replica_database_standby_maintenance_buffer_in_days}
+          vaultIdSelector:
+            matchLabels:
+              testing.upbound.io/example-name: test_vault
+        name: ${var.distributed_autonomous_database_user_shard_spaces_original_replica_name}
+    vcnNsgIds:
+    - nsgIds: ${var.distributed_autonomous_database_vcn_nsg_ids_nsg_ids}
+      vcnIdSelector:
+        matchLabels:
+          testing.upbound.io/example-name: test_vcn

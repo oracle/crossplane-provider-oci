@@ -1,0 +1,19 @@
+apiVersion: database.oci.upbound.io/v1alpha1
+kind: CloudAutonomousVmClusterKmsManagement
+metadata:
+  annotations:
+    meta.upbound.io/example-id: database/v1alpha1/cloudautonomousvmclusterkmsmanagement
+  labels:
+    testing.upbound.io/example-name: test_cloud_autonomous_vm_cluster_kms_management
+  name: test-cloud-autonomous-vm-cluster-kms-management
+spec:
+  forProvider:
+    cloudAutonomousVmClusterIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_cloud_autonomous_vm_cluster
+    isExclusive: ${var.cloud_autonomous_vm_cluster_kms_management_is_exclusive}
+    keyManagementSystem: ${var.cloud_autonomous_vm_cluster_kms_management_key_management_system}
+    keyStoreIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: test_key_store
+    thalesHsmPort: ${var.cloud_autonomous_vm_cluster_kms_management_thales_hsm_port}

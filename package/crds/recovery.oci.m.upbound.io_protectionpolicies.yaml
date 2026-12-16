@@ -165,24 +165,16 @@ spec:
                   freeformTags:
                     additionalProperties:
                       type: string
-                    description: '(Updatable) Simple key-value pair that is applied
-                      without any predefined name, type or scope. Exists for cross-compatibility
-                      only. Example: {"bar-key": "value"}'
+                    description: '(Updatable) Free-form tags for this resource. Each
+                      tag is a simple key-value pair with no predefined name, type,
+                      or namespace. For more information, see Resource Tags. Example:
+                      {"Department": "Finance"}'
                     type: object
                     x-kubernetes-map-type: granular
                   mustEnforceCloudLocality:
-                    description: 'Indicates whether the protection policy enforces
-                      Recovery Service to retain backups in the same cloud service
-                      environment where your Oracle Database is provisioned. This
-                      parameter is applicable if your Oracle Database runs in a different
-                      cloud service environment, such as Microsoft Azure. If you set
-                      the mustEnforceCloudLocality parameter to TRUE, then Recovery
-                      Service stores the database backups locally in the same cloud
-                      service environment where the database resides. For example,
-                      if your Oracle Database is provisioned on Microsoft Azure, then
-                      Recovery Service stores the database backups in Azure. Note:
-                      You cannot change the mustEnforceCloudLocality setting for a
-                      protection policy after you create it.'
+                    description: In a multicloud environment, this parameter indicates
+                      whether backups must be stored in the same cloud location where
+                      the database is provisioned.
                     type: boolean
                   policyLockedDateTime:
                     description: (Updatable) An RFC3339 formatted datetime string
@@ -309,24 +301,16 @@ spec:
                   freeformTags:
                     additionalProperties:
                       type: string
-                    description: '(Updatable) Simple key-value pair that is applied
-                      without any predefined name, type or scope. Exists for cross-compatibility
-                      only. Example: {"bar-key": "value"}'
+                    description: '(Updatable) Free-form tags for this resource. Each
+                      tag is a simple key-value pair with no predefined name, type,
+                      or namespace. For more information, see Resource Tags. Example:
+                      {"Department": "Finance"}'
                     type: object
                     x-kubernetes-map-type: granular
                   mustEnforceCloudLocality:
-                    description: 'Indicates whether the protection policy enforces
-                      Recovery Service to retain backups in the same cloud service
-                      environment where your Oracle Database is provisioned. This
-                      parameter is applicable if your Oracle Database runs in a different
-                      cloud service environment, such as Microsoft Azure. If you set
-                      the mustEnforceCloudLocality parameter to TRUE, then Recovery
-                      Service stores the database backups locally in the same cloud
-                      service environment where the database resides. For example,
-                      if your Oracle Database is provisioned on Microsoft Azure, then
-                      Recovery Service stores the database backups in Azure. Note:
-                      You cannot change the mustEnforceCloudLocality setting for a
-                      protection policy after you create it.'
+                    description: In a multicloud environment, this parameter indicates
+                      whether backups must be stored in the same cloud location where
+                      the database is provisioned.
                     type: boolean
                   policyLockedDateTime:
                     description: (Updatable) An RFC3339 formatted datetime string
@@ -433,9 +417,10 @@ spec:
                   freeformTags:
                     additionalProperties:
                       type: string
-                    description: '(Updatable) Simple key-value pair that is applied
-                      without any predefined name, type or scope. Exists for cross-compatibility
-                      only. Example: {"bar-key": "value"}'
+                    description: '(Updatable) Free-form tags for this resource. Each
+                      tag is a simple key-value pair with no predefined name, type,
+                      or namespace. For more information, see Resource Tags. Example:
+                      {"Department": "Finance"}'
                     type: object
                     x-kubernetes-map-type: granular
                   id:
@@ -453,18 +438,9 @@ spec:
                       state.
                     type: string
                   mustEnforceCloudLocality:
-                    description: 'Indicates whether the protection policy enforces
-                      Recovery Service to retain backups in the same cloud service
-                      environment where your Oracle Database is provisioned. This
-                      parameter is applicable if your Oracle Database runs in a different
-                      cloud service environment, such as Microsoft Azure. If you set
-                      the mustEnforceCloudLocality parameter to TRUE, then Recovery
-                      Service stores the database backups locally in the same cloud
-                      service environment where the database resides. For example,
-                      if your Oracle Database is provisioned on Microsoft Azure, then
-                      Recovery Service stores the database backups in Azure. Note:
-                      You cannot change the mustEnforceCloudLocality setting for a
-                      protection policy after you create it.'
+                    description: In a multicloud environment, this parameter indicates
+                      whether backups must be stored in the same cloud location where
+                      the database is provisioned.
                     type: boolean
                   policyLockedDateTime:
                     description: (Updatable) An RFC3339 formatted datetime string

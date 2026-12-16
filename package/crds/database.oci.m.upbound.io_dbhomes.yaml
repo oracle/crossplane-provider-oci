@@ -1741,6 +1741,12 @@ spec:
                       Oracle Database software is an older release that is not currently
                       supported by OCI.
                     type: boolean
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible db version for the db Home. This
+                      value is used for downstream Database service APIs that requires
+                      older-version acknowledgement.
+                    type: boolean
                   isUnifiedAuditingEnabled:
                     description: Indicates whether unified autiding is enabled or
                       not. Set to True to enable unified auditing on respective DBHome.
@@ -3707,6 +3713,12 @@ spec:
                       Oracle Database software is an older release that is not currently
                       supported by OCI.
                     type: boolean
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible db version for the db Home. This
+                      value is used for downstream Database service APIs that requires
+                      older-version acknowledgement.
+                    type: boolean
                   isUnifiedAuditingEnabled:
                     description: Indicates whether unified autiding is enabled or
                       not. Set to True to enable unified auditing on respective DBHome.
@@ -4338,11 +4350,6 @@ spec:
                             The national character set for the database.  The default
                             is AL16UTF16. Allowed values are: AL16UTF16 or UTF8.'
                           type: string
-                        oneOffPatches:
-                          description: List of one-off patches for Database Homes.
-                          items:
-                            type: string
-                          type: array
                         pdbName:
                           description: (Applicable when source=NONE | VM_CLUSTER_NEW)
                             The name of the pluggable database. The name must begin
@@ -4459,6 +4466,12 @@ spec:
                       Oracle Database software is an older release that is not currently
                       supported by OCI.
                     type: boolean
+                  isOlderVersionAcknowledged:
+                    description: Indicates whether the customer acknowledged the risk
+                      of selecting an older eligible db version for the db Home. This
+                      value is used for downstream Database service APIs that requires
+                      older-version acknowledgement.
+                    type: boolean
                   isUnifiedAuditingEnabled:
                     description: Indicates whether unified autiding is enabled or
                       not. Set to True to enable unified auditing on respective DBHome.
@@ -4485,6 +4498,11 @@ spec:
                     description: Additional information about the current lifecycle
                       state.
                     type: string
+                  oneOffPatches:
+                    description: List of one-off patches for Database Homes.
+                    items:
+                      type: string
+                    type: array
                   source:
                     description: The update should be applied on the database for
                       the selected version scheme.

@@ -41,6 +41,7 @@ spec:
         homePolicy: ${var.fsu_cycle_goal_version_details_components_home_policy}
         newHomePrefix: ${var.fsu_cycle_goal_version_details_components_new_home_prefix}
       homePolicy: ${var.fsu_cycle_goal_version_details_home_policy}
+      isOlderVersionAcknowledged: ${var.fsu_cycle_goal_version_details_is_older_version_acknowledged}
       newHomePrefix: ${var.fsu_cycle_goal_version_details_new_home_prefix}
       softwareImageIdSelector:
         matchLabels:

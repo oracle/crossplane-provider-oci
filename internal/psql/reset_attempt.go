@@ -29,6 +29,7 @@ import (
 const (
 	legacyResetAnnotation  = "psql.oci.upbound.io/password-reset-attempt"
 	resetRecordedCondition = xpv1.ConditionType("PasswordResetRecorded")
+	resetAccepted          = "ACCEPTED"
 	resetSucceeded         = "SUCCEEDED"
 	resetFailed            = "FAILED"
 	resetCanceled          = "CANCELED"
@@ -47,6 +48,10 @@ type resetAttempt struct {
 	Work     string    `json:"work,omitempty"`
 	Outcome  string    `json:"outcome,omitempty"`
 	Replayed bool      `json:"replayed,omitempty"`
+}
+
+func (a *resetAttempt) hasReceipt() bool {
+	return a.Work != "" || a.Outcome == resetAccepted
 }
 
 type resetResource interface {
@@ -118,6 +123,10 @@ func readResetAttempt(obj resetResource) (*resetAttempt, error) {
 	}
 	switch attempt.Outcome {
 	case "", resetInvalidated:
+	case resetAccepted:
+		if attempt.Work != "" {
+			return nil, fmt.Errorf("unexpected work ID for a PostgreSQL reset without a work request")
+		}
 	case resetSucceeded, resetFailed, resetCanceled:
 		if attempt.Work == "" {
 			return nil, fmt.Errorf("missing PostgreSQL password reset work request in status")
@@ -236,6 +245,10 @@ func (i *resetIntent) prepare(ctx context.Context, oci *psql.PostgresqlClient) (
 		}
 		switch {
 		case prior.Outcome == resetSucceeded || prior.Outcome == resetFailed || prior.Outcome == resetCanceled:
+		case prior.Outcome == resetAccepted:
+			if err := prior.checkActive(ctx, oci); err != nil {
+				return nil, err
+			}
 		case prior.Work != "":
 			if err := prepared.checkWork(ctx, oci); err != nil {
 				return nil, err
@@ -370,8 +383,25 @@ func (i *resetIntent) confirmReceipt(ctx context.Context, receipt *resetAttempt)
 	if err != nil {
 		return err
 	}
-	if !resetWasRecorded(obj) || current.Work != receipt.Work || current.Outcome != resetSucceeded {
+	if !resetWasRecorded(obj) || current.Work != receipt.Work || current.Outcome != receipt.Outcome ||
+		(current.Outcome != resetSucceeded && current.Outcome != resetAccepted) {
 		return fmt.Errorf("PostgreSQL password reset receipt is no longer current")
+	}
+	return nil
+}
+
+// A reset can return 202 without a work request. Check availability without replaying the POST.
+// OCI does not expose the password on reads, so keep the receipt labeled ACCEPTED.
+func (a *resetAttempt) checkActive(ctx context.Context, oci *psql.PostgresqlClient) error {
+	noRetry := common.NoRetryPolicy()
+	db, err := oci.GetDbSystem(ctx, psql.GetDbSystemRequest{
+		DbSystemId: &a.Database, RequestMetadata: common.RequestMetadata{RetryPolicy: &noRetry},
+	})
+	if err != nil {
+		return fmt.Errorf("cannot check PostgreSQL database after password reset: %w", err)
+	}
+	if db.Id == nil || *db.Id != a.Database || db.LifecycleState != psql.DbSystemLifecycleStateActive {
+		return fmt.Errorf("waiting for PostgreSQL database to become ACTIVE after password reset (state %s)", db.LifecycleState)
 	}
 	return nil
 }

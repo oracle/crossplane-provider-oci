@@ -171,6 +171,14 @@ spec:
                                 description: (Updatable) The size of the boot volume
                                   to attach to the instance.
                                 type: number
+                              capacityReservationIds:
+                                description: (Updatable) The list of OCID of the compute
+                                  capacity reservation. When provided, specify exactly
+                                  one reservation OCID. Capacity reservations are
+                                  supported only for GPU shapes.
+                                items:
+                                  type: string
+                                type: array
                               instanceShape:
                                 description: (Updatable) The shape used to launch
                                   the instances in compute target. Supported shapes
@@ -190,6 +198,22 @@ spec:
                                       description: (Updatable) The total number of
                                         OCPUs allocated to the instance.
                                       type: number
+                                  type: object
+                                type: array
+                              networkConfigurationDetails:
+                                description: The network configuration details for
+                                  managed compute cluster type resource.
+                                items:
+                                  properties:
+                                    networkType:
+                                      description: The network type. Valid values
+                                        are CUSTOM_NETWORK and DEFAULT_NETWORK.
+                                      type: string
+                                    subnetIds:
+                                      description: The list of customer subnet OCIDs.
+                                      items:
+                                        type: string
+                                      type: array
                                   type: object
                                 type: array
                             type: object
@@ -569,6 +593,14 @@ spec:
                                 description: (Updatable) The size of the boot volume
                                   to attach to the instance.
                                 type: number
+                              capacityReservationIds:
+                                description: (Updatable) The list of OCID of the compute
+                                  capacity reservation. When provided, specify exactly
+                                  one reservation OCID. Capacity reservations are
+                                  supported only for GPU shapes.
+                                items:
+                                  type: string
+                                type: array
                               instanceShape:
                                 description: (Updatable) The shape used to launch
                                   the instances in compute target. Supported shapes
@@ -588,6 +620,22 @@ spec:
                                       description: (Updatable) The total number of
                                         OCPUs allocated to the instance.
                                       type: number
+                                  type: object
+                                type: array
+                              networkConfigurationDetails:
+                                description: The network configuration details for
+                                  managed compute cluster type resource.
+                                items:
+                                  properties:
+                                    networkType:
+                                      description: The network type. Valid values
+                                        are CUSTOM_NETWORK and DEFAULT_NETWORK.
+                                      type: string
+                                    subnetIds:
+                                      description: The list of customer subnet OCIDs.
+                                      items:
+                                        type: string
+                                      type: array
                                   type: object
                                 type: array
                             type: object
@@ -977,6 +1025,14 @@ spec:
                                 description: (Updatable) The size of the boot volume
                                   to attach to the instance.
                                 type: number
+                              capacityReservationIds:
+                                description: (Updatable) The list of OCID of the compute
+                                  capacity reservation. When provided, specify exactly
+                                  one reservation OCID. Capacity reservations are
+                                  supported only for GPU shapes.
+                                items:
+                                  type: string
+                                type: array
                               instanceShape:
                                 description: (Updatable) The shape used to launch
                                   the instances in compute target. Supported shapes
@@ -996,6 +1052,22 @@ spec:
                                       description: (Updatable) The total number of
                                         OCPUs allocated to the instance.
                                       type: number
+                                  type: object
+                                type: array
+                              networkConfigurationDetails:
+                                description: The network configuration details for
+                                  managed compute cluster type resource.
+                                items:
+                                  properties:
+                                    networkType:
+                                      description: The network type. Valid values
+                                        are CUSTOM_NETWORK and DEFAULT_NETWORK.
+                                      type: string
+                                    subnetIds:
+                                      description: The list of customer subnet OCIDs.
+                                      items:
+                                        type: string
+                                      type: array
                                   type: object
                                 type: array
                             type: object

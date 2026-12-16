@@ -160,7 +160,8 @@ spec:
                     items:
                       properties:
                         items:
-                          description: List of ConfigurationInfo objects.
+                          description: Set of ConfigurationInfo objects. Item ordering
+                            is not significant.
                           items:
                             properties:
                               configKey:
@@ -304,7 +305,8 @@ spec:
                     items:
                       properties:
                         items:
-                          description: List of ConfigurationInfo objects.
+                          description: Set of ConfigurationInfo objects. Item ordering
+                            is not significant.
                           items:
                             properties:
                               configKey:
@@ -465,7 +467,8 @@ spec:
                     items:
                       properties:
                         items:
-                          description: List of ConfigurationInfo objects.
+                          description: Set of ConfigurationInfo objects. Item ordering
+                            is not significant.
                           items:
                             properties:
                               configKey:

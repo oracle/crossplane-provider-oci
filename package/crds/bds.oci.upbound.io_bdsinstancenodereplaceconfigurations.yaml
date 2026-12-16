@@ -283,6 +283,13 @@ spec:
                             type: string
                         type: object
                     type: object
+                  shape:
+                    description: (Updatable) Shape to use for automated node replacement.
+                      Supports service-compatible generic shapes, such as VM.Standard.Generic,
+                      and DEFAULT. The service validates compatibility with the cluster
+                      and selected nodes. Updating this configuration does not itself
+                      request an immediate node replacement.
+                    type: string
                 type: object
               initProvider:
                 description: |-
@@ -505,6 +512,13 @@ spec:
                             type: string
                         type: object
                     type: object
+                  shape:
+                    description: (Updatable) Shape to use for automated node replacement.
+                      Supports service-compatible generic shapes, such as VM.Standard.Generic,
+                      and DEFAULT. The service validates compatibility with the cluster
+                      and selected nodes. Updating this configuration does not itself
+                      request an immediate node replacement.
+                    type: string
                 type: object
               managementPolicies:
                 default:
@@ -659,6 +673,13 @@ spec:
                     type: string
                   secretId:
                     description: The secretId for the clusterAdminPassword.
+                    type: string
+                  shape:
+                    description: (Updatable) Shape to use for automated node replacement.
+                      Supports service-compatible generic shapes, such as VM.Standard.Generic,
+                      and DEFAULT. The service validates compatibility with the cluster
+                      and selected nodes. Updating this configuration does not itself
+                      request an immediate node replacement.
                     type: string
                   state:
                     description: The state of the NodeReplaceConfiguration.

@@ -33,24 +33,7 @@ func TestInProcessProviderTLSNegotiation(t *testing.T) {
 	} {
 		t.Setenv(name, "")
 	}
-	configPath := filepath.Join(t.TempDir(), "config")
-	if err := os.WriteFile(configPath, []byte("[DEFAULT]\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("OCI_CONFIG_FILE", configPath)
-	key, err := rsa.GenerateKey(rand.Reader, 2048)
-	if err != nil {
-		t.Fatal(err)
-	}
-	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(key)})
-	cfg := map[string]any{
-		credentialKeyAuth:        "ApiKey",
-		credentialKeyTenancyOCID: "ocid1.tenancy.oc1..pqc-test",
-		credentialKeyUserOCID:    "ocid1.user.oc1..pqc-test",
-		credentialKeyPrivateKey:  string(keyPEM),
-		credentialKeyFingerprint: "00:11:22:33:44:55:66:77:88:99:aa:bb:cc:dd:ee:ff",
-		credentialKeyRegion:      "us-ashburn-1",
-	}
+	cfg := testAPIKeyConfiguration(t)
 	for _, customBundle := range []bool{false, true} {
 		name := "default TLS config"
 		if customBundle {
@@ -90,7 +73,7 @@ func TestInProcessProviderTLSNegotiation(t *testing.T) {
 						}
 						t.Setenv("custom_cert_location", bundlePath)
 					}
-					meta, err := newProviderMetaCache(1).getOrConfigureProviderMeta(context.Background(), "pqc-test", cfg, false)
+					meta, err := newProviderMetaCache(1).getOrConfigureProviderMeta(context.Background(), "pqc-test", cfg)
 					if err != nil {
 						t.Fatalf("configure embedded provider: %v", err)
 					}
@@ -138,5 +121,27 @@ func TestInProcessProviderTLSNegotiation(t *testing.T) {
 				})
 			}
 		})
+	}
+}
+
+func testAPIKeyConfiguration(t *testing.T) map[string]any {
+	t.Helper()
+	configPath := filepath.Join(t.TempDir(), "config")
+	if err := os.WriteFile(configPath, []byte("[DEFAULT]\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("OCI_CONFIG_FILE", configPath)
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(key)})
+	return map[string]any{
+		credentialKeyAuth:        "ApiKey",
+		credentialKeyTenancyOCID: "ocid1.tenancy.oc1..pqc-test",
+		credentialKeyUserOCID:    "ocid1.user.oc1..pqc-test",
+		credentialKeyPrivateKey:  string(keyPEM),
+		credentialKeyFingerprint: "00:11:22:33:44:55:66:77:88:99:aa:bb:cc:dd:ee:ff",
+		credentialKeyRegion:      "us-ashburn-1",
 	}
 }

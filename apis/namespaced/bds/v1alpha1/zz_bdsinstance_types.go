@@ -145,7 +145,7 @@ type BdsInstanceInitParameters struct {
 	// The SSH public key used to authenticate the cluster connection.
 	ClusterPublicKey *string `json:"clusterPublicKey,omitempty" tf:"cluster_public_key,omitempty"`
 
-	// Version of the Hadoop distribution
+	// Version of the Hadoop distribution. The SDK supports ODH3_0 for ODH 3 clusters, as well as ODH2_0, ODH1, ODH0_9, and CDH. Select a distribution and compatible bds_cluster_version_summary values supported by the service.
 	ClusterVersion *string `json:"clusterVersion,omitempty" tf:"cluster_version,omitempty"`
 
 	// (Updatable) The OCID of the compartment
@@ -193,7 +193,7 @@ type BdsInstanceInitParameters struct {
 	// Boolean flag specifying whether or not Kafka should be configured.
 	IsKafkaConfigured *bool `json:"isKafkaConfigured,omitempty" tf:"is_kafka_configured,omitempty"`
 
-	// Boolean flag specifying whether or not to persist the provided secret OCID and reuse it for future operations.
+	// (Updatable) Whether to persist the provided secret OCID and reuse it for future operations.
 	IsSecretReused *bool `json:"isSecretReused,omitempty" tf:"is_secret_reused,omitempty"`
 
 	// Boolean flag specifying whether or not the cluster should be setup as secure.
@@ -211,16 +211,22 @@ type BdsInstanceInitParameters struct {
 	// The master node in the BDS instance
 	MasterNode []MasterNodeInitParameters `json:"masterNode,omitempty" tf:"master_node,omitempty"`
 
+	// (Updatable) Increment this integer counter to move all existing Compute instances in the cluster into the Compute capacity reservations referenced by the cluster's current active BDS capacity reservation configuration. Each update must increase the previous value.
+	MoveInstancesIntoCapacityReservationTrigger *float64 `json:"moveInstancesIntoCapacityReservationTrigger,omitempty" tf:"move_instances_into_capacity_reservation_trigger,omitempty"`
+
+	// (Updatable) Increment this integer counter to move all existing Compute instances in the cluster out of their Compute capacity reservations and into on-demand capacity. Each update must increase the previous value.
+	MoveInstancesOutOfCapacityReservationTrigger *float64 `json:"moveInstancesOutOfCapacityReservationTrigger,omitempty" tf:"move_instances_out_of_capacity_reservation_trigger,omitempty"`
+
 	// Additional configuration of the user's network.
 	NetworkConfig []NetworkConfigInitParameters `json:"networkConfig,omitempty" tf:"network_config,omitempty"`
 
-	// (Updatable) The version of the patch to be updated.
+	// (Updatable) The version of the patch to be updated. To patch a selected node, use oci_bds_bds_instance_os_patch_action with the NODE_BASED strategy and node_ids.
 	OsPatchVersion *string `json:"osPatchVersion,omitempty" tf:"os_patch_version,omitempty"`
 
 	// (Updatable) An optional property when used triggers Remove Node from an Active Cluster. Takes the node ocid as input
 	RemoveNode *string `json:"removeNode,omitempty" tf:"remove_node,omitempty"`
 
-	// The list of nodes in the Big Data Service cluster.
+	// (Updatable) A list of node OCIDs to remove from an active cluster.
 	RemoveNodes []*string `json:"removeNodes,omitempty" tf:"remove_nodes,omitempty"`
 
 	// (Updatable) The secretId for the clusterAdminPassword.
@@ -270,7 +276,7 @@ type BdsInstanceObservation struct {
 	// The SSH public key used to authenticate the cluster connection.
 	ClusterPublicKey *string `json:"clusterPublicKey,omitempty" tf:"cluster_public_key,omitempty"`
 
-	// Version of the Hadoop distribution
+	// Version of the Hadoop distribution. The SDK supports ODH3_0 for ODH 3 clusters, as well as ODH2_0, ODH1, ODH0_9, and CDH. Select a distribution and compatible bds_cluster_version_summary values supported by the service.
 	ClusterVersion *string `json:"clusterVersion,omitempty" tf:"cluster_version,omitempty"`
 
 	// (Updatable) The OCID of the compartment
@@ -315,7 +321,7 @@ type BdsInstanceObservation struct {
 	// Boolean flag specifying whether or not Kafka should be configured.
 	IsKafkaConfigured *bool `json:"isKafkaConfigured,omitempty" tf:"is_kafka_configured,omitempty"`
 
-	// Boolean flag specifying whether or not to persist the provided secret OCID and reuse it for future operations.
+	// (Updatable) Whether to persist the provided secret OCID and reuse it for future operations.
 	IsSecretReused *bool `json:"isSecretReused,omitempty" tf:"is_secret_reused,omitempty"`
 
 	// Boolean flag specifying whether or not the cluster should be setup as secure.
@@ -333,10 +339,16 @@ type BdsInstanceObservation struct {
 	// The master node in the BDS instance
 	MasterNode []MasterNodeObservation `json:"masterNode,omitempty" tf:"master_node,omitempty"`
 
+	// (Updatable) Increment this integer counter to move all existing Compute instances in the cluster into the Compute capacity reservations referenced by the cluster's current active BDS capacity reservation configuration. Each update must increase the previous value.
+	MoveInstancesIntoCapacityReservationTrigger *float64 `json:"moveInstancesIntoCapacityReservationTrigger,omitempty" tf:"move_instances_into_capacity_reservation_trigger,omitempty"`
+
+	// (Updatable) Increment this integer counter to move all existing Compute instances in the cluster out of their Compute capacity reservations and into on-demand capacity. Each update must increase the previous value.
+	MoveInstancesOutOfCapacityReservationTrigger *float64 `json:"moveInstancesOutOfCapacityReservationTrigger,omitempty" tf:"move_instances_out_of_capacity_reservation_trigger,omitempty"`
+
 	// Additional configuration of the user's network.
 	NetworkConfig []NetworkConfigObservation `json:"networkConfig,omitempty" tf:"network_config,omitempty"`
 
-	// The list of nodes in the Big Data Service cluster.
+	// The list of nodes in the cluster.
 	Nodes []NodesObservation `json:"nodes,omitempty" tf:"nodes,omitempty"`
 
 	// The amount of master nodes should be created.
@@ -345,13 +357,13 @@ type BdsInstanceObservation struct {
 	// Number of nodes that require a maintenance reboot
 	NumberOfNodesRequiringMaintenanceReboot *float64 `json:"numberOfNodesRequiringMaintenanceReboot,omitempty" tf:"number_of_nodes_requiring_maintenance_reboot,omitempty"`
 
-	// (Updatable) The version of the patch to be updated.
+	// (Updatable) The version of the patch to be updated. To patch a selected node, use oci_bds_bds_instance_os_patch_action with the NODE_BASED strategy and node_ids.
 	OsPatchVersion *string `json:"osPatchVersion,omitempty" tf:"os_patch_version,omitempty"`
 
 	// (Updatable) An optional property when used triggers Remove Node from an Active Cluster. Takes the node ocid as input
 	RemoveNode *string `json:"removeNode,omitempty" tf:"remove_node,omitempty"`
 
-	// The list of nodes in the Big Data Service cluster.
+	// (Updatable) A list of node OCIDs to remove from an active cluster.
 	RemoveNodes []*string `json:"removeNodes,omitempty" tf:"remove_nodes,omitempty"`
 
 	// (Updatable) The secretId for the clusterAdminPassword.
@@ -408,7 +420,7 @@ type BdsInstanceParameters struct {
 	// +kubebuilder:validation:Optional
 	ClusterPublicKey *string `json:"clusterPublicKey,omitempty" tf:"cluster_public_key,omitempty"`
 
-	// Version of the Hadoop distribution
+	// Version of the Hadoop distribution. The SDK supports ODH3_0 for ODH 3 clusters, as well as ODH2_0, ODH1, ODH0_9, and CDH. Select a distribution and compatible bds_cluster_version_summary values supported by the service.
 	// +kubebuilder:validation:Optional
 	ClusterVersion *string `json:"clusterVersion,omitempty" tf:"cluster_version,omitempty"`
 
@@ -469,7 +481,7 @@ type BdsInstanceParameters struct {
 	// +kubebuilder:validation:Optional
 	IsKafkaConfigured *bool `json:"isKafkaConfigured,omitempty" tf:"is_kafka_configured,omitempty"`
 
-	// Boolean flag specifying whether or not to persist the provided secret OCID and reuse it for future operations.
+	// (Updatable) Whether to persist the provided secret OCID and reuse it for future operations.
 	// +kubebuilder:validation:Optional
 	IsSecretReused *bool `json:"isSecretReused,omitempty" tf:"is_secret_reused,omitempty"`
 
@@ -493,11 +505,19 @@ type BdsInstanceParameters struct {
 	// +kubebuilder:validation:Optional
 	MasterNode []MasterNodeParameters `json:"masterNode,omitempty" tf:"master_node,omitempty"`
 
+	// (Updatable) Increment this integer counter to move all existing Compute instances in the cluster into the Compute capacity reservations referenced by the cluster's current active BDS capacity reservation configuration. Each update must increase the previous value.
+	// +kubebuilder:validation:Optional
+	MoveInstancesIntoCapacityReservationTrigger *float64 `json:"moveInstancesIntoCapacityReservationTrigger,omitempty" tf:"move_instances_into_capacity_reservation_trigger,omitempty"`
+
+	// (Updatable) Increment this integer counter to move all existing Compute instances in the cluster out of their Compute capacity reservations and into on-demand capacity. Each update must increase the previous value.
+	// +kubebuilder:validation:Optional
+	MoveInstancesOutOfCapacityReservationTrigger *float64 `json:"moveInstancesOutOfCapacityReservationTrigger,omitempty" tf:"move_instances_out_of_capacity_reservation_trigger,omitempty"`
+
 	// Additional configuration of the user's network.
 	// +kubebuilder:validation:Optional
 	NetworkConfig []NetworkConfigParameters `json:"networkConfig,omitempty" tf:"network_config,omitempty"`
 
-	// (Updatable) The version of the patch to be updated.
+	// (Updatable) The version of the patch to be updated. To patch a selected node, use oci_bds_bds_instance_os_patch_action with the NODE_BASED strategy and node_ids.
 	// +kubebuilder:validation:Optional
 	OsPatchVersion *string `json:"osPatchVersion,omitempty" tf:"os_patch_version,omitempty"`
 
@@ -505,7 +525,7 @@ type BdsInstanceParameters struct {
 	// +kubebuilder:validation:Optional
 	RemoveNode *string `json:"removeNode,omitempty" tf:"remove_node,omitempty"`
 
-	// The list of nodes in the Big Data Service cluster.
+	// (Updatable) A list of node OCIDs to remove from an active cluster.
 	// +kubebuilder:validation:Optional
 	RemoveNodes []*string `json:"removeNodes,omitempty" tf:"remove_nodes,omitempty"`
 
@@ -558,7 +578,7 @@ type CloudSQLDetailsObservation struct {
 	// Details about Kerberos principals
 	KerberosDetails []KerberosDetailsObservation `json:"kerberosDetails,omitempty" tf:"kerberos_details,omitempty"`
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -646,7 +666,7 @@ type ComputeOnlyWorkerNodeInitParameters struct {
 	// The shape configuration requested for the node.
 	ShapeConfig []ComputeOnlyWorkerNodeShapeConfigInitParameters `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
@@ -674,7 +694,7 @@ type ComputeOnlyWorkerNodeObservation struct {
 	// The shape configuration requested for the node.
 	ShapeConfig []ComputeOnlyWorkerNodeShapeConfigObservation `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
 }
 
@@ -696,7 +716,7 @@ type ComputeOnlyWorkerNodeParameters struct {
 	// +kubebuilder:validation:Optional
 	ShapeConfig []ComputeOnlyWorkerNodeShapeConfigParameters `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -713,7 +733,7 @@ type ComputeOnlyWorkerNodeParameters struct {
 
 type ComputeOnlyWorkerNodeShapeConfigInitParameters struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -725,7 +745,7 @@ type ComputeOnlyWorkerNodeShapeConfigInitParameters struct {
 
 type ComputeOnlyWorkerNodeShapeConfigObservation struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -737,7 +757,7 @@ type ComputeOnlyWorkerNodeShapeConfigObservation struct {
 
 type ComputeOnlyWorkerNodeShapeConfigParameters struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	// +kubebuilder:validation:Optional
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
@@ -764,7 +784,7 @@ type EdgeNodeInitParameters struct {
 	// The shape configuration requested for the node.
 	ShapeConfig []EdgeNodeShapeConfigInitParameters `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
@@ -792,7 +812,7 @@ type EdgeNodeObservation struct {
 	// The shape configuration requested for the node.
 	ShapeConfig []EdgeNodeShapeConfigObservation `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
 }
 
@@ -814,7 +834,7 @@ type EdgeNodeParameters struct {
 	// +kubebuilder:validation:Optional
 	ShapeConfig []EdgeNodeShapeConfigParameters `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -831,7 +851,7 @@ type EdgeNodeParameters struct {
 
 type EdgeNodeShapeConfigInitParameters struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -843,7 +863,7 @@ type EdgeNodeShapeConfigInitParameters struct {
 
 type EdgeNodeShapeConfigObservation struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -855,7 +875,7 @@ type EdgeNodeShapeConfigObservation struct {
 
 type EdgeNodeShapeConfigParameters struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	// +kubebuilder:validation:Optional
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
@@ -873,7 +893,7 @@ type KafkaBrokerNodeInitParameters struct {
 	// The size of block volume in GB that needs to be attached to a given node. All the necessary details needed for attachment are managed by service itself.
 	BlockVolumeSizeInGbs *string `json:"blockVolumeSizeInGbs,omitempty" tf:"block_volume_size_in_gbs,omitempty"`
 
-	// The list of nodes in the Big Data Service cluster.
+	// The list of nodes in the cluster.
 	NumberOfKafkaNodes *float64 `json:"numberOfKafkaNodes,omitempty" tf:"number_of_kafka_nodes,omitempty"`
 
 	// Shape of the node
@@ -882,7 +902,7 @@ type KafkaBrokerNodeInitParameters struct {
 	// The shape configuration requested for the node.
 	ShapeConfig []KafkaBrokerNodeShapeConfigInitParameters `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
@@ -901,7 +921,7 @@ type KafkaBrokerNodeObservation struct {
 	// The size of block volume in GB that needs to be attached to a given node. All the necessary details needed for attachment are managed by service itself.
 	BlockVolumeSizeInGbs *string `json:"blockVolumeSizeInGbs,omitempty" tf:"block_volume_size_in_gbs,omitempty"`
 
-	// The list of nodes in the Big Data Service cluster.
+	// The list of nodes in the cluster.
 	NumberOfKafkaNodes *float64 `json:"numberOfKafkaNodes,omitempty" tf:"number_of_kafka_nodes,omitempty"`
 
 	// Shape of the node
@@ -910,7 +930,7 @@ type KafkaBrokerNodeObservation struct {
 	// The shape configuration requested for the node.
 	ShapeConfig []KafkaBrokerNodeShapeConfigObservation `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
 }
 
@@ -920,7 +940,7 @@ type KafkaBrokerNodeParameters struct {
 	// +kubebuilder:validation:Optional
 	BlockVolumeSizeInGbs *string `json:"blockVolumeSizeInGbs,omitempty" tf:"block_volume_size_in_gbs,omitempty"`
 
-	// The list of nodes in the Big Data Service cluster.
+	// The list of nodes in the cluster.
 	// +kubebuilder:validation:Optional
 	NumberOfKafkaNodes *float64 `json:"numberOfKafkaNodes" tf:"number_of_kafka_nodes,omitempty"`
 
@@ -932,7 +952,7 @@ type KafkaBrokerNodeParameters struct {
 	// +kubebuilder:validation:Optional
 	ShapeConfig []KafkaBrokerNodeShapeConfigParameters `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -949,7 +969,7 @@ type KafkaBrokerNodeParameters struct {
 
 type KafkaBrokerNodeShapeConfigInitParameters struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -961,7 +981,7 @@ type KafkaBrokerNodeShapeConfigInitParameters struct {
 
 type KafkaBrokerNodeShapeConfigObservation struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -973,7 +993,7 @@ type KafkaBrokerNodeShapeConfigObservation struct {
 
 type KafkaBrokerNodeShapeConfigParameters struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	// +kubebuilder:validation:Optional
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
@@ -1015,7 +1035,7 @@ type MasterNodeInitParameters struct {
 	// The shape configuration requested for the node.
 	ShapeConfig []MasterNodeShapeConfigInitParameters `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
@@ -1043,7 +1063,7 @@ type MasterNodeObservation struct {
 	// The shape configuration requested for the node.
 	ShapeConfig []MasterNodeShapeConfigObservation `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
 }
 
@@ -1065,7 +1085,7 @@ type MasterNodeParameters struct {
 	// +kubebuilder:validation:Optional
 	ShapeConfig []MasterNodeShapeConfigParameters `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1082,7 +1102,7 @@ type MasterNodeParameters struct {
 
 type MasterNodeShapeConfigInitParameters struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -1094,7 +1114,7 @@ type MasterNodeShapeConfigInitParameters struct {
 
 type MasterNodeShapeConfigObservation struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -1106,7 +1126,7 @@ type MasterNodeShapeConfigObservation struct {
 
 type MasterNodeShapeConfigParameters struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	// +kubebuilder:validation:Optional
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
@@ -1150,7 +1170,7 @@ type NetworkConfigParameters struct {
 
 type NodeTypeShapeConfigsInitParameters struct {
 
-	// The Big Data Service cluster node type.
+	// Cluster node type.
 	NodeType *string `json:"nodeType,omitempty" tf:"node_type,omitempty"`
 
 	// Shape of the node
@@ -1159,7 +1179,7 @@ type NodeTypeShapeConfigsInitParameters struct {
 
 type NodeTypeShapeConfigsObservation struct {
 
-	// The Big Data Service cluster node type.
+	// Cluster node type.
 	NodeType *string `json:"nodeType,omitempty" tf:"node_type,omitempty"`
 
 	// Shape of the node
@@ -1168,7 +1188,7 @@ type NodeTypeShapeConfigsObservation struct {
 
 type NodeTypeShapeConfigsParameters struct {
 
-	// The Big Data Service cluster node type.
+	// Cluster node type.
 	// +kubebuilder:validation:Optional
 	NodeType *string `json:"nodeType,omitempty" tf:"node_type,omitempty"`
 
@@ -1212,10 +1232,10 @@ type NodesObservation struct {
 	// The aggregate size of all local disks, in gigabytes. If the instance does not have any local disks, this field is null.
 	LocalDisksTotalSizeInGbs *float64 `json:"localDisksTotalSizeInGbs,omitempty" tf:"local_disks_total_size_in_gbs,omitempty"`
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
-	// The Big Data Service cluster node type.
+	// Cluster node type.
 	NodeType *string `json:"nodeType,omitempty" tf:"node_type,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -1239,7 +1259,7 @@ type NodesObservation struct {
 	// (Updatable) The target state for the Bds Instance. Could be set to ACTIVE or INACTIVE.
 	State *string `json:"state,omitempty" tf:"state,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
 
 	// The time the BDS capacity reservation configuration was created, shown as an RFC 3339 formatted datetime string.
@@ -1280,7 +1300,7 @@ type UtilNodeInitParameters struct {
 	// The shape configuration requested for the node.
 	ShapeConfig []UtilNodeShapeConfigInitParameters `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
@@ -1308,7 +1328,7 @@ type UtilNodeObservation struct {
 	// The shape configuration requested for the node.
 	ShapeConfig []UtilNodeShapeConfigObservation `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
 }
 
@@ -1330,7 +1350,7 @@ type UtilNodeParameters struct {
 	// +kubebuilder:validation:Optional
 	ShapeConfig []UtilNodeShapeConfigParameters `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1347,7 +1367,7 @@ type UtilNodeParameters struct {
 
 type UtilNodeShapeConfigInitParameters struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -1359,7 +1379,7 @@ type UtilNodeShapeConfigInitParameters struct {
 
 type UtilNodeShapeConfigObservation struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -1371,7 +1391,7 @@ type UtilNodeShapeConfigObservation struct {
 
 type UtilNodeShapeConfigParameters struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	// +kubebuilder:validation:Optional
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
@@ -1398,7 +1418,7 @@ type WorkerNodeInitParameters struct {
 	// The shape configuration requested for the node.
 	ShapeConfig []WorkerNodeShapeConfigInitParameters `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
@@ -1426,7 +1446,7 @@ type WorkerNodeObservation struct {
 	// The shape configuration requested for the node.
 	ShapeConfig []WorkerNodeShapeConfigObservation `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	SubnetID *string `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
 }
 
@@ -1448,7 +1468,7 @@ type WorkerNodeParameters struct {
 	// +kubebuilder:validation:Optional
 	ShapeConfig []WorkerNodeShapeConfigParameters `json:"shapeConfig,omitempty" tf:"shape_config,omitempty"`
 
-	// The OCID of the subnet in which the node will be created.
+	// The OCID of the subnet in which the node should be created
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/networking/v1alpha1.Subnet
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
@@ -1465,7 +1485,7 @@ type WorkerNodeParameters struct {
 
 type WorkerNodeShapeConfigInitParameters struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -1477,7 +1497,7 @@ type WorkerNodeShapeConfigInitParameters struct {
 
 type WorkerNodeShapeConfigObservation struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 
 	// The number of NVMe drives to be used for storage. A single drive has 6.8 TB available.
@@ -1489,7 +1509,7 @@ type WorkerNodeShapeConfigObservation struct {
 
 type WorkerNodeShapeConfigParameters struct {
 
-	// The total amount of memory available to the node, in gigabytes.
+	// The total amount of memory available to the node, in gigabytes
 	// +kubebuilder:validation:Optional
 	MemoryInGbs *float64 `json:"memoryInGbs,omitempty" tf:"memory_in_gbs,omitempty"`
 

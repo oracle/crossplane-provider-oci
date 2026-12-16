@@ -64,6 +64,17 @@ spec:
             private_endpoint_id: ${oci_dataflow_private_endpoint.test_private_endpoint.id}
             subnet_id: ${oci_core_subnet.test_subnet.id}
           maximum_bandwidth_mbps: ${var.model_deployment_model_deployment_configuration_details_infrastructure_configuration_details_maximum_bandwidth_mbps}
+          model_deployment_resource_configuration:
+          - resource_limit_configuration:
+            - memory_in_gbs: ${var.model_deployment_model_deployment_configuration_details_infrastructure_configuration_details_model_deployment_resource_configuration_resource_limit_configuration_memory_in_gbs}
+              ocpus: ${var.model_deployment_model_deployment_configuration_details_infrastructure_configuration_details_model_deployment_resource_configuration_resource_limit_configuration_ocpus}
+            resource_request_configuration:
+            - gpus: ${var.model_deployment_model_deployment_configuration_details_infrastructure_configuration_details_model_deployment_resource_configuration_resource_request_configuration_gpus}
+              memory_in_gbs: ${var.model_deployment_model_deployment_configuration_details_infrastructure_configuration_details_model_deployment_resource_configuration_resource_request_configuration_memory_in_gbs}
+              ocpus: ${var.model_deployment_model_deployment_configuration_details_infrastructure_configuration_details_model_deployment_resource_configuration_resource_request_configuration_ocpus}
+          network_configuration:
+          - network_type: ${var.model_deployment_model_deployment_configuration_details_infrastructure_configuration_details_network_configuration_network_type}
+            subnet_id: ${oci_core_subnet.test_subnet.id}
           scaling_policy:
           - auto_scaling_policies:
             - auto_scaling_policy_type: ${var.model_deployment_model_deployment_configuration_details_infrastructure_configuration_details_scaling_policy_auto_scaling_policies_auto_scaling_policy_type}
@@ -100,6 +111,7 @@ spec:
             private_endpoint_id: ${oci_dataflow_private_endpoint.test_private_endpoint.id}
             subnet_id: ${oci_core_subnet.test_subnet.id}
           maximum_bandwidth_mbps: ${var.model_deployment_model_deployment_configuration_details_model_configuration_details_maximum_bandwidth_mbps}
+          model_artifact_signature_id: ${oci_datascience_model_artifact_signature.test_model_artifact_signature.id}
           model_id: ${oci_datascience_model.test_model.id}
           scaling_policy:
           - auto_scaling_policies:

@@ -7,196 +7,144 @@ package config
 
 import (
 	"context"
+	"errors"
+	"io"
+	"net"
+	"net/http"
 	"strings"
+	"time"
 
-	"github.com/crossplane/crossplane-runtime/v2/pkg/fieldpath"
+	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
-
-	"github.com/oracle/provider-oci/internal/psql"
+	"github.com/oracle/oci-go-sdk/v65/common"
+	"github.com/oracle/oci-go-sdk/v65/psql"
 )
 
-const psqlCredentialRevisionField = "applied_credential_revision"
+func psqlDbSystemDiff(diff *terraform.InstanceDiff, state *terraform.InstanceState, config *terraform.ResourceConfig) (*terraform.InstanceDiff, error) {
+	if diff == nil || state == nil || state.ID == "" {
+		return diff, nil
+	}
+	// Only the transition from an imported empty username to the observed administrator is safe.
+	if user := diff.Attributes["credentials.0.username"]; user != nil && user.Old == "" && user.New != "" &&
+		!user.NewComputed && !user.NewRemoved && user.New == state.Attributes["admin_username"] {
+		user.RequiresNew = false
+	}
+	if config == nil {
+		return diff, nil
+	}
+	if _, configured := config.Raw["instances_details"]; configured {
+		return diff, nil
+	}
+	count := diff.Attributes["instances_details.#"]
+	if count == nil || count.Old != "" || count.New != "" || !count.NewComputed || count.NewRemoved || !count.RequiresNew {
+		return diff, nil
+	}
+	for key := range diff.Attributes {
+		if key != "instances_details.#" && strings.HasPrefix(key, "instances_details.") {
+			return diff, nil
+		}
+	}
+	// The SDK marks an absent optional and computed list as a replacement.
+	delete(diff.Attributes, "instances_details.#")
+	return diff, nil
+}
 
 func configurePsqlDbSystem(resource *schema.Resource) {
 	if resource == nil {
 		return
 	}
-	create := resource.CreateContext
-	resource.CreateContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
-		provider, revision := psqlProviderMeta(meta)
-		if credentials, exists := data.GetOkExists("credentials"); exists && len(credentials.([]interface{})) > 0 {
-			if details, exists := data.GetOkExists("credentials.0.password_details"); exists && len(details.([]interface{})) > 0 {
-				if diagnostics := validatePsqlPasswordType(data); diagnostics.HasError() {
-					return diagnostics
-				}
-				return applyPsqlCredentials(ctx, data, provider, revision, create)
-			}
-		}
-		return create(ctx, data, provider)
+	resource.Schema["primary_db_instance_id"] = &schema.Schema{
+		Type: schema.TypeString, Computed: true,
+		Description: "The ID of the primary database instance. Only select a replica for removal when this ID is non-empty.",
 	}
 	read := resource.ReadContext
 	resource.ReadContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
-		provider, revision := psqlProviderMeta(meta)
-		admin, _ := data.Get("admin_username").(string)
-		created, _ := data.Get("time_created").(string)
-		username, _ := data.Get("credentials.0.username").(string)
-		// Upjet seeds desired parameters into state when no observation exists.
-		observed := admin != "" || created != ""
-		if err := data.Set("admin_username", ""); err != nil {
-			return diag.FromErr(err)
-		}
-		diagnostics := read(ctx, data, provider)
+		diagnostics := read(ctx, data, meta)
 		if diagnostics.HasError() || data.Id() == "" {
-			if err := data.Set("admin_username", admin); err != nil {
-				return append(diagnostics, diag.FromErr(err)...)
-			}
 			return diagnostics
 		}
-		var needsReset bool
-		if revision != nil {
-			if err := revision.Verify(ctx); err != nil {
-				return append(diagnostics, diag.FromErr(err)...)
-			}
-			var err error
-			needsReset, err = revision.NeedsReset(ctx, data.Id(), data.Get(psqlCredentialRevisionField).(string))
-			if err != nil {
-				return append(diagnostics, diag.FromErr(err)...)
-			}
-		}
-		if _, exists := data.GetOkExists("instances_details"); !exists || !observed {
-			if err := data.Set("instances_details", []interface{}{}); err != nil {
-				return append(diagnostics, diag.FromErr(err)...)
-			}
-		}
-		if !observed || username == "" {
-			if err := data.Set("credentials", nil); err != nil {
-				return append(diagnostics, diag.FromErr(err)...)
-			}
-		} else if needsReset {
-			// A cold Upjet tracker reconstructs the old password from the current Secret.
-			credentials := data.Get("credentials").([]interface{})
-			credentials[0].(map[string]interface{})["password_details"] = nil
-			if err := data.Set("credentials", credentials); err != nil {
-				return append(diagnostics, diag.FromErr(err)...)
-			}
-		} else if err := clearObservedVaultPassword(data); err != nil {
+		// A stale ID beside a fresh instance list could make a controller select
+		// the new primary for removal. Clear the ID if the lookup fails.
+		primaryID := lookupPsqlPrimaryDbInstanceID(ctx, data.Id(), meta)
+		if err := data.Set("primary_db_instance_id", primaryID); err != nil {
 			return append(diagnostics, diag.FromErr(err)...)
 		}
 		return diagnostics
 	}
-	update := resource.UpdateContext
-	resource.UpdateContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
-		provider, revision := psqlProviderMeta(meta)
-		var passwordChanged bool
-		if _, exists := data.GetOkExists("credentials"); exists && data.HasChange("credentials") {
-			admin, _ := data.Get("admin_username").(string)
-			username, _ := data.Get("credentials.0.username").(string)
-			if admin == "" || username != admin {
-				return diag.Errorf("credentials username does not match the observed administrator")
-			}
-			if _, exists := data.GetOkExists("credentials.0.password_details"); exists && data.HasChange("credentials.0.password_details") {
-				if diagnostics := validatePsqlPasswordType(data); diagnostics.HasError() {
-					return diagnostics
-				}
-				passwordChanged = true
-			}
-		}
-		operations, exists := data.GetOkExists("patch_operations")
-		hasOperations := exists && len(operations.([]interface{})) != 0
-		if hasOperations != data.HasChange("instance_count") {
-			return diag.Errorf("please update the instance count of the dbSystem while doing a patch operation to add/remove replica")
-		}
-		// shortcut: OCI provider 9.10 sends an empty patch when the list is absent, remove when the provider fixes this.
-		if !exists {
-			if err := data.Set("patch_operations", []interface{}{}); err != nil {
-				return diag.FromErr(err)
-			}
-		}
-		if passwordChanged {
-			if revision != nil {
-				var err error
-				ctx, err = revision.WithResetAttempt(ctx, data.Id())
-				if err != nil {
-					return diag.FromErr(err)
-				}
-			}
-			return applyPsqlCredentials(ctx, data, provider, revision, update)
-		}
-		return update(ctx, data, provider)
-	}
-	deleteResource := resource.DeleteContext
-	resource.DeleteContext = func(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
-		provider, _ := psqlProviderMeta(meta)
-		return deleteResource(ctx, data, provider)
-	}
 }
 
-func omitUnusedVaultPassword(_ map[string]any, parameters map[string]any) error {
-	fields := fieldpath.Pave(parameters)
-	mode, _ := fields.GetString("credentials[0].password_details[0].password_type")
-	if strings.EqualFold(mode, "VAULT_SECRET") {
-		return fields.DeleteField("credentials[0].password_details[0].password")
+func lookupPsqlPrimaryDbInstanceID(ctx context.Context, dbSystemID string, meta any) string {
+	clients, ok := meta.(interface{ PostgresqlClient() *psql.PostgresqlClient })
+	if !ok {
+		return ""
 	}
-	return nil
+	client := clients.PostgresqlClient()
+	if client == nil {
+		return ""
+	}
+	// An optional lookup must not affect native reads through the shared breaker.
+	lookupClient := *client
+	lookupClient.Configuration.CircuitBreaker = nil
+	// The deadline bounds HTTP requests and retry waits. Credential signing can outlast it.
+	lookupCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+
+	primaryID, retry := requestPsqlPrimaryDbInstanceID(lookupCtx, &lookupClient, dbSystemID)
+	if !retry {
+		return primaryID
+	}
+	timer := time.NewTimer(250 * time.Millisecond)
+	defer timer.Stop()
+	select {
+	case <-lookupCtx.Done():
+		return ""
+	case <-timer.C:
+	}
+	if lookupCtx.Err() != nil {
+		return ""
+	}
+	primaryID, _ = requestPsqlPrimaryDbInstanceID(lookupCtx, &lookupClient, dbSystemID)
+	return primaryID
 }
 
-func clearObservedVaultPassword(data *schema.ResourceData) error {
-	mode, _ := data.Get("credentials.0.password_details.0.password_type").(string)
-	password, _ := data.Get("credentials.0.password_details.0.password").(string)
-	if !strings.EqualFold(mode, "VAULT_SECRET") || password == "" {
-		return nil
+func requestPsqlPrimaryDbInstanceID(ctx context.Context, client *psql.PostgresqlClient, dbSystemID string) (id string, retry bool) {
+	request := psql.GetPrimaryDbInstanceRequest{DbSystemId: &dbSystemID}
+	httpRequest, err := request.HTTPRequest(http.MethodGet, "/dbSystems/{dbSystemId}/primaryDbInstance", nil, nil)
+	if err != nil {
+		return "", false
 	}
-	credentials := data.Get("credentials").([]interface{})
-	details := data.Get("credentials.0.password_details").([]interface{})
-	delete(details[0].(map[string]interface{}), "password")
-	credentials[0].(map[string]interface{})["password_details"] = details
-	return data.Set("credentials", credentials)
-}
-
-func psqlProviderMeta(meta any) (any, *psql.CredentialRevision) {
-	if revision, ok := meta.(*psql.CredentialRevision); ok {
-		return revision.ProviderMeta, revision
-	}
-	return meta, nil
-}
-
-func applyPsqlCredentials(ctx context.Context, data *schema.ResourceData, provider any, revision *psql.CredentialRevision, apply func(context.Context, *schema.ResourceData, any) diag.Diagnostics) diag.Diagnostics {
-	if revision != nil {
-		if err := revision.Verify(ctx); err != nil {
-			return diag.FromErr(err)
+	// The SDK retry paths can race on cancellation or sleep after a 401.
+	httpResponse, err := client.CallWithDetails(ctx, &httpRequest, common.ClientCallDetails{
+		Signer:        client.Signer,
+		ServiceName:   "postgresql",
+		OperationName: "GetPrimaryDbInstance",
+	})
+	defer common.CloseBodyIfValid(httpResponse)
+	if httpResponse != nil {
+		status := httpResponse.StatusCode
+		if status == http.StatusTooManyRequests || (status >= 500 && status < 600) {
+			return "", true
 		}
 	}
-	diagnostics := apply(ctx, data, provider)
-	if revision != nil && !diagnostics.HasError() {
-		if err := psql.ConfirmReset(ctx); err != nil {
-			return append(diagnostics, diag.FromErr(err)...)
-		}
-		if err := data.Set(psqlCredentialRevisionField, revision.AppliedTo(data.Id())); err != nil {
-			return append(diagnostics, diag.FromErr(err)...)
+	if err == nil {
+		response := psql.GetPrimaryDbInstanceResponse{RawResponse: httpResponse}
+		err = common.UnmarshalResponse(httpResponse, &response)
+		if err == nil && response.DbInstanceId != nil {
+			return *response.DbInstanceId, false
 		}
 	}
-	return diagnostics
+	var netErr net.Error
+	return "", errors.As(err, &netErr) || errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF)
 }
 
-func validatePsqlPasswordType(data *schema.ResourceData) diag.Diagnostics {
-	passwordType, _ := data.Get("credentials.0.password_details.0.password_type").(string)
-	switch strings.ToLower(passwordType) {
-	case "plain_text", "vault_secret":
-		return nil
-	default:
-		return diag.Errorf("unsupported credentials password type")
-	}
-}
+type psqlPrimaryIDConversion struct{}
 
-func psqlCredentialsDiff(diff *terraform.InstanceDiff, state *terraform.InstanceState, _ *terraform.ResourceConfig) (*terraform.InstanceDiff, error) {
-	if diff == nil || state == nil || state.ID == "" {
-		return diff, nil
+func (psqlPrimaryIDConversion) Convert(params map[string]any, _ *ujconfig.Resource, mode ujconfig.Mode) (map[string]any, error) {
+	if mode == ujconfig.FromTerraform && (params["primary_db_instance_id"] == "" || params["primary_db_instance_id"] == nil) {
+		// An explicit null clears the previous observation when the lookup has no ID.
+		params["primary_db_instance_id"] = nil
 	}
-	username := diff.Attributes["credentials.0.username"]
-	if username != nil && username.Old == "" && username.New != "" && !username.NewComputed && !username.NewRemoved && username.New == state.Attributes["admin_username"] {
-		username.RequiresNew = false
-	}
-	return diff, nil
+	return params, nil
 }

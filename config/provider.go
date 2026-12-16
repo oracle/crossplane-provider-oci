@@ -72,13 +72,15 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 	sdkProvider := terraformSDKProvider(sdkResourceNames)
 	if useTerraformJSONGenerationSchema {
 		applyTerraformJSONGenerationSchemas(sdkProvider, []byte(providerSchema))
-	} else {
-		configurePsqlDbSystem(sdkProvider.ResourcesMap["oci_psql_db_system"])
 	}
+	configurePsqlDbSystem(sdkProvider.ResourcesMap["oci_psql_db_system"])
 	if psql := sdkProvider.ResourcesMap["oci_psql_db_system"]; psql != nil {
 		psql.Schema[psqlCredentialRevisionField] = &schema.Schema{
 			Type: schema.TypeString, Computed: true,
 			Description: "Revision of the Kubernetes Secret references last applied to the administrator credentials.",
+		}
+		if !useTerraformJSONGenerationSchema {
+			configurePsqlCredentials(psql)
 		}
 	}
 
@@ -110,15 +112,26 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 		ujconfig.WithMainTemplate(hack.MainTemplate),
 	)
 
+	if useTerraformJSONGenerationSchema {
+		removeStaleExampleFields(pc)
+		configureGenerationMetadata(pc)
+	}
 	pc.AddResourceConfigurator("oci_psql_db_system", func(r *ujconfig.Resource) {
-		r.LateInitializer.IgnoredFields = []string{"credentials"}
-		if !useTerraformJSONGenerationSchema {
-			r.TerraformCustomDiff = psqlCredentialsDiff
-			r.TerraformConfigurationInjector = omitUnusedVaultPassword
+		r.TerraformConversions = append(r.TerraformConversions, psqlPrimaryIDConversion{})
+		r.TerraformCustomDiff = psqlDbSystemDiff
+		r.LateInitializer.IgnoredFields = append(r.LateInitializer.IgnoredFields, "credentials")
+		r.TerraformConfigurationInjector = omitUnusedVaultPassword
+		if r.MetaResource != nil {
+			if r.MetaResource.ArgumentDocs == nil {
+				r.MetaResource.ArgumentDocs = map[string]string{}
+			}
+			r.MetaResource.ArgumentDocs["primary_db_instance_id"] = ""
 		}
 	})
-
 	register(pc)
+	if useTerraformJSONGenerationSchema {
+		configureChildTenancyParent(pc)
+	}
 	configureSDKv2ScalarMapServerSideApplyMergeStrategies(pc)
 	pc.ConfigureResources()
 	return pc

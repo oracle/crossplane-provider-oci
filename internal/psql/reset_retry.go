@@ -84,14 +84,14 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 	if attempt.Outcome == resetInvalidated {
 		return nil, unresolvedReset("OCI invalidated its retry token")
 	}
-	if attempt.Work != "" {
+	if attempt.hasReceipt() {
 		return d.confirm(ctx, prepared)
 	}
 	if !prepared.fresh && !attempt.Replayed {
 		return nil, fmt.Errorf("PostgreSQL password reset replay was not saved in status")
 	}
 	if age := time.Since(attempt.Started); age < 0 || age >= resetRetryWindow {
-		return nil, unresolvedReset("its retry window ended before OCI returned a work request")
+		return nil, unresolvedReset("its retry window ended before OCI acceptance was recorded")
 	}
 
 	response, err := d.upstream.Do(req)
@@ -102,15 +102,21 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 	case response.StatusCode >= 200 && response.StatusCode < 300:
 		response.Body.Close()
 		work := response.Header.Get("opc-work-request-id")
-		if work == "" {
-			return nil, fmt.Errorf("OCI accepted the PostgreSQL password reset without a work request ID")
+		if work == "" && response.StatusCode != http.StatusAccepted {
+			return nil, fmt.Errorf("unexpected PostgreSQL reset response without a work request (HTTP %d)", response.StatusCode)
 		}
 		if err := prepared.update(ctx, func(current *resetAttempt) (*resetAttempt, error) {
+			if work == "" {
+				if current.Work == "" {
+					current.Outcome = resetAccepted
+				}
+				return current, nil
+			}
 			if current.Work != "" && current.Work != work {
 				return nil, fmt.Errorf("PostgreSQL password reset receipt conflicts with the recorded attempt")
 			}
 			current.Work = work
-			if current.Outcome == resetInvalidated {
+			if current.Outcome == resetInvalidated || current.Outcome == resetAccepted {
 				current.Outcome = ""
 			}
 			return current, nil
@@ -135,7 +141,7 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 			}); err != nil {
 				return nil, err
 			}
-			if prepared.attempt.Work != "" {
+			if prepared.attempt.hasReceipt() {
 				return d.confirm(ctx, prepared)
 			}
 			return nil, unresolvedReset("OCI invalidated its retry token")
@@ -151,7 +157,11 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 }
 
 func (d resetDispatcher) confirm(ctx context.Context, prepared *preparedReset) (*http.Response, error) {
-	if err := prepared.checkWork(ctx, d.oci); err != nil {
+	if prepared.attempt.Outcome == resetAccepted {
+		if err := prepared.attempt.checkActive(ctx, d.oci); err != nil {
+			return nil, err
+		}
+	} else if err := prepared.checkWork(ctx, d.oci); err != nil {
 		return nil, err
 	}
 	if err := prepared.intent.confirmReceipt(ctx, prepared.attempt); err != nil {
@@ -167,6 +177,8 @@ func isResetRequest(req *http.Request) bool {
 
 func acceptedReset(work string) *http.Response {
 	resp := &http.Response{StatusCode: http.StatusAccepted, Body: http.NoBody, Header: make(http.Header)}
-	resp.Header.Set("opc-work-request-id", work)
+	if work != "" {
+		resp.Header.Set("opc-work-request-id", work)
+	}
 	return resp
 }
