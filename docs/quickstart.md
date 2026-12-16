@@ -530,6 +530,8 @@ Keep `Create` and `Delete` disabled during adoption. With `["Observe", "Update"]
 
 If adoption fails, pause reconciliation and check the actual login and database settings before retrying. A failed update can leave a changed password. Pausing does not cancel a request already sent to OCI. To abandon adoption, set the policy back to `["Observe"]` while paused. Verify that the live policy matches, remove the pause, then remove the managed resource. If you use GitOps, apply these changes in order. Removing the resource does not roll back changes already applied.
 
+If OCI rejects a new reset with HTTP 400 and `InvalidParameter`, the provider records `INVALID_PARAMETER` in `status.passwordResetAttempt`. It stops sending that revision, including after a restart. Correct the Secret or Vault reference to resume. If OCI rejects a replay after an uncertain outcome, verify the earlier reset before clearing the attempt.
+
 OCI can accept a reset without returning a work request ID. In that case the provider records `ACCEPTED` in `status.passwordResetAttempt` and checks that the same database is `ACTIVE` before continuing. If OCI returns a work request ID, the provider waits for that request to succeed. The provider cannot read the password from OCI. To verify the new password, connect to PostgreSQL over TLS.
 
 The provider tracks plaintext credentials by Kubernetes Secret revision. An update to the Secret's metadata or another key can trigger a reset. The first reconciliation after an upgrade can also trigger a reset if the database has managed plaintext credentials and no recorded revision.

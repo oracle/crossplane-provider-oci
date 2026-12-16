@@ -466,6 +466,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		t.Fatal("expected failed reset")
 	}
 	failReset.Store(false)
+	rotate(t, "corrected-rotation")
 	obj = obj.DeepCopy()
 	connector = newConnector()
 	external, observation = observe(t, connector, obj)
@@ -675,7 +676,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			}
 		})
 	}
-	t.Run("failed takeover retries", func(t *testing.T) {
+	t.Run("invalid takeover waits for corrected Secret across restart", func(t *testing.T) {
 		currentAdmin.Store("admin")
 		item := &api.PsqlDbSystem{ObjectMeta: metav1.ObjectMeta{Name: "retry", Namespace: "default", UID: types.UID("retry")}}
 		meta.SetExternalName(item, "db")
@@ -689,6 +690,15 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 		if err == nil || resets.Load() != before+1 {
 			t.Fatalf("failed reset: error = %v, attempts = %d", err, resets.Load()-before)
 		}
+		for _, client := range []*ujcontroller.TerraformPluginSDKConnector{c, newConnectorWithMeta(newClientMeta(t))} {
+			e, observed := observe(t, client, item)
+			_, err := e.Update(ctx, item)
+			if observed.ResourceUpToDate || err == nil || !strings.Contains(err.Error(), "InvalidParameter") ||
+				resets.Load() != before+1 || item.Status.AtProvider.AppliedCredentialRevision != nil {
+				t.Fatalf("unchanged invalid credentials: error = %v, requests = %d", err, resets.Load()-before)
+			}
+		}
+		rotate(t, "corrected-takeover")
 		e, observation := observe(t, c, item)
 		if observation.ResourceUpToDate {
 			t.Fatalf("retry observation = %+v", observation)
@@ -859,8 +869,9 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 			firstStatus          int
 			acceptFirst          bool
 		}{
-			{name: "rejection before acceptance", firstStatus: http.StatusBadRequest, wantFirstError: "first reset request rejected"},
+			{name: "rejection before acceptance", firstStatus: http.StatusBadRequest, wantFirstError: "InvalidParameter"},
 			{name: "invalidation before acceptance", firstStatus: http.StatusConflict, wantFirstError: "OCI invalidated its retry token"},
+			{name: "acceptance before rejection", firstStatus: http.StatusBadRequest, acceptFirst: true},
 			{name: "acceptance before invalidation", firstStatus: http.StatusConflict, acceptFirst: true},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
@@ -1105,10 +1116,11 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 	t.Run("resume or pause when a reset cannot be replayed", func(t *testing.T) {
 		for _, tc := range []struct {
 			name, workStatus, wantError string
-			expire, invalidate          bool
+			expire, invalidate, reject  bool
 		}{
 			{name: "expired token without work request", expire: true, wantError: "retry window ended"},
 			{name: "invalidated token", invalidate: true, wantError: "OCI invalidated its retry token"},
+			{name: "validation failure on replay", reject: true, wantError: "rejected a replay with InvalidParameter"},
 			{name: "known work after token expiry", expire: true, workStatus: "SUCCEEDED"},
 			{name: "failed reset work", workStatus: "FAILED", wantError: "ended with status FAILED"},
 		} {
@@ -1157,6 +1169,8 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 					resetWorkStatus.Store(tc.workStatus)
 				}
 				invalidateReset.Store(tc.invalidate)
+				failReset.Store(tc.reject)
+				defer failReset.Store(false)
 
 				retry := func() error {
 					t.Helper()
@@ -1168,7 +1182,7 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 					return err
 				}
 				wantPosts := postsBefore + 1
-				if tc.invalidate {
+				if tc.invalidate || tc.reject {
 					wantPosts++
 				}
 				err := retry()
@@ -1181,8 +1195,15 @@ func TestPsqlCredentialsConnector(t *testing.T) {
 						t.Fatalf("expected reset to stay pending with %q, got %v", tc.wantError, err)
 					}
 					invalidateReset.Store(false)
+					failReset.Store(false)
 					if err := retry(); err == nil || !strings.Contains(err.Error(), tc.wantError) {
 						t.Fatalf("second restart did not preserve reset outcome: %v", err)
+					}
+				}
+				if tc.reject {
+					rotate(t, "changed-after-ambiguous-replay")
+					if err := retry(); err == nil || !strings.Contains(err.Error(), "unconfirmed reset") {
+						t.Fatalf("new credentials bypassed ambiguous replay: %v", err)
 					}
 				}
 				if resets.Load() != wantPosts {

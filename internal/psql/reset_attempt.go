@@ -30,6 +30,7 @@ const (
 	resetFailed            = "FAILED"
 	resetCanceled          = "CANCELED"
 	resetInvalidated       = "INVALIDATED"
+	resetRejected          = "INVALID_PARAMETER"
 	resetRetryWindow       = 24*time.Hour - time.Minute
 )
 
@@ -99,7 +100,7 @@ func readResetAttempt(obj resetResource) (*resetAttempt, error) {
 	}
 	switch attempt.Outcome {
 	case "", resetInvalidated:
-	case resetAccepted:
+	case resetAccepted, resetRejected:
 		if attempt.Work != "" {
 			return nil, fmt.Errorf("unexpected work ID for a PostgreSQL reset without a work request")
 		}
@@ -203,6 +204,8 @@ func (i *resetIntent) prepare(ctx context.Context, oci *psql.PostgresqlClient) (
 		}
 		switch {
 		case prior.Outcome == resetSucceeded || prior.Outcome == resetFailed || prior.Outcome == resetCanceled:
+		case prior.Outcome == resetRejected && !prior.Replayed:
+			// A definitive rejection permits a corrected revision. A replay cannot rule out prior acceptance.
 		case prior.Outcome == resetAccepted:
 			if err := prior.checkActive(ctx, oci); err != nil {
 				return nil, err

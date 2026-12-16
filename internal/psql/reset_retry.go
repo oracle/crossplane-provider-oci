@@ -81,8 +81,8 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 		return nil, errors.Join(err, prepared.rollback(ctx))
 	}
 	attempt := prepared.attempt
-	if attempt.Outcome == resetInvalidated {
-		return nil, unresolvedReset("OCI invalidated its retry token")
+	if err := attempt.rejection(); err != nil {
+		return nil, err
 	}
 	if attempt.hasReceipt() {
 		return d.confirm(ctx, prepared)
@@ -116,7 +116,7 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 				return nil, fmt.Errorf("PostgreSQL password reset receipt conflicts with the recorded attempt")
 			}
 			current.Work = work
-			if current.Outcome == resetInvalidated || current.Outcome == resetAccepted {
+			if current.Outcome == resetInvalidated || current.Outcome == resetAccepted || current.Outcome == resetRejected {
 				current.Outcome = ""
 			}
 			return current, nil
@@ -124,18 +124,27 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 			return nil, err
 		}
 		return d.confirm(ctx, prepared)
-	case response.StatusCode == http.StatusConflict:
+	case response.StatusCode == http.StatusConflict || response.StatusCode == http.StatusBadRequest:
 		body, err := io.ReadAll(response.Body)
 		response.Body.Close()
 		if err != nil {
 			return nil, err
 		}
 		var failure struct{ Code string }
-		if json.Unmarshal(body, &failure) == nil && failure.Code == "InvalidatedRetryToken" {
+		outcome := ""
+		if json.Unmarshal(body, &failure) == nil {
+			switch {
+			case response.StatusCode == http.StatusConflict && failure.Code == "InvalidatedRetryToken":
+				outcome = resetInvalidated
+			case response.StatusCode == http.StatusBadRequest && failure.Code == "InvalidParameter":
+				outcome = resetRejected
+			}
+		}
+		if outcome != "" {
 			if err := prepared.update(ctx, func(current *resetAttempt) (*resetAttempt, error) {
-				// A token rejection cannot erase a receipt from another submission of the same attempt.
+				// A rejection cannot erase a receipt from another submission of the same attempt.
 				if current.Outcome == "" && current.Work == "" {
-					current.Outcome = resetInvalidated
+					current.Outcome = outcome
 				}
 				return current, nil
 			}); err != nil {
@@ -144,16 +153,29 @@ func (d resetDispatcher) Do(req *http.Request) (*http.Response, error) {
 			if prepared.attempt.hasReceipt() {
 				return d.confirm(ctx, prepared)
 			}
-			return nil, unresolvedReset("OCI invalidated its retry token")
+			return nil, prepared.attempt.rejection()
+		}
+		if response.StatusCode == http.StatusBadRequest {
+			if err := prepared.rollback(ctx); err != nil {
+				return nil, err
+			}
 		}
 		response.Body = io.NopCloser(bytes.NewReader(body))
-	case response.StatusCode == http.StatusBadRequest && prepared.fresh:
-		if err := prepared.rollback(ctx); err != nil {
-			response.Body.Close()
-			return nil, err
-		}
 	}
 	return response, nil
+}
+
+func (attempt *resetAttempt) rejection() error {
+	if attempt.Outcome == resetRejected {
+		if attempt.Replayed {
+			return unresolvedReset("OCI rejected a replay with InvalidParameter")
+		}
+		return fmt.Errorf("OCI rejected the PostgreSQL password reset (InvalidParameter). Correct the credential Secret or Vault reference before retrying")
+	}
+	if attempt.Outcome == resetInvalidated {
+		return unresolvedReset("OCI invalidated its retry token")
+	}
+	return nil
 }
 
 func (d resetDispatcher) confirm(ctx context.Context, prepared *preparedReset) (*http.Response, error) {

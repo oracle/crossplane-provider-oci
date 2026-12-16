@@ -24,14 +24,14 @@ HOOK = r'''
             Body: io.NopCloser(strings.NewReader(`{"code":"NotAuthorized","message":"E2E reset denied"}`))}, nil
     }
     response, err := d.upstream.Do(req)
-    if err == nil && response.StatusCode == http.StatusAccepted {
+    if err == nil && (response.StatusCode == http.StatusAccepted || response.StatusCode == http.StatusBadRequest) {
         token := req.Header.Get("opc-retry-token")
         if token == "" { panic("missing retry token") }
         f, e := os.OpenFile(os.Getenv("E2E_TRACE"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0600)
         if e != nil { panic(e) }
         if _, e = fmt.Fprintf(f, "%x\n", sha256.Sum256([]byte(token))); e != nil { panic(e) }
         if e = f.Close(); e != nil { panic(e) }
-        if os.Getenv("E2E_RESET") == "crash" { os.Exit(86) }
+        if os.Getenv("E2E_RESET") == "crash" && response.StatusCode == http.StatusAccepted { os.Exit(86) }
     }
 '''
 
@@ -42,6 +42,13 @@ def build(tmp):
     anchor = "response, err := d.upstream.Do(req)"
     if code.count(anchor) != 1:
         raise RuntimeError("Update the E2E hook for the reset dispatcher")
+    # A stale Kubernetes error alone cannot prove that the restarted provider reconciled.
+    guard = "if err := attempt.rejection(); err != nil {"
+    check(code.count(guard) == 1, "Update the E2E rejection hook")
+    code = code.replace(guard, guard + """
+        if os.Getenv("E2E_RESET") == "retry" {
+            if e := os.WriteFile(os.Getenv("E2E_TRACE")+".blocked", []byte("blocked"), 0600); e != nil { panic(e) }
+        }""")
     overlay = tmp / "overlay.json"
     patched = tmp / "reset_retry.go"
     patched.write_text(code.replace('"bytes"', '"bytes"; "os"; "crypto/sha256"').replace(anchor, HOOK))
@@ -202,7 +209,6 @@ def exercise(f):
     baseline = settings(f)
     for name, mode, expected, value, changes in [
         ("wrong-user", "normal", "credentials.0.username", password(), dict(username="wrongadmin")),
-        ("invalid-password", "normal", "InvalidParameter", "short", {}),
         ("denied", "deny", "E2E reset denied", password(), {}),
         ("drift", "normal", "instances_details", password(),
          dict(instancesDetails=[dict(displayName="replacement")], displayName="unwanted-change")),
@@ -218,11 +224,24 @@ def exercise(f):
         print("PASS", name, "rejected and abandoned, original login, data and configuration preserved")
 
     adopted, rotated, recovered = password(), password(), password()
-    with controller(f):
+    with controller(f, "invalid"):
         observe(f, "takeover")
         verify(f, baseline, f.initial)
-        adopt(f, "takeover", adopted)
-        applied(f, "takeover")
+        adopt(f, "takeover", "short")
+        failure(f, "takeover", "InvalidParameter")
+        record = json.loads(status(f, "takeover")["passwordResetAttempt"])
+        check(record.get("outcome") == "INVALID_PARAMETER", "Missing durable rejection")
+        verify(f, baseline, f.initial)
+    with controller(f, "retry"):
+        wait("restarted controller recognized rejection", (f.tmp / "trace.blocked").exists)
+        digest = hashlib.sha256(record["token"].encode()).hexdigest()
+        check((f.tmp / "trace").read_text().splitlines() == [digest], "Retried an invalid password")
+        print("PASS invalid password rejected exactly once across restart")
+        secret(f, "takeover", adopted)
+        receipt = applied(f, "takeover")
+        corrected = hashlib.sha256(receipt["token"].encode()).hexdigest()
+        check(corrected != digest and (f.tmp / "trace").read_text().splitlines() == [digest, corrected],
+              "Expected one new POST after Secret correction")
         verify(f, baseline, adopted, f.initial)
     print("PASS adoption, new login works, old login rejected, data and configuration preserved")
     interrupted(f, "takeover", baseline, adopted, rotated)

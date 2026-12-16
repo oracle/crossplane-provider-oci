@@ -22,10 +22,11 @@ Set `KIND_IMAGE` to use an internal mirror of the Kind node image. Set `PSQL_TES
 
 The test seeds a table and compares the database OCID, primary login, sentinel row and OCI database settings before and after adoption. It ignores the service update timestamp. It checks that the previous password fails with SQLSTATE `28P01`.
 
-- Try the wrong administrator, an invalid password, a simulated reset denial, and a replacement-required instance change combined with a display name change. After each failure, remove the managed resource and verify that the original database, password, settings and data survived.
-- Adopt the credentials, stop the controller, change the Secret and restart. Interrupt the reset immediately after HTTP 202. Repeat the interruption during a fresh adoption.
+- Try the wrong administrator, a simulated reset denial, and a replacement-required instance change combined with a display name change. After each failure, remove the managed resource and verify that the original database, password, settings and data survived.
+- Submit an invalid password. Verify that a restarted controller processes the rejection without sending another reset. Correct the Secret and check that exactly one new request succeeds.
+- After adoption, stop the controller, change the Secret and restart. Interrupt the reset immediately after HTTP 202. Repeat the interruption during a fresh adoption.
 - Verify that the pending attempt survives, the replay sends the same retry token, and the new login works. Token reuse cannot prove how many times OCI executed a reset internally.
 
-A Go build overlay injects the HTTP 403 denial, records token digests and exits at the crash point. The normal provider binary handles the other scenarios. There are no test hooks in the shipped provider.
+A Go build overlay injects the HTTP 403 denial, records token digests, marks when a restart encounters the stored rejection and exits at the crash point. The normal provider binary handles the other scenarios. There are no test hooks in the shipped provider.
 
 The test prints a unique resource name at startup. Cleanup runs on normal exit, test failure and Ctrl-C. If the process is killed or the OCI session expires, check for the printed name in Kind and OCI. Verify the `adoption-test` tag before removing leftover resources. Delete the port forwarding session before deleting the Bastion.
