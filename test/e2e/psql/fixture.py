@@ -75,6 +75,9 @@ class Fixture:
         return self.oci("psql", "db-system", "get", "--db-system-id", self.db)
 
     def delete(self, service, kind, flag, ocid):
+        # OCI rejects deletion while the database is still being created.
+        if kind == "db-system":
+            wait("database can be deleted", lambda: self.database()["lifecycle-state"] != "CREATING", 1200, 20)
         obj = self.oci(service, kind, "get", flag, ocid)
         if kind == "session":
             owned = obj["bastion-id"] == self.bastion and obj["display-name"] == self.name
@@ -196,6 +199,5 @@ def disposable():
         (tmp / "CHAT_OWNER").write_text(os.getenv("CHAT_OWNER", "psql adoption E2E") + "\n")
         os.environ["TMPDIR"] = folder
         fixture = Fixture(tmp, stack)
-        fixture.provision()
         fixture.cluster()
         yield fixture

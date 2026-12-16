@@ -30,3 +30,19 @@ The test seeds a table and compares the database OCID, primary login, sentinel r
 A Go build overlay injects the HTTP 403 denial, records token digests, marks when a restart encounters the stored rejection and exits at the crash point. The normal provider binary handles the other scenarios. There are no test hooks in the shipped provider.
 
 The test prints a unique resource name at startup. Cleanup runs on normal exit, test failure and Ctrl-C. If the process is killed or the OCI session expires, check for the printed name in Kind and OCI. Verify the `adoption-test` tag before removing leftover resources. Delete the port forwarding session before deleting the Bastion.
+
+## Run with Argo Workflows on Rancher Desktop
+
+Use the prerequisites and environment variables above. Enable the Docker engine in Rancher Desktop and install the Argo CLI. Run this command from the repository root in place of the standalone command. Each run creates a new billable database.
+
+```bash
+DOCKER_CONTEXT=rancher-desktop RUN_PSQL_E2E=1 python3 -Bu test/e2e/psql/argo_e2e.py
+```
+
+The runner creates an isolated Kind cluster on the Rancher Desktop engine, installs Argo Workflows v3.7.6 and submits [the adoption workflow](../../../argo/workflows/psql-adoption.yaml). The runner uses a private kubeconfig. It leaves the current Kubernetes context alone. Run the Python entry point so that the workflow can coordinate with the local provider and TLS client.
+
+Argo checks the database ID and management policies at seven points. The checks cover observation, rejection after restart, corrected credentials, and the pending and recovered status for both crashes. The workflow service account can read PostgreSQL resources and report task results. It cannot read Secrets or modify the database. The host stops the provider after HTTP 202 and waits for Argo to check the pending attempt before it starts the replacement process. The final step waits for the host to verify that the database and data survived removal of the managed resource.
+
+The runner prints the Argo result before it deletes the cluster. Save stdout and stderr to retain the results. A successful run requires both a successful workflow and a zero exit code from the runner, including cleanup.
+
+If the cluster cannot pull images, set `ARGO_INSTALL` to a local copy of the Argo v3.7.6 install manifest and `ARGO_IMAGES` to a Docker image archive for the node architecture. Include `quay.io/argoproj/workflow-controller:v3.7.6`, `quay.io/argoproj/argoexec:v3.7.6`, `quay.io/argoproj/argocli:v3.7.6` and `alpine/k8s:1.31.13`.

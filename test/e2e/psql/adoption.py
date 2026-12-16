@@ -176,7 +176,7 @@ def applied(f, name, previous=None):
     return wait("credential update " + name, complete)
 
 
-def interrupted(f, name, baseline, old, new):
+def interrupted(f, name, baseline, old, new, checkpoint):
     previous = status(f, name)["atProvider"].get("appliedCredentialRevision")
     trace = f.tmp / "trace"
     trace.unlink(missing_ok=True)
@@ -192,17 +192,20 @@ def interrupted(f, name, baseline, old, new):
           and not pending.get("outcome") and pending["intent"] != previous, "Receipt saved before crash")
     digest = hashlib.sha256(pending["token"].encode()).hexdigest()
     check(trace.read_text().splitlines() == [digest], "First POST used the wrong retry token")
+    operation = "rotation" if previous else "adoption"
+    checkpoint(operation + "-crash")
     with controller(f, "replay"):
         receipt = applied(f, name, previous)
         check(receipt["token"] == pending["token"] and receipt["replayed"], "Attempt was replaced")
         check(trace.read_text().splitlines() == [digest, digest], "Expected one replay with the same token")
         verify(f, baseline, new, old)
+        checkpoint(operation + "-replay")
         abandon(f, name)
     verify(f, baseline, new)
     print("PASS", name, "crash recovery, same retry token, data and configuration preserved")
 
 
-def exercise(f):
+def exercise(f, checkpoint=lambda step: None):
     print("Waiting for the database and TLS tunnel")
     f.tunnel()
     f.sql(f.initial, seed=True)
@@ -227,6 +230,7 @@ def exercise(f):
     with controller(f, "invalid"):
         observe(f, "takeover")
         verify(f, baseline, f.initial)
+        checkpoint("observe")
         adopt(f, "takeover", "short")
         failure(f, "takeover", "InvalidParameter")
         record = json.loads(status(f, "takeover")["passwordResetAttempt"])
@@ -236,6 +240,7 @@ def exercise(f):
         wait("restarted controller recognized rejection", (f.tmp / "trace.blocked").exists)
         digest = hashlib.sha256(record["token"].encode()).hexdigest()
         check((f.tmp / "trace").read_text().splitlines() == [digest], "Retried an invalid password")
+        checkpoint("rejection")
         print("PASS invalid password rejected exactly once across restart")
         secret(f, "takeover", adopted)
         receipt = applied(f, "takeover")
@@ -243,14 +248,16 @@ def exercise(f):
         check(corrected != digest and (f.tmp / "trace").read_text().splitlines() == [digest, corrected],
               "Expected one new POST after Secret correction")
         verify(f, baseline, adopted, f.initial)
+        checkpoint("adopted")
     print("PASS adoption, new login works, old login rejected, data and configuration preserved")
-    interrupted(f, "takeover", baseline, adopted, rotated)
+    interrupted(f, "takeover", baseline, adopted, rotated, checkpoint)
     with controller(f):
         observe(f, "interrupted-adoption")
-    interrupted(f, "interrupted-adoption", baseline, rotated, recovered)
+    interrupted(f, "interrupted-adoption", baseline, rotated, recovered, checkpoint)
 
 
 if __name__ == "__main__":
     with disposable() as fixture:
         build(fixture.tmp)
+        fixture.provision()
         exercise(fixture)
