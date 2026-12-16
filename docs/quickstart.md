@@ -467,6 +467,7 @@ Crossplane v2 adds `spec.managementPolicies` to every managed resource so you ca
 | --- | --- | --- |
 | `["*"]` (default) | Full lifecycle: create, observe, update, late-initialize, delete | Standard Crossplane-managed resources |
 | `["Observe"]` | Observe-only; Crossplane reads state but never mutates or deletes the cloud resource | Importing pre-existing buckets, VCNs, policies, etc., without risking drift correction |
+| `["Observe", "Update"]` | Reconcile changes to an existing resource without permission to create or delete it | Adopt an existing PostgreSQL database |
 
 > [!IMPORTANT]
 > `managementPolicies` always overrides `deletionPolicy`. If `Delete` is absent, the external resource is orphaned even when `deletionPolicy: Delete` is set. Conversely, including `Delete` forces cleanup even when `deletionPolicy: Orphan` is specified.
@@ -512,11 +513,28 @@ This pattern delivers Kubernetes-level visibility into OCI resources provisioned
 
 ## Adopt PostgreSQL administrator credentials
 
-Start with `managementPolicies: ["Observe"]` and the existing database OCID in `crossplane.io/external-name`. Check `status.atProvider.adminUsername`. Set `spec.forProvider.credentials` to that username and the password Secret references, then enable updates. The provider resets the password in place. You cannot change the administrator username.
+Adopting credentials **resets the administrator password**. OCI cannot return the current password for comparison. Coordinate the change with applications that use this account and keep an independent way to recover administrator access.
+
+1. Set `crossplane.io/external-name` to the existing database OCID. Start with `spec.managementPolicies: ["Observe"]` and omit credentials. Verify the OCID, primary instance, and `status.atProvider.adminUsername`.
+2. Compare the entire manifest with the live database. Match the database version, display name, shape, storage, network, and instance settings. The provider can apply other configuration changes during adoption.
+3. Set `spec.forProvider.credentials` to the observed administrator username and the password Secret references. Enable only observation and updates in the same change.
+
+   ```yaml
+   spec:
+     managementPolicies: ["Observe", "Update"]
+   ```
+
+4. Verify that the database OCID and configuration stayed the same, check `Ready` and `Synced`, and test a new TLS connection to the primary. Confirm that applications can reconnect and read their data.
+
+Keep `Create` and `Delete` disabled during adoption. With `["Observe", "Update"]`, removing the managed resource leaves the database in OCI. With `["*"]`, deleting the resource or pruning it through GitOps can delete the database.
+
+If adoption fails, pause reconciliation and check the actual login and database settings before retrying. A failed update can leave a changed password. Pausing does not cancel a request already sent to OCI. To abandon adoption, set the policy back to `["Observe"]` while paused. Verify that the live policy matches, remove the pause, then remove the managed resource. If you use GitOps, apply these changes in order. Removing the resource does not roll back changes already applied.
 
 OCI can accept a reset without returning a work request ID. In that case the provider records `ACCEPTED` in `status.passwordResetAttempt` and checks that the same database is `ACTIVE` before continuing. If OCI returns a work request ID, the provider waits for that request to succeed. The provider cannot read the password from OCI. To verify the new password, connect to PostgreSQL over TLS.
 
 The provider tracks plaintext credentials by Kubernetes Secret revision. An update to the Secret's metadata or another key can trigger a reset. The first reconciliation after an upgrade can also trigger a reset if the database has managed plaintext credentials and no recorded revision.
+
+See the [PostgreSQL adoption E2E test](../test/e2e/psql/README.md) to exercise this workflow on a disposable database.
 
 ## Upgrade a provider that manages PostgreSQL password rotation
 
