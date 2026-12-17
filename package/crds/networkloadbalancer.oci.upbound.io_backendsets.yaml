@@ -364,7 +364,7 @@ spec:
                     type: object
                   policy:
                     description: '(Updatable) The network load balancer policy for
-                      the backend set.  Example: `FIVE_TUPLE“'
+                      the backend set.  Example: `FIVE_TUPLE``'
                     type: string
                 type: object
               initProvider:
@@ -670,7 +670,7 @@ spec:
                     type: object
                   policy:
                     description: '(Updatable) The network load balancer policy for
-                      the backend set.  Example: `FIVE_TUPLE“'
+                      the backend set.  Example: `FIVE_TUPLE``'
                     type: string
                 type: object
               managementPolicies:
@@ -975,7 +975,7 @@ spec:
                     type: string
                   policy:
                     description: '(Updatable) The network load balancer policy for
-                      the backend set.  Example: `FIVE_TUPLE“'
+                      the backend set.  Example: `FIVE_TUPLE``'
                     type: string
                 type: object
               conditions:
