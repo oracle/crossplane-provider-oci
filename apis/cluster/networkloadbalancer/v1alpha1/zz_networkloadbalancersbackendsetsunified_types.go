@@ -359,7 +359,7 @@ type NetworkLoadBalancersBackendSetsUnifiedInitParameters struct {
 	// +kubebuilder:validation:Optional
 	NetworkLoadBalancerIDSelector *v1.Selector `json:"networkLoadBalancerIdSelector,omitempty" tf:"-"`
 
-	// (Updatable) The network load balancer policy for the backend set.  Example: `FIVE_TUPLE“
+	// (Updatable) The network load balancer policy for the backend set.  Example: `FIVE_TUPLE``
 	Policy *string `json:"policy,omitempty" tf:"policy,omitempty"`
 }
 
@@ -397,7 +397,7 @@ type NetworkLoadBalancersBackendSetsUnifiedObservation struct {
 	// The OCID of the network load balancer to update.
 	NetworkLoadBalancerID *string `json:"networkLoadBalancerId,omitempty" tf:"network_load_balancer_id,omitempty"`
 
-	// (Updatable) The network load balancer policy for the backend set.  Example: `FIVE_TUPLE“
+	// (Updatable) The network load balancer policy for the backend set.  Example: `FIVE_TUPLE``
 	Policy *string `json:"policy,omitempty" tf:"policy,omitempty"`
 }
 
@@ -452,7 +452,7 @@ type NetworkLoadBalancersBackendSetsUnifiedParameters struct {
 	// +kubebuilder:validation:Optional
 	NetworkLoadBalancerIDSelector *v1.Selector `json:"networkLoadBalancerIdSelector,omitempty" tf:"-"`
 
-	// (Updatable) The network load balancer policy for the backend set.  Example: `FIVE_TUPLE“
+	// (Updatable) The network load balancer policy for the backend set.  Example: `FIVE_TUPLE``
 	// +kubebuilder:validation:Optional
 	Policy *string `json:"policy,omitempty" tf:"policy,omitempty"`
 }
