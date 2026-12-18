@@ -14,7 +14,7 @@ spec:
     isEnabled: true
     condition: "{}"
     actions:
-      - actions:
+      - action:
           - actionType: "FAAS"
             isEnabled: true
             description: "invoke function"
