@@ -28,11 +28,11 @@ spec:
     # Apply the following before creating an instance of db with your own credentials
     # kubectl create secret generic password-secret-psqldbsystem1 \
     # --from-literal=credentials='Mysecret@1' \
-    # -n crossplane-system
+    # -n "${TARGET_NAMESPACE}"
 
     # kubectl create secret generic password-type-secret-psqldbsystem1 \
     # --from-literal=credentials='PLAIN_TEXT' \
-    # -n crossplane-system
+    # -n "${TARGET_NAMESPACE}"
     credentials:
       # Update with your preferred username to login into PSQL DB System
       - username: "adminUser"
@@ -40,11 +40,9 @@ spec:
           - passwordSecretRef:
               name: password-secret-psqldbsystem1
               key: credentials
-              namespace: crossplane-system
             passwordTypeSecretRef:
               name: password-type-secret-psqldbsystem1
               key: credentials
-              namespace: crossplane-system
   # providerConfig defaults to "ClusterProviderConfig"; set providerConfigRef to "ProviderConfig" to use namespaced providerConfig.
   providerConfigRef:
     name: default

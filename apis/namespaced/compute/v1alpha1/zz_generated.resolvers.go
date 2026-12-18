@@ -1946,6 +1946,30 @@ func (mg *InstanceConfiguration) ResolveReferences(ctx context.Context, c client
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.InstanceDetails); i3++ {
 		for i4 := 0; i4 < len(mg.Spec.ForProvider.InstanceDetails[i3].LaunchDetails); i4++ {
 			{
+				m, l, err = apisresolver.GetManagedResource("identity.oci.m.upbound.io", "v1alpha1", "Compartment", "CompartmentList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.InstanceDetails[i3].LaunchDetails[i4].CompartmentID),
+					Extract:      reference.ExternalName(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.InstanceDetails[i3].LaunchDetails[i4].CompartmentIDRef,
+					Selector:     mg.Spec.ForProvider.InstanceDetails[i3].LaunchDetails[i4].CompartmentIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.InstanceDetails[i3].LaunchDetails[i4].CompartmentID")
+			}
+			mg.Spec.ForProvider.InstanceDetails[i3].LaunchDetails[i4].CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.InstanceDetails[i3].LaunchDetails[i4].CompartmentIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.InstanceDetails); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.InstanceDetails[i3].LaunchDetails); i4++ {
+			{
 				m, l, err = apisresolver.GetManagedResource("compute.oci.m.upbound.io", "v1alpha1", "ComputeCluster", "ComputeClusterList")
 				if err != nil {
 					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
@@ -2830,6 +2854,30 @@ func (mg *InstanceConfiguration) ResolveReferences(ctx context.Context, c client
 			}
 			mg.Spec.InitProvider.InstanceDetails[i3].LaunchDetails[i4].ClusterPlacementGroupID = reference.ToPtrValue(rsp.ResolvedValue)
 			mg.Spec.InitProvider.InstanceDetails[i3].LaunchDetails[i4].ClusterPlacementGroupIDRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.InstanceDetails); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.InstanceDetails[i3].LaunchDetails); i4++ {
+			{
+				m, l, err = apisresolver.GetManagedResource("identity.oci.m.upbound.io", "v1alpha1", "Compartment", "CompartmentList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.InstanceDetails[i3].LaunchDetails[i4].CompartmentID),
+					Extract:      reference.ExternalName(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.InstanceDetails[i3].LaunchDetails[i4].CompartmentIDRef,
+					Selector:     mg.Spec.InitProvider.InstanceDetails[i3].LaunchDetails[i4].CompartmentIDSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.InstanceDetails[i3].LaunchDetails[i4].CompartmentID")
+			}
+			mg.Spec.InitProvider.InstanceDetails[i3].LaunchDetails[i4].CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.InstanceDetails[i3].LaunchDetails[i4].CompartmentIDRef = rsp.ResolvedReference
 
 		}
 	}

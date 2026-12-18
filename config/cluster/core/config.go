@@ -140,6 +140,9 @@ func Configure(p *config.Provider) {
 		r.References["compartment_id"] = config.Reference{
 			TerraformName: "oci_identity_compartment",
 		}
+		r.References["instance_details.launch_details.compartment_id"] = config.Reference{
+			TerraformName: "oci_identity_compartment",
+		}
 	})
 
 	p.AddResourceConfigurator("oci_core_instance_console_connection", func(r *config.Resource) {

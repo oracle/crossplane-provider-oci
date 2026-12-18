@@ -14,10 +14,9 @@ spec:
         testing.upbound.io/example-name: compartment_label_1
     displayName: protecteddatabase1
     dbUniqueName: TESTDB
-    # Create a secret with name protected-db-secret containing the password
+    # Create protected-db-secret in the same namespace as the ProtectedDatabase.
     passwordSecretRef:
       name: protected-db-secret
-      namespace: default
       key: password
     protectionPolicyIdSelector:
       matchLabels:

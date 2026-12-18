@@ -15978,6 +15978,16 @@ func (in *LaunchDetailsInitParameters) DeepCopyInto(out *LaunchDetailsInitParame
 		*out = new(string)
 		**out = **in
 	}
+	if in.CompartmentIDRef != nil {
+		in, out := &in.CompartmentIDRef, &out.CompartmentIDRef
+		*out = new(v1.NamespacedReference)
+		(*in).DeepCopyInto(*out)
+	}
+	if in.CompartmentIDSelector != nil {
+		in, out := &in.CompartmentIDSelector, &out.CompartmentIDSelector
+		*out = new(v1.NamespacedSelector)
+		(*in).DeepCopyInto(*out)
+	}
 	if in.ComputeClusterID != nil {
 		in, out := &in.ComputeClusterID, &out.ComputeClusterID
 		*out = new(string)
@@ -16776,6 +16786,16 @@ func (in *LaunchDetailsParameters) DeepCopyInto(out *LaunchDetailsParameters) {
 		in, out := &in.CompartmentID, &out.CompartmentID
 		*out = new(string)
 		**out = **in
+	}
+	if in.CompartmentIDRef != nil {
+		in, out := &in.CompartmentIDRef, &out.CompartmentIDRef
+		*out = new(v1.NamespacedReference)
+		(*in).DeepCopyInto(*out)
+	}
+	if in.CompartmentIDSelector != nil {
+		in, out := &in.CompartmentIDSelector, &out.CompartmentIDSelector
+		*out = new(v1.NamespacedSelector)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.ComputeClusterID != nil {
 		in, out := &in.ComputeClusterID, &out.ComputeClusterID

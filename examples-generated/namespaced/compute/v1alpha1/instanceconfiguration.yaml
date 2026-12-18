@@ -92,7 +92,9 @@ spec:
         clusterPlacementGroupIdSelector:
           matchLabels:
             testing.upbound.io/example-name: test_group
-        compartmentId: ${var.compartment_id}
+        compartmentIdSelector:
+          matchLabels:
+            testing.upbound.io/example-name: example
         computeClusterIdSelector:
           matchLabels:
             testing.upbound.io/example-name: test_compute_cluster

@@ -104,6 +104,11 @@ func TestGenerationPreservesExistingReferencesAndSecretSelector(t *testing.T) {
 				}
 			}
 
+			instanceConfig := resources["oci_core_instance_configuration"]
+			if got := instanceConfig.References["instance_details.launch_details.compartment_id"].TerraformName; got != "oci_identity_compartment" {
+				t.Errorf("InstanceConfiguration launch compartment reference = %q, want oci_identity_compartment", got)
+			}
+
 			instancePool := resources["oci_core_instance_pool"]
 			example := instancePool.MetaResource.Examples[0]
 			const statement = "override_policy[0].override_statements[0]"
