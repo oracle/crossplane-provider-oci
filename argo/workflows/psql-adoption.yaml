@@ -1,0 +1,88 @@
+# Run through test/e2e/psql/argo_e2e.py in a disposable cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  name: psql-adoption
+  namespace: default
+spec:
+  serviceAccountName: argo-workflow
+  entrypoint: adoption
+  activeDeadlineSeconds: 1800
+  arguments:
+    parameters:
+      - name: database
+  templates:
+    - name: adoption
+      steps:
+        - [{name: before-remove-replica, template: host}]
+        - [{name: remove-replica, template: check}]
+        - [{name: before-reduce-cpu, template: host}]
+        - [{name: reduce-cpu, template: check}]
+        - [{name: before-reduce-memory, template: host}]
+        - [{name: reduce-memory, template: check}]
+        - [{name: before-permission-recovery, template: host}]
+        - [{name: permission-recovery, template: check}]
+        - [{name: before-observe, template: host}]
+        - [{name: observe, template: check}]
+        - [{name: before-rejection, template: host}]
+        - [{name: rejection, template: check}]
+        - [{name: before-adopted, template: host}]
+        - [{name: adopted, template: check}]
+        - [{name: before-rotation-crash, template: host}]
+        - [{name: rotation-crash, template: check}]
+        - [{name: before-rotation-replay, template: host}]
+        - [{name: rotation-replay, template: check}]
+        - [{name: before-adoption-crash, template: host}]
+        - [{name: adoption-crash, template: check}]
+        - [{name: before-adoption-replay, template: host}]
+        - [{name: adoption-replay, template: check}]
+        - [{name: verify-preservation, template: host}]
+    # The host holds the OCI session and controls the provider process.
+    - name: host
+      suspend: {}
+    - name: check
+      container:
+        image: docker.io/alpine/k8s:1.31.13
+        env:
+          - name: DATABASE
+            value: "{{workflow.parameters.database}}"
+          - name: STEP
+            value: "{{node.name}}"
+        command: [bash, -ec]
+        args:
+          - |
+            set -o pipefail
+            step=${STEP##*.}
+            resource=takeover
+            case "$step" in
+              remove-replica|reduce-cpu|reduce-memory) resource=$step ;;
+              permission-recovery) resource=denied ;;
+              adoption-*) resource=interrupted-adoption ;;
+            esac
+            kubectl get psqldbsystems.psql.oci.m.upbound.io "$resource" -o json |
+              jq -e --arg step "$step" --arg id "$DATABASE" '
+                (.status.passwordResetAttempt // "{}" | fromjson) as $a |
+                .status.atProvider.appliedCredentialRevision as $revision |
+                .metadata.annotations["crossplane.io/external-name"] == $id and
+                .status.atProvider.id == $id and
+                (if $step == "observe" then
+                   .spec.managementPolicies == ["Observe"] and $revision == null and $a == {}
+                 else
+                   .spec.managementPolicies == ["Observe","Update"] and
+                   (if $step == "remove-replica" or ($step | startswith("reduce-")) then
+                      $revision == null and $a == {} and
+                      any(.status.conditions[]; .status == "False" and
+                          (.message // "" | contains("cannot adopt credentials while changing")))
+                    elif $step == "rejection" then
+                      $a.outcome == "INVALID_PARAMETER" and $revision == null
+                    elif $step | endswith("-crash") then
+                      ($a.token | length) > 0 and $a.intent != $revision and
+                      ($a.work == null and $a.outcome == null) and
+                      (($revision != null) == ($step == "rotation-crash"))
+                    else
+                      ($revision | length) > 0 and $revision == $a.intent and
+                      ($a.outcome == "ACCEPTED" or $a.outcome == "SUCCEEDED") and
+                      (($a.replayed // false) == ($step | endswith("-replay")))
+                    end)
+                 end)' >/dev/null
+            echo "PASS $step"

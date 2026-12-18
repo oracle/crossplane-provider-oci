@@ -23,7 +23,15 @@ import (
 )
 
 func psqlDbSystemDiff(diff *terraform.InstanceDiff, state *terraform.InstanceState, config *terraform.ResourceConfig) (*terraform.InstanceDiff, error) {
-	if diff == nil || state == nil || state.ID == "" || config == nil {
+	if diff == nil || state == nil || state.ID == "" {
+		return diff, nil
+	}
+	// Only the transition from an imported empty username to the observed administrator is safe.
+	if user := diff.Attributes["credentials.0.username"]; user != nil && user.Old == "" && user.New != "" &&
+		!user.NewComputed && !user.NewRemoved && user.New == state.Attributes["admin_username"] {
+		user.RequiresNew = false
+	}
+	if config == nil {
 		return diff, nil
 	}
 	if _, configured := config.Raw["instances_details"]; configured {

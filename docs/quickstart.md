@@ -467,6 +467,7 @@ Crossplane v2 adds `spec.managementPolicies` to every managed resource so you ca
 | --- | --- | --- |
 | `["*"]` (default) | Full lifecycle: create, observe, update, late-initialize, delete | Standard Crossplane-managed resources |
 | `["Observe"]` | Observe-only; Crossplane reads state but never mutates or deletes the cloud resource | Importing pre-existing buckets, VCNs, policies, etc., without risking drift correction |
+| `["Observe", "Update"]` | Reconcile changes to an existing resource without permission to create or delete it | Adopt an existing PostgreSQL database |
 
 > [!IMPORTANT]
 > `managementPolicies` always overrides `deletionPolicy`. If `Delete` is absent, the external resource is orphaned even when `deletionPolicy: Delete` is set. Conversely, including `Delete` forces cleanup even when `deletionPolicy: Orphan` is specified.
@@ -509,6 +510,60 @@ kubectl get vault.kms.oci.m.upbound.io vault1 -A
 ```
 
 This pattern delivers Kubernetes-level visibility into OCI resources provisioned outside Crossplane while preventing accidental mutation or deletion.
+
+## Import an existing PostgreSQL database
+
+Start with [the read-only example](../examples/namespaced/psql/v1alpha1/observe/psqldbsystem.yaml). With `Observe`, Crossplane reports the database configuration without changing the password, resizing the database or deleting it.
+
+Run from the repository root. Use a namespace with a `ProviderConfig` named `default`.
+
+```bash
+export TARGET_NAMESPACE='<namespace>'
+export DB_SYSTEM_OCID='<existing DB system OCID>'
+export COMPARTMENT_OCID='<database compartment OCID>'
+
+envsubst < examples/namespaced/psql/v1alpha1/observe/psqldbsystem.yaml | kubectl create -f -
+kubectl get psqldbsystems.psql.oci.m.upbound.io existing-postgres -n "$TARGET_NAMESPACE" -o yaml
+```
+
+Wait for `Ready` and `Synced`. In `status.atProvider`, verify `id`, `primaryDbInstanceId` and `adminUsername` against OCI. You can keep `Observe` indefinitely.
+
+**To manage infrastructure without rotating the password**, omit `credentials`. Match `spec.forProvider` to the live version, display name, shape, instance count, OCPUs, memory, storage and network. Omit `patchOperations`. Review the manifest before setting `managementPolicies: ["Observe", "Update"]`. Crossplane can now apply differences, including resizing.
+
+**To stop managing the database**, verify that the live policy is `["Observe"]` or `["Observe", "Update"]` before removing the Kubernetes resource. Both retain the database. With `["*"]`, GitOps pruning can delete it.
+
+## Adopt PostgreSQL administrator credentials
+
+**This optional step resets the administrator password.** Coordinate the change with applications and keep a separate way to recover access.
+
+1. With `["Observe", "Update"]`, set `spec.forProvider.credentials` to the observed administrator and password Secret references. Apply infrastructure changes separately. The provider rejects combined changes during adoption and later rotations.
+2. Check `Ready` and `Synced`. Verify the new login over TLS on the primary and confirm applications can read their data.
+
+Use a separate `Observe` resource for another database. The provider rejects a different external name while managing credentials for the observed database.
+
+If adoption fails, pause reconciliation and verify the login and database settings. Pausing does not cancel requests already sent to OCI. Removing the resource does not undo changes.
+
+If OCI denies the first reset request with HTTP 403, restore permission to reset the administrator password. The provider retries with the current Secret. If OCI denies a replay after an uncertain outcome, keep the Secret revision unchanged and restore permission so the provider can retry with the original token. If the Secret already changed, verify the previous outcome before clearing the pending attempt as described below.
+
+If OCI rejects a new reset with HTTP 400 and `InvalidParameter`, the provider records `INVALID_PARAMETER` in `status.passwordResetAttempt`. It stops sending that revision, including after a restart. Correct the Secret or Vault reference to resume. If OCI rejects a replay after an uncertain outcome, verify the earlier reset before clearing the attempt.
+
+OCI can accept a reset without returning a work request ID. In that case the provider records `ACCEPTED` in `status.passwordResetAttempt` and checks that the same database is `ACTIVE` before continuing. If OCI returns a work request ID, the provider waits for that request to succeed. The provider cannot read the password from OCI. To verify the new password, connect to PostgreSQL over TLS.
+
+The provider tracks plaintext credentials by Kubernetes Secret revision. An update to the Secret's metadata or another key can trigger a reset. The first reconciliation after an upgrade can also trigger a reset if the database has managed plaintext credentials and no recorded revision.
+
+See the [PostgreSQL adoption E2E test](../test/e2e/psql/README.md) to exercise this workflow on a disposable database.
+
+## Upgrade a provider that manages PostgreSQL password rotation
+
+Use a rollout with one controller version at a time for `PsqlDbSystem` resources. A running older binary can send an OCI password reset or overwrite a newer status record. Leader election does not coordinate the PostgreSQL and monolith providers with each other.
+
+1. Suspend changes to PostgreSQL credential Secrets and Vault references. Add `crossplane.io/paused: "true"` to the affected managed resources. If GitOps manages them, set the pause in GitOps.
+2. Stop the older PostgreSQL and monolith controllers that can reconcile those resources. Wait for their pods to terminate. The paused condition does not cancel an update that already started.
+3. Check any outstanding password reset work requests in OCI. If OCI supplied no work request ID, verify the password with a TLS connection to the primary. Keep the resources paused until you know the outcome of any reset whose status record is missing.
+4. Install the updated `psqldbsystems.psql.oci.upbound.io` and `psqldbsystems.psql.oci.m.upbound.io` CRDs before resuming. If an older CRD drops the status field, the new controller stops before sending a reset.
+5. Start the new controllers and remove the pause after verification. Before a rollback, pause and drain again and resolve any outstanding reset. Keep the updated CRDs until that recovery is complete.
+
+When the `PasswordResetRecorded` condition is true and `status.passwordResetAttempt` is missing, the new controller pauses credential reconciliation. Verify the previous reset in OCI before clearing the condition and attempt through the status subresource. Clearing them allows a new reset.
 
 ## Delete the managed resource
 

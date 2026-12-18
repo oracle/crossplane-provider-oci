@@ -990,6 +990,9 @@ type PsqlDbSystemObservation struct {
 	// Allow in-place upgrades when db_version changes to a higher major version. When false, changing db_version replaces the database system. This setting has no effect during creation.
 	AllowMajorVersionUpgrade *bool `json:"allowMajorVersionUpgrade,omitempty" tf:"allow_major_version_upgrade,omitempty"`
 
+	// Revision of the Kubernetes Secret references last applied to the administrator credentials.
+	AppliedCredentialRevision *string `json:"appliedCredentialRevision,omitempty" tf:"applied_credential_revision,omitempty"`
+
 	// Specify change mode to apply when converting from warm standby to standalone. It can be set to 'IMMEDIATELY' or 'REPLAY_PENDING_UPDATES'. If source.primary_db_system_id is disabled, REPLAY_PENDING_UPDATES is used by default.
 	ApplyChangeModeToStandAlone *string `json:"applyChangeModeToStandAlone,omitempty" tf:"apply_change_mode_to_stand_alone,omitempty"`
 
@@ -1597,6 +1600,16 @@ type PsqlDbSystemSpec struct {
 type PsqlDbSystemStatus struct {
 	v1.ResourceStatus `json:",inline"`
 	AtProvider        PsqlDbSystemObservation `json:"atProvider,omitempty"`
+	// PasswordResetAttempt records the controller's in-flight or last confirmed password reset.
+	PasswordResetAttempt string `json:"passwordResetAttempt,omitempty"`
+}
+
+func (tr *PsqlDbSystem) GetPasswordResetAttempt() string {
+	return tr.Status.PasswordResetAttempt
+}
+
+func (tr *PsqlDbSystem) SetPasswordResetAttempt(attempt string) {
+	tr.Status.PasswordResetAttempt = attempt
 }
 
 // +kubebuilder:object:root=true

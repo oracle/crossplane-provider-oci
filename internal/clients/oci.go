@@ -27,6 +27,7 @@ import (
 
 	clusterv1beta1 "github.com/oracle/provider-oci/apis/cluster/v1beta1"
 	namespacedv1beta1 "github.com/oracle/provider-oci/apis/namespaced/v1beta1"
+	"github.com/oracle/provider-oci/internal/psql"
 )
 
 const (
@@ -170,6 +171,9 @@ func TerraformSetupBuilder(opts ...SetupOption) upjetterraform.SetupFn {
 			return ps, fmt.Errorf("ProviderConfig has empty UID")
 		}
 
+		if tr, ok := mg.(terraformResourceTyper); ok && tr.GetTerraformResourceType() == "oci_psql_db_system" {
+			ctx = context.WithValue(ctx, psqlSetupContextKey{}, true)
+		}
 		providerMeta, err := providerMetaCache.getOrConfigureProviderMeta(ctx, pc.uid, cfg, authentication)
 		if err != nil {
 			return ps, fmt.Errorf("cannot get or init OCI provider: %w", err)
@@ -177,7 +181,7 @@ func TerraformSetupBuilder(opts ...SetupOption) upjetterraform.SetupFn {
 		ps.Meta = providerMeta
 		ps.Scheduler = upjetterraform.NewNoOpProviderScheduler()
 
-		return ps, nil
+		return psql.TrackCredentialRevision(ctx, kube, mg, ps)
 	}
 }
 

@@ -2776,6 +2776,10 @@ spec:
                       (Updatable) Whether to allow in-place major version upgrades. Defaults to false. When this flag is known to be true at plan time, changing db_version to a higher major version upgrades the existing database system; a downgrade is rejected. If the flag is omitted, false, or unknown, a db_version change forces replacement. The flag can remain true for subsequent upgrades. Changing the flag alone does not upgrade the database system, and setting it on creation does not run a separate upgrade operation.
                       Allow in-place upgrades when db_version changes to a higher major version. When false, changing db_version replaces the database system. This setting has no effect during creation.
                     type: boolean
+                  appliedCredentialRevision:
+                    description: Revision of the Kubernetes Secret references last
+                      applied to the administrator credentials.
+                    type: string
                   applyChangeModeToStandAlone:
                     description: Specify change mode to apply when converting from
                       warm standby to standalone. It can be set to 'IMMEDIATELY' or
@@ -3547,6 +3551,10 @@ spec:
                   it can not recover from without human intervention.
                 format: int64
                 type: integer
+              passwordResetAttempt:
+                description: PasswordResetAttempt records the controller's in-flight
+                  or last confirmed password reset.
+                type: string
             type: object
         required:
         - spec

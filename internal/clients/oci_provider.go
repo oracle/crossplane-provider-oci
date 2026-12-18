@@ -38,7 +38,11 @@ import (
 	ociprovider "github.com/oracle/terraform-provider-oci/oci"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+
+	"github.com/oracle/provider-oci/internal/psql"
 )
+
+type psqlSetupContextKey struct{}
 
 func setFrameworkProvider(ps *upjetterraform.Setup, authentication providerAuthentication) {
 	ps.FrameworkProvider = ociprovider.NewWithOptions(authentication.options)
@@ -60,6 +64,10 @@ func (c *providerMetaCache) getOrConfigureProviderMeta(ctx context.Context, uid 
 		}
 	}
 	cacheKey := uid
+	psqlDB, _ := ctx.Value(psqlSetupContextKey{}).(bool)
+	if psqlDB {
+		cacheKey += "/psql-db-system"
+	}
 	recoveryEnabled, _ := ctx.Value(databaseSetupContextKey{}).(bool)
 	if recoveryEnabled {
 		// Controllers share the cache. Keep the instrumented transport in its
@@ -79,6 +87,11 @@ func (c *providerMetaCache) getOrConfigureProviderMeta(ctx context.Context, uid 
 		providerMeta := p.Meta()
 		if providerMeta == nil {
 			return nil, fmt.Errorf("OCI provider Configure succeeded but returned nil meta")
+		}
+		if psqlDB {
+			if err := psql.ConfigureResetRetryToken(providerMeta); err != nil {
+				return nil, err
+			}
 		}
 		if recoveryEnabled {
 			if err := installDatabaseCheckpointTransport(providerMeta); err != nil {

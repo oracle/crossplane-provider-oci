@@ -13,6 +13,10 @@ Examples are split by scope under `examples/cluster/<service>/<version>/` and `e
 
 Generated content is kept separate from hand-maintained templates so regeneration does not overwrite the shared workflow building blocks.
 
+## PostgreSQL adoption and crash recovery
+
+Run the [opt-in adoption E2E test](../test/e2e/psql/README.md#run-with-argo-workflows-on-rancher-desktop) separately. Its runner provisions a disposable OCI database and a private Kind cluster. It coordinates the workflow with a local provider so that the test can interrupt a password reset after OCI accepts it.
+
 ## Prerequisites
 
 Before using these workflows, make sure you have:

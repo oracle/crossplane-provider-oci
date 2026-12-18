@@ -22,6 +22,7 @@ import (
 
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 	"github.com/crossplane/upjet/v2/pkg/registry/reference"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 
 	"github.com/oracle/provider-oci/config/cluster"
 	"github.com/oracle/provider-oci/config/namespaced"
@@ -73,6 +74,15 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 		applyTerraformJSONGenerationSchemas(sdkProvider, []byte(providerSchema))
 	}
 	configurePsqlDbSystem(sdkProvider.ResourcesMap["oci_psql_db_system"])
+	if psql := sdkProvider.ResourcesMap["oci_psql_db_system"]; psql != nil {
+		psql.Schema[psqlCredentialRevisionField] = &schema.Schema{
+			Type: schema.TypeString, Computed: true,
+			Description: "Revision of the Kubernetes Secret references last applied to the administrator credentials.",
+		}
+		if !useTerraformJSONGenerationSchema {
+			configurePsqlCredentials(psql)
+		}
+	}
 
 	sdkIncludeList := terraformPluginSDKIncludeList()
 	if sdkResourceNames != nil {
@@ -109,6 +119,8 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 	pc.AddResourceConfigurator("oci_psql_db_system", func(r *ujconfig.Resource) {
 		r.TerraformConversions = append(r.TerraformConversions, psqlPrimaryIDConversion{})
 		r.TerraformCustomDiff = psqlDbSystemDiff
+		r.LateInitializer.IgnoredFields = append(r.LateInitializer.IgnoredFields, "credentials")
+		r.TerraformConfigurationInjector = omitUnusedVaultPassword
 		if r.MetaResource != nil {
 			if r.MetaResource.ArgumentDocs == nil {
 				r.MetaResource.ArgumentDocs = map[string]string{}
