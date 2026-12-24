@@ -109,15 +109,15 @@ type KafkaClusterInitParameters struct {
 	ClientCertificateBundle *string `json:"clientCertificateBundle,omitempty" tf:"client_certificate_bundle,omitempty"`
 
 	// (Updatable) The OCID of Kafka Cluster configuration object
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/apmconfig/v1alpha1.Config
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/managedkafka/v1alpha1.KafkaClusterConfig
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	ClusterConfigID *string `json:"clusterConfigId,omitempty" tf:"cluster_config_id,omitempty"`
 
-	// Reference to a Config in apmconfig to populate clusterConfigId.
+	// Reference to a KafkaClusterConfig in managedkafka to populate clusterConfigId.
 	// +kubebuilder:validation:Optional
 	ClusterConfigIDRef *v1.NamespacedReference `json:"clusterConfigIdRef,omitempty" tf:"-"`
 
-	// Selector for a Config in apmconfig to populate clusterConfigId.
+	// Selector for a KafkaClusterConfig in managedkafka to populate clusterConfigId.
 	// +kubebuilder:validation:Optional
 	ClusterConfigIDSelector *v1.NamespacedSelector `json:"clusterConfigIdSelector,omitempty" tf:"-"`
 
@@ -238,16 +238,16 @@ type KafkaClusterParameters struct {
 	ClientCertificateBundle *string `json:"clientCertificateBundle,omitempty" tf:"client_certificate_bundle,omitempty"`
 
 	// (Updatable) The OCID of Kafka Cluster configuration object
-	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/apmconfig/v1alpha1.Config
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/namespaced/managedkafka/v1alpha1.KafkaClusterConfig
 	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	ClusterConfigID *string `json:"clusterConfigId,omitempty" tf:"cluster_config_id,omitempty"`
 
-	// Reference to a Config in apmconfig to populate clusterConfigId.
+	// Reference to a KafkaClusterConfig in managedkafka to populate clusterConfigId.
 	// +kubebuilder:validation:Optional
 	ClusterConfigIDRef *v1.NamespacedReference `json:"clusterConfigIdRef,omitempty" tf:"-"`
 
-	// Selector for a Config in apmconfig to populate clusterConfigId.
+	// Selector for a KafkaClusterConfig in managedkafka to populate clusterConfigId.
 	// +kubebuilder:validation:Optional
 	ClusterConfigIDSelector *v1.NamespacedSelector `json:"clusterConfigIdSelector,omitempty" tf:"-"`
 

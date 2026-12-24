@@ -19,7 +19,7 @@ spec:
     clientCertificateBundle: ${var.kafka_cluster_client_certificate_bundle}
     clusterConfigIdSelector:
       matchLabels:
-        testing.upbound.io/example-name: test_config
+        testing.upbound.io/example-name: test_kafka_cluster_config
     clusterConfigVersion: ${var.kafka_cluster_cluster_config_version}
     clusterType: ${var.kafka_cluster_cluster_type}
     compartmentIdSelector:
