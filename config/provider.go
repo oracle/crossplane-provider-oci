@@ -106,6 +106,12 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 		removeStaleExampleFields(pc)
 		configureGenerationMetadata(pc)
 	}
+	pc.AddResourceConfigurator("oci_managed_kafka_kafka_cluster", func(r *ujconfig.Resource) {
+		r.References["cluster_config_id"] = ujconfig.Reference{
+			TerraformName: "oci_managed_kafka_kafka_cluster_config",
+			Extractor:     "github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()",
+		}
+	})
 	pc.AddResourceConfigurator("oci_psql_db_system", func(r *ujconfig.Resource) {
 		r.TerraformConversions = append(r.TerraformConversions, psqlPrimaryIDConversion{})
 		r.TerraformCustomDiff = psqlDbSystemDiff
