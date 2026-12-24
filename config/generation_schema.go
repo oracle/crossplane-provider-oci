@@ -68,6 +68,20 @@ func removeStaleExampleField(resource *ujconfig.Resource, path string) {
 
 // configureGenerationMetadata repairs upstream documentation and credential examples.
 func configureGenerationMetadata(pc *ujconfig.Provider) {
+	// The Terraform docs example points cluster_config_id at an APM config.
+	kafkaCluster := pc.Resources["oci_managed_kafka_kafka_cluster"]
+	for i := range kafkaCluster.MetaResource.Examples {
+		example := &kafkaCluster.MetaResource.Examples[i]
+		const field = "cluster_config_id"
+		if example.References[field] != "oci_apm_config_config.test_config.id" {
+			continue
+		}
+		const target = "oci_managed_kafka_kafka_cluster_config.test_kafka_cluster_config.id"
+		example.Paved.UnstructuredContent()[field] = "${" + target + "}"
+		example.References[field] = target
+		saveExampleManifest(kafkaCluster.Name, example)
+	}
+
 	pc.Resources["oci_dns_rrset"].MetaResource.ArgumentDocs["items"] = "The records to manage in this RRSet. Import an existing populated RRSet before managing it. Creating over an existing populated RRSet returns HTTP 409, including when items is omitted. Updates replace the record set with the configured items. Removing an item removes that record. Keep the desired records explicit in configuration."
 	connection := pc.Resources["oci_golden_gate_connection"]
 	connection.MetaResource.ArgumentDocs["artifact_location.configuration.access_key_id"] = "- (Optional) (Updatable) The customer access-key identifier used for OCI Object Storage secret-key authentication. Supply the access-key identifier from the customer secret key credentials."

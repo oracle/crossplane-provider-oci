@@ -77,6 +77,7 @@ func TestGenerationPreservesExistingReferencesAndSecretSelector(t *testing.T) {
 		{"oci_dns_resolver", "resolver_id", "oci_dns_resolver"},
 		{"oci_dns_resolver_endpoint", "resolver_id", "oci_dns_resolver"},
 		{"oci_dns_rrset", "view_id", "oci_dns_view"},
+		{"oci_managed_kafka_kafka_cluster", "cluster_config_id", "oci_managed_kafka_kafka_cluster_config"},
 		{"oci_opensearch_opensearch_cluster", "remote_reindex_trust_config.remote_sources.ca_bundle_id", "oci_certificates_management_ca_bundle"},
 		{"oci_opensearch_opensearch_cluster", "remote_reindex_trust_config.remote_sources.certificate_id", "oci_certificates_management_ca_bundle"},
 	}

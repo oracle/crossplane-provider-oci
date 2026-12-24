@@ -25,7 +25,7 @@ func (mg *KafkaCluster) ResolveReferences( // ResolveReferences of this KafkaClu
 	var rsp reference.ResolutionResponse
 	var err error
 	{
-		m, l, err = apisresolver.GetManagedResource("apmconfig.oci.upbound.io", "v1alpha1", "Config", "ConfigList")
+		m, l, err = apisresolver.GetManagedResource("managedkafka.oci.upbound.io", "v1alpha1", "KafkaClusterConfig", "KafkaClusterConfigList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
@@ -65,7 +65,7 @@ func (mg *KafkaCluster) ResolveReferences( // ResolveReferences of this KafkaClu
 	mg.Spec.ForProvider.CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.CompartmentIDRef = rsp.ResolvedReference
 	{
-		m, l, err = apisresolver.GetManagedResource("apmconfig.oci.upbound.io", "v1alpha1", "Config", "ConfigList")
+		m, l, err = apisresolver.GetManagedResource("managedkafka.oci.upbound.io", "v1alpha1", "KafkaClusterConfig", "KafkaClusterConfigList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}

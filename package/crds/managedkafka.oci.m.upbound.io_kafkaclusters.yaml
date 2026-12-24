@@ -100,7 +100,8 @@ spec:
                       object
                     type: string
                   clusterConfigIdRef:
-                    description: Reference to a Config in apmconfig to populate clusterConfigId.
+                    description: Reference to a KafkaClusterConfig in managedkafka
+                      to populate clusterConfigId.
                     properties:
                       name:
                         description: Name of the referenced object.
@@ -137,7 +138,8 @@ spec:
                     - name
                     type: object
                   clusterConfigIdSelector:
-                    description: Selector for a Config in apmconfig to populate clusterConfigId.
+                    description: Selector for a KafkaClusterConfig in managedkafka
+                      to populate clusterConfigId.
                     properties:
                       matchControllerRef:
                         description: |-
@@ -356,7 +358,8 @@ spec:
                       object
                     type: string
                   clusterConfigIdRef:
-                    description: Reference to a Config in apmconfig to populate clusterConfigId.
+                    description: Reference to a KafkaClusterConfig in managedkafka
+                      to populate clusterConfigId.
                     properties:
                       name:
                         description: Name of the referenced object.
@@ -393,7 +396,8 @@ spec:
                     - name
                     type: object
                   clusterConfigIdSelector:
-                    description: Selector for a Config in apmconfig to populate clusterConfigId.
+                    description: Selector for a KafkaClusterConfig in managedkafka
+                      to populate clusterConfigId.
                     properties:
                       matchControllerRef:
                         description: |-
