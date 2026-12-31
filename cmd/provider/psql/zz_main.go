@@ -95,6 +95,7 @@ func main() {
 	kingpin.FatalIfError(err, "Cannot get API server rest config")
 
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
+		Client: psqlClientOptions(),
 		Cache: cache.Options{
 			SyncPeriod: syncPeriod,
 		},
