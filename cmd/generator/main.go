@@ -62,6 +62,9 @@ func main() {
 	templates.ControllerTemplate = controllerTemplateWithChildTenancyPolicies(templates.ControllerTemplate)
 
 	if len(os.Args) > 2 && os.Args[2] == "runtime-schemes" {
+		if err := configureRouteGateways(absRootDir, "zz_generated.resolvers.go"); err != nil {
+			panic(err)
+		}
 		if err := generateServiceAPISchemePackages(absRootDir); err != nil {
 			panic(fmt.Sprintf("cannot generate service-scoped API schemes: %v", err))
 		}
@@ -69,6 +72,9 @@ func main() {
 	}
 	templates.ControllerTemplate = controllerTemplateWithManagedMetricRecorder(templates.ControllerTemplate)
 	pipeline.Run(config.GetProviderForGeneration(), config.GetProviderNamespacedForGeneration(), absRootDir)
+	if err := configureRouteGateways(absRootDir, "zz_routetable_types.go"); err != nil {
+		panic(err)
+	}
 	if err := generateServiceControllerSetupPackages(absRootDir); err != nil {
 		panic(fmt.Sprintf("cannot generate service-scoped controller setup packages: %v", err))
 	}
@@ -84,6 +90,44 @@ func main() {
 }
 
 var managedResourceReferencePattern = regexp.MustCompile(`GetManagedResource\("([^"]+)", "([^"]+)"`)
+
+// Upjet references have a single target type. Add the kind before CRD generation,
+// then select that kind after Upjet has rewritten the resolver to use the scheme.
+func configureRouteGateways(rootDir, file string) error {
+	for _, scope := range []string{"cluster", "namespaced"} {
+		path := filepath.Join(rootDir, "apis", scope, "networking", "v1alpha1", file)
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		source := string(data)
+		if file == "zz_routetable_types.go" {
+			const ref = "// Reference to a NatGateway in networking to populate networkEntityId."
+			if strings.Count(source, ref) != 2 {
+				return fmt.Errorf("expected two route rule references in %s", path)
+			}
+			source = strings.ReplaceAll(source, ref, `// Gateway kind for networkEntityIdRef and networkEntityIdSelector. Defaults to NatGateway.
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:Enum=NatGateway;InternetGateway;ServiceGateway
+	NetworkEntityKind string `+"`json:\"networkEntityKind,omitempty\" tf:\"-\"`"+`
+
+	// Reference to a gateway to populate networkEntityId.`)
+			source = strings.ReplaceAll(source, "Selector for a NatGateway in networking", "Selector for a gateway")
+		} else {
+			// Capture the loop index and rule list for both forProvider and initProvider.
+			lookup := regexp.MustCompile(`(for (\w+) := 0; \w+ < len\((mg\.Spec\.\w+\.RouteRules)\); [^\n]+\s+\{\s+m, l, err = )` +
+				`apisresolver\.GetManagedResource\(("[^"]+"), "v1alpha1", "NatGateway", "NatGatewayList"\)`)
+			source = lookup.ReplaceAllString(source, `${1}apisresolver.GetRouteGateway($4, $3[$2].NetworkEntityKind)`)
+			if strings.Count(source, "apisresolver.GetRouteGateway(") != 2 {
+				return fmt.Errorf("expected two route gateway lookups in %s", path)
+			}
+		}
+		if err := os.WriteFile(path, []byte(source), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 type apiPackage struct {
 	scope   string
