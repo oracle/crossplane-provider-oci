@@ -1585,28 +1585,6 @@ func (mg *RouteTable) ResolveReferences(ctx context.Context, c client.Reader) er
 	mg.Spec.ForProvider.CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.CompartmentIDRef = rsp.ResolvedReference
 
-	for i3 := 0; i3 < len(mg.Spec.ForProvider.RouteRules); i3++ {
-		{
-			m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "NatGateway", "NatGatewayList")
-			if err != nil {
-				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-			}
-			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
-				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.RouteRules[i3].NetworkEntityID),
-				Extract:      reference.ExternalName(),
-				Namespace:    mg.GetNamespace(),
-				Reference:    mg.Spec.ForProvider.RouteRules[i3].NetworkEntityIDRef,
-				Selector:     mg.Spec.ForProvider.RouteRules[i3].NetworkEntityIDSelector,
-				To:           reference.To{List: l, Managed: m},
-			})
-		}
-		if err != nil {
-			return errors.Wrap(err, "mg.Spec.ForProvider.RouteRules[i3].NetworkEntityID")
-		}
-		mg.Spec.ForProvider.RouteRules[i3].NetworkEntityID = reference.ToPtrValue(rsp.ResolvedValue)
-		mg.Spec.ForProvider.RouteRules[i3].NetworkEntityIDRef = rsp.ResolvedReference
-
-	}
 	{
 		m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Vcn", "VcnList")
 		if err != nil {
@@ -1647,6 +1625,59 @@ func (mg *RouteTable) ResolveReferences(ctx context.Context, c client.Reader) er
 	mg.Spec.InitProvider.CompartmentID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.CompartmentIDRef = rsp.ResolvedReference
 
+	{
+		m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Vcn", "VcnList")
+		if err != nil {
+			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+		}
+		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.VcnID),
+			Extract:      reference.ExternalName(),
+			Namespace:    mg.GetNamespace(),
+			Reference:    mg.Spec.InitProvider.VcnIDRef,
+			Selector:     mg.Spec.InitProvider.VcnIDSelector,
+			To:           reference.To{List: l, Managed: m},
+		})
+	}
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.VcnID")
+	}
+	mg.Spec.InitProvider.VcnID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.VcnIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveRouteGateways resolves gateway references on a Terraform input copy.
+func (mg *RouteTable) ResolveRouteGateways(ctx context.Context, c client.Reader) error {
+	var m xpresource.Managed
+	var l xpresource.ManagedList
+	r := reference.NewAPINamespacedResolver(c, mg)
+
+	var rsp reference.NamespacedResolutionResponse
+	var err error
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.RouteRules); i3++ {
+		{
+			m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "NatGateway", "NatGatewayList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+				CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.RouteRules[i3].NetworkEntityID),
+				Extract:      reference.ExternalName(),
+				Namespace:    mg.GetNamespace(),
+				Reference:    mg.Spec.ForProvider.RouteRules[i3].NetworkEntityIDRef,
+				Selector:     mg.Spec.ForProvider.RouteRules[i3].NetworkEntityIDSelector,
+				To:           reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.RouteRules[i3].NetworkEntityID")
+		}
+		mg.Spec.ForProvider.RouteRules[i3].NetworkEntityID = reference.ToPtrValue(rsp.ResolvedValue)
+		mg.Spec.ForProvider.RouteRules[i3].NetworkEntityIDRef = rsp.ResolvedReference
+
+	}
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.RouteRules); i3++ {
 		{
 			m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "NatGateway", "NatGatewayList")
@@ -1669,26 +1700,6 @@ func (mg *RouteTable) ResolveReferences(ctx context.Context, c client.Reader) er
 		mg.Spec.InitProvider.RouteRules[i3].NetworkEntityIDRef = rsp.ResolvedReference
 
 	}
-	{
-		m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "Vcn", "VcnList")
-		if err != nil {
-			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
-		}
-		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
-			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.VcnID),
-			Extract:      reference.ExternalName(),
-			Namespace:    mg.GetNamespace(),
-			Reference:    mg.Spec.InitProvider.VcnIDRef,
-			Selector:     mg.Spec.InitProvider.VcnIDSelector,
-			To:           reference.To{List: l, Managed: m},
-		})
-	}
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.InitProvider.VcnID")
-	}
-	mg.Spec.InitProvider.VcnID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.InitProvider.VcnIDRef = rsp.ResolvedReference
-
 	return nil
 }
 
