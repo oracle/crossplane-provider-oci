@@ -62,11 +62,15 @@ func main() {
 	templates.ControllerTemplate = controllerTemplateWithChildTenancyPolicies(templates.ControllerTemplate)
 
 	if len(os.Args) > 2 && os.Args[2] == "runtime-schemes" {
+		if err := configureRouteTables(absRootDir); err != nil {
+			panic(err)
+		}
 		if err := generateServiceAPISchemePackages(absRootDir); err != nil {
 			panic(fmt.Sprintf("cannot generate service-scoped API schemes: %v", err))
 		}
 		return
 	}
+	templates.ControllerTemplate = controllerTemplateWithRouteTables(templates.ControllerTemplate)
 	templates.ControllerTemplate = controllerTemplateWithManagedMetricRecorder(templates.ControllerTemplate)
 	pipeline.Run(config.GetProviderForGeneration(), config.GetProviderNamespacedForGeneration(), absRootDir)
 	if err := generateServiceControllerSetupPackages(absRootDir); err != nil {
@@ -521,6 +525,71 @@ func configureChildTenancyPolicies(properties map[string]any, legacy bool) error
 		deletion["description"] = childTenancyRetention
 	}
 	return nil
+}
+
+// Keep the generated scope-specific lookup and reference policies, but run
+// the two route rule loops only on the copy passed to Terraform. Crossplane
+// persists changes made by ResolveReferences, including entire atomic lists.
+func configureRouteTables(root string) error {
+	loops := regexp.MustCompile(`(?ms)^\tfor \w+ := 0; [^\n]+len\(mg\.Spec\.(?:For|Init)Provider\.RouteRules\);[^\n]+\n.*?^\t}\n`)
+	for _, scope := range []string{"cluster", "namespaced"} {
+		dir := filepath.Join(root, "apis", scope, "networking", "v1alpha1")
+		path := filepath.Join(dir, "zz_generated.resolvers.go")
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		before, rest, ok := strings.Cut(string(data), "func (mg *RouteTable) ResolveReferences(")
+		body, after, end := strings.Cut(rest, "\n}")
+		setup, _, found := strings.Cut(body, "\n\t{")
+		rules := loops.FindAllString(body, -1)
+		if !ok || !end || !found || len(rules) != 2 {
+			return fmt.Errorf("unexpected RouteTable resolver in %s", path)
+		}
+		source := before + "func (mg *RouteTable) ResolveReferences(" + loops.ReplaceAllString(body, "") + "\n}\n\n" +
+			"// ResolveRouteGateways resolves gateway references on a Terraform input copy.\n" +
+			"func (mg *RouteTable) ResolveRouteGateways(" + setup + "\n" + strings.Join(rules, "") + "\treturn nil\n}" + after
+		formatted, err := format.Source([]byte(source))
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, formatted, 0644); err != nil {
+			return err
+		}
+
+		path = filepath.Join(dir, "zz_routetable_terraformed.go")
+		data, err = os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		const anchor = "\topts := []resource.GenericLateInitializerOption"
+		if strings.Count(string(data), anchor) != 1 {
+			return fmt.Errorf("unexpected RouteTable late initializer in %s", path)
+		}
+		const guard = `	// Do not copy resolved initProvider rules back into forProvider.
+	for _, rule := range tr.Spec.InitProvider.RouteRules {
+		if rule.NetworkEntityIDRef != nil || rule.NetworkEntityIDSelector != nil {
+			params.RouteRules = nil
+			break
+		}
+	}
+`
+		if err := os.WriteFile(path, bytes.Replace(data, []byte(anchor), []byte(guard+anchor), 1), 0644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func controllerTemplateWithRouteTables(t string) string {
+	const resource = `{{ if eq .ResourceType "oci_core_route_table" }}`
+	const connector = "managed.WithExternalConnecter("
+	const imports = "{{ .Imports }}"
+	if strings.Count(t, connector) != 1 || strings.Count(t, imports) != 1 {
+		panic("unexpected Upjet controller template")
+	}
+	t = strings.Replace(t, imports, resource+`ocicontroller "github.com/oracle/provider-oci/internal/controller"`+"\n\t{{ end }}"+imports, 1)
+	return strings.Replace(t, connector, resource+"ocicontroller.WithRouteTableConnector(mgr.GetClient(), {{ else }}"+connector+"{{ end }}", 1)
 }
 
 // Limit the partial-state workaround to the Distributed Database SDK controllers.
