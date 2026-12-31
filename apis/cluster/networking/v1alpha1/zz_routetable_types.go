@@ -151,11 +151,16 @@ type RouteTableRouteRulesInitParameters struct {
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.NatGateway
 	NetworkEntityID *string `json:"networkEntityId,omitempty" tf:"network_entity_id,omitempty"`
 
-	// Reference to a NatGateway in networking to populate networkEntityId.
+	// Gateway kind for networkEntityIdRef and networkEntityIdSelector. Defaults to NatGateway.
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:Enum=NatGateway;InternetGateway;ServiceGateway
+	NetworkEntityKind string `json:"networkEntityKind,omitempty" tf:"-"`
+
+	// Reference to a gateway to populate networkEntityId.
 	// +kubebuilder:validation:Optional
 	NetworkEntityIDRef *v1.Reference `json:"networkEntityIdRef,omitempty" tf:"-"`
 
-	// Selector for a NatGateway in networking to populate networkEntityId.
+	// Selector for a gateway to populate networkEntityId.
 	// +kubebuilder:validation:Optional
 	NetworkEntityIDSelector *v1.Selector `json:"networkEntityIdSelector,omitempty" tf:"-"`
 
@@ -207,11 +212,16 @@ type RouteTableRouteRulesParameters struct {
 	// +kubebuilder:validation:Optional
 	NetworkEntityID *string `json:"networkEntityId,omitempty" tf:"network_entity_id,omitempty"`
 
-	// Reference to a NatGateway in networking to populate networkEntityId.
+	// Gateway kind for networkEntityIdRef and networkEntityIdSelector. Defaults to NatGateway.
+	// +kubebuilder:validation:Optional
+	// +kubebuilder:validation:Enum=NatGateway;InternetGateway;ServiceGateway
+	NetworkEntityKind string `json:"networkEntityKind,omitempty" tf:"-"`
+
+	// Reference to a gateway to populate networkEntityId.
 	// +kubebuilder:validation:Optional
 	NetworkEntityIDRef *v1.Reference `json:"networkEntityIdRef,omitempty" tf:"-"`
 
-	// Selector for a NatGateway in networking to populate networkEntityId.
+	// Selector for a gateway to populate networkEntityId.
 	// +kubebuilder:validation:Optional
 	NetworkEntityIDSelector *v1.Selector `json:"networkEntityIdSelector,omitempty" tf:"-"`
 

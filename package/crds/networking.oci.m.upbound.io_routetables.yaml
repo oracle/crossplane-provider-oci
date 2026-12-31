@@ -196,8 +196,7 @@ spec:
                             see Route Tables.
                           type: string
                         networkEntityIdRef:
-                          description: Reference to a NatGateway in networking to
-                            populate networkEntityId.
+                          description: Reference to a gateway to populate networkEntityId.
                           properties:
                             name:
                               description: Name of the referenced object.
@@ -234,8 +233,7 @@ spec:
                           - name
                           type: object
                         networkEntityIdSelector:
-                          description: Selector for a NatGateway in networking to
-                            populate networkEntityId.
+                          description: Selector for a gateway to populate networkEntityId.
                           properties:
                             matchControllerRef:
                               description: |-
@@ -277,6 +275,14 @@ spec:
                                   type: string
                               type: object
                           type: object
+                        networkEntityKind:
+                          description: Gateway kind for networkEntityIdRef and networkEntityIdSelector.
+                            Defaults to NatGateway.
+                          enum:
+                          - NatGateway
+                          - InternetGateway
+                          - ServiceGateway
+                          type: string
                         routeType:
                           description: (Updatable) A route rule can be STATIC if manually
                             added to the route table, LOCAL if added by Oracle Cloud
@@ -518,8 +524,7 @@ spec:
                             see Route Tables.
                           type: string
                         networkEntityIdRef:
-                          description: Reference to a NatGateway in networking to
-                            populate networkEntityId.
+                          description: Reference to a gateway to populate networkEntityId.
                           properties:
                             name:
                               description: Name of the referenced object.
@@ -556,8 +561,7 @@ spec:
                           - name
                           type: object
                         networkEntityIdSelector:
-                          description: Selector for a NatGateway in networking to
-                            populate networkEntityId.
+                          description: Selector for a gateway to populate networkEntityId.
                           properties:
                             matchControllerRef:
                               description: |-
@@ -599,6 +603,14 @@ spec:
                                   type: string
                               type: object
                           type: object
+                        networkEntityKind:
+                          description: Gateway kind for networkEntityIdRef and networkEntityIdSelector.
+                            Defaults to NatGateway.
+                          enum:
+                          - NatGateway
+                          - InternetGateway
+                          - ServiceGateway
+                          type: string
                         routeType:
                           description: (Updatable) A route rule can be STATIC if manually
                             added to the route table, LOCAL if added by Oracle Cloud

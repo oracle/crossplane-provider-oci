@@ -32,6 +32,18 @@ func GetManagedResource(group, version, kind, listKind string) (xpresource.Manag
 	return m.(xpresource.Managed), l.(xpresource.ManagedList), nil
 }
 
+// GetRouteGateway selects the target for RouteTable references and selectors.
+func GetRouteGateway(group, kind string) (xpresource.Managed, xpresource.ManagedList, error) {
+	switch kind {
+	case "":
+		kind = "NatGateway"
+	case "NatGateway", "InternetGateway", "ServiceGateway":
+	default:
+		return nil, nil, errors.Errorf("unsupported networkEntityKind %q", kind)
+	}
+	return GetManagedResource(group, "v1alpha1", kind, kind+"List")
+}
+
 func BuildScheme(sb runtime.SchemeBuilder) error {
 	return errors.Wrap(sb.AddToScheme(s), "failed to register the GVKs with the runtime scheme")
 }
