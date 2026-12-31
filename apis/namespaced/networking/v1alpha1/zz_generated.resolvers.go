@@ -1587,7 +1587,7 @@ func (mg *RouteTable) ResolveReferences(ctx context.Context, c client.Reader) er
 
 	for i3 := 0; i3 < len(mg.Spec.ForProvider.RouteRules); i3++ {
 		{
-			m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "NatGateway", "NatGatewayList")
+			m, l, err = apisresolver.GetRouteGateway("networking.oci.m.upbound.io", mg.Spec.ForProvider.RouteRules[i3].NetworkEntityKind)
 			if err != nil {
 				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 			}
@@ -1649,7 +1649,7 @@ func (mg *RouteTable) ResolveReferences(ctx context.Context, c client.Reader) er
 
 	for i3 := 0; i3 < len(mg.Spec.InitProvider.RouteRules); i3++ {
 		{
-			m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "NatGateway", "NatGatewayList")
+			m, l, err = apisresolver.GetRouteGateway("networking.oci.m.upbound.io", mg.Spec.InitProvider.RouteRules[i3].NetworkEntityKind)
 			if err != nil {
 				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 			}
