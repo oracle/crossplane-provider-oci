@@ -67,6 +67,7 @@ type setupOptions struct {
 	resources             map[string]*ujconfig.Resource
 	isSDKv2Resource       func(string) bool
 	providerMetaCacheSize int
+	credentialReader      client.Reader
 	serviceAccounts       serviceAccountCredentials
 }
 

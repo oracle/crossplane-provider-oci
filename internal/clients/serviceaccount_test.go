@@ -33,6 +33,63 @@ import (
 	namespacedv1beta1 "github.com/oracle/provider-oci/apis/namespaced/v1beta1"
 )
 
+func TestProviderConfigSecretRead(t *testing.T) {
+	for _, kind := range []string{namespacedv1beta1.ProviderConfigKind, namespacedv1beta1.ClusterProviderConfigKind} {
+		t.Run(kind, func(t *testing.T) {
+			ctx := t.Context()
+			scheme := runtime.NewScheme()
+			if err := namespacedv1beta1.SchemeBuilder.AddToScheme(scheme); err != nil {
+				t.Fatal(err)
+			}
+			if err := corev1.AddToScheme(scheme); err != nil {
+				t.Fatal(err)
+			}
+			key := client.ObjectKey{Namespace: "credentials", Name: "oci-config"}
+			spec := namespacedv1beta1.ProviderConfigSpec{Credentials: namespacedv1beta1.ProviderCredentials{
+				Source: xpv1.CredentialsSourceSecret,
+				CommonCredentialSelectors: xpv1.CommonCredentialSelectors{SecretRef: &xpv1.SecretKeySelector{
+					SecretReference: xpv1.SecretReference{Namespace: key.Namespace, Name: key.Name}, Key: "config",
+				}},
+			}}
+			meta := metav1.ObjectMeta{Name: "example", UID: "pc"}
+			var pc client.Object = &namespacedv1beta1.ClusterProviderConfig{ObjectMeta: meta, Spec: spec}
+			if kind == namespacedv1beta1.ProviderConfigKind {
+				// Namespaced ProviderConfigs must read from the managed resource's namespace.
+				key.Namespace = "tenant-a"
+				meta.Namespace = key.Namespace
+				pc = &namespacedv1beta1.ProviderConfig{ObjectMeta: meta, Spec: spec}
+			}
+			kube := clientfake.NewClientBuilder().WithScheme(scheme).WithObjects(pc).Build()
+			mg := &fake.ModernManaged{ObjectMeta: metav1.ObjectMeta{Namespace: "tenant-a", Name: "resource", UID: "resource"},
+				TypedProviderConfigReferencer: fake.TypedProviderConfigReferencer{Ref: &xpv1.ProviderConfigReference{Name: pc.GetName(), Kind: kind}}}
+			resolved, err := resolveNamespacedProviderConfig(ctx, kube, mg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			reads := 0
+			reader := clientfake.NewClientBuilder().WithScheme(scheme).WithInterceptorFuncs(interceptor.Funcs{
+				Get: func(_ context.Context, _ client.WithWatch, k client.ObjectKey, obj client.Object, _ ...client.GetOption) error {
+					secret, ok := obj.(*corev1.Secret)
+					if !ok || k != key {
+						t.Fatalf("unexpected API read: %T %v", obj, k)
+					}
+					reads++
+					secret.Data = map[string][]byte{"config": []byte(`{"region":"us-ashburn-1"}`)}
+					return nil
+				},
+			}).Build()
+			opts := newSetupOptions(WithServiceAccountCredentials(ctx, reader, nil))
+			cfg, _, err := opts.configuration(ctx, kube, resolved)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if reads != 1 || cfg[credentialKeyRegion] != "us-ashburn-1" {
+				t.Fatalf("expected one named Secret read and the configured region, got %d reads", reads)
+			}
+		})
+	}
+}
+
 func tokenForAccount(t *testing.T, key types.NamespacedName, uid types.UID, expiry time.Time) string {
 	t.Helper()
 	payload, err := json.Marshal(map[string]any{"exp": expiry.Unix(), "sub": "system:serviceaccount:" + key.Namespace + ":" + key.Name,
