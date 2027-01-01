@@ -22,6 +22,7 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 
 	v1alpha1 "github.com/oracle/provider-oci/apis/cluster/devops/v1alpha1"
+	devopsartifact "github.com/oracle/provider-oci/internal/controller/devopsartifact"
 	features "github.com/oracle/provider-oci/internal/features"
 )
 
@@ -47,7 +48,7 @@ func Setup(mgr ctrl.Manager, o tjcontroller.Options) error {
 	}
 	opts := []managed.ReconcilerOption{
 		managed.WithExternalConnecter(
-			tjcontroller.NewTerraformPluginSDKAsyncConnector(mgr.GetClient(), o.OperationTrackerStore, o.SetupFn, o.Provider.Resources["oci_devops_deploy_artifact"],
+			devopsartifact.NewConnector(mgr.GetClient(), o.OperationTrackerStore, o.SetupFn, o.Provider.Resources["oci_devops_deploy_artifact"],
 				tjcontroller.WithTerraformPluginSDKAsyncLogger(o.Logger),
 				tjcontroller.WithTerraformPluginSDKAsyncConnectorEventHandler(eventHandler),
 				tjcontroller.WithTerraformPluginSDKAsyncCallbackProvider(ac),
