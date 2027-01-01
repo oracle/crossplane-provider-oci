@@ -65,9 +65,13 @@ func main() {
 		if err := generateServiceAPISchemePackages(absRootDir); err != nil {
 			panic(fmt.Sprintf("cannot generate service-scoped API schemes: %v", err))
 		}
+		if err := configureLogSources(absRootDir); err != nil {
+			panic(err)
+		}
 		return
 	}
 	templates.ControllerTemplate = controllerTemplateWithManagedMetricRecorder(templates.ControllerTemplate)
+	templates.ControllerTemplate = controllerTemplateWithLogSources(templates.ControllerTemplate)
 	pipeline.Run(config.GetProviderForGeneration(), config.GetProviderNamespacedForGeneration(), absRootDir)
 	if err := generateServiceControllerSetupPackages(absRootDir); err != nil {
 		panic(fmt.Sprintf("cannot generate service-scoped controller setup packages: %v", err))
@@ -549,6 +553,106 @@ func controllerTemplateWithDatabaseRecovery(t string) string {
 	t = strings.Replace(t, finalizer, resource+"ociclients.NewDatabaseRecoveryFinalizer(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), "+finalizer+"){{ else }}"+finalizer+"{{ end }}", 1)
 	t = strings.Replace(t, policies, resource+"{{ else }}"+policies+"{{ end }}", 1)
 	return strings.Replace(t, constructor, resource+"ociclients.NewCheckpointingSDKConnector(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), {{ else }}"+constructor+"{{ end }}", 1)
+}
+
+// Keep the generated scope-specific lookup and reference policies, but run
+// the log source loops only on the copy passed to Terraform. Crossplane
+// persists changes made by ResolveReferences, including entire atomic lists.
+func configureLogSources(root string) error {
+	loops := regexp.MustCompile(`(?ms)^\tfor \w+ := 0; [^\n]+len\(mg\.Spec\.(?:For|Init)Provider\.Configuration\);[^\n]+\n.*?^\t}\n`)
+	for _, scope := range []string{"cluster", "namespaced"} {
+		// The generic Log example is parameterized for any service. Upjet
+		// would otherwise replace its literal resource with a Project selector.
+		example := filepath.Join(root, "examples-generated", scope, "logging", "v1alpha1", "log.yaml")
+		content, err := os.ReadFile(example)
+		if err != nil {
+			return err
+		}
+		const selector = "resourceSelector:\n          matchLabels:\n            testing.upbound.io/example-name: example"
+		if bytes.Contains(content, []byte(selector)) {
+			if err := os.WriteFile(example, bytes.Replace(content, []byte(selector), []byte("resource: ${var.log_configuration_source_resource}"), 1), 0644); err != nil {
+				return err
+			}
+		}
+
+		dir := filepath.Join(root, "apis", scope, "logging", "v1alpha1")
+		path := filepath.Join(dir, "zz_generated.resolvers.go")
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		before, rest, ok := strings.Cut(string(data), "func (mg *Log) ResolveReferences(")
+		body, after, end := strings.Cut(rest, "\n}")
+		sourceLoops := loops.FindAllString(body, -1)
+		ordinary := loops.ReplaceAllString(body, "")
+		setup, _, found := strings.Cut(ordinary, "\n\t{")
+		if !ok || !end || !found || len(sourceLoops) != 2 {
+			return fmt.Errorf("unexpected Log resolver in %s", path)
+		}
+		for i, loop := range sourceLoops {
+			src := regexp.MustCompile(`(mg\.Spec\.\w+\.Configuration\[\w+\]\.Source\[\w+\])\.ResourceRef =`).FindStringSubmatch(loop)
+			if len(src) != 2 || !strings.Contains(loop, "\n\t\t\t{") {
+				return fmt.Errorf("unexpected Log source lookup in %s", path)
+			}
+			guard := fmt.Sprintf(`
+            src := &%s
+            if src.ResourceRef == nil && src.ResourceSelector == nil {
+                continue
+            }
+            if src.Resource != nil || (src.ResourceRef != nil && src.ResourceSelector != nil) {
+                return errors.New("specify only one of resource, resourceRef or resourceSelector for a log source")
+            }
+            if reference.FromPtrValue(src.Service) != "devops" || reference.FromPtrValue(src.SourceType) != "OCISERVICE" {
+                return errors.New("resourceRef and resourceSelector require service devops and sourceType OCISERVICE")
+            }
+`, src[1])
+			sourceLoops[i] = strings.Replace(loop, "\n\t\t\t{", guard+"{", 1)
+		}
+		source := before + "func (mg *Log) ResolveReferences(" + ordinary + "\n}\n\n" +
+			"// ResolveLogSources resolves DevOps Project references on a Terraform input copy.\n" +
+			"func (mg *Log) ResolveLogSources(" + setup + "\n" + strings.Join(sourceLoops, "") + "\treturn nil\n}" + after
+		formatted, err := format.Source([]byte(source))
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, formatted, 0644); err != nil {
+			return err
+		}
+
+		path = filepath.Join(dir, "zz_log_terraformed.go")
+		data, err = os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		const anchor = "\topts := []resource.GenericLateInitializerOption"
+		if strings.Count(string(data), anchor) != 1 {
+			return fmt.Errorf("unexpected Log late initializer in %s", path)
+		}
+		const guard = `	// Do not copy resolved initProvider Project IDs back into forProvider.
+	for _, cfg := range tr.Spec.InitProvider.Configuration {
+		for _, src := range cfg.Source {
+			if src.ResourceRef != nil || src.ResourceSelector != nil {
+				params.Configuration = nil
+			}
+		}
+	}
+`
+		if err := os.WriteFile(path, bytes.Replace(data, []byte(anchor), []byte(guard+anchor), 1), 0644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func controllerTemplateWithLogSources(t string) string {
+	const resource = `{{ if eq .ResourceType "oci_logging_log" }}`
+	const connector = "managed.WithExternalConnecter("
+	const imports = "{{ .Imports }}"
+	if strings.Count(t, connector) != 1 || strings.Count(t, imports) != 1 {
+		panic("unexpected Upjet controller template")
+	}
+	t = strings.Replace(t, imports, resource+`ocicontroller "github.com/oracle/provider-oci/internal/controller"`+"\n\t{{ end }}"+imports, 1)
+	return strings.Replace(t, connector, resource+"ocicontroller.WithLogConnector(mgr.GetClient(), {{ else }}"+connector+"{{ end }}", 1)
 }
 
 // The VCN already owns a resolver. Its Terraform data source has no managed
