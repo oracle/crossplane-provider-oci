@@ -725,6 +725,87 @@ func (mg *DeployEnvironment) ResolveReferences(ctx context.Context, c client.Rea
 	return nil
 }
 
+// ResolveEnvironmentNSGs resolves NSG references on a Terraform input copy.
+func (mg *DeployEnvironment) ResolveEnvironmentNSGs(ctx context.Context, c client.Reader) error {
+	var m xpresource.Managed
+	var l xpresource.ManagedList
+	r := reference.NewAPINamespacedResolver(c, mg)
+
+	var mrsp reference.MultiNamespacedResolutionResponse
+	var err error
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.NetworkChannel); i3++ {
+
+		ch := &mg.Spec.ForProvider.NetworkChannel[i3]
+		if len(ch.NsgIdsRefs) == 0 && ch.NsgIdsSelector == nil {
+			continue
+		}
+		if len(ch.NsgIds) > 0 || (len(ch.NsgIdsRefs) > 0 && ch.NsgIdsSelector != nil) {
+			return errors.New("specify only one of nsgIds, nsgIdsRefs or nsgIdsSelector")
+		}
+		for _, other := range mg.Spec.InitProvider.NetworkChannel {
+			if len(other.NsgIds) > 0 || len(other.NsgIdsRefs) > 0 || other.NsgIdsSelector != nil {
+				return errors.New("specify NSGs in only one of forProvider or initProvider when using references or selectors")
+			}
+		}
+		{
+			m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "NetworkSecurityGroup", "NetworkSecurityGroupList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			mrsp, err = r.ResolveMultiple(ctx, reference.MultiNamespacedResolutionRequest{
+				CurrentValues: reference.FromPtrValues(mg.Spec.ForProvider.NetworkChannel[i3].NsgIds),
+				Extract:       resource.ExtractResourceID(),
+				Namespace:     mg.GetNamespace(),
+				References:    mg.Spec.ForProvider.NetworkChannel[i3].NsgIdsRefs,
+				Selector:      mg.Spec.ForProvider.NetworkChannel[i3].NsgIdsSelector,
+				To:            reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.ForProvider.NetworkChannel[i3].NsgIds")
+		}
+		mg.Spec.ForProvider.NetworkChannel[i3].NsgIds = reference.ToPtrValues(mrsp.ResolvedValues)
+		mg.Spec.ForProvider.NetworkChannel[i3].NsgIdsRefs = mrsp.ResolvedReferences
+
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.NetworkChannel); i3++ {
+
+		ch := &mg.Spec.InitProvider.NetworkChannel[i3]
+		if len(ch.NsgIdsRefs) == 0 && ch.NsgIdsSelector == nil {
+			continue
+		}
+		if len(ch.NsgIds) > 0 || (len(ch.NsgIdsRefs) > 0 && ch.NsgIdsSelector != nil) {
+			return errors.New("specify only one of nsgIds, nsgIdsRefs or nsgIdsSelector")
+		}
+		for _, other := range mg.Spec.ForProvider.NetworkChannel {
+			if len(other.NsgIds) > 0 || len(other.NsgIdsRefs) > 0 || other.NsgIdsSelector != nil {
+				return errors.New("specify NSGs in only one of forProvider or initProvider when using references or selectors")
+			}
+		}
+		{
+			m, l, err = apisresolver.GetManagedResource("networking.oci.m.upbound.io", "v1alpha1", "NetworkSecurityGroup", "NetworkSecurityGroupList")
+			if err != nil {
+				return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+			}
+			mrsp, err = r.ResolveMultiple(ctx, reference.MultiNamespacedResolutionRequest{
+				CurrentValues: reference.FromPtrValues(mg.Spec.InitProvider.NetworkChannel[i3].NsgIds),
+				Extract:       resource.ExtractResourceID(),
+				Namespace:     mg.GetNamespace(),
+				References:    mg.Spec.InitProvider.NetworkChannel[i3].NsgIdsRefs,
+				Selector:      mg.Spec.InitProvider.NetworkChannel[i3].NsgIdsSelector,
+				To:            reference.To{List: l, Managed: m},
+			})
+		}
+		if err != nil {
+			return errors.Wrap(err, "mg.Spec.InitProvider.NetworkChannel[i3].NsgIds")
+		}
+		mg.Spec.InitProvider.NetworkChannel[i3].NsgIds = reference.ToPtrValues(mrsp.ResolvedValues)
+		mg.Spec.InitProvider.NetworkChannel[i3].NsgIdsRefs = mrsp.ResolvedReferences
+
+	}
+	return nil
+}
+
 // ResolveReferences of this DeployPipeline.
 func (mg *DeployPipeline) ResolveReferences(ctx context.Context, c client.Reader) error {
 	var m xpresource.Managed

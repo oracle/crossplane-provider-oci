@@ -297,7 +297,17 @@ type NetworkChannelInitParameters struct {
 	NetworkChannelType *string `json:"networkChannelType,omitempty" tf:"network_channel_type,omitempty"`
 
 	// (Updatable) An array of network security group OCIDs.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.NetworkSecurityGroup
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	NsgIds []*string `json:"nsgIds,omitempty" tf:"nsg_ids,omitempty"`
+
+	// References to NetworkSecurityGroup in networking to populate nsgIds.
+	// +kubebuilder:validation:Optional
+	NsgIdsRefs []v1.Reference `json:"nsgIdsRefs,omitempty" tf:"-"`
+
+	// Selector for a list of NetworkSecurityGroup in networking to populate nsgIds.
+	// +kubebuilder:validation:Optional
+	NsgIdsSelector *v1.Selector `json:"nsgIdsSelector,omitempty" tf:"-"`
 
 	// (Updatable) The OCID of the subnet where VNIC resources will be created for private endpoint.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
@@ -332,8 +342,18 @@ type NetworkChannelParameters struct {
 	NetworkChannelType *string `json:"networkChannelType" tf:"network_channel_type,omitempty"`
 
 	// (Updatable) An array of network security group OCIDs.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.NetworkSecurityGroup
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
 	NsgIds []*string `json:"nsgIds,omitempty" tf:"nsg_ids,omitempty"`
+
+	// References to NetworkSecurityGroup in networking to populate nsgIds.
+	// +kubebuilder:validation:Optional
+	NsgIdsRefs []v1.Reference `json:"nsgIdsRefs,omitempty" tf:"-"`
+
+	// Selector for a list of NetworkSecurityGroup in networking to populate nsgIds.
+	// +kubebuilder:validation:Optional
+	NsgIdsSelector *v1.Selector `json:"nsgIdsSelector,omitempty" tf:"-"`
 
 	// (Updatable) The OCID of the subnet where VNIC resources will be created for private endpoint.
 	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/networking/v1alpha1.Subnet
