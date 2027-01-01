@@ -106,6 +106,11 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 		removeStaleExampleFields(pc)
 		configureGenerationMetadata(pc)
 	}
+	pc.AddResourceConfigurator("oci_devops_deploy_stage", func(r *ujconfig.Resource) {
+		r.References["container_config.network_channel.nsg_ids"] = ujconfig.Reference{
+			TerraformName: "oci_core_network_security_group",
+		}
+	})
 	pc.AddResourceConfigurator("oci_psql_db_system", func(r *ujconfig.Resource) {
 		r.TerraformConversions = append(r.TerraformConversions, psqlPrimaryIDConversion{})
 		r.TerraformCustomDiff = psqlDbSystemDiff
