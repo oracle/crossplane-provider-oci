@@ -22,6 +22,7 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 
 	v1alpha1 "github.com/oracle/provider-oci/apis/namespaced/devops/v1alpha1"
+	devopsartifact "github.com/oracle/provider-oci/internal/controller/devopsartifact"
 	features "github.com/oracle/provider-oci/internal/features"
 )
 
@@ -46,7 +47,7 @@ func Setup(mgr ctrl.Manager, o tjcontroller.Options) error {
 		return errors.Wrap(err, "cannot register Terraform metric recorder")
 	}
 	opts := []managed.ReconcilerOption{
-		managed.WithExternalConnecter(
+		devopsartifact.WithConnector(mgr.GetClient(),
 			tjcontroller.NewTerraformPluginSDKAsyncConnector(mgr.GetClient(), o.OperationTrackerStore, o.SetupFn, o.Provider.Resources["oci_devops_deploy_stage"],
 				tjcontroller.WithTerraformPluginSDKAsyncLogger(o.Logger),
 				tjcontroller.WithTerraformPluginSDKAsyncConnectorEventHandler(eventHandler),
