@@ -3876,6 +3876,18 @@ func (in *ContainerConfigNetworkChannelInitParameters) DeepCopyInto(out *Contain
 			}
 		}
 	}
+	if in.NsgIdsRefs != nil {
+		in, out := &in.NsgIdsRefs, &out.NsgIdsRefs
+		*out = make([]v1.Reference, len(*in))
+		for i := range *in {
+			(*in)[i].DeepCopyInto(&(*out)[i])
+		}
+	}
+	if in.NsgIdsSelector != nil {
+		in, out := &in.NsgIdsSelector, &out.NsgIdsSelector
+		*out = new(v1.Selector)
+		(*in).DeepCopyInto(*out)
+	}
 	if in.SubnetID != nil {
 		in, out := &in.SubnetID, &out.SubnetID
 		*out = new(string)
@@ -3957,6 +3969,18 @@ func (in *ContainerConfigNetworkChannelParameters) DeepCopyInto(out *ContainerCo
 				**out = **in
 			}
 		}
+	}
+	if in.NsgIdsRefs != nil {
+		in, out := &in.NsgIdsRefs, &out.NsgIdsRefs
+		*out = make([]v1.Reference, len(*in))
+		for i := range *in {
+			(*in)[i].DeepCopyInto(&(*out)[i])
+		}
+	}
+	if in.NsgIdsSelector != nil {
+		in, out := &in.NsgIdsSelector, &out.NsgIdsSelector
+		*out = new(v1.Selector)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.SubnetID != nil {
 		in, out := &in.SubnetID, &out.SubnetID
