@@ -45,7 +45,9 @@ spec:
       containerConfigType: ${var.deploy_stage_container_config_container_config_type}
       networkChannel:
       - networkChannelType: ${var.deploy_stage_container_config_network_channel_network_channel_type}
-        nsgIds: ${var.deploy_stage_container_config_network_channel_nsg_ids}
+        nsgIdsSelector:
+          matchLabels:
+            testing.upbound.io/example-name: example
         subnetIdSelector:
           matchLabels:
             testing.upbound.io/example-name: test_subnet
