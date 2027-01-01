@@ -1259,8 +1259,17 @@ type DeployStagePredecessorCollectionInitParameters struct {
 
 type DeployStagePredecessorCollectionItemsInitParameters struct {
 
+	// Use "Pipeline" to reuse the stage's deployment pipeline OCID.
 	// (Updatable) The OCID of the predecessor stage. If a stage is the first stage in the pipeline, then the ID is the pipeline's OCID.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Reference to a preceding DeployStage in the same pipeline.
+	// +kubebuilder:validation:Optional
+	IDRef *v1.NamespacedReference `json:"idRef,omitempty" tf:"-"`
+
+	// Selector for one preceding DeployStage in the same pipeline.
+	// +kubebuilder:validation:Optional
+	IDSelector *v1.NamespacedSelector `json:"idSelector,omitempty" tf:"-"`
 }
 
 type DeployStagePredecessorCollectionItemsObservation struct {
@@ -1271,9 +1280,18 @@ type DeployStagePredecessorCollectionItemsObservation struct {
 
 type DeployStagePredecessorCollectionItemsParameters struct {
 
+	// Use "Pipeline" to reuse the stage's deployment pipeline OCID.
 	// (Updatable) The OCID of the predecessor stage. If a stage is the first stage in the pipeline, then the ID is the pipeline's OCID.
 	// +kubebuilder:validation:Optional
-	ID *string `json:"id" tf:"id,omitempty"`
+	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// Reference to a preceding DeployStage in the same pipeline.
+	// +kubebuilder:validation:Optional
+	IDRef *v1.NamespacedReference `json:"idRef,omitempty" tf:"-"`
+
+	// Selector for one preceding DeployStage in the same pipeline.
+	// +kubebuilder:validation:Optional
+	IDSelector *v1.NamespacedSelector `json:"idSelector,omitempty" tf:"-"`
 }
 
 type DeployStagePredecessorCollectionObservation struct {
