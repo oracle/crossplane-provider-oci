@@ -65,9 +65,13 @@ func main() {
 		if err := generateServiceAPISchemePackages(absRootDir); err != nil {
 			panic(fmt.Sprintf("cannot generate service-scoped API schemes: %v", err))
 		}
+		if err := configureDevOpsProjects(absRootDir); err != nil {
+			panic(err)
+		}
 		return
 	}
 	templates.ControllerTemplate = controllerTemplateWithManagedMetricRecorder(templates.ControllerTemplate)
+	templates.ControllerTemplate = controllerTemplateWithDevOpsProjects(templates.ControllerTemplate)
 	pipeline.Run(config.GetProviderForGeneration(), config.GetProviderNamespacedForGeneration(), absRootDir)
 	if err := generateServiceControllerSetupPackages(absRootDir); err != nil {
 		panic(fmt.Sprintf("cannot generate service-scoped controller setup packages: %v", err))
@@ -549,6 +553,71 @@ func controllerTemplateWithDatabaseRecovery(t string) string {
 	t = strings.Replace(t, finalizer, resource+"ociclients.NewDatabaseRecoveryFinalizer(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), "+finalizer+"){{ else }}"+finalizer+"{{ end }}", 1)
 	t = strings.Replace(t, policies, resource+"{{ else }}"+policies+"{{ end }}", 1)
 	return strings.Replace(t, constructor, resource+"ociclients.NewCheckpointingSDKConnector(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), {{ else }}"+constructor+"{{ end }}", 1)
+}
+
+// Keep the generated scope-specific lookup and reference policies, but run
+// the two notification config loops only on the copy passed to Terraform. Crossplane
+// persists changes made by ResolveReferences, including entire atomic lists.
+func configureDevOpsProjects(root string) error {
+	loops := regexp.MustCompile(`(?ms)^\tfor \w+ := 0; [^\n]+len\(mg\.Spec\.(?:For|Init)Provider\.NotificationConfig\);[^\n]+\n.*?^\t}\n`)
+	for _, scope := range []string{"cluster", "namespaced"} {
+		dir := filepath.Join(root, "apis", scope, "devops", "v1alpha1")
+		path := filepath.Join(dir, "zz_generated.resolvers.go")
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		before, rest, ok := strings.Cut(string(data), "func (mg *Project) ResolveReferences(")
+		body, after, end := strings.Cut(rest, "\n}")
+		setup, _, found := strings.Cut(body, "\n\t{")
+		topicLoops := loops.FindAllString(body, -1)
+		if !ok || !end || !found || len(topicLoops) != 2 {
+			return fmt.Errorf("unexpected Project resolver in %s", path)
+		}
+		source := before + "func (mg *Project) ResolveReferences(" + loops.ReplaceAllString(body, "") + "\n}\n\n" +
+			"// ResolveNotificationTopics resolves notification topic references on a Terraform input copy.\n" +
+			"func (mg *Project) ResolveNotificationTopics(" + setup + "\n" + strings.Join(topicLoops, "") + "\treturn nil\n}" + after
+		formatted, err := format.Source([]byte(source))
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, formatted, 0644); err != nil {
+			return err
+		}
+
+		path = filepath.Join(dir, "zz_project_terraformed.go")
+		data, err = os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		const anchor = "\topts := []resource.GenericLateInitializerOption"
+		if strings.Count(string(data), anchor) != 1 {
+			return fmt.Errorf("unexpected Project late initializer in %s", path)
+		}
+		const guard = `	// Do not copy resolved initProvider topics back into forProvider.
+	for _, notification := range tr.Spec.InitProvider.NotificationConfig {
+		if notification.TopicIDRef != nil || notification.TopicIDSelector != nil {
+			params.NotificationConfig = nil
+			break
+		}
+	}
+`
+		if err := os.WriteFile(path, bytes.Replace(data, []byte(anchor), []byte(guard+anchor), 1), 0644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func controllerTemplateWithDevOpsProjects(t string) string {
+	const resource = `{{ if eq .ResourceType "oci_devops_project" }}`
+	const connector = "managed.WithExternalConnecter("
+	const imports = "{{ .Imports }}"
+	if strings.Count(t, connector) != 1 || strings.Count(t, imports) != 1 {
+		panic("unexpected Upjet controller template")
+	}
+	t = strings.Replace(t, imports, resource+`ocicontroller "github.com/oracle/provider-oci/internal/controller"`+"\n\t{{ end }}"+imports, 1)
+	return strings.Replace(t, connector, resource+"ocicontroller.WithDevOpsProjectConnector(mgr.GetClient(), {{ else }}"+connector+"{{ end }}", 1)
 }
 
 // The VCN already owns a resolver. Its Terraform data source has no managed
