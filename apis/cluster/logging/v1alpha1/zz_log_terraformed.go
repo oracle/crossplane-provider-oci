@@ -117,6 +117,14 @@ func (tr *Log) LateInitialize(attrs []byte) (bool, error) {
 	if err := json.TFParser.Unmarshal(attrs, params); err != nil {
 		return false, errors.Wrap(err, "failed to unmarshal Terraform state parameters for late-initialization")
 	}
+	// Do not copy resolved initProvider Project IDs back into forProvider.
+	for _, cfg := range tr.Spec.InitProvider.Configuration {
+		for _, src := range cfg.Source {
+			if src.ResourceRef != nil || src.ResourceSelector != nil {
+				params.Configuration = nil
+			}
+		}
+	}
 	opts := []resource.GenericLateInitializerOption{resource.WithZeroValueJSONOmitEmptyFilter(resource.CNameWildcard)}
 
 	li := resource.NewGenericLateInitializer(opts...)

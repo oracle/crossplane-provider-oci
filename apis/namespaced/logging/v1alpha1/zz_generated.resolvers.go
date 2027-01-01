@@ -24,12 +24,12 @@ func (mg *Log) ResolveReferences( // ResolveReferences of this Log.
 
 	var rsp reference.NamespacedResolutionResponse
 	var err error
+
 	{
 		m, l, err = apisresolver.GetManagedResource("logging.oci.m.upbound.io", "v1alpha1", "LogGroup", "LogGroupList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-
 		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
 			CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.LogGroupID),
 			Extract:      resource.ExtractResourceID(),
@@ -44,12 +44,12 @@ func (mg *Log) ResolveReferences( // ResolveReferences of this Log.
 	}
 	mg.Spec.ForProvider.LogGroupID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.ForProvider.LogGroupIDRef = rsp.ResolvedReference
+
 	{
 		m, l, err = apisresolver.GetManagedResource("logging.oci.m.upbound.io", "v1alpha1", "LogGroup", "LogGroupList")
 		if err != nil {
 			return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
 		}
-
 		rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
 			CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.LogGroupID),
 			Extract:      resource.ExtractResourceID(),
@@ -65,6 +65,87 @@ func (mg *Log) ResolveReferences( // ResolveReferences of this Log.
 	mg.Spec.InitProvider.LogGroupID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.LogGroupIDRef = rsp.ResolvedReference
 
+	return nil
+}
+
+// ResolveLogSources resolves DevOps Project references on a Terraform input copy.
+func (mg *Log) ResolveLogSources( // ResolveReferences of this Log.
+	ctx context.Context, c client.Reader) error {
+	var m xpresource.Managed
+	var l xpresource.ManagedList
+	r := reference.NewAPINamespacedResolver(c, mg)
+
+	var rsp reference.NamespacedResolutionResponse
+	var err error
+
+	for i3 := 0; i3 < len(mg.Spec.ForProvider.Configuration); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.ForProvider.Configuration[i3].Source); i4++ {
+			src := &mg.Spec.ForProvider.Configuration[i3].Source[i4]
+			if src.ResourceRef == nil && src.ResourceSelector == nil {
+				continue
+			}
+			if src.Resource != nil || (src.ResourceRef != nil && src.ResourceSelector != nil) {
+				return errors.New("specify only one of resource, resourceRef or resourceSelector for a log source")
+			}
+			if reference.FromPtrValue(src.Service) != "devops" || reference.FromPtrValue(src.SourceType) != "OCISERVICE" {
+				return errors.New("resourceRef and resourceSelector require service devops and sourceType OCISERVICE")
+			}
+			{
+				m, l, err = apisresolver.GetManagedResource("devops.oci.m.upbound.io", "v1alpha1", "Project", "ProjectList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.Configuration[i3].Source[i4].Resource),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.ForProvider.Configuration[i3].Source[i4].ResourceRef,
+					Selector:     mg.Spec.ForProvider.Configuration[i3].Source[i4].ResourceSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.ForProvider.Configuration[i3].Source[i4].Resource")
+			}
+			mg.Spec.ForProvider.Configuration[i3].Source[i4].Resource = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.ForProvider.Configuration[i3].Source[i4].ResourceRef = rsp.ResolvedReference
+
+		}
+	}
+	for i3 := 0; i3 < len(mg.Spec.InitProvider.Configuration); i3++ {
+		for i4 := 0; i4 < len(mg.Spec.InitProvider.Configuration[i3].Source); i4++ {
+			src := &mg.Spec.InitProvider.Configuration[i3].Source[i4]
+			if src.ResourceRef == nil && src.ResourceSelector == nil {
+				continue
+			}
+			if src.Resource != nil || (src.ResourceRef != nil && src.ResourceSelector != nil) {
+				return errors.New("specify only one of resource, resourceRef or resourceSelector for a log source")
+			}
+			if reference.FromPtrValue(src.Service) != "devops" || reference.FromPtrValue(src.SourceType) != "OCISERVICE" {
+				return errors.New("resourceRef and resourceSelector require service devops and sourceType OCISERVICE")
+			}
+			{
+				m, l, err = apisresolver.GetManagedResource("devops.oci.m.upbound.io", "v1alpha1", "Project", "ProjectList")
+				if err != nil {
+					return errors.Wrap(err, "failed to get the reference target managed resource and its list for reference resolution")
+				}
+				rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+					CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.Configuration[i3].Source[i4].Resource),
+					Extract:      resource.ExtractResourceID(),
+					Namespace:    mg.GetNamespace(),
+					Reference:    mg.Spec.InitProvider.Configuration[i3].Source[i4].ResourceRef,
+					Selector:     mg.Spec.InitProvider.Configuration[i3].Source[i4].ResourceSelector,
+					To:           reference.To{List: l, Managed: m},
+				})
+			}
+			if err != nil {
+				return errors.Wrap(err, "mg.Spec.InitProvider.Configuration[i3].Source[i4].Resource")
+			}
+			mg.Spec.InitProvider.Configuration[i3].Source[i4].Resource = reference.ToPtrValue(rsp.ResolvedValue)
+			mg.Spec.InitProvider.Configuration[i3].Source[i4].ResourceRef = rsp.ResolvedReference
+
+		}
+	}
 	return nil
 }
 

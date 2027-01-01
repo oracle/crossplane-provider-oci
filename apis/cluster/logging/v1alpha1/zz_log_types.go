@@ -185,7 +185,17 @@ type SourceInitParameters struct {
 	Parameters map[string]*string `json:"parameters,omitempty" tf:"parameters,omitempty"`
 
 	// The unique identifier of the resource emitting the log. The resource can be updated, and the resource value can vary depending on the Oracle Cloud Infrastructure service to which the resource belongs to.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/devops/v1alpha1.Project
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	Resource *string `json:"resource,omitempty" tf:"resource,omitempty"`
+
+	// Reference to a Project in devops to populate resource.
+	// +kubebuilder:validation:Optional
+	ResourceRef *v1.Reference `json:"resourceRef,omitempty" tf:"-"`
+
+	// Selector for a Project in devops to populate resource.
+	// +kubebuilder:validation:Optional
+	ResourceSelector *v1.Selector `json:"resourceSelector,omitempty" tf:"-"`
 
 	// Service generating log.
 	Service *string `json:"service,omitempty" tf:"service,omitempty"`
@@ -225,8 +235,18 @@ type SourceParameters struct {
 	Parameters map[string]*string `json:"parameters,omitempty" tf:"parameters,omitempty"`
 
 	// The unique identifier of the resource emitting the log. The resource can be updated, and the resource value can vary depending on the Oracle Cloud Infrastructure service to which the resource belongs to.
+	// +crossplane:generate:reference:type=github.com/oracle/provider-oci/apis/cluster/devops/v1alpha1.Project
+	// +crossplane:generate:reference:extractor=github.com/crossplane/upjet/v2/pkg/resource.ExtractResourceID()
 	// +kubebuilder:validation:Optional
-	Resource *string `json:"resource" tf:"resource,omitempty"`
+	Resource *string `json:"resource,omitempty" tf:"resource,omitempty"`
+
+	// Reference to a Project in devops to populate resource.
+	// +kubebuilder:validation:Optional
+	ResourceRef *v1.Reference `json:"resourceRef,omitempty" tf:"-"`
+
+	// Selector for a Project in devops to populate resource.
+	// +kubebuilder:validation:Optional
+	ResourceSelector *v1.Selector `json:"resourceSelector,omitempty" tf:"-"`
 
 	// Service generating log.
 	// +kubebuilder:validation:Optional
