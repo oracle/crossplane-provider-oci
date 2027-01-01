@@ -68,7 +68,11 @@ func main() {
 		return
 	}
 	templates.ControllerTemplate = controllerTemplateWithManagedMetricRecorder(templates.ControllerTemplate)
+	templates.ControllerTemplate = controllerTemplateWithPredecessors(templates.ControllerTemplate)
 	pipeline.Run(config.GetProviderForGeneration(), config.GetProviderNamespacedForGeneration(), absRootDir)
+	if err := configurePredecessors(absRootDir); err != nil {
+		panic(err)
+	}
 	if err := generateServiceControllerSetupPackages(absRootDir); err != nil {
 		panic(fmt.Sprintf("cannot generate service-scoped controller setup packages: %v", err))
 	}
@@ -549,6 +553,79 @@ func controllerTemplateWithDatabaseRecovery(t string) string {
 	t = strings.Replace(t, finalizer, resource+"ociclients.NewDatabaseRecoveryFinalizer(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), "+finalizer+"){{ else }}"+finalizer+"{{ end }}", 1)
 	t = strings.Replace(t, policies, resource+"{{ else }}"+policies+"{{ end }}", 1)
 	return strings.Replace(t, constructor, resource+"ociclients.NewCheckpointingSDKConnector(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), {{ else }}"+constructor+"{{ end }}", 1)
+}
+
+// A predecessor can be the pipeline itself or another stage. A static
+// Upjet reference cannot distinguish these cases.
+func configurePredecessors(root string) error {
+	for _, scope := range []string{"cluster", "namespaced"} {
+		dir := filepath.Join(root, "apis", scope, "devops", "v1alpha1")
+		prefix := "v1."
+		if scope == "namespaced" {
+			prefix = "v1.Namespaced"
+		}
+		path := filepath.Join(dir, "zz_deploystage_types.go")
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		source := string(data)
+		for _, kind := range []string{"DeployStagePredecessorCollectionItemsParameters", "DeployStagePredecessorCollectionItemsInitParameters"} {
+			before, rest, ok := strings.Cut(source, "type "+kind+" struct {")
+			body, after, end := strings.Cut(rest, "\n}")
+			if !ok || !end {
+				return fmt.Errorf("missing %s in %s", kind, path)
+			}
+			if !strings.Contains(body, "ID *string") {
+				return fmt.Errorf("missing predecessor ID in %s", path)
+			}
+			body = strings.Replace(body, `json:"id"`, `json:"id,omitempty"`, 1)
+			body = strings.Replace(body, "// (Updatable)", `// Use "Pipeline" to reuse the stage's deployment pipeline OCID.
+            // (Updatable)`, 1)
+			body += fmt.Sprintf("\n\n// Reference to a preceding DeployStage in the same pipeline.\n// +kubebuilder:validation:Optional\nIDRef *%sReference `json:\"idRef,omitempty\" tf:\"-\"`\n\n// Selector for one preceding DeployStage in the same pipeline.\n// +kubebuilder:validation:Optional\nIDSelector *%sSelector `json:\"idSelector,omitempty\" tf:\"-\"`", prefix, prefix)
+			source = before + "type " + kind + " struct {" + body + "\n}" + after
+		}
+		formatted, err := format.Source([]byte(source))
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, formatted, 0644); err != nil {
+			return err
+		}
+		path = filepath.Join(dir, "zz_deploystage_terraformed.go")
+		data, err = os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		const anchor = "\topts := []resource.GenericLateInitializerOption"
+		if bytes.Count(data, []byte(anchor)) != 1 {
+			return fmt.Errorf("unexpected DeployStage late initializer in %s", path)
+		}
+		const guard = `	// Keep resolved initProvider predecessors out of forProvider.
+	for _, group := range tr.Spec.InitProvider.DeployStagePredecessorCollection {
+		for _, item := range group.Items {
+			if item.IDRef != nil || item.IDSelector != nil || (item.ID != nil && *item.ID == "Pipeline") {
+				params.DeployStagePredecessorCollection = nil
+			}
+		}
+	}
+`
+		if err := os.WriteFile(path, bytes.Replace(data, []byte(anchor), []byte(guard+anchor), 1), 0644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func controllerTemplateWithPredecessors(t string) string {
+	const resource = `{{ if eq .ResourceType "oci_devops_deploy_stage" }}`
+	const connector = "managed.WithExternalConnecter("
+	const imports = "{{ .Imports }}"
+	if strings.Count(t, connector) != 1 || strings.Count(t, imports) != 1 {
+		panic("unexpected Upjet controller template")
+	}
+	t = strings.Replace(t, imports, resource+`devopspredecessor "github.com/oracle/provider-oci/internal/controller/devopspredecessor"`+"\n\t{{ end }}"+imports, 1)
+	return strings.Replace(t, connector, resource+"devopspredecessor.WithConnector(mgr.GetClient(), {{ else }}"+connector+"{{ end }}", 1)
 }
 
 // The VCN already owns a resolver. Its Terraform data source has no managed
