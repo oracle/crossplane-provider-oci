@@ -68,7 +68,11 @@ func main() {
 		return
 	}
 	templates.ControllerTemplate = controllerTemplateWithManagedMetricRecorder(templates.ControllerTemplate)
+	templates.ControllerTemplate = controllerTemplateWithOrderedArtifacts(templates.ControllerTemplate)
 	pipeline.Run(config.GetProviderForGeneration(), config.GetProviderNamespacedForGeneration(), absRootDir)
+	if err := configureOrderedArtifacts(absRootDir); err != nil {
+		panic(err)
+	}
 	if err := generateServiceControllerSetupPackages(absRootDir); err != nil {
 		panic(fmt.Sprintf("cannot generate service-scoped controller setup packages: %v", err))
 	}
@@ -549,6 +553,78 @@ func controllerTemplateWithDatabaseRecovery(t string) string {
 	t = strings.Replace(t, finalizer, resource+"ociclients.NewDatabaseRecoveryFinalizer(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), "+finalizer+"){{ else }}"+finalizer+"{{ end }}", 1)
 	t = strings.Replace(t, policies, resource+"{{ else }}"+policies+"{{ end }}", 1)
 	return strings.Replace(t, constructor, resource+"ociclients.NewCheckpointingSDKConnector(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), {{ else }}"+constructor+"{{ end }}", 1)
+}
+
+// Upjet also generates a selector for list references. These two lists need
+// explicit ordering, so add only named references before controller-gen runs.
+func configureOrderedArtifacts(root string) error {
+	for _, scope := range []string{"cluster", "namespaced"} {
+		dir := filepath.Join(root, "apis", scope, "devops", "v1alpha1")
+		ref := "v1.Reference"
+		if scope == "namespaced" {
+			ref = "v1.NamespacedReference"
+		}
+		path := filepath.Join(dir, "zz_deploystage_types.go")
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		source := string(data)
+		for _, kind := range []string{"DeployStageParameters", "DeployStageInitParameters"} {
+			before, rest, ok := strings.Cut(source, "type "+kind+" struct {")
+			body, after, end := strings.Cut(rest, "\n}")
+			if !ok || !end {
+				return fmt.Errorf("missing %s in %s", kind, path)
+			}
+			for _, field := range []string{"ValuesArtifactIds", "KubernetesManifestDeployArtifactIds"} {
+				if !strings.Contains(body, field+" []*string") {
+					return fmt.Errorf("missing %s in %s", field, path)
+				}
+				name := strings.ToLower(field[:1]) + field[1:]
+				body += fmt.Sprintf("\n\n// References to DeployArtifacts in the order to use for %s. Omit %s when set.\n// +kubebuilder:validation:Optional\n%sRefs []%s `json:\"%sRefs,omitempty\" tf:\"-\"`", name, name, field, ref, name)
+			}
+			source = before + "type " + kind + " struct {" + body + "\n}" + after
+		}
+		formatted, err := format.Source([]byte(source))
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, formatted, 0644); err != nil {
+			return err
+		}
+		path = filepath.Join(dir, "zz_deploystage_terraformed.go")
+		data, err = os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		const anchor = "\topts := []resource.GenericLateInitializerOption"
+		if bytes.Count(data, []byte(anchor)) != 1 {
+			return fmt.Errorf("unexpected DeployStage late initializer in %s", path)
+		}
+		const guard = `	// Keep resolved artifact IDs out of the declared stage.
+	if len(tr.Spec.ForProvider.ValuesArtifactIdsRefs)+len(tr.Spec.InitProvider.ValuesArtifactIdsRefs) > 0 {
+		params.ValuesArtifactIds = nil
+	}
+	if len(tr.Spec.ForProvider.KubernetesManifestDeployArtifactIdsRefs)+len(tr.Spec.InitProvider.KubernetesManifestDeployArtifactIdsRefs) > 0 {
+		params.KubernetesManifestDeployArtifactIds = nil
+	}
+`
+		if err := os.WriteFile(path, bytes.Replace(data, []byte(anchor), []byte(guard+anchor), 1), 0644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func controllerTemplateWithOrderedArtifacts(t string) string {
+	const resource = `{{ if eq .ResourceType "oci_devops_deploy_stage" }}`
+	const connector = "managed.WithExternalConnecter("
+	const imports = "{{ .Imports }}"
+	if strings.Count(t, connector) != 1 || strings.Count(t, imports) != 1 {
+		panic("unexpected Upjet controller template")
+	}
+	t = strings.Replace(t, imports, resource+`devopsartifact "github.com/oracle/provider-oci/internal/controller/devopsartifact"`+"\n\t{{ end }}"+imports, 1)
+	return strings.Replace(t, connector, resource+"devopsartifact.WithConnector(mgr.GetClient(), {{ else }}"+connector+"{{ end }}", 1)
 }
 
 // The VCN already owns a resolver. Its Terraform data source has no managed

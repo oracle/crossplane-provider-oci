@@ -620,6 +620,14 @@ type DeployStageInitParameters struct {
 
 	// (Updatable) Specifies wait criteria for the Wait stage.
 	WaitCriteria []DeployStageWaitCriteriaInitParameters `json:"waitCriteria,omitempty" tf:"wait_criteria,omitempty"`
+
+	// References to DeployArtifacts in the order to use for valuesArtifactIds. Omit valuesArtifactIds when set.
+	// +kubebuilder:validation:Optional
+	ValuesArtifactIdsRefs []v1.Reference `json:"valuesArtifactIdsRefs,omitempty" tf:"-"`
+
+	// References to DeployArtifacts in the order to use for kubernetesManifestDeployArtifactIds. Omit kubernetesManifestDeployArtifactIds when set.
+	// +kubebuilder:validation:Optional
+	KubernetesManifestDeployArtifactIdsRefs []v1.Reference `json:"kubernetesManifestDeployArtifactIdsRefs,omitempty" tf:"-"`
 }
 
 type DeployStageObservation struct {
@@ -1248,6 +1256,14 @@ type DeployStageParameters struct {
 	// (Updatable) Specifies wait criteria for the Wait stage.
 	// +kubebuilder:validation:Optional
 	WaitCriteria []DeployStageWaitCriteriaParameters `json:"waitCriteria,omitempty" tf:"wait_criteria,omitempty"`
+
+	// References to DeployArtifacts in the order to use for valuesArtifactIds. Omit valuesArtifactIds when set.
+	// +kubebuilder:validation:Optional
+	ValuesArtifactIdsRefs []v1.Reference `json:"valuesArtifactIdsRefs,omitempty" tf:"-"`
+
+	// References to DeployArtifacts in the order to use for kubernetesManifestDeployArtifactIds. Omit kubernetesManifestDeployArtifactIds when set.
+	// +kubebuilder:validation:Optional
+	KubernetesManifestDeployArtifactIdsRefs []v1.Reference `json:"kubernetesManifestDeployArtifactIdsRefs,omitempty" tf:"-"`
 }
 
 type DeployStagePredecessorCollectionInitParameters struct {

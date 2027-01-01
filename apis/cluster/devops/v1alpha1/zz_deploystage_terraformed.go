@@ -117,6 +117,13 @@ func (tr *DeployStage) LateInitialize(attrs []byte) (bool, error) {
 	if err := json.TFParser.Unmarshal(attrs, params); err != nil {
 		return false, errors.Wrap(err, "failed to unmarshal Terraform state parameters for late-initialization")
 	}
+	// Keep resolved artifact IDs out of the declared stage.
+	if len(tr.Spec.ForProvider.ValuesArtifactIdsRefs)+len(tr.Spec.InitProvider.ValuesArtifactIdsRefs) > 0 {
+		params.ValuesArtifactIds = nil
+	}
+	if len(tr.Spec.ForProvider.KubernetesManifestDeployArtifactIdsRefs)+len(tr.Spec.InitProvider.KubernetesManifestDeployArtifactIdsRefs) > 0 {
+		params.KubernetesManifestDeployArtifactIds = nil
+	}
 	opts := []resource.GenericLateInitializerOption{resource.WithZeroValueJSONOmitEmptyFilter(resource.CNameWildcard)}
 
 	li := resource.NewGenericLateInitializer(opts...)
