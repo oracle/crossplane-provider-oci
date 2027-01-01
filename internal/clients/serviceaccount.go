@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	xpv1 "github.com/crossplane/crossplane-runtime/v2/apis/common/v1"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 	"github.com/golang/groupcache/lru"
 	ociprovider "github.com/oracle/terraform-provider-oci/oci"
@@ -39,11 +40,11 @@ type serviceAccountCredentials struct {
 	retries  *serviceAccountRetryCache
 }
 
-// WithServiceAccountCredentials enables namespace-local TokenRequests using an
-// uncached reader and the provider's lifecycle context. No additional permissions
-// are exercised until a ProviderConfig opts in to ServiceAccount credentials.
+// WithServiceAccountCredentials enables namespace-local TokenRequests and
+// supplies the manager's uncached reader for ProviderConfig credential lookups.
 func WithServiceAccountCredentials(lifetime context.Context, reader client.Reader, tokens coreclient.CoreV1Interface) SetupOption {
 	return func(o *setupOptions) {
+		o.credentialReader = reader
 		o.serviceAccounts = serviceAccountCredentials{lifetime: lifetime, reader: reader, tokens: tokens}
 	}
 }
@@ -110,12 +111,26 @@ type serviceAccountRetry struct {
 	lastError   error
 }
 
+// CommonCredentialExtractor requires a client.Client. Override only its Get
+// so a named credential lookup does not start a cluster-wide Secret informer.
+type credentialSecretClient struct {
+	client.Client
+	reader client.Reader
+}
+
+func (c credentialSecretClient) Get(ctx context.Context, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
+	return c.reader.Get(ctx, key, obj, opts...)
+}
+
 func (o setupOptions) configuration(ctx context.Context, kube client.Client, pc resolvedProviderConfig) (map[string]any, providerAuthentication, error) {
 	if pc.spec.Credentials.Source == namespacedv1beta1.CredentialsSourceServiceAccount {
 		return o.serviceAccounts.configuration(ctx, pc)
 	}
 	if pc.spec.Credentials.ServiceAccountRef != nil || pc.spec.Region != "" {
 		return nil, providerAuthentication{}, fmt.Errorf("serviceAccountRef and spec.region are only supported with ServiceAccount credentials")
+	}
+	if pc.spec.Credentials.Source == xpv1.CredentialsSourceSecret && o.credentialReader != nil {
+		kube = credentialSecretClient{Client: kube, reader: o.credentialReader}
 	}
 	data, err := resource.CommonCredentialExtractor(ctx, pc.spec.Credentials.Source, kube, pc.spec.Credentials.CommonCredentialSelectors)
 	if err != nil {
