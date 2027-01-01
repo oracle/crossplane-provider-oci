@@ -597,6 +597,24 @@ kubectl delete providers/<duplicate-provider-name>
 ```
 
 
+## Inline DevOps artifacts
+
+For an `INLINE` source, `DeployArtifact` treats `base64encodedContent` as plain
+text by default. If your manifest already contains Base64-encoded UTF-8 text,
+add this annotation to the artifact so the OCI request encodes the content
+only once.
+
+```yaml
+metadata:
+  annotations:
+    devops.oci.upbound.io/inline-content-encoding: base64
+```
+
+This applies to both namespaced and cluster-scoped artifacts, including
+`forProvider` and `initProvider`. Other sources, including `HELM_COMMAND_SPEC`,
+are unchanged. If you switch an existing plain text artifact to this mode,
+encode its content and add the annotation in the same change.
+
 ## Distributed Database action ordering
 
 Create Insert and ConfigureSharding actions in sequence. Use a fresh Kubernetes

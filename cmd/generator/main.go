@@ -68,6 +68,7 @@ func main() {
 		return
 	}
 	templates.ControllerTemplate = controllerTemplateWithManagedMetricRecorder(templates.ControllerTemplate)
+	templates.ControllerTemplate = controllerTemplateWithInlineArtifacts(templates.ControllerTemplate)
 	pipeline.Run(config.GetProviderForGeneration(), config.GetProviderNamespacedForGeneration(), absRootDir)
 	if err := generateServiceControllerSetupPackages(absRootDir); err != nil {
 		panic(fmt.Sprintf("cannot generate service-scoped controller setup packages: %v", err))
@@ -521,6 +522,17 @@ func configureChildTenancyPolicies(properties map[string]any, legacy bool) error
 		deletion["description"] = childTenancyRetention
 	}
 	return nil
+}
+
+func controllerTemplateWithInlineArtifacts(t string) string {
+	const constructor = "tjcontroller.NewTerraformPluginSDKAsyncConnector("
+	const imports = "{{ .Imports }}"
+	if strings.Count(t, constructor) != 1 || strings.Count(t, imports) != 1 {
+		panic("unexpected Upjet DeployArtifact controller template")
+	}
+	const artifact = `{{ if eq .ResourceType "oci_devops_deploy_artifact" }}`
+	t = strings.Replace(t, imports, artifact+`devopsartifact "github.com/oracle/provider-oci/internal/controller/devopsartifact"`+"\n\t{{ end }}"+imports, 1)
+	return strings.Replace(t, constructor, artifact+"devopsartifact.NewConnector({{ else }}"+constructor+"{{ end }}", 1)
 }
 
 // Limit the partial-state workaround to the Distributed Database SDK controllers.
