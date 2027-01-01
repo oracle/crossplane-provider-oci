@@ -65,9 +65,13 @@ func main() {
 		if err := generateServiceAPISchemePackages(absRootDir); err != nil {
 			panic(fmt.Sprintf("cannot generate service-scoped API schemes: %v", err))
 		}
+		if err := configureDevOpsEnvironments(absRootDir); err != nil {
+			panic(err)
+		}
 		return
 	}
 	templates.ControllerTemplate = controllerTemplateWithManagedMetricRecorder(templates.ControllerTemplate)
+	templates.ControllerTemplate = controllerTemplateWithDevOpsEnvironments(templates.ControllerTemplate)
 	pipeline.Run(config.GetProviderForGeneration(), config.GetProviderNamespacedForGeneration(), absRootDir)
 	if err := generateServiceControllerSetupPackages(absRootDir); err != nil {
 		panic(fmt.Sprintf("cannot generate service-scoped controller setup packages: %v", err))
@@ -549,6 +553,105 @@ func controllerTemplateWithDatabaseRecovery(t string) string {
 	t = strings.Replace(t, finalizer, resource+"ociclients.NewDatabaseRecoveryFinalizer(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), "+finalizer+"){{ else }}"+finalizer+"{{ end }}", 1)
 	t = strings.Replace(t, policies, resource+"{{ else }}"+policies+"{{ end }}", 1)
 	return strings.Replace(t, constructor, resource+"ociclients.NewCheckpointingSDKConnector(mgr.GetClient(), mgr.GetAPIReader(), o.Features.Enabled(features.EnableBetaManagementPolicies), {{ else }}"+constructor+"{{ end }}", 1)
+}
+
+// Keep the generated scope-specific lookup and reference policies, but run
+// the NSG loops only on the copy passed to Terraform. Crossplane
+// persists changes made by ResolveReferences, including entire atomic lists.
+func configureDevOpsEnvironments(root string) error {
+	loops := regexp.MustCompile(`(?ms)^\tfor \w+ := 0; [^\n]+len\(mg\.Spec\.(?:For|Init)Provider\.NetworkChannel\);[^\n]+\n.*?^\t}\n`)
+	for _, scope := range []string{"cluster", "namespaced"} {
+		dir := filepath.Join(root, "apis", scope, "devops", "v1alpha1")
+		path := filepath.Join(dir, "zz_generated.resolvers.go")
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		before, rest, ok := strings.Cut(string(data), "func (mg *DeployEnvironment) ResolveReferences(")
+		body, after, end := strings.Cut(rest, "\n}")
+		setup, _, found := strings.Cut(body, "\n\t{")
+		var nsgLoops []string
+		for _, loop := range loops.FindAllString(body, -1) {
+			if !strings.Contains(loop, ".NsgIdsRefs = mrsp.ResolvedReferences") {
+				continue
+			}
+			if strings.Contains(loop, ".SubnetID") {
+				return fmt.Errorf("unexpected combined subnet and NSG resolver in %s", path)
+			}
+			body = strings.Replace(body, loop, "", 1)
+			channel := regexp.MustCompile(`(mg\.Spec\.\w+\.NetworkChannel\[\w+\])\.NsgIdsRefs =`).FindStringSubmatch(loop)
+			if len(channel) != 2 || !strings.Contains(loop, "\n\t\t{") {
+				return fmt.Errorf("unexpected NSG lookup in %s", path)
+			}
+			other := "InitProvider"
+			if strings.Contains(channel[1], ".InitProvider.") {
+				other = "ForProvider"
+			}
+			guard := fmt.Sprintf(`
+                ch := &%s
+                if len(ch.NsgIdsRefs) == 0 && ch.NsgIdsSelector == nil {
+                    continue
+                }
+                if len(ch.NsgIds) > 0 || (len(ch.NsgIdsRefs) > 0 && ch.NsgIdsSelector != nil) {
+                    return errors.New("specify only one of nsgIds, nsgIdsRefs or nsgIdsSelector")
+                }
+                for _, other := range mg.Spec.%s.NetworkChannel {
+                    if len(other.NsgIds) > 0 || len(other.NsgIdsRefs) > 0 || other.NsgIdsSelector != nil {
+                        return errors.New("specify NSGs in only one of forProvider or initProvider when using references or selectors")
+                    }
+                }
+`, channel[1], other)
+			nsgLoops = append(nsgLoops, strings.Replace(loop, "\n\t\t{", "\n"+guard+"{", 1))
+		}
+		multi := regexp.MustCompile("(?m)^\\tvar mrsp .+\\n")
+		single := regexp.MustCompile("(?m)^\\tvar rsp .+\\n")
+		if !ok || !end || !found || len(nsgLoops) != 2 {
+			return fmt.Errorf("unexpected DeployEnvironment resolver in %s", path)
+		}
+		source := before + "func (mg *DeployEnvironment) ResolveReferences(" + multi.ReplaceAllString(body, "") + "\n}\n\n" +
+			"// ResolveEnvironmentNSGs resolves NSG references on a Terraform input copy.\n" +
+			"func (mg *DeployEnvironment) ResolveEnvironmentNSGs(" + single.ReplaceAllString(setup, "") + "\n" + strings.Join(nsgLoops, "") + "\treturn nil\n}" + after
+		formatted, err := format.Source([]byte(source))
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, formatted, 0644); err != nil {
+			return err
+		}
+
+		path = filepath.Join(dir, "zz_deployenvironment_terraformed.go")
+		data, err = os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		const anchor = "\topts := []resource.GenericLateInitializerOption"
+		if strings.Count(string(data), anchor) != 1 {
+			return fmt.Errorf("unexpected DeployEnvironment late initializer in %s", path)
+		}
+		const guard = `	// Do not copy resolved initProvider NSGs back into forProvider.
+	for _, channel := range tr.Spec.InitProvider.NetworkChannel {
+		if len(channel.NsgIdsRefs) > 0 || channel.NsgIdsSelector != nil {
+			params.NetworkChannel = nil
+			break
+		}
+	}
+`
+		if err := os.WriteFile(path, bytes.Replace(data, []byte(anchor), []byte(guard+anchor), 1), 0644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func controllerTemplateWithDevOpsEnvironments(t string) string {
+	const resource = `{{ if eq .ResourceType "oci_devops_deploy_environment" }}`
+	const connector = "managed.WithExternalConnecter("
+	const imports = "{{ .Imports }}"
+	if strings.Count(t, connector) != 1 || strings.Count(t, imports) != 1 {
+		panic("unexpected Upjet controller template")
+	}
+	t = strings.Replace(t, imports, resource+`ocicontroller "github.com/oracle/provider-oci/internal/controller"`+"\n\t{{ end }}"+imports, 1)
+	return strings.Replace(t, connector, resource+"ocicontroller.WithDevOpsEnvironmentConnector(mgr.GetClient(), {{ else }}"+connector+"{{ end }}", 1)
 }
 
 // The VCN already owns a resolver. Its Terraform data source has no managed
