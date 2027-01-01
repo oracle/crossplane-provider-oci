@@ -22,6 +22,7 @@ import (
 
 type stageInput interface {
 	xp.Managed
+	SetObservation(map[string]any) error
 	ResolveReferences(context.Context, client.Reader) error
 	GetMergedParameters(bool) (map[string]any, error)
 	LateInitialize([]byte) (bool, error)
@@ -165,6 +166,47 @@ func testPredecessors(t *testing.T, s *runtime.Scheme, group, ns, block string) 
 	}
 	if _, err := conn.Connect(ctx, p); err == nil {
 		t.Fatal("used missing predecessor")
+	}
+	checkIDs := func(q stageInput, want string) {
+		t.Helper()
+		before := q.DeepCopyObject()
+		if _, err := conn.Connect(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+		params, err := input.GetMergedParameters(true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		expected := []any{map[string]any{"items": []any{map[string]any{"id": want}}}}
+		if !reflect.DeepEqual(params["deploy_stage_predecessor_collection"], expected) || !reflect.DeepEqual(q, before) {
+			t.Fatalf("expected only %q on the Terraform copy, got %v", want, params)
+		}
+	}
+	if err := p.SetObservation(map[string]any{"id": "current-id", "deploy_stage_predecessor_collection": []any{map[string]any{"items": []any{map[string]any{"id": "original-id"}}}}}); err != nil {
+		t.Fatal(err)
+	}
+	if block == "initProvider" {
+		checkIDs(p, "original-id")
+	} else if _, err := conn.Connect(ctx, p); err == nil {
+		t.Fatal("observed state must not bypass forProvider resolution")
+	}
+	for _, invalid := range []string{
+		`{"idRef":{"name":"foreign","policy":{"resolution":"Optional"}}}`,
+		`{"idSelector":{"policy":{"resolution":"Optional"}}}`,
+	} {
+		if _, err := conn.Connect(ctx, stage(invalid+`,{"id":"direct"}`)); err == nil {
+			t.Fatal("optional resolution must not hide an invalid predecessor")
+		}
+	}
+	for _, optional := range []string{
+		`{"idRef":{"name":"missing","policy":{"resolution":"Optional"}}}`,
+		`{"idSelector":{"matchLabels":{"stage":"missing"},"policy":{"resolution":"Optional"}}}`,
+	} {
+		q := stage(optional + `,{"idRef":{"name":"frontend"}}`)
+		checkIDs(q, "frontend-id")
+		if _, err := conn.Connect(ctx, stage(optional)); err == nil {
+			t.Fatal("accepted an empty predecessor list")
+		}
 	}
 	now := metav1.Now()
 	p.SetDeletionTimestamp(&now)

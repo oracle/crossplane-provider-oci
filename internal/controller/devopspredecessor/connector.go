@@ -12,6 +12,7 @@ import (
 	"github.com/crossplane/crossplane-runtime/v2/pkg/reconciler/managed"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/reference"
 	xp "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	cluster "github.com/oracle/provider-oci/apis/cluster/devops/v1alpha1"
@@ -52,20 +53,31 @@ func resolve(ctx context.Context, c client.Reader, mg xp.Managed) error {
 		if r.pipeline == "" {
 			r.pipeline = reference.FromPtrValue(ip.DeployPipelineID)
 		}
-		for _, group := range fp.DeployStagePredecessorCollection {
-			for i := range group.Items {
-				item := &group.Items[i]
-				if err := r.resolveItem(ctx, &item.ID, clusterTarget(item.IDRef, item.IDSelector), len(group.Items)); err != nil {
-					return fmt.Errorf("deployStagePredecessorCollection.items[%d]: %w", i, err)
-				}
+		for i := range fp.DeployStagePredecessorCollection {
+			group := &fp.DeployStagePredecessorCollection[i]
+			if err := resolveItems(ctx, r, &group.Items, func(item *cluster.DeployStagePredecessorCollectionItemsParameters) (**string, target) {
+				return &item.ID, clusterTarget(item.IDRef, item.IDSelector)
+			}); err != nil {
+				return err
 			}
 		}
-		for _, group := range ip.DeployStagePredecessorCollection {
-			for i := range group.Items {
-				item := &group.Items[i]
-				if err := r.resolveItem(ctx, &item.ID, clusterTarget(item.IDRef, item.IDSelector), len(group.Items)); err != nil {
-					return fmt.Errorf("deployStagePredecessorCollection.items[%d]: %w", i, err)
-				}
+		// Once created, keep the observed dependencies on the Terraform copy.
+		// An initProvider reference may no longer exist or may point to a new stage.
+		observed := stage.Status.AtProvider.DeployStagePredecessorCollection
+		if stage.GetID() != "" && len(ip.DeployStagePredecessorCollection) == 1 && len(observed) == 1 && len(observed[0].Items) > 0 {
+			group := &ip.DeployStagePredecessorCollection[0]
+			group.Items = make([]cluster.DeployStagePredecessorCollectionItemsInitParameters, len(observed[0].Items))
+			for i, item := range observed[0].Items {
+				group.Items[i].ID = item.ID
+			}
+			return nil
+		}
+		for i := range ip.DeployStagePredecessorCollection {
+			group := &ip.DeployStagePredecessorCollection[i]
+			if err := resolveItems(ctx, r, &group.Items, func(item *cluster.DeployStagePredecessorCollectionItemsInitParameters) (**string, target) {
+				return &item.ID, clusterTarget(item.IDRef, item.IDSelector)
+			}); err != nil {
+				return err
 			}
 		}
 	case *ns.DeployStage:
@@ -74,20 +86,31 @@ func resolve(ctx context.Context, c client.Reader, mg xp.Managed) error {
 		if r.pipeline == "" {
 			r.pipeline = reference.FromPtrValue(ip.DeployPipelineID)
 		}
-		for _, group := range fp.DeployStagePredecessorCollection {
-			for i := range group.Items {
-				item := &group.Items[i]
-				if err := r.resolveItem(ctx, &item.ID, namespacedTarget(item.IDRef, item.IDSelector), len(group.Items)); err != nil {
-					return fmt.Errorf("deployStagePredecessorCollection.items[%d]: %w", i, err)
-				}
+		for i := range fp.DeployStagePredecessorCollection {
+			group := &fp.DeployStagePredecessorCollection[i]
+			if err := resolveItems(ctx, r, &group.Items, func(item *ns.DeployStagePredecessorCollectionItemsParameters) (**string, target) {
+				return &item.ID, namespacedTarget(item.IDRef, item.IDSelector)
+			}); err != nil {
+				return err
 			}
 		}
-		for _, group := range ip.DeployStagePredecessorCollection {
-			for i := range group.Items {
-				item := &group.Items[i]
-				if err := r.resolveItem(ctx, &item.ID, namespacedTarget(item.IDRef, item.IDSelector), len(group.Items)); err != nil {
-					return fmt.Errorf("deployStagePredecessorCollection.items[%d]: %w", i, err)
-				}
+		// Once created, keep the observed dependencies on the Terraform copy.
+		// An initProvider reference may no longer exist or may point to a new stage.
+		observed := stage.Status.AtProvider.DeployStagePredecessorCollection
+		if stage.GetID() != "" && len(ip.DeployStagePredecessorCollection) == 1 && len(observed) == 1 && len(observed[0].Items) > 0 {
+			group := &ip.DeployStagePredecessorCollection[0]
+			group.Items = make([]ns.DeployStagePredecessorCollectionItemsInitParameters, len(observed[0].Items))
+			for i, item := range observed[0].Items {
+				group.Items[i].ID = item.ID
+			}
+			return nil
+		}
+		for i := range ip.DeployStagePredecessorCollection {
+			group := &ip.DeployStagePredecessorCollection[i]
+			if err := resolveItems(ctx, r, &group.Items, func(item *ns.DeployStagePredecessorCollectionItemsInitParameters) (**string, target) {
+				return &item.ID, namespacedTarget(item.IDRef, item.IDSelector)
+			}); err != nil {
+				return err
 			}
 		}
 	default:
@@ -96,7 +119,30 @@ func resolve(ctx context.Context, c client.Reader, mg xp.Managed) error {
 	return nil
 }
 
+// Compact only the Terraform copy. A missing optional predecessor must not
+// leave an empty item or silently turn a dependent stage into a root stage.
+func resolveItems[T any](ctx context.Context, r resolver, items *[]T, fields func(*T) (**string, target)) error {
+	kept := (*items)[:0]
+	for i := range *items {
+		item := &(*items)[i]
+		id, t := fields(item)
+		if err := r.resolveItem(ctx, id, t, len(*items)); err != nil {
+			return fmt.Errorf("deployStagePredecessorCollection.items[%d]: %w", i, err)
+		}
+		if *id == nil && t.optional {
+			continue
+		}
+		kept = append(kept, *item)
+	}
+	if len(*items) > 0 && len(kept) == 0 {
+		return fmt.Errorf("deployStagePredecessorCollection requires at least one resolved predecessor")
+	}
+	*items = kept
+	return nil
+}
+
 type target struct {
+	optional                        bool
 	namespace, name                 string
 	labels                          map[string]string
 	byName, byLabel, sameController bool
@@ -106,9 +152,11 @@ func clusterTarget(ref *v1.Reference, sel *v1.Selector) target {
 	t := target{byName: ref != nil, byLabel: sel != nil}
 	if ref != nil {
 		t.name = ref.Name
+		t.optional = ref.Policy.IsResolutionPolicyOptional()
 	}
 	if sel != nil {
 		t.labels = sel.MatchLabels
+		t.optional = sel.Policy.IsResolutionPolicyOptional()
 		t.sameController = reference.ControllersMustMatch(sel)
 	}
 	return t
@@ -117,10 +165,12 @@ func namespacedTarget(ref *v1.NamespacedReference, sel *v1.NamespacedSelector) t
 	t := target{byName: ref != nil, byLabel: sel != nil}
 	if ref != nil {
 		t.name = ref.Name
+		t.optional = ref.Policy.IsResolutionPolicyOptional()
 		t.namespace = ref.Namespace
 	}
 	if sel != nil {
 		t.labels = sel.MatchLabels
+		t.optional = sel.Policy.IsResolutionPolicyOptional()
 		t.sameController = reference.ControllersMustMatchNamespaced(sel)
 		t.namespace = sel.Namespace
 	}
@@ -160,6 +210,9 @@ func (r resolver) resolveItem(ctx context.Context, id **string, t target, count 
 	}
 	if t.byName {
 		if err := r.reader.Get(ctx, client.ObjectKey{Namespace: t.namespace, Name: t.name}, stage); err != nil {
+			if t.optional && apierrors.IsNotFound(err) {
+				return nil
+			}
 			return err
 		}
 	} else {
@@ -180,6 +233,9 @@ func (r resolver) resolveItem(ctx context.Context, id **string, t target, count 
 			stage = candidate
 		}
 		if stage == nil {
+			if t.optional {
+				return nil
+			}
 			return fmt.Errorf("idSelector matched no stages in this pipeline")
 		}
 	}
