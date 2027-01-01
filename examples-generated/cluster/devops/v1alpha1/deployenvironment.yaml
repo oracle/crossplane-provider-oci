@@ -29,7 +29,9 @@ spec:
         testing.upbound.io/example-name: test_function
     networkChannel:
     - networkChannelType: ${var.deploy_environment_network_channel_network_channel_type}
-      nsgIds: ${var.deploy_environment_network_channel_nsg_ids}
+      nsgIdsSelector:
+        matchLabels:
+          testing.upbound.io/example-name: example
       subnetIdSelector:
         matchLabels:
           testing.upbound.io/example-name: test_subnet

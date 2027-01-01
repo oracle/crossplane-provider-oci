@@ -11600,6 +11600,18 @@ func (in *NetworkChannelInitParameters) DeepCopyInto(out *NetworkChannelInitPara
 			}
 		}
 	}
+	if in.NsgIdsRefs != nil {
+		in, out := &in.NsgIdsRefs, &out.NsgIdsRefs
+		*out = make([]v1.NamespacedReference, len(*in))
+		for i := range *in {
+			(*in)[i].DeepCopyInto(&(*out)[i])
+		}
+	}
+	if in.NsgIdsSelector != nil {
+		in, out := &in.NsgIdsSelector, &out.NsgIdsSelector
+		*out = new(v1.NamespacedSelector)
+		(*in).DeepCopyInto(*out)
+	}
 	if in.SubnetID != nil {
 		in, out := &in.SubnetID, &out.SubnetID
 		*out = new(string)
@@ -11681,6 +11693,18 @@ func (in *NetworkChannelParameters) DeepCopyInto(out *NetworkChannelParameters) 
 				**out = **in
 			}
 		}
+	}
+	if in.NsgIdsRefs != nil {
+		in, out := &in.NsgIdsRefs, &out.NsgIdsRefs
+		*out = make([]v1.NamespacedReference, len(*in))
+		for i := range *in {
+			(*in)[i].DeepCopyInto(&(*out)[i])
+		}
+	}
+	if in.NsgIdsSelector != nil {
+		in, out := &in.NsgIdsSelector, &out.NsgIdsSelector
+		*out = new(v1.NamespacedSelector)
+		(*in).DeepCopyInto(*out)
 	}
 	if in.SubnetID != nil {
 		in, out := &in.SubnetID, &out.SubnetID
