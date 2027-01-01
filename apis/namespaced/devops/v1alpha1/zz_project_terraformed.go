@@ -117,6 +117,13 @@ func (tr *Project) LateInitialize(attrs []byte) (bool, error) {
 	if err := json.TFParser.Unmarshal(attrs, params); err != nil {
 		return false, errors.Wrap(err, "failed to unmarshal Terraform state parameters for late-initialization")
 	}
+	// Do not copy resolved initProvider topics back into forProvider.
+	for _, notification := range tr.Spec.InitProvider.NotificationConfig {
+		if notification.TopicIDRef != nil || notification.TopicIDSelector != nil {
+			params.NotificationConfig = nil
+			break
+		}
+	}
 	opts := []resource.GenericLateInitializerOption{resource.WithZeroValueJSONOmitEmptyFilter(resource.CNameWildcard)}
 
 	li := resource.NewGenericLateInitializer(opts...)
