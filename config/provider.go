@@ -116,6 +116,11 @@ func newProvider(rootGroup string, register func(*ujconfig.Provider), useTerrafo
 			r.MetaResource.ArgumentDocs["primary_db_instance_id"] = ""
 		}
 	})
+	for _, name := range []string{"oci_devops_deploy_stage", "oci_devops_deploy_environment"} {
+		pc.AddResourceConfigurator(name, func(r *ujconfig.Resource) {
+			r.TerraformCustomDiff = devopsDeploymentDiff
+		})
+	}
 	register(pc)
 	if useTerraformJSONGenerationSchema {
 		configureChildTenancyParent(pc)
